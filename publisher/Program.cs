@@ -159,15 +159,37 @@ namespace Gpw.Publishing
             if (ids.Count != 1 || ids[0].Groups[1].Value != identity) throw new InvalidDataException("适配器与完整源码身份不一致。");
             if (files["legacy_import.py"].Sha256 != LegacyImportSha) throw new InvalidDataException("当前发布必须保留已核f435旧档/WAL导入实现。");
             var native = ReadObject(UpdatePaths.Child(candidate, "backend/assets/native-entry-manifest.json"));
-            if (UpdateTrust.Text(native, "target_client_sha256") != ReleaseIdentity.ClientSha256 || UpdateTrust.Array(native, "enabled_modules").Length != 12
-                || UpdateTrust.Number(UpdateTrust.Object(native["signature_contract"]), "required_code_entries") != 77)
-                throw new InvalidDataException("原生组件清单与当前12模块/77签名范围不一致。");
+            var signatureContract = UpdateTrust.Object(native["signature_contract"]);
+            if (UpdateTrust.Text(native, "target_client_sha256") != ReleaseIdentity.ClientSha256
+                || UpdateTrust.Text(native, "scope") != "773919-local-matching-loot-fieldboss-shop-wallmode"
+                || UpdateTrust.Array(native, "enabled_modules").Length != 15
+                || UpdateTrust.Number(signatureContract, "required_code_entries") != 99
+                || UpdateTrust.Number(signatureContract, "required_field_boss_scheduler_vtable_slots") != 4
+                || UpdateTrust.Number(signatureContract, "required_shop_caller_entries") != 3
+                || UpdateTrust.Number(signatureContract, "required_shop_predicates") != 2
+                || UpdateTrust.Number(signatureContract, "required_wallcrasher_mode_code_entries") != 2)
+                throw new InvalidDataException("原生组件清单与已审15模块、99签名及破墙者模式/普通商店范围不一致。");
+            var modeSignatures = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                { "0x44fc046", "488d55c0488bcee87edaffff41c68588" },
+                { "0x79b9680", "48894c24085355565741574883ec3048" }
+            };
+            object[] modeEntries = UpdateTrust.Array(signatureContract, "wallcrasher_mode_entry_signatures");
+            if (modeEntries.Length != modeSignatures.Count) throw new InvalidDataException("破墙者模式缺少两项已核原生入口签名。");
+            foreach (object raw in modeEntries)
+            {
+                var entry = UpdateTrust.Object(raw); string rva = UpdateTrust.Text(entry, "rva"), expected;
+                if (!modeSignatures.TryGetValue(rva, out expected) || UpdateTrust.Text(entry, "prefix16") != expected)
+                    throw new InvalidDataException("破墙者模式原生入口签名缺失、重复或不匹配。");
+                modeSignatures.Remove(rva);
+            }
             var nativeSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (object raw in UpdateTrust.Array(native, "enabled_modules"))
             {
                 var row = UpdateTrust.Object(raw); string relative = UpdateTrust.Text(row, "relative"), sha = UpdateTrust.Text(row, "sha256");
                 if (!nativeSeen.Add(relative) || !seen.ContainsKey(relative) || seen[relative] != sha) throw new InvalidDataException("原生启用模块与源码锁不一致。");
             }
+            if (!nativeSeen.Contains("tools/launcher_wallcrasher_mode_bridge.js")) throw new InvalidDataException("缺少已审破墙者专用地图模式组件。");
         }
         static Dictionary<string, object> Metadata(Dictionary<string, object> input, string schema)
         {

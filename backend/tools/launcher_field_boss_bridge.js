@@ -1,16 +1,18 @@
-// Exact build a601a30d: authoritative schedule writes do not invoke RepNotify.
+// Target773919 /59784: authoritative schedule writes do not invoke RepNotify.
 // Deliver the original omen notification and restore missed spawn readiness in
 // this account's Standalone world. Native scheduling, spawning and combat remain
 // responsible for the boss; no clock, quest or global game code is patched.
 (() => {
  'use strict';
+ if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.fieldBossBridgeVerified!==true)
+  throw Error('773919 field-boss signatures were not verified before hooks');
  const base=Process.mainModule.base,pending=new Map();
- const netMode=new NativeFunction(base.add(0x6ebc350),'int',['pointer']);
- const playerOf=new NativeFunction(base.add(0x72cab00),'pointer',['pointer','int']);
- const accountOf=new NativeFunction(base.add(0x44bfc80),'pointer',['pointer']);
- const mapOf=new NativeFunction(base.add(0x424bbb0),'pointer',['pointer','pointer']);
- const omenClass=new NativeFunction(base.add(0x355dca0),'pointer',[]);
- const notify=new NativeFunction(base.add(0x355dd50),'void',['pointer','pointer','pointer']);
+ const netMode=new NativeFunction(base.add(0x6ebefd0),'int',['pointer']);
+ const playerOf=new NativeFunction(base.add(0x72cd890),'pointer',['pointer','int']);
+ const accountOf=new NativeFunction(base.add(0x44c0f20),'pointer',['pointer']);
+ const mapOf=new NativeFunction(base.add(0x424cd00),'pointer',['pointer','pointer']);
+ const omenClass=new NativeFunction(base.add(0x355e4c0),'pointer',[]);
+ const notify=new NativeFunction(base.add(0x355e570),'void',['pointer','pointer','pointer']);
  function localMap(actor){
   if(actor.isNull()||(actor.add(8).readU32()&0x60000030)||actor.add(0x108).readU8()!==3)return;
   if(netMode(actor)!==0)return;
@@ -31,7 +33,7 @@
   if(parents.isNull()||!parents.add(depth*8).readPointer().equals(cls.add(0x30)))return;
   return map;
  }
- for(const [before,after,state] of [[0x423adf8,0x423adff,1],[0x423b668,0x423b66f,0]]){
+ for(const [before,after,state] of [[0x423bf48,0x423bf4f,1],[0x423c7b8,0x423c7bf,0]]){
   checkedHook(before,'c6 80 60 02 00 00 '+(state?'01':'00'),function(){try{
    pending.delete(this.threadId);
    const actor=this.context.rax,map=eligible(actor);if(!map)return;
@@ -55,14 +57,14 @@
  // +30 (ready), calls 404fe60, then resets readiness. The original schedule
  // callback 4050cc0 refuses an already-running battle; initialization only
  // subscribes to future omen broadcasts. Both cases lose late-entry spawns.
- const worldOf=new NativeFunction(base.add(0x6ea0730),'pointer',['pointer']);
- const gameStateOf=new NativeFunction(base.add(0x3caaa30),'pointer',['pointer']);
- const battleActive=new NativeFunction(base.add(0x4239f70),'bool',['pointer','pointer']);
- const scheduleRules=new NativeFunction(base.add(0x3d481f0),'pointer',[]);
+ const worldOf=new NativeFunction(base.add(0x6ea33b0),'pointer',['pointer']);
+ const gameStateOf=new NativeFunction(base.add(0x3cab7c0),'pointer',['pointer']);
+ const battleActive=new NativeFunction(base.add(0x423b0c0),'bool',['pointer','pointer']);
+ const scheduleRules=new NativeFunction(base.add(0x3d48f50),'pointer',[]);
  const completed=new Map();
  function alive(p){return !p.isNull()&&!(p.add(8).readU32()&0x60000030);}
  function schedulerActor(s){
-  if(!alive(s)||!s.readPointer().equals(base.add(0x987a1a8)))return;
+  if(!alive(s)||!s.readPointer().equals(base.add(0x987d688)))return;
   const actor=s.add(0x20).readPointer();
   if(!alive(actor)||!actor.add(0x2a0).readPointer().equals(s))return;
   return actor;
@@ -104,17 +106,17 @@
   if(!expected.every((v,i)=>v===bytes[i]))throw Error('Field boss hook signature mismatch: '+rva.toString(16));
   Interceptor.attach(base.add(rva),callbacks);
  }
- checkedHook(0x4050b50,'48 89 5c 24 10 48 89 6c 24 18 56 57 41 56 48 83',{
+ checkedHook(0x4052240,'48 89 5c 24 10 48 89 6c 24 18 56 57 41 56 48 83',{
   onEnter(args){this.scheduler=args[0];},
   onLeave(){try{catchUp(this.scheduler,null,'scheduler_initialized');}
    catch(e){send({event:'native_field_boss_error',phase:'spawn_initialize',error:String(e)});}}
  });
- checkedHook(0x4050cc0,'40 53 48 83 ec 20 80 79 29 00 48 8b c2 48 8b d9',{
+ checkedHook(0x40523b0,'40 53 48 83 ec 20 80 79 29 00 48 8b c2 48 8b d9',{
   onEnter(args){this.scheduler=args[0];this.schedule=args[1];},
   onLeave(){try{catchUp(this.scheduler,this.schedule,'schedule_notification');}
    catch(e){send({event:'native_field_boss_error',phase:'spawn_notification',error:String(e)});}}
  });
- checkedHook(0x404fe60,'4c 8b dc 55 56 41 56 49 8d ab d8 fe ff ff 48 81',{
+ checkedHook(0x4051550,'4c 8b dc 55 56 41 56 49 8d ab d8 fe ff ff 48 81',{
   onEnter(args){try{
    const actor=args[0],s=actor.add(0x2a0).readPointer();
    if(!schedulerActor(s))return;
@@ -134,7 +136,7 @@
  // the spawner's own game-thread tick, and retry failed native asset spawns at
  // most once per five seconds. The schedule and completed-window guards remain.
  const tickChecks=new Map();
- Interceptor.attach(base.add(0x404fc40),{onEnter(args){try{
+ Interceptor.attach(base.add(0x4051330),{onEnter(args){try{
   const actor=args[0];if(!alive(actor))return;
   const id=actor.toString()+':'+actor.add(12).readU32(),now=Date.now();
   if(now-(tickChecks.get(id)||0)<5000)return;

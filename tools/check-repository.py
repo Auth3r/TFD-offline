@@ -14,6 +14,12 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_FILE = 8 * 1024 * 1024
 MAX_TOTAL = 16 * 1024 * 1024
 EXES = {"app/bin/GPW.Client.exe", "updater/TFD.Updater.exe"}
+NATIVE_SCOPE = "773919-local-matching-loot-fieldboss-shop-wallmode"
+NATIVE_MODULES = {"tools/launcher_" + name + ".js" for name in (
+    "exception_observer", "event_router", "bridge", "title_creation_bridge", "progress_bridge", "selection_bridge",
+    "boundary_bridge", "field_boss_bridge", "wallcrasher_mode_bridge", "field_loot_bridge", "instance_bridge",
+    "instance_query_bridge", "session_bridge", "shop_bridge", "world_observer")}
+MODE_ENTRY_SIGNATURES = {"0x44fc046": "488d55c0488bcee87edaffff41c68588", "0x79b9680": "48894c24085355565741574883ec3048"}
 PRIVATE_DIRS = {"data", "logs", "cache", "saves", "accounts", "licensing", "profile", "runtime", "artifacts", "outputs", "__pycache__", ".git", ".repo-review"}
 DENIED = {".sqlite", ".sqlite3", ".db", ".sav", ".zip", ".7z", ".gz", ".i64", ".id0", ".id1", ".dll", ".pyd", ".pyc", ".pfx", ".pem", ".log", ".jsonl", ".png", ".jpg", ".bmp"}
 
@@ -88,6 +94,13 @@ def validate(blobs, policy):
         release_source = blobs["updates/ReleaseIdentity.cs"].decode("utf-8-sig")
         if not re.search(r'TargetFramework\("\.NETFramework,Version=v4\.8"', blobs["updates/AssemblyTarget.cs"].decode("utf-8-sig")): errors.append("Shared managed net48 target declaration missing")
         values = dict(re.findall(r'const string (\w+)\s*=\s*"([^"]*)"', release_source))
+        version, channel = values.get("Version", ""), values.get("Channel", "")
+        if not ((channel == "stable" and re.fullmatch(r"\d+\.\d+\.\d+", version))
+                or (channel == "test" and re.fullmatch(r"\d+\.\d+\.\d+-preview\.[1-9]\d*", version))):
+            errors.append("Release version/channel must use stable x.y.z or test x.y.z-preview.N")
+        changelog = blobs.get("CHANGELOG.md", b"").decode("utf-8-sig")
+        if not re.search(r"^##\s+\[?" + re.escape(version) + r"\]?(?:\s|$)", changelog, re.M):
+            errors.append("Current release missing from CHANGELOG.md")
         for field in ("Version", "Build", "FileVersion", "AssemblyVersion", "Channel", "ClientRevision", "SteamBuild", "ClientSha256"):
             if components["release"].get(field) != values.get(field): errors.append("Release identity differs: " + field)
         manifest = decode(blobs, "backend/source-manifest.json")
@@ -108,10 +121,19 @@ def validate(blobs, policy):
         if set(external_rows) != {"backend/" + relative for relative, _ in pairs if "backend/" + relative not in blobs}: errors.append("External roster is not the exact missing subset")
         if not re.search(r'SOURCE_ID\s*=\s*"' + source_identity + r'"', blobs["adapter/python_desktop_adapter.py"].decode("utf-8-sig")): errors.append("Adapter/source identity differs")
         native = decode(blobs, "backend/assets/native-entry-manifest.json")
-        if native["target_client_sha256"] != values["ClientSha256"] or native["scope"] != components["backend"]["nativeScope"] or native["offset_overrides_allowed"] is not False: errors.append("Native target/scope/override gate differs")
+        if native["target_client_sha256"] != values["ClientSha256"] or native["scope"] != NATIVE_SCOPE or native["scope"] != components["backend"]["nativeScope"] or native["offset_overrides_allowed"] is not False: errors.append("Native target/scope/override gate differs")
+        signature_contract = native["signature_contract"]
+        signature_count = components["backend"]["textSignatureCount"]
+        if type(signature_count) is not int or signature_count != 99 or signature_count != signature_contract["required_code_entries"]: errors.append("Native code-signature count differs")
+        if any(signature_contract.get(name) != count for name, count in {
+            "required_field_boss_scheduler_vtable_slots": 4, "required_shop_caller_entries": 3, "required_shop_predicates": 2}.items()): errors.append("Native field/shop signature profile differs")
+        mode_entries = signature_contract.get("wallcrasher_mode_entry_signatures", [])
+        if (signature_contract.get("required_wallcrasher_mode_code_entries") != 2 or len(mode_entries) != 2
+                or {(entry["rva"], entry["prefix16"]) for entry in mode_entries} != set(MODE_ENTRY_SIGNATURES.items())):
+            errors.append("Native Wallcrasher mode entry signature profile differs")
         enabled = [entry["relative"] for entry in native["enabled_modules"]]
         order = native["load_order"]
-        if len(enabled) != components["backend"]["enabledNativeModules"] or len(enabled) != len(set(enabled)) or set(enabled) & set(native["disabled_modules"]) or len(order) != len(set(order)) or set(order) != set(enabled) or order != components["backend"]["nativeLoadOrder"]: errors.append("Native exact module roster/load order differs")
+        if len(enabled) != 15 or set(enabled) != NATIVE_MODULES or len(enabled) != components["backend"]["enabledNativeModules"] or len(enabled) != len(set(enabled)) or set(enabled) & set(native["disabled_modules"]) or len(order) != len(set(order)) or set(order) != set(enabled) or order != components["backend"]["nativeLoadOrder"]: errors.append("Native exact module roster/load order differs")
         for entry in native["enabled_modules"]:
             data = blobs.get("backend/" + entry["relative"], b"")
             if not data or hashlib.sha256(data).hexdigest() != entry["sha256"]: errors.append("Native module bytes differ: " + entry["relative"])

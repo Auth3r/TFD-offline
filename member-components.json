@@ -4,12 +4,12 @@
   "platform": "Windows x64",
   "framework": ".NET Framework 4.8",
   "release": {
-    "Version": "0.3.0-preview.2",
-    "Build": "20261201.2",
+    "Version": "0.3.0",
+    "Build": "20261201.5",
     "AssemblyVersion": "0.3.0.0",
-    "FileVersion": "0.3.0.2",
+    "FileVersion": "0.3.0.5",
     "UpdaterVersion": "0.3.0.0",
-    "Channel": "test",
+    "Channel": "stable",
     "ClientRevision": "1.4.10.773919",
     "SteamBuild": "26892955",
     "ClientSha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896"
@@ -17,25 +17,25 @@
   "desktop": {
     "path": "app/bin/GPW.Client.exe",
     "bytes": 276480,
-    "sha256": "ee4f7712d1f21fcfc6b1f814d13e726180d32f563ee7ef0e24ee7d92768d3d00",
+    "sha256": "515528eea687ec7f866f15634c4319c6a291679123cb859367dbfa3f0472459a",
     "managedTargetFramework": ".NETFramework,Version=v4.8"
   },
   "updater": {
     "path": "updater/TFD.Updater.exe",
-    "bytes": 81408,
-    "sha256": "3c71a9a02ab5d16158d5876a096bd0171233c4da0a3053d213a454b72439732e",
+    "bytes": 80896,
+    "sha256": "f43fe5c3fbf8d97dce1282deb588663abffe19b3dbc02928f5ccdf8f664b463d",
     "managedTargetFramework": ".NETFramework,Version=v4.8"
   },
   "backend": {
-    "sourceIdentity": "8e6416968b0ff62e23febc0052822fd6f5c8c9c6df74974027437955de445a8d",
+    "sourceIdentity": "b28f7b2d8dc86c5f98d021d898ec0d896ad5645330149f3f8a3e49f8014d34b4",
     "sourceManifest": "backend/source-manifest.json",
     "sourceRosterCount": 301,
     "gitCodeAndContractCount": 280,
     "externalAssetCount": 21,
     "externalAssetManifest": "backend/external-assets.json",
-    "nativeScope": "773919-local-matching-loot",
-    "enabledNativeModules": 12,
-    "textSignatureCount": 77,
+    "nativeScope": "773919-local-matching-loot-fieldboss-shop-wallmode",
+    "enabledNativeModules": 15,
+    "textSignatureCount": 99,
     "catalogSourceSha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
     "nativeLoadOrder": [
       "tools/launcher_exception_observer.js",
@@ -45,10 +45,13 @@
       "tools/launcher_progress_bridge.js",
       "tools/launcher_selection_bridge.js",
       "tools/launcher_boundary_bridge.js",
+      "tools/launcher_field_boss_bridge.js",
+      "tools/launcher_wallcrasher_mode_bridge.js",
       "tools/launcher_field_loot_bridge.js",
       "tools/launcher_instance_bridge.js",
       "tools/launcher_instance_query_bridge.js",
       "tools/launcher_session_bridge.js",
+      "tools/launcher_shop_bridge.js",
       "tools/launcher_world_observer.js"
     ]
   },
@@ -67,7 +70,7 @@
     "bytes": 8259,
     "sha256": "439b8bb2607a47c80a1fb218ed20f8f0d586c6fc6a0495e9d576dc42b6c3d47d"
   },
-  "sourceBuildIdentity": "8a027f704fec469aafb39050f719ec0b0353396f5f8d040bde90c50d3804576c",
+  "sourceBuildIdentity": "fa3d744957af702e5cc9ac6429f972fac8a873ec4892dee0281b726765d8530d",
   "python": {
     "version": "3.14.2",
     "architecture": "x64",

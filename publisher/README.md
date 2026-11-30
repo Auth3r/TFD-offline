@@ -4,6 +4,10 @@
 
 正式候选需有完整301项后台代码与运行资源。Git源码不包含21项大型资源；维护者须按 `backend/external-assets.json` 从已审资源恢复干净候选。不得递归收集现用个人目录，更不能把账号库、日志、缓存或私钥当程序成员。
 
+当前0.3.0稳定版 / Build20261201.5 / stable登记15个native模块、99项必要代码签名，后台身份、精确模块和两个程序摘要必须与同一份 `member-components.json` 相符。破墙者出现及本轮功能恢复、普通商店分类与购买落库已实测确认；不扩大到全部Boss奖励、完整结算、精确扣款差额或重登。preview.3失败与preview.4模式选择修复记录保留，后台构建时静态说明不回写。发布器逐项核对两条模式入口签名，缺一或混用上一候选即拒绝。
+
+`preview`只用于测试版；通过既定实测验收后发布无后缀稳定版并推进版本、Build、文件版本和渠道，同步更新根 `CHANGELOG.md`。不得用同一已发布版本替换不同源码产物，发布说明需如实列出修复与验收边界。
+
 输入合同为 `tfd.publish-input.v1`，包含已审独立 `candidate_root`、完整 `source_identity_sha256`、`source_manifest_sha256`、`source_roster_count=301`、`key_id`、渠道、更新说明、测试重点、已知问题、最终GitHub Releases包地址及精确 `program_files`。每项声明相对路径、大小、SHA-256、可替换的既有摘要与 `allow_missing`。渠道必须匹配实际版本。
 
 私钥必须为源码、候选和输出之外的外部RSA私钥XML，只读使用。客户端仅登记可信公钥，私钥和GitHub上传凭据不进入客户端、Git或Release。程序重新核验301成员、适配器pin、native精确白名单及两个实际EXE版本和文件摘要，再签名生成产物。

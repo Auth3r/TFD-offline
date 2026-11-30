@@ -1,5 +1,5 @@
 {
-  "final_source_identity_sha256": "8e6416968b0ff62e23febc0052822fd6f5c8c9c6df74974027437955de445a8d",
+  "final_source_identity_sha256": "b28f7b2d8dc86c5f98d021d898ec0d896ad5645330149f3f8a3e49f8014d34b4",
   "files": [
     {
       "relative": "account_feedback_actions.py",
@@ -83,7 +83,7 @@
     },
     {
       "relative": "assets/native-entry-manifest.json",
-      "sha256": "7aa0422f28be128a8a7ec102af0f4e5e3730f5d1880a2a22ef1f24cadfd6cccd"
+      "sha256": "452e60bf2eb7be94fc90eff8dbae678b200405708683a98775dd9df836f399b2"
     },
     {
       "relative": "assets/network-expansion.json",
@@ -539,7 +539,7 @@
     },
     {
       "relative": "launcher_runtime.py",
-      "sha256": "d77fddb8932a820cbae91c28d1d74b7260b796da99047b9e5495c7faee12c760"
+      "sha256": "9f97d6dcef129fbad0b552fb8b921669174a06462e4cf9ac814ed05aef0c1d99"
     },
     {
       "relative": "launcher_ui.py",
@@ -919,7 +919,7 @@
     },
     {
       "relative": "session_inventory.py",
-      "sha256": "da400b29b11183407b52b903383db128a58fea807adbced49ec49637fec4d547"
+      "sha256": "6631f91298b413b5b74360e67865e82aa17649bf2172d3da146b010e0dedfdd4"
     },
     {
       "relative": "session_rpc.py",
@@ -987,7 +987,7 @@
     },
     {
       "relative": "tools/launcher_bridge.js",
-      "sha256": "533f68ef7045b1ae583438eb99e722260d2a077fe6a63bf4b500e383e9c352a9"
+      "sha256": "bac4ef5269e044c154864697babb5fefa64f48e8bb22d8f71f53e143774a7eb8"
     },
     {
       "relative": "tools/launcher_content_calendar_bridge.js",
@@ -1011,7 +1011,7 @@
     },
     {
       "relative": "tools/launcher_field_boss_bridge.js",
-      "sha256": "1e9370166155be8908e48b86be1c149d3ce69a756fcfea52e2c8716b16ba5a8a"
+      "sha256": "5ba9612641472765d879f89436436a2c47adbc4010667f27952ae3b9bad95e70"
     },
     {
       "relative": "tools/launcher_field_loot_bridge.js",
@@ -1107,7 +1107,7 @@
     },
     {
       "relative": "tools/launcher_shop_bridge.js",
-      "sha256": "c2c103450d3bbd122d2eef4dfb6fe42a6c2d5f51f0b7427397db1bdc6535638e"
+      "sha256": "ff890e23f056317c1ebc75c8f3748a39a443d1d1f0b15d7d2cabf5c65898b21b"
     },
     {
       "relative": "tools/launcher_title_creation_bridge.js",
@@ -1119,7 +1119,7 @@
     },
     {
       "relative": "tools/launcher_wallcrasher_mode_bridge.js",
-      "sha256": "f9dc178146814f2a9999f37466c84177f8b177ec5c88d49b6ad65208b0633a7d"
+      "sha256": "9c8b7f1e0a97a59014057f5dca6ff3e2faf1efb5de24732e6be0033eabdacf3b"
     },
     {
       "relative": "tools/launcher_weapon_paint_bridge.js",
@@ -1209,5 +1209,7 @@
   "upstream_live_validated_source": "c6ed6aedf37806c65aafad040ab324c3597301cea6abf437d3becc0464382dca",
   "target_client_sha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896",
   "catalog_source_sha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
-  "scope": "773919-password-verified-legacy-import-and-persistent-client-cache"
+  "scope": "773919-local-matching-loot-fieldboss-shop-candidate",
+  "previous_source_identity_sha256": "8e6416968b0ff62e23febc0052822fd6f5c8c9c6df74974027437955de445a8d",
+  "native_gameplay_verified": false
 }

@@ -9,6 +9,50 @@ from session_rpc_schemas import schema
 from wire_schemas import encode
 
 
+def shop_visibility_config():
+    """Share ordinary-shop membership and UTC windows with the native UI shim.
+
+    This grants no items and changes no sale windows, prices, country rules or
+    purchase checks. Rotation shops keep their separate, disabled native scope.
+    """
+    import hashlib,json
+    from build_info import TARGET_CLIENT_SHA256,CATALOG_SHA256
+    from local_settings import SHOP_COUNTRY_CODE
+    products=by_id('M1ProductData');pairs=[];seen=set();windows={};excluded_recharge_count=0
+
+    def number(value,maximum):
+        if type(value) is not int and not (isinstance(value,str) and value.isascii() and value.isdecimal()):
+            raise ValueError('Invalid ordinary shop catalog integer')
+        value=int(value)
+        if not 0<=value<=maximum:raise ValueError('Ordinary shop catalog integer out of range')
+        return value
+
+    for shop_id,shop in sorted(by_id('M1CommonShopData').items()):
+        if shop['ShopType']!=1:continue
+        shop_id=number(shop_id,2147483647)
+        if not shop_id:raise ValueError('Invalid ordinary shop identifier')
+        for reference in shop['Items']:
+            tid=number(reference['TemplateId'],2147483647)
+            if not tid or tid not in products:raise ValueError('Unresolved ordinary shop product')
+            if 103400001<=tid<=103400006:
+                excluded_recharge_count+=1;continue
+            product=products[tid]
+            start=number(product['StartTime'],9223372036854775807)
+            end=number(product['EndTime'],9223372036854775807)
+            key=(shop_id,tid);window=(start,end)
+            if key in seen or (end and end<=start):raise ValueError('Duplicate ordinary shop product or invalid sale window')
+            if tid in windows and windows[tid]!=window:raise ValueError('Conflicting ordinary shop product window')
+            seen.add(key);windows[tid]=window;pairs.append([shop_id,tid,str(start),str(end)])
+    if not 0<len(pairs)<=10000:raise ValueError('Invalid ordinary shop visibility catalog size')
+    pairs.sort()
+    raw=json.dumps(pairs,separators=(',',':'),ensure_ascii=True).encode('ascii')
+    return dict(enabled=True,protocol_revision=773919,client_sha256=TARGET_CLIENT_SHA256,
+        pairs=pairs,catalog_sha256=hashlib.sha256(raw).hexdigest(),
+        catalog_source='M1CommonShopData/M1ProductData',catalog_source_sha256=CATALOG_SHA256,
+        country_code=SHOP_COUNTRY_CODE.upper(),policy_source='session_inventory.purchases/local_settings',
+        utc_sale_window=True,excluded_recharge_count=excluded_recharge_count)
+
+
 def slot_record(tx,inventory_type):
     values=tx.read('inventory_slots')['DataList']
     row=next((v for v in values if v['InventoryType']==inventory_type),None)

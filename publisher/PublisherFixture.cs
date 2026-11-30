@@ -5,6 +5,7 @@ using System.IO.Compression;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using Gpw.Updates;
 
@@ -44,6 +45,40 @@ namespace Gpw.Publishing
             var row=rows.Single(x=>(string)x["path"]==name);string path=UpdatePaths.Child(Candidate,name);
             row["sha256"]=Hash(path);row["size"]=new FileInfo(path).Length;plan["program_files"]=rows;
         }
+        static void ResealSyntheticCohort(Dictionary<string,object> plan)
+        {
+            string path=UpdatePaths.Child(Candidate,"backend/source-manifest.json");
+            var source=UpdateTrust.Object(UpdateTrust.Json.DeserializeObject(File.ReadAllText(path)));
+            var roster=UpdateTrust.Array(source,"files").Select(UpdateTrust.Object)
+                .Select(x=>new KeyValuePair<string,string>((string)x["relative"],Hash(UpdatePaths.Child(Candidate,"backend/"+(string)x["relative"])))).ToArray();
+            if(roster.Length!=301)throw new Exception("causal negative must retain301 rows");
+            string identity=Publisher.SourceIdentity(roster);
+            source["final_source_identity_sha256"]=identity;
+            source["files"]=roster.Select(x=>new {relative=x.Key,sha256=x.Value}).ToArray();Write(path,source);
+            FileText(Candidate,"adapter/python_desktop_adapter.py","SOURCE_ID = \""+identity+"\"\n");
+            foreach(string relative in new[]{"backend/assets/native-entry-manifest.json","backend/source-manifest.json","adapter/python_desktop_adapter.py"})RefreshRow(plan,relative);
+            plan["source_identity_sha256"]=identity;plan["source_manifest_sha256"]=Hash(path);
+        }
+        static void RejectResealedNative(string name, Action<Dictionary<string,object>> mutate, string expectedReason)
+        {
+            string nativePath=UpdatePaths.Child(Candidate,"backend/assets/native-entry-manifest.json");
+            string sourcePath=UpdatePaths.Child(Candidate,"backend/source-manifest.json"),adapterPath=UpdatePaths.Child(Candidate,"adapter/python_desktop_adapter.py");
+            byte[] nativeBefore=File.ReadAllBytes(nativePath),sourceBefore=File.ReadAllBytes(sourcePath),adapterBefore=File.ReadAllBytes(adapterPath);
+            try
+            {
+                var native=UpdateTrust.Object(UpdateTrust.Json.DeserializeObject(Encoding.UTF8.GetString(nativeBefore)));
+                mutate(native);Write(nativePath,native);var plan=Clone();ResealSyntheticCohort(plan);
+                string input=WriteInput(plan,name),output=Path.Combine(Run,"reject-"+name);bool rejected=false;
+                try{Publisher.Generate(Candidate,input,Key,output);}
+                catch(InvalidDataException error)
+                {
+                    if(error.Message!=expectedReason)throw new Exception("negative stopped outside its intended native-profile gate",error);
+                    rejected=true;
+                }
+                if(!rejected||Directory.Exists(output))throw new Exception("self-consistent wrong native profile was signed or created output");
+            }
+            finally{File.WriteAllBytes(nativePath,nativeBefore);File.WriteAllBytes(sourcePath,sourceBefore);File.WriteAllBytes(adapterPath,adapterBefore);}
+        }
         static Dictionary<string,object> StreamPlan(out string metadata, bool privateEntry=false)
         {
             string suffix=privateEntry?"private":"clean",basePath=Path.Combine(Run,"synthetic-base-"+suffix+".zip"),root="issued-clean/";
@@ -78,18 +113,22 @@ namespace Gpw.Publishing
             Key=Path.Combine(Run,"external-signing-private.xml");GoodOutput=Path.Combine(Run,"synthetic-release");
             using(var rsa=new RSACryptoServiceProvider(2048)){rsa.PersistKeyInCsp=false;File.WriteAllText(Key,rsa.ToXmlString(true),new UTF8Encoding(false));}
             var roster=new List<KeyValuePair<string,string>>();var nativeRows=new List<object>();
-            for(int i=0;i<12;i++)
+            for(int i=0;i<15;i++)
             {
-                string relative="tools/synthetic_module_"+i.ToString("D2")+".js";FileText(Candidate,"backend/"+relative,"// synthetic bytes, never native execution\n"+i);
+                string relative=i==14?"tools/launcher_wallcrasher_mode_bridge.js":"tools/synthetic_module_"+i.ToString("D2")+".js";FileText(Candidate,"backend/"+relative,"// synthetic bytes, never native execution\n"+i);
                 string sha=Hash(UpdatePaths.Child(Candidate,"backend/"+relative));roster.Add(new KeyValuePair<string,string>(relative,sha));nativeRows.Add(new {relative=relative,sha256=sha});
             }
             foreach(string relative in new[]{"assets/gm-images.zip","assets/launcher-poster.jpg","assets/logo_v2.png"})
             { FileText(Candidate,"backend/"+relative,"synthetic-public-asset");roster.Add(new KeyValuePair<string,string>(relative,Hash(UpdatePaths.Child(Candidate,"backend/"+relative)))); }
             string nativePath=UpdatePaths.Child(Candidate,"backend/assets/native-entry-manifest.json");
-            Write(nativePath,new {target_client_sha256=ReleaseIdentity.ClientSha256,enabled_modules=nativeRows,signature_contract=new {required_code_entries=77}});
+            Write(nativePath,new {target_client_sha256=ReleaseIdentity.ClientSha256,scope="773919-local-matching-loot-fieldboss-shop-wallmode",enabled_modules=nativeRows,
+                signature_contract=new {required_code_entries=99,required_field_boss_scheduler_vtable_slots=4,required_shop_caller_entries=3,required_shop_predicates=2,
+                    required_wallcrasher_mode_code_entries=2,wallcrasher_mode_entry_signatures=new[]{
+                        new{rva="0x44fc046",prefix16="488d55c0488bcee87edaffff41c68588"},
+                        new{rva="0x79b9680",prefix16="48894c24085355565741574883ec3048"}}}});
             roster.Add(new KeyValuePair<string,string>("assets/native-entry-manifest.json",Hash(nativePath)));
-            for(int i=0;i<285;i++)
-            { string relative="synthetic_"+i.ToString("D3")+".py";FileText(Candidate,"backend/"+relative,"# synthetic program bytes\n"+i);roster.Add(new KeyValuePair<string,string>(relative,Hash(UpdatePaths.Child(Candidate,"backend/"+relative)))); }
+            for(int i=0;i<282;i++)
+            { string relative=i==281?"tools/synthetic_spare_disabled_mode.js":"synthetic_"+i.ToString("D3")+".py";FileText(Candidate,"backend/"+relative,"# synthetic program bytes\n"+i);roster.Add(new KeyValuePair<string,string>(relative,Hash(UpdatePaths.Child(Candidate,"backend/"+relative)))); }
             if(roster.Count!=301)throw new Exception("fixture roster count");
             string identity=Publisher.SourceIdentity(roster),sourceManifest=UpdatePaths.Child(Candidate,"backend/source-manifest.json");
             Write(sourceManifest,new {final_source_identity_sha256=identity,target_client_sha256=ReleaseIdentity.ClientSha256,files=roster.Select(x=>new {relative=x.Key,sha256=x.Value}).ToArray()});
@@ -110,7 +149,7 @@ namespace Gpw.Publishing
             var names=controls.Concat(new[]{"adapter/python_desktop_adapter.py","legacy_import.py","backend/source-manifest.json"}).Concat(roster.Select(x=>"backend/"+x.Key)).ToArray();
             Plan=new Dictionary<string,object>{{"schema","tfd.publish-input.v1"},{"candidate_kind","reviewed-independent-program-cohort"},{"candidate_root",Candidate},
                 {"source_identity_sha256",identity},{"source_manifest_sha256",Hash(sourceManifest)},{"source_roster_count",301},
-                {"key_id","synthetic-publisher-key"},{"channel","test"},{"package_url","https://updates.invalid/fixture-program.zip"},
+                {"key_id","synthetic-publisher-key"},{"channel",ReleaseIdentity.Channel},{"package_url","https://updates.invalid/fixture-program.zip"},
                 {"notes","Synthetic release only"},{"test_focus","Shared verifier and cohort consistency"},{"known_issues","No actual client or real release generated"},
                 {"program_files",names.Select(x=>Row(Candidate,x)).ToArray()}};
             Input=WriteInput(Plan,"release-input");
@@ -120,12 +159,13 @@ namespace Gpw.Publishing
             try
             {
                 if(args.Length!=1)throw new ArgumentException("provide ui-update-work absolute path");Setup(args[0]);
-                Check("source_identity_encoding_matches_real_8e_roster_without_packaging_it",()=>{
-                    string path=Path.Combine(args[0],"..","legacy-migration","final-qa","backend","source-manifest.json");
-                    if(!File.Exists(path))path=Path.Combine(args[0],"backend","source-manifest.json");
+                Check("source_identity_encoding_matches_candidate_adapter_without_packaging_real_roster",()=>{
+                    string path=Path.Combine(args[0],"backend","source-manifest.json");
                     var source=UpdateTrust.Object(UpdateTrust.Json.DeserializeObject(File.ReadAllText(path)));
                     var roster=UpdateTrust.Array(source,"files").Select(UpdateTrust.Object).Select(x=>new KeyValuePair<string,string>((string)x["relative"],(string)x["sha256"]));
-                    if(Publisher.SourceIdentity(roster)!=(string)source["final_source_identity_sha256"]||(string)source["final_source_identity_sha256"]!="8e6416968b0ff62e23febc0052822fd6f5c8c9c6df74974027437955de445a8d")throw new Exception("identity encoding mismatch");
+                    string adapter=File.ReadAllText(Path.Combine(args[0],"adapter","python_desktop_adapter.py"));
+                    var match=Regex.Match(adapter,@"^SOURCE_ID\s*=\s*['"+"\""+@"]([0-9a-f]{64})['"+"\""+@"]\s*$",RegexOptions.Multiline);
+                    if(!match.Success||Publisher.SourceIdentity(roster)!=(string)source["final_source_identity_sha256"]||(string)source["final_source_identity_sha256"]!=match.Groups[1].Value)throw new Exception("candidate adapter/source identity encoding mismatch");
                 });
                 Check("generate_301_member_synthetic_cohort_and_signed_index",()=>{
                     Publisher.Generate(Candidate,Input,Key,GoodOutput);
@@ -147,6 +187,47 @@ namespace Gpw.Publishing
                 Check("mixed_cohort_rejected_even_when_explicit_row_hash_is_updated",()=>{
                     string path=UpdatePaths.Child(Candidate,"backend/synthetic_001.py");byte[] old=File.ReadAllBytes(path);
                     try{File.AppendAllText(path,"\nother-cohort");var plan=Clone();RefreshRow(plan,"backend/synthetic_001.py");Reject("mixed-source",plan);}finally{File.WriteAllBytes(path,old);}
+                });
+                Check("wrong_native_scope_or_signature_rejected_after_consistent301_reseal",()=>{
+                    const string reason="原生组件清单与已审15模块、99签名及破墙者模式/普通商店范围不一致。";
+                    RejectResealedNative("wrong-profile-scope",native=>native["scope"]="773919-unreviewed-scope",reason);
+                    RejectResealedNative("wrong-profile-signature",native=>UpdateTrust.Object(native["signature_contract"])["required_shop_predicates"]=1,reason);
+                });
+                Check("mode_first_entry_missing_rejected_after_consistent301_reseal",()=>{
+                    RejectResealedNative("mode-missing-44fc046",native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);
+                        contract["wallcrasher_mode_entry_signatures"]=UpdateTrust.Array(contract,"wallcrasher_mode_entry_signatures")
+                            .Where(x=>(string)UpdateTrust.Object(x)["rva"]!="0x44fc046").ToArray();
+                    },"破墙者模式缺少两项已核原生入口签名。");
+                });
+                Check("mode_second_entry_missing_rejected_after_consistent301_reseal",()=>{
+                    RejectResealedNative("mode-missing-79b9680",native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);
+                        contract["wallcrasher_mode_entry_signatures"]=UpdateTrust.Array(contract,"wallcrasher_mode_entry_signatures")
+                            .Where(x=>(string)UpdateTrust.Object(x)["rva"]!="0x79b9680").ToArray();
+                    },"破墙者模式缺少两项已核原生入口签名。");
+                });
+                Check("mode_duplicate_entry_rejected_after_consistent301_reseal",()=>{
+                    RejectResealedNative("mode-duplicate-entry",native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);
+                        object first=UpdateTrust.Array(contract,"wallcrasher_mode_entry_signatures")[0];
+                        contract["wallcrasher_mode_entry_signatures"]=new[]{first,first};
+                    },"破墙者模式原生入口签名缺失、重复或不匹配。");
+                });
+                Check("mode_wrong_prefix_rejected_after_consistent301_reseal",()=>{
+                    RejectResealedNative("mode-wrong-prefix",native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);
+                        UpdateTrust.Object(UpdateTrust.Array(contract,"wallcrasher_mode_entry_signatures")[0])["prefix16"]=new string('0',32);
+                    },"破墙者模式原生入口签名缺失、重复或不匹配。");
+                });
+                Check("mode_disabled_despite99_and15_rejected_after_consistent301_reseal",()=>{
+                    RejectResealedNative("mode-disabled-with99",native=>{
+                        var rows=UpdateTrust.Array(native,"enabled_modules").Select(UpdateTrust.Object).ToArray();
+                        var mode=rows.Single(x=>(string)x["relative"]=="tools/launcher_wallcrasher_mode_bridge.js");
+                        mode["relative"]="tools/synthetic_spare_disabled_mode.js";
+                        mode["sha256"]=Hash(UpdatePaths.Child(Candidate,"backend/tools/synthetic_spare_disabled_mode.js"));
+                        native["enabled_modules"]=rows;
+                    },"缺少已审破墙者专用地图模式组件。");
                 });
                 Check("missing_backend_roster_member_rejects_partial_package",()=>{
                     var plan=Clone();plan["program_files"]=UpdateTrust.Array(plan,"program_files").Where(x=>(string)UpdateTrust.Object(x)["path"]!="backend/synthetic_002.py").ToArray();Reject("missing-roster",plan);
@@ -190,7 +271,7 @@ namespace Gpw.Publishing
                 });
                 Check("wrong_candidate_binding_rejected",()=>{var plan=Clone();plan["candidate_root"]=Run;Reject("wrong-candidate",plan);});
                 Check("http_production_package_url_rejected",()=>{var plan=Clone();plan["package_url"]="http://127.0.0.1/not-production.zip";Reject("http-url",plan);});
-                Check("compiled_preview_cannot_be_mislabeled_stable",()=>{var plan=Clone();plan["channel"]="stable";Reject("wrong-release-channel",plan);});
+                Check("compiled_channel_cannot_be_mislabeled_other_channel",()=>{var plan=Clone();plan["channel"]=ReleaseIdentity.Channel=="stable"?"test":"stable";Reject("wrong-release-channel",plan);});
                 Check("existing_output_not_overwritten",()=>{
                     string package=Path.Combine(GoodOutput,"program-update.zip"),before=Hash(package);bool rejected=false;
                     try{Publisher.Generate(Candidate,Input,Key,GoodOutput);}catch(InvalidDataException){rejected=true;}

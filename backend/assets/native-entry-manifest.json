@@ -2,7 +2,7 @@
   "schema_version": 1,
   "target_client_sha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896",
   "reference_client_sha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
-  "scope": "773919-local-matching-loot",
+  "scope": "773919-local-matching-loot-fieldboss-shop-wallmode",
   "enabled_modules": [
     {
       "relative": "tools/launcher_exception_observer.js",
@@ -20,11 +20,12 @@
     },
     {
       "relative": "tools/launcher_bridge.js",
-      "sha256": "533f68ef7045b1ae583438eb99e722260d2a077fe6a63bf4b500e383e9c352a9",
+      "sha256": "bac4ef5269e044c154864697babb5fefa64f48e8bb22d8f71f53e143774a7eb8",
       "before_sha256": "e00ccf7a6d361f7912ae1a0f4e3897d41eb16e01328a35056326c34e7a01480c",
       "changed": true,
       "role": "first-world-native-entry",
-      "previous_first_world_sha256": "6328f4225c84dac1380c66dbe973ef4cde062140dd02731672762308b5d726aa"
+      "previous_first_world_sha256": "6328f4225c84dac1380c66dbe973ef4cde062140dd02731672762308b5d726aa",
+      "previous_matching_loot_sha256": "533f68ef7045b1ae583438eb99e722260d2a077fe6a63bf4b500e383e9c352a9"
     },
     {
       "relative": "tools/launcher_title_creation_bridge.js",
@@ -62,6 +63,13 @@
       "role": "optional-passive-observation"
     },
     {
+      "relative": "tools/launcher_wallcrasher_mode_bridge.js",
+      "sha256": "9c8b7f1e0a97a59014057f5dca6ff3e2faf1efb5de24732e6be0033eabdacf3b",
+      "before_sha256": "f9dc178146814f2a9999f37466c84177f8b177ec5c88d49b6ad65208b0633a7d",
+      "changed": true,
+      "role": "authenticated-standalone-wallcrasher-mode-selection"
+    },
+    {
       "relative": "tools/launcher_instance_bridge.js",
       "before_sha256": "386a76979d2eafe8cc61198b2852c9322a688c0a364aad98df18125367433375",
       "role": "local-instance-matching",
@@ -88,13 +96,26 @@
       "before_sha256": "b97a49f9ccd0ce0b8be94dfb5dfba23a654cf1d9092cf8b3bcf64b8b2a53ca0d",
       "changed": true,
       "role": "authenticated-monster-and-field-loot"
+    },
+    {
+      "relative": "tools/launcher_field_boss_bridge.js",
+      "sha256": "5ba9612641472765d879f89436436a2c47adbc4010667f27952ae3b9bad95e70",
+      "before_sha256": "1e9370166155be8908e48b86be1c149d3ce69a756fcfea52e2c8716b16ba5a8a",
+      "changed": true,
+      "role": "standalone-native-public-field-schedule"
+    },
+    {
+      "relative": "tools/launcher_shop_bridge.js",
+      "sha256": "ff890e23f056317c1ebc75c8f3748a39a443d1d1f0b15d7d2cabf5c65898b21b",
+      "before_sha256": "c2c103450d3bbd122d2eef4dfb6fe42a6c2d5f51f0b7427397db1bdc6535638e",
+      "changed": true,
+      "role": "ordinary-catalog-category-visibility"
     }
   ],
   "disabled_modules": [
     "tools/launcher_content_calendar_bridge.js",
     "tools/launcher_creation_trace.js",
     "tools/launcher_difficulty_bridge.js",
-    "tools/launcher_field_boss_bridge.js",
     "tools/launcher_fortress_bridge.js",
     "tools/launcher_fortress_core_bridge.js",
     "tools/launcher_gameplay_observer.js",
@@ -112,9 +133,7 @@
     "tools/launcher_outpost_marker_bridge.js",
     "tools/launcher_period_rewards_bridge.js",
     "tools/launcher_rotation_shop_bridge.js",
-    "tools/launcher_shop_bridge.js",
     "tools/launcher_void_vessel_bridge.js",
-    "tools/launcher_wallcrasher_mode_bridge.js",
     "tools/launcher_weapon_paint_bridge.js",
     "tools/launcher_wheel_bridge.js",
     "tools/launcher_zz_diag.js",
@@ -128,10 +147,13 @@
     "tools/launcher_progress_bridge.js",
     "tools/launcher_selection_bridge.js",
     "tools/launcher_boundary_bridge.js",
+    "tools/launcher_field_boss_bridge.js",
+    "tools/launcher_wallcrasher_mode_bridge.js",
     "tools/launcher_field_loot_bridge.js",
     "tools/launcher_instance_bridge.js",
     "tools/launcher_instance_query_bridge.js",
     "tools/launcher_session_bridge.js",
+    "tools/launcher_shop_bridge.js",
     "tools/launcher_world_observer.js"
   ],
   "offset_overrides_allowed": false,
@@ -139,14 +161,28 @@
     "before_first_game_hook": "tools/launcher_bridge.js prelude",
     "preceding_exception_observer": "OS API only after removing two unported reference-client phase hooks; Windows+x64+M1 branch covered by inert API fixture",
     "preceding_event_router": "definition only; start called after all modules",
-    "required_code_entries": 77,
+    "required_code_entries": 99,
     "required_title_vtable_slots": 4,
     "optional_world_code_entries": 10,
     "required_mismatch": "Refuse installation before first game hook",
     "optional_world_mismatch": "Stop only world observation and record missing evidence",
     "required_boundary_class_vtable_slots": 4,
     "required_matching_class_vtable_slots": 50,
-    "field_loot_instruction_probe": "Exact target instruction boundary, verified before installation; no fixed dynamic GObjects values."
+    "field_loot_instruction_probe": "Exact target instruction boundary, verified before installation; no fixed dynamic GObjects values.",
+    "required_field_boss_scheduler_vtable_slots": 4,
+    "required_shop_caller_entries": 3,
+    "required_shop_predicates": 2,
+    "required_wallcrasher_mode_code_entries": 2,
+    "wallcrasher_mode_entry_signatures": [
+      {
+        "rva": "0x44fc046",
+        "prefix16": "488d55c0488bcee87edaffff41c68588"
+      },
+      {
+        "rva": "0x79b9680",
+        "prefix16": "48894c24085355565741574883ec3048"
+      }
+    ]
   },
   "recovered_guard_targets": [
     {
@@ -193,7 +229,29 @@
     "boundary_callback_results": "native/boundary-next-preparation/boundary-offline-results.json",
     "current_boundary_callback_checks": 69,
     "callback_scope": "Actual new main prelude and complete boundary JS in a local Windows/x64 VM with all native calls substituted; not native execution",
-    "prepared_delta_manifest_sha256": "ddc4fae579715a0d21ea668ef3cc237dc55a9b28a3b0d3a44e86a3f896666f4f"
+    "prepared_delta_manifest_sha256": "ddc4fae579715a0d21ea668ef3cc237dc55a9b28a3b0d3a44e86a3f896666f4f",
+    "wallcrasher_mode_candidate": {
+      "reference": "a601",
+      "target": "59784",
+      "join_chain_normalized_instructions": 1203,
+      "add_option_normalized_instructions": 140,
+      "required_new_code_signatures": [
+        {
+          "rva": "0x44fc046",
+          "prefix16": "488d55c0488bcee87edaffff41c68588"
+        },
+        {
+          "rva": "0x79b9680",
+          "prefix16": "48894c24085355565741574883ec3048"
+        }
+      ],
+      "existing_matching_vtable": "0x9b6fdf0",
+      "existing_matching_vtable_slots": 8,
+      "predecessor_source_identity": "97858ee68be08bffd57990332f87d1e10fe65ec401a0c8a7853bcc1ff62437b6",
+      "predecessor_live_wall_visible": false,
+      "predecessor_shop_categories_user_confirmed": true,
+      "bounded_diagnostic": "Only map610003010 emits enumerated eligibility reason and map/instance/type/Standalone/has-game scalars; no URL or account value; observation failure never blocks AddOption."
+    }
   },
   "dependencies": {
     "session": "Only authenticated local instance-completion callbacks 11304/11322; native start/end and SQL rewards retain existing ownership.",
@@ -201,13 +259,15 @@
     "boundary": "Enabled for Standalone field entry; preserves maximum finite loaded zone limit, with original native boundary volumes and countdown untouched.",
     "multiplayer": "Not enabled or validated by this local matching scope.",
     "instance": "Reviewed target matching, local tickets, risk initialization and risk-query callbacks; native runtime acceptance pending.",
-    "field_loot": "Existing authenticated SQL issuance/pickup and native spawn/obtain chain; only the reviewed target producer and pickup module is enabled."
+    "field_loot": "Existing authenticated SQL issuance/pickup and native spawn/obtain chain; only the reviewed target producer and pickup module is enabled.",
+    "field_boss": "Authenticated Standalone schedule/omen/late-entry remains unchanged; native spawner result is not a Boss actor/visibility proof.",
+    "shop": "Actual ordinary ShopType1 catalog pairs and UTC; three target category callers only, local account guard, six recharge products and purchase logic unchanged. ETA remains disabled.",
+    "wallcrasher_mode": "Missing game=BP_VoidBattleMode option only for exact authenticated Standalone map610003010/instance654000001/type1. Existing native mode and all other maps/options are preserved; actual Boss spawn still pending."
   },
   "limitations": [
-    "Preserves the eleven-module matching baseline confirmed in the actual client; monster loot requires actual-client pickup and persistence acceptance.",
-    "The remaining 28 modules remain unavailable; all gameplay and all reward modes are not certified.",
-    "No retrospective kill rewards, task-reward substitution, guessed probabilities or remote shared-world loot are introduced.",
-    "Original saves, frontend, configuration and fixed client-state locations are outside this program delta."
+    "Retains the 14-module entry/matching/loot/field/shop cohort; this one additional mode-selection bridge is offline until an actual Boss is seen and playable.",
+    "The remaining25 native modules remain unavailable; no all-gameplay or all-shop claim.",
+    "No manual boss spawning, clock changes, recharge Product.Type rewrites, guessed rewards or user save edits."
   ],
   "native_gameplay_verified": false,
   "target_executed": false,

@@ -28,13 +28,13 @@ from app_paths import APP_DIR, resource_text as original_resource_text
 
 
 def entry_bridge_reader(config):
-    """Load only the reviewed entry, local-matching and loot native modules."""
+    """Load only the reviewed entry/matching/loot and field/shop native modules."""
     expected = ROOT / 'assets/native-entry-manifest.json'
     selected = config.get('native_entry_manifest')
     if not selected or Path(selected).resolve(strict=True) != expected.resolve(strict=True):
         raise ValueError('Matching candidate requires its reviewed native entry manifest')
     manifest = json.loads(expected.read_text(encoding='utf-8-sig'))
-    if manifest.get('target_client_sha256') != CLIENT_SHA256 or manifest.get('scope') != '773919-local-matching-loot':
+    if manifest.get('target_client_sha256') != CLIENT_SHA256 or manifest.get('scope') != '773919-local-matching-loot-fieldboss-shop-wallmode':
         raise ValueError('Native entry scope does not match the target client')
     enabled = {row['relative']: row['sha256'] for row in manifest.get('enabled_modules', [])}
     if len(enabled) != len(manifest.get('enabled_modules', [])):
@@ -44,7 +44,9 @@ def entry_bridge_reader(config):
         'tools/launcher_progress_bridge.js', 'tools/launcher_selection_bridge.js',
         'tools/launcher_world_observer.js', 'tools/launcher_boundary_bridge.js',
         'tools/launcher_instance_bridge.js', 'tools/launcher_instance_query_bridge.js',
-        'tools/launcher_session_bridge.js', 'tools/launcher_field_loot_bridge.js'}
+        'tools/launcher_session_bridge.js', 'tools/launcher_field_loot_bridge.js',
+        'tools/launcher_field_boss_bridge.js', 'tools/launcher_shop_bridge.js',
+        'tools/launcher_wallcrasher_mode_bridge.js'}
     if set(enabled) != required:
         raise ValueError('Native entry modules must exactly match the reviewed matching scope')
     disabled = set(manifest.get('disabled_modules', []))
@@ -488,6 +490,8 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
         recommendation_rules=await asyncio.to_thread(bridge_rules)
         from rotation_shop import bridge_catalog
         rotation_catalog=await asyncio.to_thread(bridge_catalog)
+        from session_inventory import shop_visibility_config
+        shop_visibility=await asyncio.to_thread(shop_visibility_config)
         from period_rewards import binding as period_reward_binding
         weekly_binding=await asyncio.to_thread(period_reward_binding)
         from interaction_cosmetics import default_weapon_skins
@@ -496,7 +500,7 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
         field_map_ids=await asyncio.to_thread(lambda: sorted({r['TemplateId']
             for r in content_rows('M1MapData') if r.get('Type')==1}))
         source = 'const LAUNCH = ' + json.dumps({'ticket': ticket, 'existing_character': has_character, 'account_uid': str(service.account_uid),'run_id':run_id,
-            'field_map_ids':field_map_ids,'default_weapon_skins':weapon_paint_defaults,'multiplayer':multiplayer_config,'rotation_shop':rotation_catalog,'period_reward_binding':weekly_binding,'recommendation_rules':recommendation_rules,'infiltration_presets':infiltration_presets(),'field_boxes':field_boxes,'crash_log':str(out/'native-crash.bin')}) + ';\n'
+            'field_map_ids':field_map_ids,'default_weapon_skins':weapon_paint_defaults,'multiplayer':multiplayer_config,'rotation_shop':rotation_catalog,'shop_visibility':shop_visibility,'period_reward_binding':weekly_binding,'recommendation_rules':recommendation_rules,'infiltration_presets':infiltration_presets(),'field_boxes':field_boxes,'crash_log':str(out/'native-crash.bin')}) + ';\n'
         source += resource_text('tools/launcher_exception_observer.js')
         source += '\n' + resource_text('tools/launcher_event_router.js')
         # Validate native name entries before other bridges intercept AccountLoaded.
@@ -542,6 +546,7 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
                 'offset_overrides_applied': 0})
         del recommendation_rules
         del rotation_catalog
+        del shop_visibility
         del weapon_paint_defaults
         record({'event':'startup_bridge_source_ready'})
         if stop.is_set():

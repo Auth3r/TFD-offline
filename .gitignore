@@ -34,6 +34,7 @@
 !/.githooks/pre-commit
 !/.gitignore
 !/AGENTS.md
+!/CHANGELOG.md
 !/NOTICE.md
 !/README.md
 !/TEAM.md
