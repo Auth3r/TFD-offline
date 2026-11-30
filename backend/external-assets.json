@@ -1,0 +1,115 @@
+{
+  "schema": "tfd.external-runtime-assets.v1",
+  "source_manifest": "backend/source-manifest.json",
+  "source_identity_sha256": "8e6416968b0ff62e23febc0052822fd6f5c8c9c6df74974027437955de445a8d",
+  "source_code_only": true,
+  "release_page": "https://github.com/Auth3r/TFD-offline/releases",
+  "instruction": "Use a reviewed full runtime Release. Source checkout alone omits these files and must fail runtime preflight until exact assets are supplied. Do not copy any account or personal data.",
+  "files": [
+    {
+      "path": "backend/assets/client-labels-zh.json",
+      "bytes": 6625291,
+      "sha256": "bfb03a2ee00667a533261b13428e8b28b4a71fb0db01fc2661cdc48571515c26"
+    },
+    {
+      "path": "backend/assets/feedback-20261107.json",
+      "bytes": 34156,
+      "sha256": "6b3d0164a97ba087d44c9fae7352bf2049799d01feeaf82878e1f1261f6fd3d3"
+    },
+    {
+      "path": "backend/assets/full-gear-catalog.json",
+      "bytes": 136897,
+      "sha256": "9298674dcbd503424b0654e5241b24b4cf941ed4301fe009de1796c3a136158e"
+    },
+    {
+      "path": "backend/assets/full-profile-catalog.json",
+      "bytes": 385176,
+      "sha256": "ac7ca246669668d388a71b3966b08e9ef82e63c02468c2a0f170371911602662"
+    },
+    {
+      "path": "backend/assets/gm-images.zip",
+      "bytes": 33957591,
+      "sha256": "8cb756991785958d304ae7bfd266d869cdaee9935b7fa08b7a6af9962831970c"
+    },
+    {
+      "path": "backend/assets/housing.json",
+      "bytes": 47556,
+      "sha256": "dc47844c4bda1be5a6ef9067562c96f1202d83e1936e4e11fdf41cd81b81db2b"
+    },
+    {
+      "path": "backend/assets/launcher-poster.jpg",
+      "bytes": 173638,
+      "sha256": "718c1803ce7c356e8c9c7fa1802eb70de70e12089c6d23b23aae72f3808db14c"
+    },
+    {
+      "path": "backend/assets/logo_v2.png",
+      "bytes": 2403,
+      "sha256": "8223f47d1b0f8a44fcfcb4e6de6f9595de1fd89f1f5a5c2ed51e6b4f1c6e3948"
+    },
+    {
+      "path": "backend/assets/player-feedback-20261103.json",
+      "bytes": 15038,
+      "sha256": "aa214c9398620391ff94210040bfd8f952d39215bd8156f6f75b569b1cf067b4"
+    },
+    {
+      "path": "backend/assets/support-catalog.json",
+      "bytes": 3468759,
+      "sha256": "02e5215e76d0b0add0c50d88b85404dbc09223e263fbeb33895f9a8dbfb1ccfd"
+    },
+    {
+      "path": "backend/assets/switching-catalog.json",
+      "bytes": 1376668,
+      "sha256": "4b948beb3c3805f385be7946ef6b1149980e46d4b52f4779f0bf25531afa97c5"
+    },
+    {
+      "path": "backend/assets/trial-cycles-20261103.json",
+      "bytes": 5416,
+      "sha256": "0095727be159b873021f957a5a6c2109f09c1055c84b1b238247fdef90bb9753"
+    },
+    {
+      "path": "backend/evidence/advanced-reward-catalog.json",
+      "bytes": 214434,
+      "sha256": "399e8ccd5f6ec178e4c951bc4afb802c812991be716ba10cfdb4ed74fa6d86ea"
+    },
+    {
+      "path": "backend/evidence/character-level-catalog.json",
+      "bytes": 12846,
+      "sha256": "029cb1b0f758a19d84de6992aae43aebee64c108caf12d563fe289a9c6f37f00"
+    },
+    {
+      "path": "backend/evidence/client-update-20261117/content-catalog.sqlite3",
+      "bytes": 571482112,
+      "sha256": "87e0af7b71bceb6ae8cd21a427b558bc85a6ea37b59f0027a861332b3fd021c0"
+    },
+    {
+      "path": "backend/evidence/map-catalog.json",
+      "bytes": 395093,
+      "sha256": "4f099ee146e9f85731ae72ab51009d8fdfeb745ee20625408b653af8cc9e0601"
+    },
+    {
+      "path": "backend/evidence/mastery-level-catalog.json",
+      "bytes": 63068,
+      "sha256": "5bf1cefb4c7c3c09ff56fba1fed7f480aca48d0b571d079e191f66bfa2747538"
+    },
+    {
+      "path": "backend/evidence/quest-gameplay-catalog.json",
+      "bytes": 17617059,
+      "sha256": "d0c5c1c55c4709b1148c82556fc0d2ba55f4b3567f6c55ff50e984560c4f49ed"
+    },
+    {
+      "path": "backend/evidence/ranged-weapon-catalog.json",
+      "bytes": 7626492,
+      "sha256": "4801e34c4fa6fb1c5464e261a87a6f678115866f8de0decdf449bb5951924b7e"
+    },
+    {
+      "path": "backend/evidence/reflected-structures.json",
+      "bytes": 7670542,
+      "sha256": "d279dd16b10b00b90f6209c539e8a17f736c7efd670685dc85efd00b081b8043"
+    },
+    {
+      "path": "backend/evidence/table-schemas.json",
+      "bytes": 4283840,
+      "sha256": "fa86394237b8cecf65016047779f31f125af507e96a17b9046154d73d07455e8"
+    }
+  ]
+}

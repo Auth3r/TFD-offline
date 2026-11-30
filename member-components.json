@@ -1,0 +1,87 @@
+{
+  "schema": "tfd.member-components.v2",
+  "status": "ready",
+  "platform": "Windows x64",
+  "framework": ".NET Framework 4.8",
+  "release": {
+    "Version": "0.3.0-preview.1",
+    "Build": "20261201.1",
+    "AssemblyVersion": "0.3.0.0",
+    "FileVersion": "0.3.0.1",
+    "UpdaterVersion": "0.3.0.0",
+    "Channel": "test",
+    "ClientRevision": "1.4.10.773919",
+    "SteamBuild": "26892955",
+    "ClientSha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896"
+  },
+  "desktop": {
+    "path": "app/bin/GPW.Client.exe",
+    "bytes": 276480,
+    "sha256": "7b987944795a22280c2640100a925b269f3db9b7c9153724a6cbc79076b4b46e"
+  },
+  "updater": {
+    "path": "updater/TFD.Updater.exe",
+    "bytes": 80896,
+    "sha256": "b7633b1a8baade603b96d55d074544e304d07dcbd179e79c29862b1c8acfb3c5"
+  },
+  "backend": {
+    "sourceIdentity": "8e6416968b0ff62e23febc0052822fd6f5c8c9c6df74974027437955de445a8d",
+    "sourceManifest": "backend/source-manifest.json",
+    "sourceRosterCount": 301,
+    "gitCodeAndContractCount": 280,
+    "externalAssetCount": 21,
+    "externalAssetManifest": "backend/external-assets.json",
+    "nativeScope": "773919-local-matching-loot",
+    "enabledNativeModules": 12,
+    "textSignatureCount": 77,
+    "catalogSourceSha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
+    "nativeLoadOrder": [
+      "tools/launcher_exception_observer.js",
+      "tools/launcher_event_router.js",
+      "tools/launcher_bridge.js",
+      "tools/launcher_title_creation_bridge.js",
+      "tools/launcher_progress_bridge.js",
+      "tools/launcher_selection_bridge.js",
+      "tools/launcher_boundary_bridge.js",
+      "tools/launcher_field_loot_bridge.js",
+      "tools/launcher_instance_bridge.js",
+      "tools/launcher_instance_query_bridge.js",
+      "tools/launcher_session_bridge.js",
+      "tools/launcher_world_observer.js"
+    ]
+  },
+  "legacyImporter": {
+    "path": "legacy_import.py",
+    "bytes": 15110,
+    "sha256": "f435668179dc537a079cf90f107700133eeaeab1decd2c80c18532189f50068a"
+  },
+  "offlineEntry": {
+    "path": "offline_entry.py",
+    "bytes": 14645,
+    "sha256": "1b0928421e86726f189c4291f7d7dbcb480b13f41744dce09f829749a80a7bed"
+  },
+  "testProfileCopy": {
+    "path": "test_profile_copy.py",
+    "bytes": 8259,
+    "sha256": "439b8bb2607a47c80a1fb218ed20f8f0d586c6fc6a0495e9d576dc42b6c3d47d"
+  },
+  "sourceBuildIdentity": "b43a4e4c9bce8ebddc597ffbf5fbf8df39bde61c68ddd2604c1e1f616c5e270f",
+  "python": {
+    "version": "3.14.2",
+    "architecture": "x64",
+    "distribution": "external reviewed runtime; never Git"
+  },
+  "dependencies": {
+    "frida": "16.7.19",
+    "Pillow": "12.3.0",
+    "cryptography": "50.0.2"
+  },
+  "updates": {
+    "repository": "Auth3r/TFD-offline",
+    "indexAsset": "update-index.json",
+    "packageAsset": "program-update.zip",
+    "source": "GitHub Releases",
+    "privateKeyIncluded": false
+  },
+  "personalDataIncluded": false
+}

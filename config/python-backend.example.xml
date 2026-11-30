@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<PythonBackend>
+  <SourceRoot>backend</SourceRoot>
+  <PythonExecutable>runtime/python.exe</PythonExecutable>
+  <DataRoot>data/python-backend</DataRoot>
+  <GameExecutable />
+  <ExpectedGameSha256>59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896</ExpectedGameSha256>
+  <AdapterPath>adapter/python_desktop_adapter.py</AdapterPath>
+</PythonBackend>

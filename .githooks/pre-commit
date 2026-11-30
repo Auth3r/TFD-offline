@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+runtime="${GPW_PYTHON_PATH:-$(git config --local --get tfd.python || true)}"
+if [ -z "$runtime" ]; then runtime=python; fi
+if command -v cygpath >/dev/null 2>&1 && [ "$runtime" != python ]; then runtime="$(cygpath -u "$runtime")"; fi
+"$runtime" -B -X utf8 tools/check-repository.py --staged
+exec "$runtime" -B -X utf8 -m unittest discover -s tests

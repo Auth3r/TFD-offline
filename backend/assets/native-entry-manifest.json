@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "target_client_sha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896",
+  "reference_client_sha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
+  "scope": "773919-local-matching-loot",
+  "enabled_modules": [
+    {
+      "relative": "tools/launcher_exception_observer.js",
+      "sha256": "05e760d2bee7aba63399065e80d508391be1d4ea2b2ab8f8c4bcd6e8daaed114",
+      "before_sha256": "79e6f83ced977f5ef07bee29eb92e14213c51c3dcb68ac37751e5d48c857a9bc",
+      "changed": true,
+      "role": "optional-passive-observation"
+    },
+    {
+      "relative": "tools/launcher_event_router.js",
+      "sha256": "270f2dfde5acfc58c928aa9a37c58bda089ccca531ed22c86ba5785179fb8e3a",
+      "before_sha256": "2d27809ad0f39b32877eb67f56559988bf344b40d216cb1c7dd9a2beffaa8cbc",
+      "changed": true,
+      "role": "first-world-native-entry"
+    },
+    {
+      "relative": "tools/launcher_bridge.js",
+      "sha256": "533f68ef7045b1ae583438eb99e722260d2a077fe6a63bf4b500e383e9c352a9",
+      "before_sha256": "e00ccf7a6d361f7912ae1a0f4e3897d41eb16e01328a35056326c34e7a01480c",
+      "changed": true,
+      "role": "first-world-native-entry",
+      "previous_first_world_sha256": "6328f4225c84dac1380c66dbe973ef4cde062140dd02731672762308b5d726aa"
+    },
+    {
+      "relative": "tools/launcher_title_creation_bridge.js",
+      "sha256": "cb395a35fbec712d03f89fa78ed6cf9295817a084a3046ac74acb028e2b95676",
+      "before_sha256": "e866d0c5b6b92e9173c0c5d5aa1d12ad0c7f731ae88d86375d1e44708b54d68a",
+      "changed": true,
+      "role": "first-world-native-entry"
+    },
+    {
+      "relative": "tools/launcher_progress_bridge.js",
+      "sha256": "1b16fad0b1d4d7d4047f3270af022d9e23273e6c027f3fff21273cfd1a4e17e8",
+      "before_sha256": "3f289664925b7836587511eb7258bcb938013f6ee2152b11a80021b5f51ce3fc",
+      "changed": true,
+      "role": "first-world-native-entry"
+    },
+    {
+      "relative": "tools/launcher_selection_bridge.js",
+      "sha256": "21961a4104dc8b4c3b84021c1628b68f1404f0e50766d17c5adb44adf93db44b",
+      "before_sha256": "62e41c277260b13bfc1d821f3001d17e3e4ea663ed11d2e724b4da92a7646046",
+      "changed": true,
+      "role": "first-world-native-entry"
+    },
+    {
+      "relative": "tools/launcher_boundary_bridge.js",
+      "sha256": "015bcfffec055b5e3d6740e3c367aa088ce714505f383179e62bbe4af4732b0c",
+      "before_sha256": "0b43623d8dcc22b34f959bdc45a93ad690a71bb89903daa89ceccef47c764968",
+      "changed": true,
+      "role": "standalone-field-ceiling-correction"
+    },
+    {
+      "relative": "tools/launcher_world_observer.js",
+      "sha256": "35b16812b79853a1c2a11a4d02ca2d5d516c91b0d09b798ebddeca5bf683b187",
+      "before_sha256": "4e55fbd55470e6dc3cf141b651537f1f2da62a26b643e6bd1d6a194445074396",
+      "changed": true,
+      "role": "optional-passive-observation"
+    },
+    {
+      "relative": "tools/launcher_instance_bridge.js",
+      "before_sha256": "386a76979d2eafe8cc61198b2852c9322a688c0a364aad98df18125367433375",
+      "role": "local-instance-matching",
+      "sha256": "1e76496abef8ed9c39588b5e455134ab31d674626652814c5e2bc12363b74d77",
+      "changed": true
+    },
+    {
+      "relative": "tools/launcher_instance_query_bridge.js",
+      "before_sha256": "dba8895d35ac678945e4d935b64a21ef01474fadce984e2b3a803c8e9c04dcfd",
+      "role": "local-instance-matching",
+      "sha256": "b8530837410e5e551965cf8f37e04844fb037ec027a205e6e612f2d53bc34ba4",
+      "changed": true
+    },
+    {
+      "relative": "tools/launcher_session_bridge.js",
+      "before_sha256": "13e923d246a50e072aa5ee47b1bf3b1f7df0ab1274eae9abfc7e44263cbde098",
+      "role": "local-instance-matching",
+      "sha256": "0414fce04944fe24b3021b6da5c2b0df529514bf04d6e89563dad5b08efa0beb",
+      "changed": true
+    },
+    {
+      "relative": "tools/launcher_field_loot_bridge.js",
+      "sha256": "4293f442f0f5063c4501d013a49273878610a6fe5a5ac78cd7e431985dd0628a",
+      "before_sha256": "b97a49f9ccd0ce0b8be94dfb5dfba23a654cf1d9092cf8b3bcf64b8b2a53ca0d",
+      "changed": true,
+      "role": "authenticated-monster-and-field-loot"
+    }
+  ],
+  "disabled_modules": [
+    "tools/launcher_content_calendar_bridge.js",
+    "tools/launcher_creation_trace.js",
+    "tools/launcher_difficulty_bridge.js",
+    "tools/launcher_field_boss_bridge.js",
+    "tools/launcher_fortress_bridge.js",
+    "tools/launcher_fortress_core_bridge.js",
+    "tools/launcher_gameplay_observer.js",
+    "tools/launcher_initialization_observer.js",
+    "tools/launcher_inventory_bridge.js",
+    "tools/launcher_luna_bridge.js",
+    "tools/launcher_luna_observer.js",
+    "tools/launcher_mission_bridge.js",
+    "tools/launcher_monet_bridge.js",
+    "tools/launcher_multiplayer_matching_bridge.js",
+    "tools/launcher_multiplayer_profile_bridge.js",
+    "tools/launcher_multiplayer_room_bridge.js",
+    "tools/launcher_multiplayer_social_bridge.js",
+    "tools/launcher_name_display_bridge.js",
+    "tools/launcher_outpost_marker_bridge.js",
+    "tools/launcher_period_rewards_bridge.js",
+    "tools/launcher_rotation_shop_bridge.js",
+    "tools/launcher_shop_bridge.js",
+    "tools/launcher_void_vessel_bridge.js",
+    "tools/launcher_wallcrasher_mode_bridge.js",
+    "tools/launcher_weapon_paint_bridge.js",
+    "tools/launcher_wheel_bridge.js",
+    "tools/launcher_zz_diag.js",
+    "tools/launcher_zz_ints.js"
+  ],
+  "load_order": [
+    "tools/launcher_exception_observer.js",
+    "tools/launcher_event_router.js",
+    "tools/launcher_bridge.js",
+    "tools/launcher_title_creation_bridge.js",
+    "tools/launcher_progress_bridge.js",
+    "tools/launcher_selection_bridge.js",
+    "tools/launcher_boundary_bridge.js",
+    "tools/launcher_field_loot_bridge.js",
+    "tools/launcher_instance_bridge.js",
+    "tools/launcher_instance_query_bridge.js",
+    "tools/launcher_session_bridge.js",
+    "tools/launcher_world_observer.js"
+  ],
+  "offset_overrides_allowed": false,
+  "signature_contract": {
+    "before_first_game_hook": "tools/launcher_bridge.js prelude",
+    "preceding_exception_observer": "OS API only after removing two unported reference-client phase hooks; Windows+x64+M1 branch covered by inert API fixture",
+    "preceding_event_router": "definition only; start called after all modules",
+    "required_code_entries": 77,
+    "required_title_vtable_slots": 4,
+    "optional_world_code_entries": 10,
+    "required_mismatch": "Refuse installation before first game hook",
+    "optional_world_mismatch": "Stop only world observation and record missing evidence",
+    "required_boundary_class_vtable_slots": 4,
+    "required_matching_class_vtable_slots": 50,
+    "field_loot_instruction_probe": "Exact target instruction boundary, verified before installation; no fixed dynamic GObjects values."
+  },
+  "recovered_guard_targets": [
+    {
+      "old": "0x4ab22f0",
+      "new": "0x4ab4650",
+      "kind": "authenticated-title-callback-thunk"
+    },
+    {
+      "old": "0x90acd10",
+      "new": "0x90b0158",
+      "kind": "authenticated-title-functor-vtable"
+    },
+    {
+      "old": "0xb89c280",
+      "new": "0xb8a1380",
+      "kind": "UObject-array-chunks"
+    },
+    {
+      "old": "0xb89c294",
+      "new": "0xb8a1394",
+      "kind": "UObject-array-count"
+    }
+  ],
+  "proof": {
+    "accepted_first_world_baseline": {
+      "audited_unique_old_rvas": 46,
+      "full_normalized_function_pairs_equal": 39,
+      "leaf_or_thunk_pairs": 4,
+      "caller_proven_data_slots": 3,
+      "target_audit": "native/entry-bridge-target-audit.json",
+      "leaf_global_evidence": "native/entry-leaf-global-evidence.json",
+      "constructor_evidence": "native/title-wait-constructors.json",
+      "source_delta": "native/entry-bridge-delta.json",
+      "node_results": "native/entry-bridge-node-results.json",
+      "node_checks": 61,
+      "windows_observer_results": "native/observer-windows-after-results.json",
+      "windows_observer_checks": 10,
+      "prior_coverage_gap": "native/finding-02-observer-pre-hook-gap.json",
+      "prior_windows_failure": "native/observer-windows-before-failure.json",
+      "preserved_attempt1": "native/first-pass-entry-bridges/entry-bridge-manifest.json"
+    },
+    "boundary_native_audit": "native/boundary-next-preparation/boundary-native-audit.json",
+    "boundary_consumer_evidence": "native/boundary-next-preparation/vertical-limit-consumers.json",
+    "boundary_callback_results": "native/boundary-next-preparation/boundary-offline-results.json",
+    "current_boundary_callback_checks": 69,
+    "callback_scope": "Actual new main prelude and complete boundary JS in a local Windows/x64 VM with all native calls substituted; not native execution",
+    "prepared_delta_manifest_sha256": "ddc4fae579715a0d21ea668ef3cc237dc55a9b28a3b0d3a44e86a3f896666f4f"
+  },
+  "dependencies": {
+    "session": "Only authenticated local instance-completion callbacks 11304/11322; native start/end and SQL rewards retain existing ownership.",
+    "inventory": "Additional rune/cosmetic/module notice handling not enabled; selection uses its own guarded native application",
+    "boundary": "Enabled for Standalone field entry; preserves maximum finite loaded zone limit, with original native boundary volumes and countdown untouched.",
+    "multiplayer": "Not enabled or validated by this local matching scope.",
+    "instance": "Reviewed target matching, local tickets, risk initialization and risk-query callbacks; native runtime acceptance pending.",
+    "field_loot": "Existing authenticated SQL issuance/pickup and native spawn/obtain chain; only the reviewed target producer and pickup module is enabled."
+  },
+  "limitations": [
+    "Preserves the eleven-module matching baseline confirmed in the actual client; monster loot requires actual-client pickup and persistence acceptance.",
+    "The remaining 28 modules remain unavailable; all gameplay and all reward modes are not certified.",
+    "No retrospective kill rewards, task-reward substitution, guessed probabilities or remote shared-world loot are introduced.",
+    "Original saves, frontend, configuration and fixed client-state locations are outside this program delta."
+  ],
+  "native_gameplay_verified": false,
+  "target_executed": false,
+  "previous_manifest_sha256": "49bcbd4df976cd911f1e46510e0cbcb91c794eb38ef2c32948d0b420ee614f11",
+  "current_running_game_not_hot_reloaded": true,
+  "matching_admission_user_confirmed": true
+}

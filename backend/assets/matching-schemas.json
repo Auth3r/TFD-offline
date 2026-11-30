@@ -1,0 +1,1044 @@
+{
+  "source_sha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
+  "procedures": {
+    "1310": "RequestMatching",
+    "1311": "CancelMatching",
+    "3300": "GroupIdRequestMatching"
+  },
+  "schemas": {
+    "M1MatchingModifier": {
+      "size": 8,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Type",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x149ac00c0",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "Tid",
+          "offset": 4,
+          "flags": 25,
+          "descriptor_va": "0x149abff60",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b7c4e00",
+      "base": null
+    },
+    "M1TemplateId": {
+      "size": 4,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Id",
+          "offset": 0,
+          "flags": 3,
+          "descriptor_va": "0x149099e40",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b6a3df0",
+      "base": null
+    },
+    "M1RegionLatency": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "name",
+          "offset": 0,
+          "flags": 21,
+          "descriptor_va": "0x14904dc90",
+          "kind": "string",
+          "size": 16
+        },
+        {
+          "name": "latency",
+          "offset": 16,
+          "flags": 10,
+          "descriptor_va": "0x14904dcd0",
+          "kind": "float",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b692080",
+      "base": null
+    },
+    "M1MatchingStartPlayerAttribute": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "accountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149083160",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "combatPower",
+          "offset": 8,
+          "flags": 3,
+          "descriptor_va": "0x149083120",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "presetGroup",
+          "offset": 12,
+          "flags": 25,
+          "descriptor_va": "0x1490831f0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "instantCharacter",
+          "offset": 16,
+          "flags": 25,
+          "descriptor_va": "0x1490831a0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b698ec0",
+      "base": null
+    },
+    "M1InstanceDungeonStartAttribute": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149083270",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "InstanceDungeonRewardTid",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x1490832c0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b698e70",
+      "base": null
+    },
+    "M1MatchingModifierAttribute": {
+      "size": 32,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "MapModifiers",
+          "offset": 0,
+          "flags": 22,
+          "descriptor_va": "0x149083520",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "MapModifiers",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149083560",
+            "kind": "struct",
+            "struct": "M1MapModifier",
+            "size": 4
+          }
+        },
+        {
+          "name": "RiskModeModifiers",
+          "offset": 16,
+          "flags": 22,
+          "descriptor_va": "0x1490835b0",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "RiskModeModifiers",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x1490835f0",
+            "kind": "struct",
+            "struct": "M1VoidBattleRiskModeSlotInfo",
+            "size": 6
+          }
+        }
+      ],
+      "params_va": "0x14b698dd0",
+      "base": null
+    },
+    "M1MapModifier": {
+      "size": 4,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "ModifierId",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x1490a2b40",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b6a51a0",
+      "base": null
+    },
+    "M1VoidBattleRiskModeSlotInfo": {
+      "size": 6,
+      "alignment": 2,
+      "fields": [
+        {
+          "name": "GroupIndex",
+          "offset": 0,
+          "flags": 2,
+          "descriptor_va": "0x149084470",
+          "kind": "i16",
+          "size": 2
+        },
+        {
+          "name": "useRequiredSlot",
+          "offset": 2,
+          "flags": 76,
+          "descriptor_va": "0x149084420",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x141298fc0"
+        },
+        {
+          "name": "SlotFlag",
+          "offset": 4,
+          "flags": 2,
+          "descriptor_va": "0x1490844d0",
+          "kind": "i16",
+          "size": 2
+        }
+      ],
+      "params_va": "0x14b698a60",
+      "base": null
+    },
+    "M1CancelMatchingResult": {
+      "size": 40,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "reason",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x1490839d0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "ticket",
+          "offset": 8,
+          "flags": 21,
+          "descriptor_va": "0x149083990",
+          "kind": "string",
+          "size": 16
+        },
+        {
+          "name": "PenaltyInfo",
+          "offset": 24,
+          "flags": 25,
+          "descriptor_va": "0x149083a40",
+          "kind": "struct",
+          "struct": "M1PenaltyInfo",
+          "size": 12
+        }
+      ],
+      "params_va": "0x14b698d30",
+      "base": null
+    },
+    "M1PenaltyInfo": {
+      "size": 12,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "PenaltyCount",
+          "offset": 0,
+          "flags": 3,
+          "descriptor_va": "0x149083a90",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "PenaltyRemainTimeSec",
+          "offset": 4,
+          "flags": 3,
+          "descriptor_va": "0x149083b10",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "NextResetRemainTimeSec",
+          "offset": 8,
+          "flags": 3,
+          "descriptor_va": "0x149083ad0",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b698ce0",
+      "base": null
+    },
+    "M1Response_RequestMatching": {
+      "size": 112,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x14963bd50",
+          "kind": "struct",
+          "struct": "M1RequestMatchingResult",
+          "size": 96
+        },
+        {
+          "name": "SubMapDataId",
+          "offset": 96,
+          "flags": 4,
+          "descriptor_va": "0x14963bdf0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "MatchType",
+          "offset": 104,
+          "flags": 0,
+          "descriptor_va": "0x14963bda0",
+          "kind": "u8",
+          "size": 1
+        }
+      ],
+      "params_va": "0x14b72bfb0",
+      "base": null
+    },
+    "M1RequestMatchingResult": {
+      "size": 96,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "reason",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x1490837a0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "isPrivateMatching",
+          "offset": 4,
+          "flags": 76,
+          "descriptor_va": "0x149083880",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x141171460"
+        },
+        {
+          "name": "isRandomMatching",
+          "offset": 5,
+          "flags": 76,
+          "descriptor_va": "0x149083830",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x141299ec0"
+        },
+        {
+          "name": "estimatedTimeSec",
+          "offset": 8,
+          "flags": 3,
+          "descriptor_va": "0x149083910",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "ticket",
+          "offset": 16,
+          "flags": 21,
+          "descriptor_va": "0x1490838d0",
+          "kind": "string",
+          "size": 16
+        },
+        {
+          "name": "tryCancel",
+          "offset": 32,
+          "flags": 76,
+          "descriptor_va": "0x1490836b0",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x1411979e0"
+        },
+        {
+          "name": "cancelResult",
+          "offset": 40,
+          "flags": 25,
+          "descriptor_va": "0x149083660",
+          "kind": "struct",
+          "struct": "M1CancelMatchingResult",
+          "size": 40
+        },
+        {
+          "name": "PenaltyInfo",
+          "offset": 80,
+          "flags": 25,
+          "descriptor_va": "0x149083750",
+          "kind": "struct",
+          "struct": "M1PenaltyInfo",
+          "size": 12
+        }
+      ],
+      "params_va": "0x14b698d80",
+      "base": null
+    },
+    "M1Response_CancelMatching": {
+      "size": 40,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x14963be80",
+          "kind": "struct",
+          "struct": "M1CancelMatchingResult",
+          "size": 40
+        }
+      ],
+      "params_va": "0x14b72c000",
+      "base": null
+    },
+    "M1MapSubData": {
+      "size": 16,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Id",
+          "offset": 0,
+          "flags": 3,
+          "descriptor_va": "0x14904b370",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Type",
+          "offset": 4,
+          "flags": 30,
+          "descriptor_va": "0x14904b2a0",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "FieldDifficulty",
+          "offset": 8,
+          "flags": 3,
+          "descriptor_va": "0x14904b2f0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "BattleZoneId",
+          "offset": 12,
+          "flags": 3,
+          "descriptor_va": "0x14904b230",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b692aa0",
+      "base": null
+    },
+    "M1RegionLatencyInfosMs": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "infos",
+          "offset": 0,
+          "flags": 22,
+          "descriptor_va": "0x14904dc30",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "infos",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x14904dbe0",
+            "kind": "struct",
+            "struct": "M1RegionLatency",
+            "size": 24
+          }
+        }
+      ],
+      "params_va": "0x14b6920d0",
+      "base": null
+    },
+    "M1MatchingAuidList": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Auids",
+          "offset": 0,
+          "flags": 22,
+          "descriptor_va": "0x149080db0",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "Auids",
+            "offset": 0,
+            "flags": 4,
+            "descriptor_va": "0x149080d60",
+            "kind": "i64",
+            "size": 8
+          }
+        }
+      ],
+      "params_va": "0x14b699820",
+      "base": null
+    },
+    "M1RequestMatchingSimpleInfo": {
+      "size": 80,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "MatchType",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x149947250",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "MapId",
+          "offset": 4,
+          "flags": 25,
+          "descriptor_va": "0x149947200",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "MapSubType",
+          "offset": 8,
+          "flags": 30,
+          "descriptor_va": "0x1499472a0",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "MapSubDataId",
+          "offset": 12,
+          "flags": 25,
+          "descriptor_va": "0x149947110",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "Difficulty",
+          "offset": 16,
+          "flags": 3,
+          "descriptor_va": "0x1499470d0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "bPrivate",
+          "offset": 20,
+          "flags": 76,
+          "descriptor_va": "0x1499471b0",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x1412100d0"
+        },
+        {
+          "name": "bRandomMatch",
+          "offset": 21,
+          "flags": 76,
+          "descriptor_va": "0x149947160",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x1412d4430"
+        },
+        {
+          "name": "Modifiers",
+          "offset": 24,
+          "flags": 25,
+          "descriptor_va": "0x149946fe0",
+          "kind": "struct",
+          "struct": "M1MatchingModifierList",
+          "size": 32
+        },
+        {
+          "name": "StartLocationID",
+          "offset": 56,
+          "flags": 21,
+          "descriptor_va": "0x149946fa0",
+          "kind": "string",
+          "size": 16
+        },
+        {
+          "name": "TrialPresetGroup",
+          "offset": 72,
+          "flags": 25,
+          "descriptor_va": "0x149947080",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "TrialPresetInstantCharacter",
+          "offset": 76,
+          "flags": 25,
+          "descriptor_va": "0x149947030",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b7a2650",
+      "base": null
+    },
+    "M1MatchingModifierList": {
+      "size": 32,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "ModifierTids",
+          "offset": 0,
+          "flags": 22,
+          "descriptor_va": "0x149ac0010",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "ModifierTids",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149abffc0",
+            "kind": "struct",
+            "struct": "M1MatchingModifier",
+            "size": 8
+          }
+        },
+        {
+          "name": "RiskModeModifiers",
+          "offset": 16,
+          "flags": 22,
+          "descriptor_va": "0x149abfed0",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "RiskModeModifiers",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149abfe80",
+            "kind": "struct",
+            "struct": "M1VoidBattleRiskModeSlotInfo",
+            "size": 6
+          }
+        }
+      ],
+      "params_va": "0x14b7c4e50",
+      "base": null
+    },
+    "M1MatchingSuccessInfo": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149047380",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "IsPrivateMatching",
+          "offset": 8,
+          "flags": 76,
+          "descriptor_va": "0x1490473c0",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x141153600"
+        },
+        {
+          "name": "MapTemplateId",
+          "offset": 12,
+          "flags": 25,
+          "descriptor_va": "0x149047320",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b693d80",
+      "base": null
+    },
+    "M1Response_GroupIdRequestMatching": {
+      "size": 96,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x1496375e0",
+          "kind": "struct",
+          "struct": "M1RequestMatchingResult",
+          "size": 96
+        }
+      ],
+      "params_va": "0x14b72e170",
+      "base": null
+    },
+    "M1MatchingStartAttribute": {
+      "size": 96,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Modifiers",
+          "offset": 0,
+          "flags": 22,
+          "descriptor_va": "0x1490830e0",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "Modifiers",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149083040",
+            "kind": "struct",
+            "struct": "M1MapModifier",
+            "size": 4
+          }
+        },
+        {
+          "name": "Modifier",
+          "offset": 16,
+          "flags": 25,
+          "descriptor_va": "0x149083090",
+          "kind": "struct",
+          "struct": "M1MatchingModifierAttribute",
+          "size": 32
+        },
+        {
+          "name": "InstanceDungeonRewardTid",
+          "offset": 48,
+          "flags": 25,
+          "descriptor_va": "0x149082e10",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "SelectionMODGroupTid",
+          "offset": 52,
+          "flags": 25,
+          "descriptor_va": "0x149082dc0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "InstancedDungeonPresetTid",
+          "offset": 56,
+          "flags": 25,
+          "descriptor_va": "0x149082eb0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "playerAttributes",
+          "offset": 64,
+          "flags": 22,
+          "descriptor_va": "0x149082f50",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "playerAttributes",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149082e60",
+            "kind": "struct",
+            "struct": "M1MatchingStartPlayerAttribute",
+            "size": 24
+          }
+        },
+        {
+          "name": "InstanceDungeonAttributes",
+          "offset": 80,
+          "flags": 22,
+          "descriptor_va": "0x149082fe0",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "InstanceDungeonAttributes",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149082f00",
+            "kind": "struct",
+            "struct": "M1InstanceDungeonStartAttribute",
+            "size": 16
+          }
+        }
+      ],
+      "params_va": "0x14b698f10",
+      "base": null
+    },
+    "M1Request_RequestMatching": {
+      "size": 160,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUids",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149613500",
+          "kind": "struct",
+          "struct": "M1MatchingAuidList",
+          "size": 16
+        },
+        {
+          "name": "MapId",
+          "offset": 16,
+          "flags": 25,
+          "descriptor_va": "0x149613460",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "MapSubData",
+          "offset": 20,
+          "flags": 25,
+          "descriptor_va": "0x1496134b0",
+          "kind": "struct",
+          "struct": "M1MapSubData",
+          "size": 16
+        },
+        {
+          "name": "Req_3",
+          "offset": 40,
+          "flags": 25,
+          "descriptor_va": "0x1496133c0",
+          "kind": "struct",
+          "struct": "M1RegionLatencyInfosMs",
+          "size": 16
+        },
+        {
+          "name": "Req_4",
+          "offset": 56,
+          "flags": 25,
+          "descriptor_va": "0x149613410",
+          "kind": "struct",
+          "struct": "M1MatchingStartAttribute",
+          "size": 96
+        },
+        {
+          "name": "IsPrivateMatching",
+          "offset": 152,
+          "flags": 76,
+          "descriptor_va": "0x1496135d0",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x1412b3020"
+        },
+        {
+          "name": "IsRandomMatching",
+          "offset": 153,
+          "flags": 76,
+          "descriptor_va": "0x149613620",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x1418974c0"
+        }
+      ],
+      "params_va": "0x14b71f170",
+      "base": "M1Request"
+    },
+    "M1MatchingStartInfo": {
+      "size": 56,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x1490475c0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "MapTemplateId",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x149047600",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "MapSubData",
+          "offset": 12,
+          "flags": 25,
+          "descriptor_va": "0x149047530",
+          "kind": "struct",
+          "struct": "M1MapSubData",
+          "size": 16
+        },
+        {
+          "name": "EstimatedTimeSec",
+          "offset": 28,
+          "flags": 3,
+          "descriptor_va": "0x149047580",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "IsPrivateMatching",
+          "offset": 32,
+          "flags": 76,
+          "descriptor_va": "0x149047490",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x1411979e0"
+        },
+        {
+          "name": "IsRandomMatching",
+          "offset": 33,
+          "flags": 76,
+          "descriptor_va": "0x1490474e0",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x1411a1330"
+        },
+        {
+          "name": "Ticket",
+          "offset": 40,
+          "flags": 21,
+          "descriptor_va": "0x149047410",
+          "kind": "string",
+          "size": 16
+        }
+      ],
+      "params_va": "0x14b693d30",
+      "base": null
+    },
+    "M1Request_GroupIdRequestMatching": {
+      "size": 144,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "GroupId",
+          "offset": 0,
+          "flags": 3,
+          "descriptor_va": "0x14960ea70",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Type",
+          "offset": 4,
+          "flags": 30,
+          "descriptor_va": "0x14960ea20",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "AccountUids",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x14960e930",
+          "kind": "struct",
+          "struct": "M1MatchingAuidList",
+          "size": 16
+        },
+        {
+          "name": "LatencyInfos",
+          "offset": 24,
+          "flags": 25,
+          "descriptor_va": "0x14960e980",
+          "kind": "struct",
+          "struct": "M1RegionLatencyInfosMs",
+          "size": 16
+        },
+        {
+          "name": "Attrs",
+          "offset": 40,
+          "flags": 25,
+          "descriptor_va": "0x14960eb40",
+          "kind": "struct",
+          "struct": "M1MatchingStartAttribute",
+          "size": 96
+        },
+        {
+          "name": "IsPrivateMatching",
+          "offset": 136,
+          "flags": 76,
+          "descriptor_va": "0x14960eb90",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x141199d30"
+        },
+        {
+          "name": "IsRandomMatching",
+          "offset": 137,
+          "flags": 76,
+          "descriptor_va": "0x14960eab0",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x14122c120"
+        }
+      ],
+      "params_va": "0x14b721290",
+      "base": "M1Request"
+    },
+    "M1Request_CancelMatching": {
+      "size": 8,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149613550",
+          "kind": "i64",
+          "size": 8
+        }
+      ],
+      "params_va": "0x14b71f1c0",
+      "base": "M1Request"
+    }
+  },
+  "descriptor_source_sha256": "fa86394237b8cecf65016047779f31f125af507e96a17b9046154d73d07455e8"
+}

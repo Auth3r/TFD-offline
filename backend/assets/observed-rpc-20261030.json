@@ -1,0 +1,1434 @@
+{
+  "source_sha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
+  "procedures": {
+    "127": "JunkWithByteDirectDecompose",
+    "2107": "RequestBattlePassSeasonData",
+    "3803": "JumpingChallengeChaptorRewardStatus",
+    "11312": "MatchedGameStart",
+    "11313": "MatchedGameEnd",
+    "11322": "BaseInstanceDungeonComplete",
+    "128": "JunkWithListDirectDecompose",
+    "2103": "SetBattlePassPremium",
+    "2104": "RequestBattlePassLevelUp",
+    "120": "DecomposeJunkItems",
+    "2111": "SetBattlePassUltimate"
+  },
+  "schemas": {
+    "M1Request_JunkWithListDirectDecompose": {
+      "size": 32,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149616e50",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "InventoryRevision",
+          "offset": 8,
+          "flags": 3,
+          "descriptor_va": "0x149616e90",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Count",
+          "offset": 12,
+          "flags": 3,
+          "descriptor_va": "0x149616dc0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "IndexBundle",
+          "offset": 16,
+          "flags": 25,
+          "descriptor_va": "0x149616e00",
+          "kind": "struct",
+          "struct": "M1ItemShortIndexBundle",
+          "size": 16
+        }
+      ],
+      "params_va": "0x14b71dd70",
+      "base": "M1Request"
+    },
+    "M1ItemShortIndexBundle": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "ItemShortIndexList",
+          "offset": 0,
+          "flags": 22,
+          "descriptor_va": "0x149077d10",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "ItemShortIndexList",
+            "offset": 0,
+            "flags": 2,
+            "descriptor_va": "0x149077d50",
+            "kind": "i16",
+            "size": 2
+          }
+        }
+      ],
+      "params_va": "0x14b69b5d0",
+      "base": null
+    },
+    "M1Request_DecomposeJunkItems": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x1496175e0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "InWareHouse",
+          "offset": 8,
+          "flags": 76,
+          "descriptor_va": "0x149617620",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x141153600"
+        }
+      ],
+      "params_va": "0x14b71daf0",
+      "base": "M1Request"
+    },
+    "M1DecomposeResultItemInfo": {
+      "size": 12,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "TemplateId",
+          "offset": 0,
+          "flags": 3,
+          "descriptor_va": "0x149008e70",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Type",
+          "offset": 4,
+          "flags": 30,
+          "descriptor_va": "0x149008d30",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "Count",
+          "offset": 8,
+          "flags": 3,
+          "descriptor_va": "0x149008d80",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b6858f0",
+      "base": null
+    },
+    "M1Request_RequestBattlePassSeasonData": {
+      "size": 8,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149611320",
+          "kind": "i64",
+          "size": 8
+        }
+      ],
+      "params_va": "0x14b720340",
+      "base": "M1Request"
+    },
+    "M1MatchingGameEndAttribute": {
+      "size": 40,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "matchRecordDeath",
+          "offset": 0,
+          "flags": 3,
+          "descriptor_va": "0x149082c80",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "matchRecordDamagegive",
+          "offset": 4,
+          "flags": 3,
+          "descriptor_va": "0x149082a00",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "matchElapsedtime",
+          "offset": 8,
+          "flags": 3,
+          "descriptor_va": "0x1490829c0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "matchFinalRound",
+          "offset": 12,
+          "flags": 3,
+          "descriptor_va": "0x149082a80",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "matchVoidBattleID",
+          "offset": 16,
+          "flags": 3,
+          "descriptor_va": "0x149082a40",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "matchWorldMissionID",
+          "offset": 20,
+          "flags": 3,
+          "descriptor_va": "0x149082b10",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "playerAttributes",
+          "offset": 24,
+          "flags": 22,
+          "descriptor_va": "0x149082b90",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "playerAttributes",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149082ac0",
+            "kind": "struct",
+            "struct": "M1MatchingGameEndPlayerAttribute",
+            "size": 32
+          }
+        }
+      ],
+      "params_va": "0x14b698fb0",
+      "base": null
+    },
+    "M1MatchingGameEndPlayerAttribute": {
+      "size": 32,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "accountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149082d00",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "recordRevive",
+          "offset": 8,
+          "flags": 3,
+          "descriptor_va": "0x149082cc0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "recordDeath",
+          "offset": 12,
+          "flags": 3,
+          "descriptor_va": "0x149082d80",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "recordDamagegive",
+          "offset": 16,
+          "flags": 3,
+          "descriptor_va": "0x149082d40",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "recordElapsedtime",
+          "offset": 20,
+          "flags": 3,
+          "descriptor_va": "0x149082c10",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "recordFinalClearRound",
+          "offset": 24,
+          "flags": 3,
+          "descriptor_va": "0x149082bd0",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b698f60",
+      "base": null
+    },
+    "M1BattlePassLevelNoti": {
+      "size": 32,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x14907a7f0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "BattlePassTid",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x14907a870",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "BattlePassLevel",
+          "offset": 12,
+          "flags": 3,
+          "descriptor_va": "0x14907a830",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "BattlePassExp",
+          "offset": 16,
+          "flags": 4,
+          "descriptor_va": "0x14907a900",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "reason",
+          "offset": 24,
+          "flags": 30,
+          "descriptor_va": "0x14907a970",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b69abd0",
+      "base": null
+    },
+    "M1TemplateId": {
+      "size": 4,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Id",
+          "offset": 0,
+          "flags": 3,
+          "descriptor_va": "0x149099e40",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b6a3df0",
+      "base": null
+    },
+    "M1ItemPack": {
+      "size": 12,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "ItemInfo",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149090030",
+          "kind": "struct",
+          "struct": "M1ItemTidBox",
+          "size": 8
+        },
+        {
+          "name": "Count",
+          "offset": 8,
+          "flags": 3,
+          "descriptor_va": "0x14908fff0",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b6965d0",
+      "base": null
+    },
+    "M1ItemTidBox": {
+      "size": 8,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Type",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x149096380",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "TemplateId",
+          "offset": 4,
+          "flags": 3,
+          "descriptor_va": "0x149096430",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b6a4a10",
+      "base": null
+    },
+    "M1Request_BaseInstanceDungeonComplete": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x14960be60",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "Request",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x14960bea0",
+          "kind": "struct",
+          "struct": "M1BaseInstanceDungeonCompleteRequest",
+          "size": 12
+        }
+      ],
+      "params_va": "0x14b722af0",
+      "base": "M1Request"
+    },
+    "M1BaseInstanceDungeonCompleteRequest": {
+      "size": 12,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Tid",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149082230",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "Score",
+          "offset": 4,
+          "flags": 3,
+          "descriptor_va": "0x1490822d0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "ProficiencySlotType",
+          "offset": 8,
+          "flags": 30,
+          "descriptor_va": "0x149082330",
+          "kind": "u8",
+          "size": 1
+        }
+      ],
+      "params_va": "0x14b699190",
+      "base": null
+    },
+    "M1BaseInstanceDungeonCompleteResult": {
+      "size": 48,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "PeriodReward",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149082570",
+          "kind": "struct",
+          "struct": "M1PeriodRewardResult",
+          "size": 24
+        },
+        {
+          "name": "Reason",
+          "offset": 24,
+          "flags": 30,
+          "descriptor_va": "0x149082380",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "LimitItems",
+          "offset": 32,
+          "flags": 22,
+          "descriptor_va": "0x149082410",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "LimitItems",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149082450",
+            "kind": "struct",
+            "struct": "M1LimitItemCompleteResult",
+            "size": 12
+          }
+        }
+      ],
+      "params_va": "0x14b699140",
+      "base": null
+    },
+    "M1PeriodRewardResult": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "PoolDataTid",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149082670",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "RewardedCount",
+          "offset": 4,
+          "flags": 3,
+          "descriptor_va": "0x149082630",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Acquires",
+          "offset": 8,
+          "flags": 22,
+          "descriptor_va": "0x1490824c0",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "Acquires",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149082500",
+            "kind": "struct",
+            "struct": "M1ItemPack",
+            "size": 12
+          }
+        }
+      ],
+      "params_va": "0x14b6990f0",
+      "base": null
+    },
+    "M1LimitItemCompleteResult": {
+      "size": 12,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Tid",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149082920",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "AmountBef",
+          "offset": 4,
+          "flags": 3,
+          "descriptor_va": "0x1490828e0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "AmountAft",
+          "offset": 8,
+          "flags": 3,
+          "descriptor_va": "0x149082980",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b699000",
+      "base": null
+    },
+    "M1Request_MatchedGameStart": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountList",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x14960bcb0",
+          "kind": "struct",
+          "struct": "M1AccountList",
+          "size": 16
+        }
+      ],
+      "params_va": "0x14b722a50",
+      "base": "M1Request"
+    },
+    "M1AccountList": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "accounts",
+          "offset": 0,
+          "flags": 22,
+          "descriptor_va": "0x149096ef0",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "accounts",
+            "offset": 0,
+            "flags": 4,
+            "descriptor_va": "0x149097060",
+            "kind": "i64",
+            "size": 8
+          }
+        }
+      ],
+      "params_va": "0x14b6a46f0",
+      "base": null
+    },
+    "M1PeriodRewardInfo": {
+      "size": 8,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "PoolDataTid",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x1490750b0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "RewardCount",
+          "offset": 4,
+          "flags": 3,
+          "descriptor_va": "0x149075110",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b69c430",
+      "base": null
+    },
+    "M1Response_RequestBattlePassSeasonData": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149639f10",
+          "kind": "struct",
+          "struct": "M1BattlePassSeasonInfoBundle",
+          "size": 24
+        }
+      ],
+      "params_va": "0x14b72d220",
+      "base": null
+    },
+    "M1BattlePassSeasonInfoBundle": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149079ce0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "Bundles",
+          "offset": 8,
+          "flags": 22,
+          "descriptor_va": "0x149079b30",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "Bundles",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149079b70",
+            "kind": "struct",
+            "struct": "M1BattlePassSeasonInfo",
+            "size": 32
+          }
+        }
+      ],
+      "params_va": "0x14b69ae00",
+      "base": null
+    },
+    "M1BattlePassSeasonInfo": {
+      "size": 32,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "BattlePassId",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149079d20",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "Level",
+          "offset": 4,
+          "flags": 3,
+          "descriptor_va": "0x149079db0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "RewardMaxLevel",
+          "offset": 8,
+          "flags": 3,
+          "descriptor_va": "0x149079d70",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Exp",
+          "offset": 16,
+          "flags": 4,
+          "descriptor_va": "0x149079e40",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "PremiumGrade",
+          "offset": 24,
+          "flags": 30,
+          "descriptor_va": "0x149079c60",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "LevelUpgrade",
+          "offset": 25,
+          "flags": 76,
+          "descriptor_va": "0x149079c10",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x141207d40"
+        }
+      ],
+      "params_va": "0x14b69adb0",
+      "base": null
+    },
+    "M1EigenfactorExpNoti": {
+      "size": 64,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149080f60",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "CharacterGroupId",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x149080f10",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "Level",
+          "offset": 12,
+          "flags": 3,
+          "descriptor_va": "0x149080fe0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "CalculatedLevel",
+          "offset": 16,
+          "flags": 3,
+          "descriptor_va": "0x149080fa0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "OwnExp",
+          "offset": 24,
+          "flags": 4,
+          "descriptor_va": "0x149081060",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "AcquireExp",
+          "offset": 32,
+          "flags": 4,
+          "descriptor_va": "0x149081020",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "BoostedExp",
+          "offset": 40,
+          "flags": 4,
+          "descriptor_va": "0x1490810f0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "BoostExpDatas",
+          "offset": 48,
+          "flags": 22,
+          "descriptor_va": "0x149080e40",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "BoostExpDatas",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x1490810a0",
+            "kind": "struct",
+            "struct": "M1BoostExpData",
+            "size": 16
+          }
+        }
+      ],
+      "params_va": "0x14b699780",
+      "base": null
+    },
+    "M1BoostExpData": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Type",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x14908a480",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "BoostExp",
+          "offset": 8,
+          "flags": 4,
+          "descriptor_va": "0x14908a350",
+          "kind": "i64",
+          "size": 8
+        }
+      ],
+      "params_va": "0x14b6970c0",
+      "base": null
+    },
+    "M1SeasonExpNoti": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x1490772d0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "SeasonId",
+          "offset": 8,
+          "flags": 3,
+          "descriptor_va": "0x149077290",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Level",
+          "offset": 12,
+          "flags": 3,
+          "descriptor_va": "0x149077350",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Exp",
+          "offset": 16,
+          "flags": 4,
+          "descriptor_va": "0x149077310",
+          "kind": "i64",
+          "size": 8
+        }
+      ],
+      "params_va": "0x14b69b8a0",
+      "base": null
+    },
+    "M1Request_MatchedGameEnd": {
+      "size": 64,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountList",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x14960be00",
+          "kind": "struct",
+          "struct": "M1AccountList",
+          "size": 16
+        },
+        {
+          "name": "EndType",
+          "offset": 16,
+          "flags": 30,
+          "descriptor_va": "0x14960bdb0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Req_2",
+          "offset": 24,
+          "flags": 25,
+          "descriptor_va": "0x14960bd00",
+          "kind": "struct",
+          "struct": "M1MatchingGameEndAttribute",
+          "size": 40
+        }
+      ],
+      "params_va": "0x14b722aa0",
+      "base": "M1Request"
+    },
+    "M1Response_JunkWithByteDirectDecompose": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x14963e400",
+          "kind": "struct",
+          "struct": "M1FellowSkillItemDecomposeResult",
+          "size": 24
+        }
+      ],
+      "params_va": "0x14b72ab60",
+      "base": null
+    },
+    "M1FellowSkillItemDecomposeResult": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Reason",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x14907b2a0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "ItemList",
+          "offset": 8,
+          "flags": 22,
+          "descriptor_va": "0x14907b310",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "ItemList",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x14907b250",
+            "kind": "struct",
+            "struct": "M1DecomposeResultItemInfo",
+            "size": 12
+          }
+        }
+      ],
+      "params_va": "0x14b69a950",
+      "base": null
+    },
+    "M1EigenfactorInfo": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "PlayerGroupId",
+          "offset": 0,
+          "flags": 3,
+          "descriptor_va": "0x149075150",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Exp",
+          "offset": 8,
+          "flags": 4,
+          "descriptor_va": "0x1490751d0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "Level",
+          "offset": 16,
+          "flags": 3,
+          "descriptor_va": "0x149075190",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b69c3e0",
+      "base": null
+    },
+    "M1Response_JunkWithListDirectDecompose": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x14963e460",
+          "kind": "struct",
+          "struct": "M1FellowSkillItemDecomposeResult",
+          "size": 24
+        }
+      ],
+      "params_va": "0x14b72abb0",
+      "base": null
+    },
+    "M1JumpingChallengeChptorRewardBundle": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "StatusList",
+          "offset": 0,
+          "flags": 22,
+          "descriptor_va": "0x14906d8e0",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "StatusList",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x14906d920",
+            "kind": "struct",
+            "struct": "M1JumpingChallengeChaptorRewardStatus",
+            "size": 24
+          }
+        }
+      ],
+      "params_va": "0x14b69dd30",
+      "base": null
+    },
+    "M1JumpingChallengeChaptorRewardStatus": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "OrderIndex",
+          "offset": 0,
+          "flags": 3,
+          "descriptor_va": "0x14906da00",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "RewardIndexList",
+          "offset": 8,
+          "flags": 22,
+          "descriptor_va": "0x14906d8a0",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "RewardIndexList",
+            "offset": 0,
+            "flags": 3,
+            "descriptor_va": "0x14906d9c0",
+            "kind": "i32",
+            "size": 4
+          }
+        }
+      ],
+      "params_va": "0x14b69dce0",
+      "base": null
+    },
+    "M1Response_RequestBattlePassLevelUp": {
+      "size": 12,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x149639db0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "BundleBuy",
+          "offset": 4,
+          "flags": 76,
+          "descriptor_va": "0x149639d60",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x141171460"
+        },
+        {
+          "name": "BattlePassTid",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x149639e20",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b72d1d0",
+      "base": null
+    },
+    "M1Response_JumpingChallengeChaptorRewardStatus": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149636620",
+          "kind": "struct",
+          "struct": "M1JumpingChallengeChptorRewardBundle",
+          "size": 16
+        }
+      ],
+      "params_va": "0x14b72eb70",
+      "base": null
+    },
+    "M1Request_JumpingChallengeChaptorRewardStatus": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x14960cdb0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "Tid",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x14960cdf0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b721ce0",
+      "base": "M1Request"
+    },
+    "M1Request_JunkWithByteDirectDecompose": {
+      "size": 32,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149616d20",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "InventoryRevision",
+          "offset": 8,
+          "flags": 3,
+          "descriptor_va": "0x149616d60",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Count",
+          "offset": 12,
+          "flags": 3,
+          "descriptor_va": "0x149616c90",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "FilterIndex",
+          "offset": 16,
+          "flags": 22,
+          "descriptor_va": "0x149616c20",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "FilterIndex",
+            "offset": 0,
+            "flags": 0,
+            "descriptor_va": "0x149616cd0",
+            "kind": "u8",
+            "size": 1
+          }
+        }
+      ],
+      "params_va": "0x14b71dd20",
+      "base": "M1Request"
+    },
+    "M1Request_RequestBattlePassLevelUp": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149611240",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "BattlePassId",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x149611280",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "BundleBuy",
+          "offset": 12,
+          "flags": 76,
+          "descriptor_va": "0x1496111b0",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x141174d10"
+        },
+        {
+          "name": "Count",
+          "offset": 16,
+          "flags": 3,
+          "descriptor_va": "0x149611200",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b7202f0",
+      "base": "M1Request"
+    },
+    "M1Response_BaseInstanceDungeonComplete": {
+      "size": 48,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x1496355e0",
+          "kind": "struct",
+          "struct": "M1BaseInstanceDungeonCompleteResult",
+          "size": 48
+        }
+      ],
+      "params_va": "0x14b72f750",
+      "base": null
+    },
+    "M1Request_SetBattlePassPremium": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149611100",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "BattlePassTid",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x149611140",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "BundleBuy",
+          "offset": 12,
+          "flags": 76,
+          "descriptor_va": "0x149611090",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x141174d10"
+        }
+      ],
+      "params_va": "0x14b7202a0",
+      "base": "M1Request"
+    },
+    "M1JunkItemDecomposeResult": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "ItemList",
+          "offset": 0,
+          "flags": 22,
+          "descriptor_va": "0x14907b350",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "ItemList",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x14907b390",
+            "kind": "struct",
+            "struct": "M1DecomposeResultItemInfo",
+            "size": 12
+          }
+        }
+      ],
+      "params_va": "0x14b69a900",
+      "base": null
+    },
+    "M1Response_DecomposeJunkItems": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x14963ebc0",
+          "kind": "struct",
+          "struct": "M1JunkItemDecomposeResult",
+          "size": 16
+        }
+      ],
+      "params_va": "0x14b72a930",
+      "base": null
+    },
+    "M1Response_SetBattlePassPremium": {
+      "size": 8,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x149639d00",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "BattlePassTid",
+          "offset": 4,
+          "flags": 25,
+          "descriptor_va": "0x149639cb0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b72d180",
+      "base": null
+    },
+    "M1Request_SetBattlePassUltimate": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x1496114f0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "BattlePassTid",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x149611450",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "BundleBuy",
+          "offset": 12,
+          "flags": 76,
+          "descriptor_va": "0x1496114a0",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x141174d10"
+        }
+      ],
+      "params_va": "0x14b720430",
+      "base": "M1Request"
+    },
+    "M1Response_SetBattlePassUltimate": {
+      "size": 8,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x14963a0e0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "BattlePassTid",
+          "offset": 4,
+          "flags": 25,
+          "descriptor_va": "0x14963a090",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b72d310",
+      "base": null
+    }
+  },
+  "descriptor_source_sha256": "fa86394237b8cecf65016047779f31f125af507e96a17b9046154d73d07455e8"
+}

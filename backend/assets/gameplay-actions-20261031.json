@@ -1,0 +1,2511 @@
+{
+  "source_sha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
+  "procedures": {
+    "103": "UseConsumableItem",
+    "122": "ChangeRandomOption",
+    "135": "UseConsumableItemWithIndex",
+    "407": "CheckEnchantRune",
+    "2902": "TryEquipReinforce",
+    "2903": "ClearReinforce",
+    "2993": "TryResetSeasonConsumable",
+    "2994": "TrySelectReinforceLoadout",
+    "2995": "ChangeReinforceLoadoutName",
+    "2996": "TryCopyReinforce",
+    "2997": "TryBuyReinforceLoadoutSlot",
+    "11326": "VoidVesselOpenBox",
+    "2301": "RequireAchievementReward",
+    "2401": "RequireRecord",
+    "1601": "OpenPackageItem",
+    "10800": "GiveMissionTaskSubResult",
+    "3303": "RequestDropContainerOpen",
+    "108": "SetItemTags",
+    "112": "SetItemTagsWithByte",
+    "113": "SetItemTagsWithList",
+    "10903": "LastFieldAndBattleZoneSet",
+    "1203": "MasteryLevelUpRequest",
+    "2700": "GrapplingHookLevelUp",
+    "2701": "GrapplingHookChange",
+    "2702": "GrapplingHookChangeParts",
+    "2703": "GrapplingHookSelectLoadout",
+    "2704": "GrapplingHookBuyLoadout",
+    "2705": "GrapplingHookChangeLoadoutName"
+  },
+  "schemas": {
+    "M1Response_TrySelectReinforceLoadout": {
+      "size": 12,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 76,
+          "descriptor_va": "0x149638f50",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x14114a0e0"
+        },
+        {
+          "name": "PlayerTid",
+          "offset": 4,
+          "flags": 25,
+          "descriptor_va": "0x149637fd0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "LoadoutIndex",
+          "offset": 8,
+          "flags": 0,
+          "descriptor_va": "0x149637f80",
+          "kind": "u8",
+          "size": 1
+        }
+      ],
+      "params_va": "0x14b72db80",
+      "base": null
+    },
+    "M1TemplateId": {
+      "size": 4,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Id",
+          "offset": 0,
+          "flags": 3,
+          "descriptor_va": "0x149099e40",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b6a3df0",
+      "base": null
+    },
+    "M1Response_UseConsumableItem": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x14963ecc0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "ConsumableUid",
+          "offset": 8,
+          "flags": 4,
+          "descriptor_va": "0x14963ede0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "Count",
+          "offset": 16,
+          "flags": 3,
+          "descriptor_va": "0x14963eda0",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b72a430",
+      "base": null
+    },
+    "M1Response_ChangeRandomOption": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 76,
+          "descriptor_va": "0x14963ec10",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x14114a0e0"
+        },
+        {
+          "name": "EquipmentUid",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x14963ec70",
+          "kind": "struct",
+          "struct": "M1ItemUidBox",
+          "size": 16
+        }
+      ],
+      "params_va": "0x14b72a9d0",
+      "base": null
+    },
+    "M1ItemUidBox": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Type",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x1490900d0",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "Uid",
+          "offset": 8,
+          "flags": 4,
+          "descriptor_va": "0x149090090",
+          "kind": "i64",
+          "size": 8
+        }
+      ],
+      "params_va": "0x14b696530",
+      "base": null
+    },
+    "M1MissionAccountInfo": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x1490883a0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "ProficiencySlotType",
+          "offset": 8,
+          "flags": 30,
+          "descriptor_va": "0x1490883e0",
+          "kind": "u8",
+          "size": 1
+        }
+      ],
+      "params_va": "0x14b697890",
+      "base": null
+    },
+    "M1Request_UseConsumableItem": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x14961a340",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "ConsumableUid",
+          "offset": 8,
+          "flags": 4,
+          "descriptor_va": "0x14961a2c0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "Count",
+          "offset": 16,
+          "flags": 3,
+          "descriptor_va": "0x14961a300",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b71d5f0",
+      "base": "M1Request"
+    },
+    "M1Request_TryResetSeasonConsumable": {
+      "size": 8,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149610290",
+          "kind": "i64",
+          "size": 8
+        }
+      ],
+      "params_va": "0x14b720c50",
+      "base": "M1Request"
+    },
+    "M1Response_RequireAchievementReward": {
+      "size": 8,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 76,
+          "descriptor_va": "0x149639830",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x14114a0e0"
+        },
+        {
+          "name": "QuestTemplateId",
+          "offset": 4,
+          "flags": 25,
+          "descriptor_va": "0x1496397e0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b72d450",
+      "base": null
+    },
+    "M1Request_ChangeRandomOption": {
+      "size": 40,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x1496168f0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "EquipmentUid",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x149616850",
+          "kind": "struct",
+          "struct": "M1ItemUidBox",
+          "size": 16
+        },
+        {
+          "name": "FixedOptionIndexes",
+          "offset": 24,
+          "flags": 25,
+          "descriptor_va": "0x1496168a0",
+          "kind": "struct",
+          "struct": "M1FixedOptionIndexes",
+          "size": 16
+        }
+      ],
+      "params_va": "0x14b71db90",
+      "base": "M1Request"
+    },
+    "M1FixedOptionIndexes": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "OptionIndexes",
+          "offset": 0,
+          "flags": 22,
+          "descriptor_va": "0x149079a70",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "OptionIndexes",
+            "offset": 0,
+            "flags": 2,
+            "descriptor_va": "0x149079bd0",
+            "kind": "i16",
+            "size": 2
+          }
+        }
+      ],
+      "params_va": "0x14b69ae50",
+      "base": null
+    },
+    "M1Request_ClearReinforce": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149610210",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "PlayerTid",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x149610170",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "LoadoutIndex",
+          "offset": 12,
+          "flags": 0,
+          "descriptor_va": "0x1496101c0",
+          "kind": "u8",
+          "size": 1
+        }
+      ],
+      "params_va": "0x14b720c00",
+      "base": "M1Request"
+    },
+    "M1Request_CheckEnchantRune": {
+      "size": 32,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x1496158c0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "RuneUid",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x149615900",
+          "kind": "struct",
+          "struct": "M1ItemUidBox",
+          "size": 16
+        },
+        {
+          "name": "TargetEnchantLevel",
+          "offset": 24,
+          "flags": 3,
+          "descriptor_va": "0x149615860",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b71e4f0",
+      "base": "M1Request"
+    },
+    "M1ItemPack": {
+      "size": 12,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "ItemInfo",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149090030",
+          "kind": "struct",
+          "struct": "M1ItemTidBox",
+          "size": 8
+        },
+        {
+          "name": "Count",
+          "offset": 8,
+          "flags": 3,
+          "descriptor_va": "0x14908fff0",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b6965d0",
+      "base": null
+    },
+    "M1ItemTidBox": {
+      "size": 8,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Type",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x149096380",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "TemplateId",
+          "offset": 4,
+          "flags": 3,
+          "descriptor_va": "0x149096430",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b6a4a10",
+      "base": null
+    },
+    "M1Request_RequireRecord": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149610cc0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "RecordId",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x149610c60",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b7205c0",
+      "base": "M1Request"
+    },
+    "M1Response_CheckEnchantRune": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x14963d170",
+          "kind": "struct",
+          "struct": "M1CheckEnchantRuneRes",
+          "size": 24
+        }
+      ],
+      "params_va": "0x14b72b330",
+      "base": null
+    },
+    "M1CheckEnchantRuneRes": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Reason",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x149086fc0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "CapacityOverSlots",
+          "offset": 8,
+          "flags": 22,
+          "descriptor_va": "0x149087030",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "CapacityOverSlots",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149086f70",
+            "kind": "struct",
+            "struct": "M1LoadoutSlotTypeAndIndex",
+            "size": 12
+          }
+        }
+      ],
+      "params_va": "0x14b697d90",
+      "base": null
+    },
+    "M1LoadoutSlotTypeAndIndex": {
+      "size": 12,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "OwnerTid",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x1490870c0",
+          "kind": "struct",
+          "struct": "M1ItemTidBox",
+          "size": 8
+        },
+        {
+          "name": "LoadoutSlotIndex",
+          "offset": 8,
+          "flags": 0,
+          "descriptor_va": "0x149087070",
+          "kind": "u8",
+          "size": 1
+        }
+      ],
+      "params_va": "0x14b697d40",
+      "base": null
+    },
+    "M1Response_ChangeReinforceLoadoutName": {
+      "size": 48,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x1496380f0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "PlayerTid",
+          "offset": 4,
+          "flags": 25,
+          "descriptor_va": "0x1496380a0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "LoadoutIndex",
+          "offset": 8,
+          "flags": 0,
+          "descriptor_va": "0x149638180",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "Language",
+          "offset": 16,
+          "flags": 21,
+          "descriptor_va": "0x149638140",
+          "kind": "string",
+          "size": 16
+        },
+        {
+          "name": "Name",
+          "offset": 32,
+          "flags": 21,
+          "descriptor_va": "0x149638060",
+          "kind": "string",
+          "size": 16
+        }
+      ],
+      "params_va": "0x14b72dbd0",
+      "base": null
+    },
+    "M1ItemShortIndexBundle": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "ItemShortIndexList",
+          "offset": 0,
+          "flags": 22,
+          "descriptor_va": "0x149077d10",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "ItemShortIndexList",
+            "offset": 0,
+            "flags": 2,
+            "descriptor_va": "0x149077d50",
+            "kind": "i16",
+            "size": 2
+          }
+        }
+      ],
+      "params_va": "0x14b69b5d0",
+      "base": null
+    },
+    "M1Response_SetItemTagsWithList": {
+      "size": 4,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x14963e830",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b72a750",
+      "base": null
+    },
+    "M1VoidVesselOpenBoxResult": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Reason",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x149081a10",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "RewardItems",
+          "offset": 8,
+          "flags": 22,
+          "descriptor_va": "0x149081aa0",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "RewardItems",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149081ae0",
+            "kind": "struct",
+            "struct": "M1PackageItemElementInfo",
+            "size": 40
+          }
+        }
+      ],
+      "params_va": "0x14b699410",
+      "base": null
+    },
+    "M1PackageItemElementInfo": {
+      "size": 40,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "ReciveType",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x149085030",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "ItemTid",
+          "offset": 4,
+          "flags": 25,
+          "descriptor_va": "0x149085100",
+          "kind": "struct",
+          "struct": "M1ItemTidBox",
+          "size": 8
+        },
+        {
+          "name": "Count",
+          "offset": 12,
+          "flags": 3,
+          "descriptor_va": "0x1490850c0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Level",
+          "offset": 16,
+          "flags": 3,
+          "descriptor_va": "0x1490851a0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "ItemUids",
+          "offset": 24,
+          "flags": 22,
+          "descriptor_va": "0x149084f60",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "ItemUids",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149085150",
+            "kind": "struct",
+            "struct": "M1ItemUidBox",
+            "size": 16
+          }
+        }
+      ],
+      "params_va": "0x14b6986f0",
+      "base": null
+    },
+    "M1Request_SetItemTagsWithByte": {
+      "size": 48,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149617e80",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "InventoryRevision",
+          "offset": 8,
+          "flags": 3,
+          "descriptor_va": "0x149617e00",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Count",
+          "offset": 12,
+          "flags": 3,
+          "descriptor_va": "0x149617e40",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "WareHouse",
+          "offset": 16,
+          "flags": 76,
+          "descriptor_va": "0x149617d60",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x141172bf0"
+        },
+        {
+          "name": "FilterIndex",
+          "offset": 24,
+          "flags": 22,
+          "descriptor_va": "0x149618000",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "FilterIndex",
+            "offset": 0,
+            "flags": 0,
+            "descriptor_va": "0x149617db0",
+            "kind": "u8",
+            "size": 1
+          }
+        },
+        {
+          "name": "FormerStatus",
+          "offset": 40,
+          "flags": 30,
+          "descriptor_va": "0x149617f60",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "TagStatus",
+          "offset": 41,
+          "flags": 30,
+          "descriptor_va": "0x149617ec0",
+          "kind": "u8",
+          "size": 1
+        }
+      ],
+      "params_va": "0x14b71d8c0",
+      "base": "M1Request"
+    },
+    "M1MissionMidRewardResByAccount": {
+      "size": 32,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149088230",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "ExpBoost",
+          "offset": 8,
+          "flags": 3,
+          "descriptor_va": "0x1490881f0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Acquires",
+          "offset": 16,
+          "flags": 22,
+          "descriptor_va": "0x149088090",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "Acquires",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x1490880d0",
+            "kind": "struct",
+            "struct": "M1ItemPack",
+            "size": 12
+          }
+        }
+      ],
+      "params_va": "0x14b697930",
+      "base": null
+    },
+    "M1MasteryInfo": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Level",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149085590",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "Exp",
+          "offset": 8,
+          "flags": 4,
+          "descriptor_va": "0x1490855f0",
+          "kind": "i64",
+          "size": 8
+        }
+      ],
+      "params_va": "0x14b698560",
+      "base": null
+    },
+    "M1PackageItemOpenResult": {
+      "size": 32,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "reason",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x149084ee0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "items",
+          "offset": 8,
+          "flags": 22,
+          "descriptor_va": "0x149084d80",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "items",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149084e90",
+            "kind": "struct",
+            "struct": "M1PackageItemElementInfo",
+            "size": 40
+          }
+        },
+        {
+          "name": "BuyCount",
+          "offset": 24,
+          "flags": 3,
+          "descriptor_va": "0x149084d40",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b698790",
+      "base": null
+    },
+    "M1Request_GiveMissionTaskSubResult": {
+      "size": 32,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Request",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x14960c1b0",
+          "kind": "struct",
+          "struct": "M1MissionTaskSubRewardRequest",
+          "size": 32
+        }
+      ],
+      "params_va": "0x14b722780",
+      "base": "M1Request"
+    },
+    "M1MissionTaskSubRewardRequest": {
+      "size": 32,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "MissionTaskSubTids",
+          "offset": 0,
+          "flags": 22,
+          "descriptor_va": "0x149087ff0",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "MissionTaskSubTids",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149088140",
+            "kind": "struct",
+            "struct": "M1TemplateId",
+            "size": 4
+          }
+        },
+        {
+          "name": "AccountInfoList",
+          "offset": 16,
+          "flags": 22,
+          "descriptor_va": "0x149088050",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "AccountInfoList",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149087fa0",
+            "kind": "struct",
+            "struct": "M1MissionAccountInfo",
+            "size": 16
+          }
+        }
+      ],
+      "params_va": "0x14b697980",
+      "base": null
+    },
+    "M1Request_SetItemTagsWithList": {
+      "size": 48,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x1496170a0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "InventoryRevision",
+          "offset": 8,
+          "flags": 3,
+          "descriptor_va": "0x1496170e0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Count",
+          "offset": 12,
+          "flags": 3,
+          "descriptor_va": "0x149617010",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "WareHouse",
+          "offset": 16,
+          "flags": 76,
+          "descriptor_va": "0x149617050",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x141172bf0"
+        },
+        {
+          "name": "IndexBundle",
+          "offset": 24,
+          "flags": 25,
+          "descriptor_va": "0x149616f70",
+          "kind": "struct",
+          "struct": "M1ItemShortIndexBundle",
+          "size": 16
+        },
+        {
+          "name": "FormerStatus",
+          "offset": 40,
+          "flags": 30,
+          "descriptor_va": "0x1496171c0",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "TagStatus",
+          "offset": 41,
+          "flags": 30,
+          "descriptor_va": "0x149617120",
+          "kind": "u8",
+          "size": 1
+        }
+      ],
+      "params_va": "0x14b71d910",
+      "base": "M1Request"
+    },
+    "M1SeasonExpNoti": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x1490772d0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "SeasonId",
+          "offset": 8,
+          "flags": 3,
+          "descriptor_va": "0x149077290",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Level",
+          "offset": 12,
+          "flags": 3,
+          "descriptor_va": "0x149077350",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Exp",
+          "offset": 16,
+          "flags": 4,
+          "descriptor_va": "0x149077310",
+          "kind": "i64",
+          "size": 8
+        }
+      ],
+      "params_va": "0x14b69b8a0",
+      "base": null
+    },
+    "M1Request_TryCopyReinforce": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x14960f750",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "SrcPlayerTid",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x14960f6b0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "DstPlayerTid",
+          "offset": 12,
+          "flags": 25,
+          "descriptor_va": "0x14960f700",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "SrcLoadoutIndex",
+          "offset": 16,
+          "flags": 0,
+          "descriptor_va": "0x14960f830",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "DstLoadoutIndex",
+          "offset": 17,
+          "flags": 0,
+          "descriptor_va": "0x14960f880",
+          "kind": "u8",
+          "size": 1
+        }
+      ],
+      "params_va": "0x14b720d40",
+      "base": "M1Request"
+    },
+    "M1Request_TrySelectReinforceLoadout": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x14960f510",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "PlayerTid",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x14960f470",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "LoadoutIndex",
+          "offset": 12,
+          "flags": 0,
+          "descriptor_va": "0x14960f4c0",
+          "kind": "u8",
+          "size": 1
+        }
+      ],
+      "params_va": "0x14b720ca0",
+      "base": "M1Request"
+    },
+    "M1PackageItemKeyList": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "keys",
+          "offset": 0,
+          "flags": 22,
+          "descriptor_va": "0x149084fa0",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "keys",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149084fe0",
+            "kind": "struct",
+            "struct": "M1TemplateId",
+            "size": 4
+          }
+        }
+      ],
+      "params_va": "0x14b698740",
+      "base": null
+    },
+    "M1Request_UseConsumableItemWithIndex": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149616630",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "ConsumableUid",
+          "offset": 8,
+          "flags": 4,
+          "descriptor_va": "0x1496165b0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "SelectBoxIndex",
+          "offset": 16,
+          "flags": 3,
+          "descriptor_va": "0x1496165f0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Count",
+          "offset": 20,
+          "flags": 3,
+          "descriptor_va": "0x149616720",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b71dfa0",
+      "base": "M1Request"
+    },
+    "M1Response_RequestDropContainerOpen": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149637630",
+          "kind": "struct",
+          "struct": "M1DropContainerOpenResult",
+          "size": 16
+        }
+      ],
+      "params_va": "0x14b72e1c0",
+      "base": null
+    },
+    "M1DropContainerOpenResult": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Rewards",
+          "offset": 0,
+          "flags": 22,
+          "descriptor_va": "0x149080e80",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "Rewards",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149080ec0",
+            "kind": "struct",
+            "struct": "M1ItemPack",
+            "size": 12
+          }
+        }
+      ],
+      "params_va": "0x14b6997d0",
+      "base": null
+    },
+    "M1Request_ChangeReinforceLoadoutName": {
+      "size": 48,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x14960f670",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "PlayerTid",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x14960f5d0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "LoadoutIndex",
+          "offset": 12,
+          "flags": 0,
+          "descriptor_va": "0x14960f620",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "Language",
+          "offset": 16,
+          "flags": 21,
+          "descriptor_va": "0x14960f550",
+          "kind": "string",
+          "size": 16
+        },
+        {
+          "name": "Name",
+          "offset": 32,
+          "flags": 21,
+          "descriptor_va": "0x14960f590",
+          "kind": "string",
+          "size": 16
+        }
+      ],
+      "params_va": "0x14b720cf0",
+      "base": "M1Request"
+    },
+    "M1MissionMidRewardRes": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountList",
+          "offset": 0,
+          "flags": 22,
+          "descriptor_va": "0x149087eb0",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "AccountList",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149087ef0",
+            "kind": "struct",
+            "struct": "M1MissionMidRewardResByAccount",
+            "size": 32
+          }
+        }
+      ],
+      "params_va": "0x14b6979d0",
+      "base": null
+    },
+    "M1Request_VoidVesselOpenBox": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x14960b3f0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "Req_1",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x14960b430",
+          "kind": "struct",
+          "struct": "M1VoidVesselOpenBoxRequest",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b722b90",
+      "base": "M1Request"
+    },
+    "M1VoidVesselOpenBoxRequest": {
+      "size": 4,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Tid",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149081b90",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b6993c0",
+      "base": null
+    },
+    "M1Response_SetItemTagsWithByte": {
+      "size": 4,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x14963e7a0",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b72a700",
+      "base": null
+    },
+    "M1Response_UseConsumableItemWithIndex": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x14963df60",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "ConsumableUid",
+          "offset": 8,
+          "flags": 4,
+          "descriptor_va": "0x14963e030",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "SelectBoxIndex",
+          "offset": 16,
+          "flags": 3,
+          "descriptor_va": "0x14963dff0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Count",
+          "offset": 20,
+          "flags": 3,
+          "descriptor_va": "0x14963df20",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b72ade0",
+      "base": null
+    },
+    "M1Response_OpenPackageItem": {
+      "size": 56,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x14963a9a0",
+          "kind": "struct",
+          "struct": "M1PackageItemOpenResult",
+          "size": 32
+        },
+        {
+          "name": "PackageOpenerTid",
+          "offset": 32,
+          "flags": 25,
+          "descriptor_va": "0x14963aae0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "PackageItemTid",
+          "offset": 36,
+          "flags": 25,
+          "descriptor_va": "0x14963aa90",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "KeyItemTidArray",
+          "offset": 40,
+          "flags": 25,
+          "descriptor_va": "0x14963ab50",
+          "kind": "struct",
+          "struct": "M1PackageItemKeyList",
+          "size": 16
+        }
+      ],
+      "params_va": "0x14b72ccd0",
+      "base": null
+    },
+    "M1Request_TryEquipReinforce": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x1496100e0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "PlayerTid",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x149610120",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "LoadoutIndex",
+          "offset": 12,
+          "flags": 0,
+          "descriptor_va": "0x149610050",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "GroupIndex",
+          "offset": 14,
+          "flags": 2,
+          "descriptor_va": "0x1496100a0",
+          "kind": "i16",
+          "size": 2
+        },
+        {
+          "name": "NodeIndex",
+          "offset": 16,
+          "flags": 2,
+          "descriptor_va": "0x14960ffc0",
+          "kind": "i16",
+          "size": 2
+        },
+        {
+          "name": "BEquip",
+          "offset": 18,
+          "flags": 76,
+          "descriptor_va": "0x149610000",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x141b4ec10"
+        }
+      ],
+      "params_va": "0x14b720bb0",
+      "base": "M1Request"
+    },
+    "M1Response_ClearReinforce": {
+      "size": 12,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 76,
+          "descriptor_va": "0x149638e60",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x14114a0e0"
+        },
+        {
+          "name": "PlayerTid",
+          "offset": 4,
+          "flags": 25,
+          "descriptor_va": "0x149638f00",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "LoadoutIndex",
+          "offset": 8,
+          "flags": 0,
+          "descriptor_va": "0x149638eb0",
+          "kind": "u8",
+          "size": 1
+        }
+      ],
+      "params_va": "0x14b72dae0",
+      "base": null
+    },
+    "M1ItemBoxesInfo": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "ItemBoxList",
+          "offset": 0,
+          "flags": 22,
+          "descriptor_va": "0x149085830",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "ItemBoxList",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x1490857d0",
+            "kind": "struct",
+            "struct": "M1ItemUidBox",
+            "size": 16
+          }
+        }
+      ],
+      "params_va": "0x14b698470",
+      "base": null
+    },
+    "M1Request_OpenPackageItem": {
+      "size": 40,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149611e00",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "PackageItemTid",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x149611e40",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "KeyItemTid",
+          "offset": 16,
+          "flags": 25,
+          "descriptor_va": "0x149611f50",
+          "kind": "struct",
+          "struct": "M1PackageItemKeyList",
+          "size": 16
+        },
+        {
+          "name": "CeilingBonusItemTid",
+          "offset": 32,
+          "flags": 3,
+          "descriptor_va": "0x149611fa0",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b71fdf0",
+      "base": "M1Request"
+    },
+    "M1Response_GiveMissionTaskSubResult": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x1496359f0",
+          "kind": "struct",
+          "struct": "M1MissionMidRewardRes",
+          "size": 16
+        }
+      ],
+      "params_va": "0x14b72f520",
+      "base": null
+    },
+    "M1Request_RequestDropContainerOpen": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x14960ec30",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "DropContainerTid",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x14960ec70",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b7212e0",
+      "base": "M1Request"
+    },
+    "M1Request_MasteryLevelUpRequest": {
+      "size": 8,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149613290",
+          "kind": "i64",
+          "size": 8
+        }
+      ],
+      "params_va": "0x14b71f0d0",
+      "base": "M1Request"
+    },
+    "M1Response_RequireRecord": {
+      "size": 1,
+      "alignment": 1,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 76,
+          "descriptor_va": "0x149639790",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x14114a0e0"
+        }
+      ],
+      "params_va": "0x14b72d4a0",
+      "base": null
+    },
+    "M1SeasonInfo": {
+      "size": 32,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "SeasonId",
+          "offset": 0,
+          "flags": 3,
+          "descriptor_va": "0x149077450",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Level",
+          "offset": 4,
+          "flags": 3,
+          "descriptor_va": "0x1490774d0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Exp",
+          "offset": 8,
+          "flags": 4,
+          "descriptor_va": "0x149077490",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "SeasonReinforceLoadoutBaseInfos",
+          "offset": 16,
+          "flags": 22,
+          "descriptor_va": "0x149077510",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "SeasonReinforceLoadoutBaseInfos",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149077550",
+            "kind": "struct",
+            "struct": "M1SeasonReinforceLoadoutBaseInfo",
+            "size": 24
+          }
+        }
+      ],
+      "params_va": "0x14b69b800",
+      "base": null
+    },
+    "M1SeasonReinforceLoadoutBaseInfo": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "PlayerTid",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x1490777c0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "SelectedLoadoutIndex",
+          "offset": 4,
+          "flags": 0,
+          "descriptor_va": "0x149077610",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "BuyLoadoutSlotCount",
+          "offset": 5,
+          "flags": 0,
+          "descriptor_va": "0x1490775c0",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "SeasonReinforceLoadoutInfos",
+          "offset": 8,
+          "flags": 22,
+          "descriptor_va": "0x149077660",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "SeasonReinforceLoadoutInfos",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x1490776a0",
+            "kind": "struct",
+            "struct": "M1SeasonReinforceLoadoutInfo",
+            "size": 40
+          }
+        }
+      ],
+      "params_va": "0x14b69b7b0",
+      "base": null
+    },
+    "M1SeasonReinforceLoadoutInfo": {
+      "size": 40,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "LoadoutIndex",
+          "offset": 0,
+          "flags": 0,
+          "descriptor_va": "0x1490778a0",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "LoadoutName",
+          "offset": 8,
+          "flags": 21,
+          "descriptor_va": "0x149077860",
+          "kind": "string",
+          "size": 16
+        },
+        {
+          "name": "EquippedNodeList",
+          "offset": 24,
+          "flags": 22,
+          "descriptor_va": "0x149077710",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "EquippedNodeList",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149077750",
+            "kind": "struct",
+            "struct": "M1SeasonReinforceNodeInfo",
+            "size": 4
+          }
+        }
+      ],
+      "params_va": "0x14b69b760",
+      "base": null
+    },
+    "M1SeasonReinforceNodeInfo": {
+      "size": 4,
+      "alignment": 2,
+      "fields": [
+        {
+          "name": "GroupIndex",
+          "offset": 0,
+          "flags": 2,
+          "descriptor_va": "0x1490779a0",
+          "kind": "i16",
+          "size": 2
+        },
+        {
+          "name": "NodeIndex",
+          "offset": 2,
+          "flags": 2,
+          "descriptor_va": "0x149077820",
+          "kind": "i16",
+          "size": 2
+        }
+      ],
+      "params_va": "0x14b69b710",
+      "base": null
+    },
+    "M1Response_TryCopyReinforce": {
+      "size": 20,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 76,
+          "descriptor_va": "0x149638330",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x14114a0e0"
+        },
+        {
+          "name": "SrcPlayerTid",
+          "offset": 4,
+          "flags": 25,
+          "descriptor_va": "0x1496382e0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "SrcLoadoutIndex",
+          "offset": 8,
+          "flags": 0,
+          "descriptor_va": "0x149638220",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "DstPlayerTid",
+          "offset": 12,
+          "flags": 25,
+          "descriptor_va": "0x1496381d0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "DstLoadoutIndex",
+          "offset": 16,
+          "flags": 0,
+          "descriptor_va": "0x149638290",
+          "kind": "u8",
+          "size": 1
+        }
+      ],
+      "params_va": "0x14b72dc20",
+      "base": null
+    },
+    "M1Request_TryBuyReinforceLoadoutSlot": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x14960f7c0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "PlayerTid",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x14960f960",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b720d90",
+      "base": "M1Request"
+    },
+    "M1Response_TryBuyReinforceLoadoutSlot": {
+      "size": 8,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 76,
+          "descriptor_va": "0x1496383d0",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x14114a0e0"
+        },
+        {
+          "name": "PlayerTid",
+          "offset": 4,
+          "flags": 25,
+          "descriptor_va": "0x149638380",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b72dc70",
+      "base": null
+    },
+    "M1Response_VoidVesselOpenBox": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149635630",
+          "kind": "struct",
+          "struct": "M1VoidVesselOpenBoxResult",
+          "size": 24
+        }
+      ],
+      "params_va": "0x14b72f7f0",
+      "base": null
+    },
+    "M1Request_LastFieldAndBattleZoneSet": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x14960bc60",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "MapTemplateId",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x14960bbc0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "BattleZoneId",
+          "offset": 12,
+          "flags": 25,
+          "descriptor_va": "0x14960bc10",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b722a00",
+      "base": "M1Request"
+    },
+    "M1Response_SetItemTags": {
+      "size": 4,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x14963f000",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b72a5c0",
+      "base": null
+    },
+    "M1Response_MasteryLevelUpRequest": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x14963bc90",
+          "kind": "struct",
+          "struct": "M1MasteryInfo",
+          "size": 16
+        }
+      ],
+      "params_va": "0x14b72bf10",
+      "base": null
+    },
+    "M1Request_SetItemTags": {
+      "size": 32,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x1496179c0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "Boxes",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x149617a00",
+          "kind": "struct",
+          "struct": "M1ItemBoxesInfo",
+          "size": 16
+        },
+        {
+          "name": "TagStatus",
+          "offset": 24,
+          "flags": 30,
+          "descriptor_va": "0x149617970",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "UsedByFilter",
+          "offset": 25,
+          "flags": 76,
+          "descriptor_va": "0x1496178a0",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x141207d40"
+        }
+      ],
+      "params_va": "0x14b71d780",
+      "base": "M1Request"
+    },
+    "M1Response_LastFieldAndBattleZoneSet": {
+      "size": 8,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x149635490",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "BattleZoneId",
+          "offset": 4,
+          "flags": 25,
+          "descriptor_va": "0x149635540",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b72f700",
+      "base": null
+    },
+    "M1Request_RequireAchievementReward": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149610bd0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "AchievementId",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x149610c10",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b720570",
+      "base": "M1Request"
+    },
+    "M1Response_TryResetSeasonConsumable": {
+      "size": 1,
+      "alignment": 1,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 76,
+          "descriptor_va": "0x149638fa0",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x14114a0e0"
+        }
+      ],
+      "params_va": "0x14b72db30",
+      "base": null
+    },
+    "M1Response_TryEquipReinforce": {
+      "size": 16,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 76,
+          "descriptor_va": "0x149638c40",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x14114a0e0"
+        },
+        {
+          "name": "PlayerTid",
+          "offset": 4,
+          "flags": 25,
+          "descriptor_va": "0x149638bf0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "LoadoutIndex",
+          "offset": 8,
+          "flags": 0,
+          "descriptor_va": "0x149638d60",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "GroupIndex",
+          "offset": 10,
+          "flags": 2,
+          "descriptor_va": "0x149638d20",
+          "kind": "i16",
+          "size": 2
+        },
+        {
+          "name": "NodeIndex",
+          "offset": 12,
+          "flags": 2,
+          "descriptor_va": "0x149638e00",
+          "kind": "i16",
+          "size": 2
+        },
+        {
+          "name": "BEquip",
+          "offset": 14,
+          "flags": 76,
+          "descriptor_va": "0x149638db0",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x1412068b0"
+        }
+      ],
+      "params_va": "0x14b72da90",
+      "base": null
+    },
+    "M1Request_GrapplingHookLevelUp": {
+      "size": 8,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x1496103d0",
+          "kind": "i64",
+          "size": 8
+        }
+      ],
+      "params_va": "0x14b7207a0",
+      "base": "M1Request"
+    },
+    "M1Response_GrapplingHookLevelUp": {
+      "size": 4,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x149639000",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b72d680",
+      "base": null
+    },
+    "M1Request_GrapplingHookChange": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149610380",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "LoadoutIndex",
+          "offset": 8,
+          "flags": 0,
+          "descriptor_va": "0x149610470",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "Tid",
+          "offset": 12,
+          "flags": 25,
+          "descriptor_va": "0x1496104c0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b7207f0",
+      "base": "M1Request"
+    },
+    "M1Response_GrapplingHookChange": {
+      "size": 4,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x149639140",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b72d6d0",
+      "base": null
+    },
+    "M1Request_GrapplingHookChangeParts": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149610410",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "LoadoutIndex",
+          "offset": 8,
+          "flags": 0,
+          "descriptor_va": "0x149610630",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "HookTid",
+          "offset": 12,
+          "flags": 25,
+          "descriptor_va": "0x149610680",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "SlotType",
+          "offset": 16,
+          "flags": 30,
+          "descriptor_va": "0x1496105e0",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "PartsTid",
+          "offset": 20,
+          "flags": 25,
+          "descriptor_va": "0x149610510",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b720840",
+      "base": "M1Request"
+    },
+    "M1Response_GrapplingHookChangeParts": {
+      "size": 4,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x1496391a0",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b72d720",
+      "base": null
+    },
+    "M1Request_GrapplingHookSelectLoadout": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x1496106e0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "LoadoutIndex",
+          "offset": 8,
+          "flags": 0,
+          "descriptor_va": "0x149610720",
+          "kind": "u8",
+          "size": 1
+        }
+      ],
+      "params_va": "0x14b720890",
+      "base": "M1Request"
+    },
+    "M1Response_GrapplingHookSelectLoadout": {
+      "size": 4,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x149639250",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b72d770",
+      "base": null
+    },
+    "M1Request_GrapplingHookBuyLoadout": {
+      "size": 8,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x1496107c0",
+          "kind": "i64",
+          "size": 8
+        }
+      ],
+      "params_va": "0x14b7208e0",
+      "base": "M1Request"
+    },
+    "M1Response_GrapplingHookBuyLoadout": {
+      "size": 4,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x1496392f0",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b72d7c0",
+      "base": null
+    },
+    "M1Request_GrapplingHookChangeLoadoutName": {
+      "size": 48,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149610770",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "LoadoutIndex",
+          "offset": 8,
+          "flags": 0,
+          "descriptor_va": "0x149610860",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "Language",
+          "offset": 16,
+          "flags": 21,
+          "descriptor_va": "0x1496108b0",
+          "kind": "string",
+          "size": 16
+        },
+        {
+          "name": "Name",
+          "offset": 32,
+          "flags": 21,
+          "descriptor_va": "0x149610800",
+          "kind": "string",
+          "size": 16
+        }
+      ],
+      "params_va": "0x14b720930",
+      "base": "M1Request"
+    },
+    "M1Response_GrapplingHookChangeLoadoutName": {
+      "size": 4,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x1496393d0",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b72d810",
+      "base": null
+    }
+  },
+  "descriptor_source_sha256": "fa86394237b8cecf65016047779f31f125af507e96a17b9046154d73d07455e8"
+}

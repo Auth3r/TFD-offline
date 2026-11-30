@@ -1,0 +1,17 @@
+# 本地签名发布工具
+
+本工具从明确审过的完整程序候选生成更新包和签名索引，不上传、不替换现用程序或创建个人档。使用 `./build.ps1` 构建；`-Fixtures` 同时构建合成验证入口。发布器、启动器、更新器共用 `updates/ReleaseIdentity.cs` 和 `updates/*.cs`。
+
+正式候选需有完整301项后台代码与运行资源。Git源码不包含21项大型资源；维护者须按 `backend/external-assets.json` 从已审资源恢复干净候选。不得递归收集现用个人目录，更不能把账号库、日志、缓存或私钥当程序成员。
+
+输入合同为 `tfd.publish-input.v1`，包含已审独立 `candidate_root`、完整 `source_identity_sha256`、`source_manifest_sha256`、`source_roster_count=301`、`key_id`、渠道、更新说明、测试重点、已知问题、最终GitHub Releases包地址及精确 `program_files`。每项声明相对路径、大小、SHA-256、可替换的既有摘要与 `allow_missing`。渠道必须匹配实际版本。
+
+私钥必须为源码、候选和输出之外的外部RSA私钥XML，只读使用。客户端仅登记可信公钥，私钥和GitHub上传凭据不进入客户端、Git或Release。程序重新核验301成员、适配器pin、native精确白名单及两个实际EXE版本和文件摘要，再签名生成产物。
+
+生成结果包括 `program-update.zip`、`update-index.json`、仅公钥的 `publisher-public-key.xml` 与 `publish-report.json`。ZIP内为同一签名合同及声明成员，无外层目录；独立签名索引包含最终ZIP大小、SHA和包内签名清单摘要，没有自指摘要。
+
+正式文件直接发布到 https://github.com/Auth3r/TFD-offline/releases 。启动器通过GitHub Releases API选择对应渠道和资产，再验证可信发布公钥、签名与全部文件；不会从待验包自动信任公钥。普通分享链接仅支持手动下载后导入，不作为内置查询/下载源。
+
+更新包不更新Python运行时、游戏或个人config/data/logs/cache。唯一允许的SQLite程序资产为完整合同中的只读内容库，图片资源也按精确路径登记，不开放任意ZIP。首次安装完整程序和程序更新包不同，后者要求已有兼容运行时及schema23进度。
+
+合成夹具可在构建后运行 `./bin/TFD.Publish.Fixtures.exe <本源码根绝对路径>`；夹具仅生成自己的临时数据，不需要个人库或大型内容库。程序回退不回滚存档，更新不杀游戏。免费分享、禁止未经授权商业化及第三方原许可声明见根目录NOTICE.md。

@@ -1,0 +1,185 @@
+"""Warehouse transfers and ordinary local-shop purchases from the captured catalog."""
+from collections import Counter
+from datetime import datetime,timedelta,timezone
+from interaction_inventory import Reject,singleton,consume
+from runtime_content import by_id
+from item_box_schemas import box
+from network_expansion import ticks
+from session_rpc_schemas import schema
+from wire_schemas import encode
+
+
+def slot_record(tx,inventory_type):
+    values=tx.read('inventory_slots')['DataList']
+    row=next((v for v in values if v['InventoryType']==inventory_type),None)
+    if row is None:
+        fields={1:'EquipInventorySlot',2:'WareHouseSlot',6:'PresetSlot',8:'AncestorRuneInventorySlot',9:'TradeNFTFStorageSlot'}
+        rank=tx.db.execute('SELECT level FROM account_mastery WHERE account_uid=?',(tx.uid,)).fetchone()
+        base=(by_id('M1MasteryLevelData')[rank[0]][fields[inventory_type]] if inventory_type in fields
+              else singleton('M1BalanceData')['BaseCharacterSlot'])
+        row=dict(AccountUid=tx.uid,InventoryType=inventory_type,MaxCount=base,ExpandCountByBattlePass=0,ExpandSlotItem=False);values.append(row)
+    return row
+
+def warehouse(tx,proc,req):
+    wanted=req['ItemUidBoxesInfo']['ItemBoxList']
+    if not wanted or len(wanted)>4096:raise Reject(3,'Empty or oversized warehouse transfer')
+    if any(v['Type']!=2 for v in wanted):raise Reject(3,'Warehouse target is not equipment')
+    ids=[v['Uid'] for v in wanted]
+    if len(ids)!=len(set(ids)):raise Reject(3,'Duplicate warehouse item')
+    inv=tx.read('equipment_inventory');lookup={v['Uid']:v for v in inv['Equipments']}
+    if any(i not in lookup for i in ids):raise Reject(3,'Warehouse item not owned')
+    dest=1 if proc==115 else 0
+    changed=[lookup[i] for i in ids if lookup[i]['WareHouseType']!=dest]
+    if any(v['WareHouseType'] not in (0,1) for v in changed):raise Reject(3,'Invalid warehouse source')
+    worn={v['EquipmentUid'] for v in inv['WearingList']}
+    if dest and any(v['Uid'] in worn for v in changed):raise Reject(18,'Equipped items cannot be stored')
+    inventory_type=2 if dest else 1
+    slots=slot_record(tx,inventory_type)
+    if changed and sum(v['WareHouseType']==dest for v in inv['Equipments'])+len(changed)>slots['MaxCount']:
+        raise Reject(4,'Destination inventory is full')
+    for row in changed:
+        row['WareHouseType']=dest;tx.updated.append(box(2,row))
+    return 1
+
+def expand_slot(tx,definition,count):
+    kind=definition['SlotExpansionType'];rules=singleton('M1BalanceData')
+    mapping={1:(1,'EquipInventorySlot','EquipInventoryIncrementSlotByCash'),
+             2:(3,None,'CharacterIncrementSlotByCash'),
+             4:(2,'WareHouseSlot','WareHouseIncrementSlotByCash'),
+             5:(6,'PresetSlot','PresetIncrementSlotByCash'),
+             6:(9,'TradeNFTFStorageSlot','TradeNFTFStorageIncrementSlotByCash')}
+    if kind not in mapping:raise Reject(3,'Unknown slot expansion type')
+    inventory_type,mastery_field,extra=mapping[kind]
+    rank=tx.db.execute('SELECT level FROM account_mastery WHERE account_uid=?',(tx.uid,)).fetchone()
+    base=by_id('M1MasteryLevelData')[rank[0]][mastery_field] if mastery_field else rules['BaseCharacterSlot']
+    row=slot_record(tx,inventory_type)
+    maximum=base+rules[extra]+row.get('ExpandCountByBattlePass',0)
+    target=row['MaxCount']+definition['ExpansionCount']*count
+    if target>maximum:raise Reject(17,'Inventory expansion limit reached')
+    row.update(MaxCount=target,ExpandSlotItem=True)
+    # Native 117 and notification 155 share serializer 144dfe8b0.
+    return (155,encode(schema('M1InventorySlotCount'),row))
+
+
+def purchase_period(product,stamp):
+    # EM1ShopResetType: none, daily, weekly, monthly. ResetDayOfWeek uses
+    # Unreal's Sunday=0 enum; counters follow the catalog's UTC reset hour.
+    kind=product['ResetType']
+    if kind==0:return None
+    when=datetime(1,1,1,tzinfo=timezone.utc)+timedelta(microseconds=stamp//10)-timedelta(hours=product['ResetHour'])
+    if kind==1:return when.date().isoformat()
+    if kind==2:return (when.date()-timedelta(days=((when.weekday()+1)%7-product['ResetDayOfWeek'])%7)).isoformat()
+    if kind==3:return (when.year,when.month)
+    raise Reject(17,'Product rotation period is not configured')
+
+
+def discount_active(period,now):
+    # EM1ProductDiscountType: None=0, Period=1, Permanent=2.
+    return period['Type']==2 or period['Type']==1 and int(period['StartTime'])<=now<int(period['EndTime'])
+
+def purchases(tx,req,now=None):
+    now=ticks() if now is None else now;requests=req['Bundle']['DataList']
+    if not requests or len(requests)>100:raise Reject(3,'Invalid purchase bundle size')
+    result=[];notices=[];products=by_id('M1ProductData');shops=by_id('M1CommonShopData')
+    owned=tx.read('shop_purchases')['DataList']
+    for item in requests:
+        shop_id=item['ShopTemplateId']['Id'];tid=item['ProductTid']['Id'];count=item['Count']
+        shop=shops.get(shop_id);product=products.get(tid);additional=item['AdditionalData']
+        from rotation_shop import resolve as rotation_product
+        rotation=rotation_product(shop_id,tid,now)
+        if rotation is not None:shop,product=rotation
+        if not shop or not product or tid not in {r['TemplateId'] for r in shop['Items']}:raise Reject(3,'Product does not belong to this shop')
+        if not 1<=count<=9999:raise Reject(3,'Invalid purchase count')
+        ticket=additional['TicketDataId']['Id']
+        if ticket and ticket not in {r['TemplateId'] for r in product.get('TicketInfos',[])}:
+            raise Reject(3,'Ticket is not valid for this product')
+        selections={}
+        for choice in additional['SelectorData']:
+            selected=choice['SelectorTid']['Id']
+            if selected in selections:raise Reject(3,'Duplicate product selector')
+            selections[selected]=choice['Index']
+        if (int(product['StartTime']) and now<int(product['StartTime'])) or (int(product['EndTime']) and now>=int(product['EndTime'])):
+            raise Reject(17,'Product is outside its sale period')
+        history=next((v for v in owned if v['ProductTid']==tid),None)
+        previous=(history['BuyCount'] if history and purchase_period(product,history['BuyDate'])==purchase_period(product,now) else 0)
+        if product['BuyableCount'] and previous+count>product['BuyableCount']:raise Reject(17,'Product purchase limit reached')
+        if any(v['ProductionTid']==tid for v in tx.read('shop_restrictions')['ShopRestrictionInfoList']):raise Reject(17,'Product is restricted')
+        from shop_progression import check
+        check(tx,shop,product,owned,now)
+        price=product['PriceType'];cost=0;awards=Counter();selected_rewards=[]
+        from shop_rewards import owns_permanent,coupon_cost
+        if not product['Items']:raise Reject(3,'Product has no configured items')
+        for part in product['Items']:
+            ref=part['Item']
+            # Native bundle pricing excludes permanently owned parts. Consumable
+            # quantities and repeatable paints keep their configured price.
+            if product['Type']==2 and ref.get('Reference') and owns_permanent(tx,ref['Type'],ref['Reference']['TemplateId']):continue
+            if part['PlatformType']:raise Reject(17,'Product platform restriction')
+            restriction=part['RestrictionCountryData']
+            if restriction:
+                from local_settings import SHOP_COUNTRY_CODE
+                rule=by_id('M1RestrictionCountryData').get(restriction['TemplateId'])
+                if rule is None:raise Reject(17,'Product country restriction is unavailable')
+                if SHOP_COUNTRY_CODE.upper() in rule['CountryCodeList']:raise Reject(17,'Product country restriction')
+            unit=part['PriceAmount']
+            if part['DiscountPriceAmount']>0:unit=part['DiscountPriceAmount']
+            if part['PeriodicDiscountPriceAmount']>0 and discount_active(product['DiscountPeriodData'],now):unit=part['PeriodicDiscountPriceAmount']
+            if unit<0:raise Reject(3,'Invalid product price')
+            cost+=unit*count;ref=part['Item'];amount=part['Amount']*count
+            if not ref.get('Reference') or amount<=0:raise Reject(3,'Invalid product reward')
+            kind,template=ref['Type'],ref['Reference']['TemplateId']
+            if kind==10:
+                # The local account stores the public currency total; resolve
+                # paid/free internal denominations through the captured catalog.
+                currencies=[t for t,d in by_id('M1CurrencyData').items() if any(r['TemplateId']==template for r in d['InternalCurrencyList'])]
+                if len(currencies)!=1:raise Reject(3,'Unresolved internal purchase currency')
+                kind,template=1,currencies[0]
+            awards[kind,template]+=amount
+        if not awards:raise Reject(17,'All product contents are already owned')
+        for template,index in selections.items():
+            amount=awards.pop((3,template),0);data=by_id('M1ItemSelectBoxData').get(template)
+            unit=next((v for v in data['Units'] if v['Index']==index),None) if data else None
+            if not amount or not unit or data['bOpenSingleAtOnce'] and amount!=1:raise Reject(3,'Invalid product selection')
+            selected_rewards.append((data,unit,amount))
+        cost=coupon_cost(tx,additional['ShopCouponUidBox'],shop,price,cost,count,now,ticket)
+        if ticket:
+            # Product.TicketInfos defines full-product redemption: one ticket
+            # per unit. Consume and initialize the descendant in this transaction;
+            # any ownership/slot/grant failure rolls back both operations.
+            consume(tx,ticket,count)
+        elif cost:
+            if price['Type']==1:
+                currency=price['Reference']['TemplateId']
+                balance=tx.currency_balance(currency, missing=None)
+                if balance is None or balance<cost:raise Reject(5,'Insufficient purchase currency')
+                tx.currency(currency,-cost)
+            elif price['Type']==3:consume(tx,price['Reference']['TemplateId'],cost)
+            else:raise Reject(3,'Unsupported purchase payment type')
+        expansions={t:by_id('M1SlotExpansionItemData')[t] for k,t in awards
+            if k==3 and t in by_id('M1SlotExpansionItemData') and by_id('M1SlotExpansionItemData')[t]['HowToUse']==3}
+        # A descendant bundle includes its new slot. Apply that slot before
+        # checking the character capacity; the transaction still rolls back all.
+        for template,expansion in expansions.items():notices.append(expand_slot(tx,expansion,awards[3,template]))
+        for (kind,template),amount in awards.items():
+            if not (kind==3 and template in expansions):
+                if kind not in (1,2,3,4,5,7,8,9,12,13,15,16):raise Reject(3,'Product reward requires a different acquisition operation')
+                tx.shop_purchase=True
+                try:
+                    tx.grant(kind,template,amount)
+                except Reject:
+                    raise
+                except (ValueError,KeyError) as error:
+                    raise Reject(3,'Product reward could not be initialized: '+str(error)) from error
+                finally:
+                    tx.shop_purchase=False
+        for data,unit,amount in selected_rewards:
+            from consumable_rewards import grant_selection
+            tx.shop_purchase=True
+            try:
+                awards.update(grant_selection(tx, data, unit, amount))
+            finally:tx.shop_purchase=False
+        if history is None:history=dict(ProductTid=tid,BuyCount=0,BuyDate=now);owned.append(history)
+        history.update(BuyCount=previous+count,BuyDate=now)
+        result.append(dict(AccountUid=tx.uid,ShopId=dict(Id=shop_id),ProductId=dict(Id=tid),Result=1,
+            BuyTime=now,BuyCount=count,AcquireList=[dict(ItemTid=dict(Type=k,TemplateId=t),Count=c) for (k,t),c in awards.items()]))
+    return dict(BuyInfoList=result),notices

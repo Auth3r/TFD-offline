@@ -1,0 +1,4 @@
+# Validated runtime: CPython 3.14.2 x64; prepare separately, never vendor its directory into Git.
+frida==16.7.19
+Pillow==12.3.0
+cryptography==50.0.2

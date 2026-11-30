@@ -1,0 +1,727 @@
+{
+  "source_sha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
+  "procedures": {
+    "1301": "GetVoidBattleEntranceInfo",
+    "11500": "GetVoidBattleRiskModeInfo",
+    "1322": "GetInstanceDungeonLimitInfo",
+    "1323": "GetInvasionEntranceInfo"
+  },
+  "schemas": {
+    "M1InstanceDungeonLimitInfoList": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "RemainTimeSec",
+          "offset": 0,
+          "flags": 3,
+          "descriptor_va": "0x149083b70",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "Values",
+          "offset": 8,
+          "flags": 22,
+          "descriptor_va": "0x149083bb0",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "Values",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149083bf0",
+            "kind": "struct",
+            "struct": "M1InstanceDungeonLimitInfo",
+            "size": 8
+          }
+        }
+      ],
+      "params_va": "0x14b698c90",
+      "base": null
+    },
+    "M1InstanceDungeonLimitInfo": {
+      "size": 8,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "ItemTid",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149083c90",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "TotalAmount",
+          "offset": 4,
+          "flags": 3,
+          "descriptor_va": "0x149083c50",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b698c40",
+      "base": null
+    },
+    "M1TemplateId": {
+      "size": 4,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Id",
+          "offset": 0,
+          "flags": 3,
+          "descriptor_va": "0x149099e40",
+          "kind": "i32",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b6a3df0",
+      "base": null
+    },
+    "M1InvasionEntranceInfo": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "TotalRewardExp",
+          "offset": 0,
+          "flags": 3,
+          "descriptor_va": "0x149084020",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "InvasionDungeon",
+          "offset": 4,
+          "flags": 25,
+          "descriptor_va": "0x149083ed0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "AbilityDataList",
+          "offset": 8,
+          "flags": 22,
+          "descriptor_va": "0x149083f40",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "AbilityDataList",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149083e80",
+            "kind": "struct",
+            "struct": "M1TemplateId",
+            "size": 4
+          }
+        }
+      ],
+      "params_va": "0x14b698ba0",
+      "base": null
+    },
+    "M1Request_GetVoidBattleRiskModeInfo": {
+      "size": 16,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x14960aeb0",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "VoidBattleTid",
+          "offset": 8,
+          "flags": 25,
+          "descriptor_va": "0x14960ae50",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        }
+      ],
+      "params_va": "0x14b722f50",
+      "base": "M1Request"
+    },
+    "M1Response_GetVoidBattleRiskModeInfo": {
+      "size": 32,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149635000",
+          "kind": "struct",
+          "struct": "M1VoidBattleRiskModeInfo",
+          "size": 32
+        }
+      ],
+      "params_va": "0x14b72fa70",
+      "base": null
+    },
+    "M1VoidBattleRiskModeInfo": {
+      "size": 32,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Tid",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149084170",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "UnlockGroupIndex",
+          "offset": 4,
+          "flags": 3,
+          "descriptor_va": "0x149084200",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "UnlockRewardFlag",
+          "offset": 8,
+          "flags": 3,
+          "descriptor_va": "0x1490841c0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "SelectedLoadoutIndex",
+          "offset": 12,
+          "flags": 0,
+          "descriptor_va": "0x149084290",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "DisabledLoadout",
+          "offset": 13,
+          "flags": 76,
+          "descriptor_va": "0x149084240",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x141211780"
+        },
+        {
+          "name": "LoadoutList",
+          "offset": 16,
+          "flags": 22,
+          "descriptor_va": "0x149084060",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "LoadoutList",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x1490840a0",
+            "kind": "struct",
+            "struct": "M1VoidBattleRiskModeLoadoutInfo",
+            "size": 40
+          }
+        }
+      ],
+      "params_va": "0x14b698b00",
+      "base": null
+    },
+    "M1VoidBattleRiskModeLoadoutInfo": {
+      "size": 40,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "LoadoutIndex",
+          "offset": 0,
+          "flags": 0,
+          "descriptor_va": "0x149084320",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "LoadoutName",
+          "offset": 8,
+          "flags": 21,
+          "descriptor_va": "0x1490842e0",
+          "kind": "string",
+          "size": 16
+        },
+        {
+          "name": "SlotList",
+          "offset": 24,
+          "flags": 22,
+          "descriptor_va": "0x149084370",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "SlotList",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x1490843b0",
+            "kind": "struct",
+            "struct": "M1VoidBattleRiskModeSlotInfo",
+            "size": 6
+          }
+        }
+      ],
+      "params_va": "0x14b698ab0",
+      "base": null
+    },
+    "M1VoidBattleRiskModeSlotInfo": {
+      "size": 6,
+      "alignment": 2,
+      "fields": [
+        {
+          "name": "GroupIndex",
+          "offset": 0,
+          "flags": 2,
+          "descriptor_va": "0x149084470",
+          "kind": "i16",
+          "size": 2
+        },
+        {
+          "name": "useRequiredSlot",
+          "offset": 2,
+          "flags": 76,
+          "descriptor_va": "0x149084420",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x141298fc0"
+        },
+        {
+          "name": "SlotFlag",
+          "offset": 4,
+          "flags": 2,
+          "descriptor_va": "0x1490844d0",
+          "kind": "i16",
+          "size": 2
+        }
+      ],
+      "params_va": "0x14b698a60",
+      "base": null
+    },
+    "M1VoidBattleRiskModeEntranceInfo": {
+      "size": 8,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Tid",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149084cf0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "UnlockGroupIndex",
+          "offset": 4,
+          "flags": 2,
+          "descriptor_va": "0x149084cb0",
+          "kind": "i16",
+          "size": 2
+        }
+      ],
+      "params_va": "0x14b698830",
+      "base": null
+    },
+    "M1Response_GetInstanceDungeonLimitInfo": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x14963bed0",
+          "kind": "struct",
+          "struct": "M1InstanceDungeonLimitInfoList",
+          "size": 24
+        }
+      ],
+      "params_va": "0x14b72c0a0",
+      "base": null
+    },
+    "M1InvasionEntranceInfoList": {
+      "size": 32,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "NoEntrant",
+          "offset": 0,
+          "flags": 76,
+          "descriptor_va": "0x149083d30",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x14114a0e0"
+        },
+        {
+          "name": "ScheduleIdx",
+          "offset": 4,
+          "flags": 3,
+          "descriptor_va": "0x149083cf0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "RemainTimeSec",
+          "offset": 8,
+          "flags": 3,
+          "descriptor_va": "0x149083dd0",
+          "kind": "i32",
+          "size": 4
+        },
+        {
+          "name": "EntranceInfos",
+          "offset": 16,
+          "flags": 22,
+          "descriptor_va": "0x149083e40",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "EntranceInfos",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149083d80",
+            "kind": "struct",
+            "struct": "M1InvasionEntranceInfo",
+            "size": 24
+          }
+        }
+      ],
+      "params_va": "0x14b698bf0",
+      "base": null
+    },
+    "M1VoidBattleEntranceInfo": {
+      "size": 8,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Tid",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149084df0",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "Entrance",
+          "offset": 4,
+          "flags": 76,
+          "descriptor_va": "0x149084c60",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x141171460"
+        }
+      ],
+      "params_va": "0x14b6987e0",
+      "base": null
+    },
+    "M1Request_GetVoidBattleEntranceInfo": {
+      "size": 8,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149613370",
+          "kind": "i64",
+          "size": 8
+        }
+      ],
+      "params_va": "0x14b71f120",
+      "base": "M1Request"
+    },
+    "M1VoidBattleFirstClearedInfo": {
+      "size": 8,
+      "alignment": 4,
+      "fields": [
+        {
+          "name": "Tid",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149084a20",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "FirstCleared",
+          "offset": 4,
+          "flags": 76,
+          "descriptor_va": "0x1490848a0",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x141171460"
+        }
+      ],
+      "params_va": "0x14b698920",
+      "base": null
+    },
+    "M1Response_GetInvasionEntranceInfo": {
+      "size": 32,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x14963bf30",
+          "kind": "struct",
+          "struct": "M1InvasionEntranceInfoList",
+          "size": 32
+        }
+      ],
+      "params_va": "0x14b72c0f0",
+      "base": null
+    },
+    "M1Request_GetInvasionEntranceInfo": {
+      "size": 8,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149613680",
+          "kind": "i64",
+          "size": 8
+        }
+      ],
+      "params_va": "0x14b71f2b0",
+      "base": "M1Request"
+    },
+    "M1Response_GetVoidBattleEntranceInfo": {
+      "size": 56,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Notification",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x14963bcf0",
+          "kind": "struct",
+          "struct": "M1VoidBattleEntranceInfoList",
+          "size": 56
+        }
+      ],
+      "params_va": "0x14b72bf60",
+      "base": null
+    },
+    "M1VoidBattleEntranceInfoList": {
+      "size": 56,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "EntranceInfos",
+          "offset": 0,
+          "flags": 22,
+          "descriptor_va": "0x1490848f0",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "EntranceInfos",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149084930",
+            "kind": "struct",
+            "struct": "M1VoidBattleEntranceInfoByAccount",
+            "size": 40
+          }
+        },
+        {
+          "name": "StartConditions",
+          "offset": 16,
+          "flags": 22,
+          "descriptor_va": "0x1490846f0",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "StartConditions",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149084730",
+            "kind": "struct",
+            "struct": "M1VoidBattleStartConditionByTid",
+            "size": 24
+          }
+        },
+        {
+          "name": "FirstClearedInfos",
+          "offset": 32,
+          "flags": 22,
+          "descriptor_va": "0x149084780",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "FirstClearedInfos",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x1490847c0",
+            "kind": "struct",
+            "struct": "M1VoidBattleFirstClearedInfo",
+            "size": 8
+          }
+        },
+        {
+          "name": "NoTimeCheck",
+          "offset": 48,
+          "flags": 76,
+          "descriptor_va": "0x149084840",
+          "kind": "bool",
+          "size": 1,
+          "mask": 1,
+          "setter_va": "0x1411a4940"
+        }
+      ],
+      "params_va": "0x14b698970",
+      "base": null
+    },
+    "M1VoidBattleEntranceInfoByAccount": {
+      "size": 40,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccId",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x149084b80",
+          "kind": "i64",
+          "size": 8
+        },
+        {
+          "name": "EntranceInfos",
+          "offset": 8,
+          "flags": 22,
+          "descriptor_va": "0x149084bc0",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "EntranceInfos",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149084c00",
+            "kind": "struct",
+            "struct": "M1VoidBattleEntranceInfo",
+            "size": 8
+          }
+        },
+        {
+          "name": "RiskModeEntranceInfos",
+          "offset": 24,
+          "flags": 22,
+          "descriptor_va": "0x149084a70",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "RiskModeEntranceInfos",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x149084ab0",
+            "kind": "struct",
+            "struct": "M1VoidBattleRiskModeEntranceInfo",
+            "size": 8
+          }
+        }
+      ],
+      "params_va": "0x14b698880",
+      "base": null
+    },
+    "M1VoidBattleStartConditionByTid": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Tid",
+          "offset": 0,
+          "flags": 25,
+          "descriptor_va": "0x149084b20",
+          "kind": "struct",
+          "struct": "M1TemplateId",
+          "size": 4
+        },
+        {
+          "name": "StartConditions",
+          "offset": 8,
+          "flags": 22,
+          "descriptor_va": "0x149084980",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "StartConditions",
+            "offset": 0,
+            "flags": 25,
+            "descriptor_va": "0x1490849c0",
+            "kind": "struct",
+            "struct": "M1VoidBattleStartCondition",
+            "size": 24
+          }
+        }
+      ],
+      "params_va": "0x14b6988d0",
+      "base": null
+    },
+    "M1VoidBattleStartCondition": {
+      "size": 24,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "Type",
+          "offset": 0,
+          "flags": 30,
+          "descriptor_va": "0x149014ad0",
+          "kind": "u8",
+          "size": 1
+        },
+        {
+          "name": "Params",
+          "offset": 8,
+          "flags": 22,
+          "descriptor_va": "0x149014bb0",
+          "kind": "array",
+          "size": 16,
+          "inner": {
+            "name": "Params",
+            "offset": 0,
+            "flags": 21,
+            "descriptor_va": "0x149014b20",
+            "kind": "string",
+            "size": 16
+          }
+        }
+      ],
+      "params_va": "0x14b683280",
+      "base": null
+    },
+    "M1Request_GetInstanceDungeonLimitInfo": {
+      "size": 8,
+      "alignment": 8,
+      "fields": [
+        {
+          "name": "AccountUid",
+          "offset": 0,
+          "flags": 4,
+          "descriptor_va": "0x1496136d0",
+          "kind": "i64",
+          "size": 8
+        }
+      ],
+      "params_va": "0x14b71f260",
+      "base": "M1Request"
+    }
+  },
+  "descriptor_source_sha256": "fa86394237b8cecf65016047779f31f125af507e96a17b9046154d73d07455e8"
+}
