@@ -378,6 +378,7 @@
 !/updater/build.ps1
 !/updater/test.ps1
 !/updates/API.md
+!/updates/AssemblyTarget.cs
 !/updates/Contracts.cs
 !/updates/GitHubReleases.cs
 !/updates/ReleaseIdentity.cs

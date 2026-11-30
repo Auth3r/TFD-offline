@@ -36,8 +36,8 @@ class DeliveredMember(unittest.TestCase):
             self.assertEqual(Path(paths["Client"]), member / "game/M1-Win64-Shipping.exe")
             probe = binary / "TFD.MemberProbe.exe"
             compiler = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
-            subprocess.run([str(compiler), "/nologo", "/target:exe", "/platform:x64", "/warnaserror+", "/codepage:65001", "/reference:System.dll,System.Core.dll,System.Drawing.dll,System.Windows.Forms.dll", "/out:" + str(probe), str(ROOT / "tests/MemberProbe.cs")], check=True, timeout=30)
-            subprocess.run([str(probe), str(binary / "GPW.Client.exe"), str(member / "data/probe")], check=True, timeout=30, env=env)
+            subprocess.run([str(compiler), "/nologo", "/target:exe", "/platform:x64", "/warnaserror+", "/codepage:65001", "/reference:System.dll,System.Core.dll,System.Drawing.dll,System.Windows.Forms.dll", "/out:" + str(probe), str(ROOT / "tests/MemberProbe.cs"), str(ROOT / "updates/AssemblyTarget.cs")], check=True, timeout=30)
+            subprocess.run([str(probe), str(binary / "GPW.Client.exe"), str(member / "data/probe"), str(ROOT / "updater/TFD.Updater.exe")], check=True, timeout=30, env=env)
             self.assertEqual((sentinel.read_bytes(), sentinel.stat().st_mtime_ns), before)
             self.assertEqual({item.name for item in untouched.iterdir()}, {"sentinel.txt"})
         self.assertEqual(hashlib.sha256(original.read_bytes()).hexdigest(), components["desktop"]["sha256"])

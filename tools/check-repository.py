@@ -86,6 +86,7 @@ def validate(blobs, policy):
             data = blobs.get(expected)
             if entry.get("path") != expected or data is None or len(data) != entry.get("bytes") or hashlib.sha256(data).hexdigest() != entry.get("sha256") or not data.startswith(b"MZ"): errors.append("Registered program identity differs: " + key)
         release_source = blobs["updates/ReleaseIdentity.cs"].decode("utf-8-sig")
+        if not re.search(r'TargetFramework\("\.NETFramework,Version=v4\.8"', blobs["updates/AssemblyTarget.cs"].decode("utf-8-sig")): errors.append("Shared managed net48 target declaration missing")
         values = dict(re.findall(r'const string (\w+)\s*=\s*"([^"]*)"', release_source))
         for field in ("Version", "Build", "FileVersion", "AssemblyVersion", "Channel", "ClientRevision", "SteamBuild", "ClientSha256"):
             if components["release"].get(field) != values.get(field): errors.append("Release identity differs: " + field)

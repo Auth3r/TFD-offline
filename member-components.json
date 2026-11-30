@@ -4,10 +4,10 @@
   "platform": "Windows x64",
   "framework": ".NET Framework 4.8",
   "release": {
-    "Version": "0.3.0-preview.1",
-    "Build": "20261201.1",
+    "Version": "0.3.0-preview.2",
+    "Build": "20261201.2",
     "AssemblyVersion": "0.3.0.0",
-    "FileVersion": "0.3.0.1",
+    "FileVersion": "0.3.0.2",
     "UpdaterVersion": "0.3.0.0",
     "Channel": "test",
     "ClientRevision": "1.4.10.773919",
@@ -17,12 +17,14 @@
   "desktop": {
     "path": "app/bin/GPW.Client.exe",
     "bytes": 276480,
-    "sha256": "7b987944795a22280c2640100a925b269f3db9b7c9153724a6cbc79076b4b46e"
+    "sha256": "ee4f7712d1f21fcfc6b1f814d13e726180d32f563ee7ef0e24ee7d92768d3d00",
+    "managedTargetFramework": ".NETFramework,Version=v4.8"
   },
   "updater": {
     "path": "updater/TFD.Updater.exe",
-    "bytes": 80896,
-    "sha256": "b7633b1a8baade603b96d55d074544e304d07dcbd179e79c29862b1c8acfb3c5"
+    "bytes": 81408,
+    "sha256": "3c71a9a02ab5d16158d5876a096bd0171233c4da0a3053d213a454b72439732e",
+    "managedTargetFramework": ".NETFramework,Version=v4.8"
   },
   "backend": {
     "sourceIdentity": "8e6416968b0ff62e23febc0052822fd6f5c8c9c6df74974027437955de445a8d",
@@ -65,7 +67,7 @@
     "bytes": 8259,
     "sha256": "439b8bb2607a47c80a1fb218ed20f8f0d586c6fc6a0495e9d576dc42b6c3d47d"
   },
-  "sourceBuildIdentity": "b43a4e4c9bce8ebddc597ffbf5fbf8df39bde61c68ddd2604c1e1f616c5e270f",
+  "sourceBuildIdentity": "8a027f704fec469aafb39050f719ec0b0353396f5f8d040bde90c50d3804576c",
   "python": {
     "version": "3.14.2",
     "architecture": "x64",
