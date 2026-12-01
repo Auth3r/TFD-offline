@@ -1,5 +1,5 @@
 {
-  "final_source_identity_sha256": "f0ba61aa9e5ac13524b50e9e454c8c99b1afb137d0c14a69c964e36e93d380ce",
+  "final_source_identity_sha256": "1b9de9fb1f6d65fc6831bfc4e2902367238d4adb9e75b0f3905641c820873e92",
   "files": [
     {
       "relative": "account_feedback_actions.py",
@@ -1191,7 +1191,7 @@
     },
     {
       "relative": "world_compat_773919.py",
-      "sha256": "a800cf3b6d87b28b8abc7e31eccac08690fde22ebdaa661525600b60c3a7da2f"
+      "sha256": "c40ce75b7286cb967544844a293fe151fb6ccb1db7f85ef80bf76496be6c1a05"
     },
     {
       "relative": "world_progress.py",
@@ -1210,6 +1210,6 @@
   "target_client_sha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896",
   "catalog_source_sha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
   "scope": "773919-local-matching-loot-fieldboss-shop-wallmode-activities-candidate",
-  "previous_source_identity_sha256": "b28f7b2d8dc86c5f98d021d898ec0d896ad5645330149f3f8a3e49f8014d34b4",
+  "previous_source_identity_sha256": "f0ba61aa9e5ac13524b50e9e454c8c99b1afb137d0c14a69c964e36e93d380ce",
   "native_gameplay_verified": false
 }

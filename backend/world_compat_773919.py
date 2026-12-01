@@ -23,6 +23,8 @@ BACKEND = Path(__file__).absolute().parent
 MANIFEST_NAME = 'world-profile-773919.json'
 PATH_FORMAT = 'relative-to-manifest-parent-v1'
 ROW_KEYS = {'VehicleId', 'SelectedLoadoutIndex', 'BuyLoadoutSlotCount', 'Infos'}
+# A game nickname is mutable profile data, not the local account identity.
+MUTABLE_ACCOUNT_NAME = True
 
 
 def checked_path(value, *, exists=False):
@@ -173,8 +175,9 @@ class FreshWorldProfile773919:
             db.execute('PRAGMA trusted_schema=OFF')
             rows = db.execute('SELECT uid,name,created_at FROM accounts').fetchall()
             version = db.execute('PRAGMA user_version').fetchone()[0]
-        identity = (self.record.get('game_uid'), self.record.get('game_username',self.record.get('username')), self.record.get('account_created_at'))
-        if type(identity[0]) is not int or rows != [identity] or version != 23:
+        identity = (self.record.get('game_uid'), self.record.get('account_created_at'))
+        stored_identity = [(row[0], row[2]) for row in rows]
+        if type(identity[0]) is not int or stored_identity != [identity] or version != 23:
             raise ProtocolError('Tester account identity or schema changed')
 
     def project(self, snapshot, account):

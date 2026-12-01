@@ -21,3 +21,4 @@
 | --- | --- |
 | stable使用纯版本号，test使用preview.N；当前版本必须写更新日志 | `tools/check-repository.py`；`test_release_channel_matches_preview_suffix` 和 `test_current_release_requires_changelog_entry` 的错误渠道/缺日志反例必须被拒绝 |
 | 活动扩展须保留15/109精确范围及新增10前缀/16服务槽 | 成员检查与发布器对照固定集合；缺项、错值、重复、伪计数的因果反例必须被拒绝 |
+| 改昵称后继续读取同一进度，原UID/创建记录/schema与导入证据保护保留 | `tests/test_nickname_binding.py`；真实旧binder改名反例须失败，不能用还原昵称或导入GM工具代替修复 |
