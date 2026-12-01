@@ -153,7 +153,7 @@ namespace Gpw.Publishing
             File.Copy(worker,UpdatePaths.Child(Candidate,"updater/TFD.Updater.exe"),true);
             FileText(Candidate,"adapter/python_desktop_adapter.py","SOURCE_ID = \""+identity+"\"\n");
             string legacy=Path.Combine(work,"program-source","legacy_import.py");if(!File.Exists(legacy))legacy=Path.Combine(work,"legacy_import.py");
-            if(Hash(legacy)!=Publisher.LegacyImportSha)throw new Exception("f435 fixture source unavailable");
+            if(Hash(legacy)!=Publisher.LegacyImportSha)throw new Exception("Selected-import fixture source unavailable");
             File.Copy(legacy,UpdatePaths.Child(Candidate,"legacy_import.py"));
             // The original public template is not a personal credential, and is
             // intentionally outside the signed payload.
@@ -430,7 +430,7 @@ namespace Gpw.Publishing
                 Check("backend_wal_sidecar_cannot_be_declared_as_program",()=>{
                     var plan=Clone();var rows=UpdateTrust.Array(plan,"program_files").ToList();rows.Add(new Dictionary<string,object>{{"path","backend/evidence/client-update-20261117/content-catalog.sqlite3-wal"},{"size",0},{"sha256",new string('0',64)},{"previous_sha256",new string[0]},{"allow_missing",true}});plan["program_files"]=rows.ToArray();Reject("sidecar",plan);
                 });
-                Check("older_importer_cannot_replace_accepted_f435",()=>{
+                Check("older_importer_cannot_replace_selected_importer",()=>{
                     string path=UpdatePaths.Child(Candidate,"legacy_import.py");byte[] old=File.ReadAllBytes(path);
                     try{File.WriteAllText(path,"# older main-only backup");var plan=Clone();RefreshRow(plan,"legacy_import.py");Reject("old-importer",plan);}finally{File.WriteAllBytes(path,old);}
                 });

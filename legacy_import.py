@@ -1,8 +1,7 @@
-"""Password-verified, copy-only V71 import; never reset or edit a source save."""
+"""Explicitly selected, copy-only V71 import; never reset or edit a source save."""
 from contextlib import closing, contextmanager, ExitStack
 from datetime import datetime, timezone
 import hashlib
-import hmac
 import json
 import os
 from pathlib import Path
@@ -138,9 +137,9 @@ def candidates(value):
     if not result:raise ValueError('未发现可导入的 V71 进度。')
     return result
 
-def migrate(value,username,password,save_file='',expected_game_name=''):
+def migrate(value,save_file='',expected_game_name=''):
     from offline_entry import preferences,verified_game,inspect_profile,save_launcher_settings
-    from launcher_accounts import Account,derive,password_bytes,normalize_username
+    from launcher_accounts import Account,normalize_username
     from local_licensing import LocalLicenseClient
     from storage import Store
     from world_snapshot import build_world_snapshot
@@ -150,7 +149,7 @@ def migrate(value,username,password,save_file='',expected_game_name=''):
         raise ValueError('请选择旧版目录；不会把本包当前存档作为旧档再次导入。')
     prefs=preferences(require_save=False);verified_game(prefs['game'])
     choices=candidates(source)
-    selected=[r for r in choices if Path(r['path'])==Path(save_file)] if save_file else choices
+    selected=[r for r in choices if Path(r['path'])==Path(save_file)] if save_file else []
     if len(selected)!=1 or not expected_game_name or selected[0]['game_name']!=expected_game_name:
         raise ValueError('请先在进度列表确认游戏内名字、角色等级和金币，再导入；不会按文件名猜测目标存档。')
     chosen=selected[0]
@@ -161,12 +160,11 @@ def migrate(value,username,password,save_file='',expected_game_name=''):
     with closing(sqlite3.connect(auth)) as db:
         db.row_factory=sqlite3.Row
         if db.execute('PRAGMA user_version').fetchone()[0]!=1:raise ValueError('旧账号库版本暂不支持。')
-        matches=[dict(r) for r in db.execute('SELECT * FROM launcher_accounts') if not username.strip() or normalize_username(r['username'])[1]==normalize_username(username)[1]]
+        matches=[dict(r) for r in db.execute('SELECT * FROM launcher_accounts WHERE account_id=?',(chosen['account_id'],))]
         if len(matches)!=1:raise ValueError('旧账号不存在或不唯一，原档未改动。')
         old=matches[0];aid=old['account_id']
         if chosen['account_id']!=aid:raise ValueError('所选进度不属于这个旧账号。')
         if not re.fullmatch('[0-9a-f]{32}',aid):raise ValueError('旧账号标识无效。')
-        if not hmac.compare_digest(derive(password_bytes(password),old['salt']),old['password_hash']):raise ValueError('旧账号或密码不正确，原档未改动。')
         # Preserve the selected account ID, password salt/hash and creation time.
         # Only the old online lookup key is normalized for the local login API.
         db.execute('DELETE FROM online_account_links WHERE local_account_id<>?',(aid,))
@@ -189,16 +187,17 @@ def migrate(value,username,password,save_file='',expected_game_name=''):
         if item.is_file() and item.suffix.lower() in ('.sav','.ini'):
             destination=save.parent/item.relative_to(original.parent)
             destination.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(item,destination)
-    receipt=dict(schema='tfd.v71-import-receipt.v1',account_id=aid,game_uid=uid,
+    receipt=dict(schema='tfd.v71-selected-import-receipt.v2',account_id=aid,game_uid=uid,
         source_account_sha256=auth_hash,source_game_sha256=game_hash,
         source_account_files=auth_files,source_game_files=game_files,
-        password_verified=True,password_recorded=False,original_rows_preserved=True,initial_character_count=count,
+        password_verified=False,password_recorded=False,selection_confirmed=True,
+        selection_method='explicit-local-save',selected_account_id=aid,original_rows_preserved=True,initial_character_count=count,
         confirmed_game_name=name,source_file=original.name,selected_level=chosen['selected_level'],gold=chosen['gold'])
     receipt_path=staging/'migration-receipt.json'
     receipt_path.write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
-    record=dict(schema='tfd.imported-world-profile773919.v1',purpose='v71-password-verified-import',
+    record=dict(schema='tfd.imported-world-profile773919.v1',purpose='v71-selected-save-import',
         path_format='relative-to-manifest-parent-v1',data_root='.',protocol_revision=773919,
-        client_sha256=CLIENT_SHA256,prepared_by='V71.password-verified/sqlite-backup',
+        client_sha256=CLIENT_SHA256,prepared_by='V71.explicit-selection/sqlite-backup',
         account_id=aid,username=old['username'],game_username=name,game_uid=uid,account_created_at=created,
         store_path='saves/'+aid+'/characters.sqlite3',initial_character_count=count,
         initial_schema_user_version=23,original_account_imported=True,password_or_ticket_recorded=False,
@@ -207,8 +206,8 @@ def migrate(value,username,password,save_file='',expected_game_name=''):
     manifest.write_text(json.dumps(record,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     client=LocalLicenseClient(ROOT/'backend',staging)
     try:
-        # Credentials were verified against the original salt/hash above. Restore
-        # that same identity without the new-account repair/seeding path.
+        # The user explicitly selected this local save. Preserve its account
+        # record and restore its local session; no password check is claimed.
         client._accept(Account(aid,old['username']))
         client.validate_local()
         if client.account.account_id!=aid:raise ValueError('旧档导入没有恢复原账号，已停止切换。')
@@ -221,7 +220,7 @@ def migrate(value,username,password,save_file='',expected_game_name=''):
         profile_info=inspect_profile(staging)
         save_launcher_settings(profile_info,prefs['game'])
     finally:client.close()
-    # Promote only after authentication, strict wire encoding and data comparison.
+    # Promote only after selection validation, strict wire encoding and data comparison.
     target=ROOT/'data/launcher';archived=None
     if target.exists():
         if any(target.iterdir()):

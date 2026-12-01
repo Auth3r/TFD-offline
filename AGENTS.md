@@ -24,3 +24,4 @@
 | 改昵称后继续读取同一进度，原UID/创建记录/schema与导入证据保护保留 | `tests/test_nickname_binding.py`；真实旧binder改名反例须失败，不能用还原昵称或导入GM工具代替修复 |
 | 净化自动难度不变成世界手动选择，冷登录不依赖点击刷新进度 | `tests/test_native_difficulty_and_erosion_bootstrap.py`执行实际JS控制流，固定旧3dace反例与新回归；Node/Git缺失时明确跳过，不冒充原生UI验收 |
 | 难度模块的两处函数中段拦截使用指令探针，不能装成会拦截返回的函数调用监听 | 同一回归检查实际attach回调形式，固定拒绝withdrawn preview.1原样错误写法；API合同与51项替代原生调用的逻辑检查均不冒充真实加载验收 |
+| 旧档由成员明确选择并确认后导入独立副本；v2选择回执不得伪称旧密码已验证，旧v1仍可读且UID/创建记录/schema/回执边界保持 | `tests/test_selected_legacy_import.py`检查两种回执兼容及错误身份、伪验证和篡改拒绝；合入后另验实际交付界面导入及同档冷读 |

@@ -4,30 +4,30 @@
   "platform": "Windows x64",
   "framework": ".NET Framework 4.8",
   "release": {
-    "Version": "0.3.3-preview.2",
-    "Build": "20261202.2",
+    "Version": "0.3.3",
+    "Build": "20261202.3",
     "AssemblyVersion": "0.3.3.0",
-    "FileVersion": "0.3.3.2",
+    "FileVersion": "0.3.3.3",
     "UpdaterVersion": "0.3.0.0",
-    "Channel": "test",
+    "Channel": "stable",
     "ClientRevision": "1.4.10.773919",
     "SteamBuild": "26892955",
     "ClientSha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896"
   },
   "desktop": {
     "path": "app/bin/GPW.Client.exe",
-    "bytes": 279552,
-    "sha256": "febdbed8a8080afbd00a6d7d50306afce7259fde52822a6e012731d27e0befb9",
+    "bytes": 278528,
+    "sha256": "922e5c99b63f6ee9a196ba84233c37ae792364319a2f22c29a0719f51a0a7591",
     "managedTargetFramework": ".NETFramework,Version=v4.8"
   },
   "updater": {
     "path": "updater/TFD.Updater.exe",
-    "bytes": 84480,
-    "sha256": "5ce743f54fde02c2a4cd02a1d6be3d3024e85f3a9cd9424771f4982c81df8ccd",
+    "bytes": 83968,
+    "sha256": "e609717d44eb29525ddc9d799ea80a56806049b2c8e6d9f41fc6cdca35274297",
     "managedTargetFramework": ".NETFramework,Version=v4.8"
   },
   "backend": {
-    "sourceIdentity": "fc5cd109bae58e8d5ef4b65df92015f804f884756cd981ee3b3a82d195a0f912",
+    "sourceIdentity": "814ae6aba4e29d829a6cd04dc2c66414c83600472d21ac7f9f02dd3050c24361",
     "sourceManifest": "backend/source-manifest.json",
     "sourceRosterCount": 301,
     "gitCodeAndContractCount": 280,
@@ -59,20 +59,20 @@
   },
   "legacyImporter": {
     "path": "legacy_import.py",
-    "bytes": 15110,
-    "sha256": "f435668179dc537a079cf90f107700133eeaeab1decd2c80c18532189f50068a"
+    "bytes": 14939,
+    "sha256": "e3f2c86f1d4ff7bf94dda3c1ddee67a1887d426fcdfd239236d9ae3fe1c83b4b"
   },
   "offlineEntry": {
     "path": "offline_entry.py",
-    "bytes": 14645,
-    "sha256": "1b0928421e86726f189c4291f7d7dbcb480b13f41744dce09f829749a80a7bed"
+    "bytes": 14605,
+    "sha256": "0cc1f401d9739431fb015c950883fca891932e74dbf3285c2f0e1cf975000906"
   },
   "testProfileCopy": {
     "path": "test_profile_copy.py",
     "bytes": 8259,
     "sha256": "439b8bb2607a47c80a1fb218ed20f8f0d586c6fc6a0495e9d576dc42b6c3d47d"
   },
-  "sourceBuildIdentity": "d87314cfcdb659d27f2a3611cca2cdfc5da57698705025f82c558d39003e3b8c",
+  "sourceBuildIdentity": "d2c3bf613151eac9dbdcb106d4a734e117a7fdcd8a225a0c5cadf42255a7b8db",
   "python": {
     "version": "3.14.2",
     "architecture": "x64",

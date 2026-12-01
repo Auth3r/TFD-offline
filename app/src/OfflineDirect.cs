@@ -83,9 +83,9 @@ namespace Gpw.Client
             XmlElement result=AwaitProfileReceipt();
             return new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<System.Collections.Generic.List<LegacySaveCandidate>>(result.SelectSingleNode("candidates_json").InnerText);
         }
-        internal void ImportOfflineProfile(string source,string username,string password,string saveFile,string expectedGameName)
+        internal void ImportOfflineProfile(string source,string saveFile,string expectedGameName)
         {
-            var request=new System.Collections.Generic.Dictionary<string,string> { {"source",SafePath.Local(source)}, {"username",username}, {"password",password}, {"save_file",SafePath.Local(saveFile)}, {"expected_game_name",expectedGameName} };
+            var request=new System.Collections.Generic.Dictionary<string,string> { {"source",SafePath.Local(source)}, {"save_file",SafePath.Local(saveFile)}, {"expected_game_name",expectedGameName} };
             string input=new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(request);
             try { StartDirectCommand("import-legacy",input); }
             finally { request.Clear();input=null; }

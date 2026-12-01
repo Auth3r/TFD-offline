@@ -15,7 +15,7 @@ namespace Gpw.Publishing
 {
     internal static class Publisher
     {
-        internal const string LegacyImportSha = "f435668179dc537a079cf90f107700133eeaeab1decd2c80c18532189f50068a";
+        internal const string LegacyImportSha = "e3f2c86f1d4ff7bf94dda3c1ddee67a1887d426fcdfd239236d9ae3fe1c83b4b";
         internal const string ActivityQueryProfileError = "每日玩法原生查询签名缺失、重复或不匹配。";
         internal const string ActivityServiceProfileError = "每日玩法原生服务槽缺失、重复或不匹配。";
         internal static readonly Dictionary<long, string> ActivityQuerySignatures = new Dictionary<long, string>
@@ -253,7 +253,7 @@ namespace Gpw.Publishing
             string adapter = File.ReadAllText(UpdatePaths.Child(candidate, "adapter/python_desktop_adapter.py"), Encoding.UTF8);
             var ids = Regex.Matches(adapter, @"^SOURCE_ID\s*=\s*['" + "\"" + @"]([0-9a-f]{64})['" + "\"" + @"]\s*$", RegexOptions.Multiline);
             if (ids.Count != 1 || ids[0].Groups[1].Value != identity) throw new InvalidDataException("适配器与完整源码身份不一致。");
-            if (files["legacy_import.py"].Sha256 != LegacyImportSha) throw new InvalidDataException("当前发布必须保留已核f435旧档/WAL导入实现。");
+            if (files["legacy_import.py"].Sha256 != LegacyImportSha) throw new InvalidDataException("当前发布必须保留已核选择导入及WAL一致性备份实现。");
             var native = ReadObject(UpdatePaths.Child(candidate, "backend/assets/native-entry-manifest.json"));
             var signatureContract = UpdateTrust.Object(native["signature_contract"]);
             if (UpdateTrust.Text(native, "target_client_sha256") != ReleaseIdentity.ClientSha256

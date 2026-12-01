@@ -97,11 +97,11 @@ namespace Gpw.Client
             finally { runtimeBusy=false;RenderRuntime(); }
         }
         internal Task SelectClientForCheck(string path) { return SelectClientProgram(path); }
-        internal async Task ImportLegacyForCheck(string source,string username,string password,string saveFile,string expectedGameName)
+        internal async Task ImportLegacyForCheck(string source,string saveFile,string expectedGameName)
         {
             runtimeBusy=true;runtimeError="";RenderRuntime();
             try {
-                await Task.Run(()=>app.LocalRuntime.ImportOfflineProfile(source,username,password,saveFile,expectedGameName));
+                await Task.Run(()=>app.LocalRuntime.ImportOfflineProfile(source,saveFile,expectedGameName));
                 footer.Text="旧档已导入并切换；原档与导入前进度均保留。";
             }
             catch(Exception error){runtimeError=error.Message;footer.Text=error.Message;throw;}
