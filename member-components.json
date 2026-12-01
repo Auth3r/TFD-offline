@@ -4,10 +4,10 @@
   "platform": "Windows x64",
   "framework": ".NET Framework 4.8",
   "release": {
-    "Version": "0.3.1",
-    "Build": "20261201.7",
-    "AssemblyVersion": "0.3.1.0",
-    "FileVersion": "0.3.1.7",
+    "Version": "0.3.2",
+    "Build": "20261201.9",
+    "AssemblyVersion": "0.3.2.0",
+    "FileVersion": "0.3.2.9",
     "UpdaterVersion": "0.3.0.0",
     "Channel": "stable",
     "ClientRevision": "1.4.10.773919",
@@ -17,25 +17,25 @@
   "desktop": {
     "path": "app/bin/GPW.Client.exe",
     "bytes": 279552,
-    "sha256": "af5e980bd13ca5bad51b570f25e1962b6b1922454042c358143ccba758516e16",
+    "sha256": "bc9c5ed495052333550b8e9925d019d403b3a750675a40c42e8e5a0463ff1197",
     "managedTargetFramework": ".NETFramework,Version=v4.8"
   },
   "updater": {
     "path": "updater/TFD.Updater.exe",
     "bytes": 83968,
-    "sha256": "0e88f3a3b1d45cc6923c2c64dec1c56f94646be63e84573459e3aff84fb08225",
+    "sha256": "010614cbf45bdae0b666c4992f9fdb590d1a2573eb6e3cb4c2deb92fc44fae0e",
     "managedTargetFramework": ".NETFramework,Version=v4.8"
   },
   "backend": {
-    "sourceIdentity": "1b9de9fb1f6d65fc6831bfc4e2902367238d4adb9e75b0f3905641c820873e92",
+    "sourceIdentity": "fcdb4ecd3e990bef189442aae24de34ee7a5a67638d0dbdc453cf85d209c3c56",
     "sourceManifest": "backend/source-manifest.json",
     "sourceRosterCount": 301,
     "gitCodeAndContractCount": 280,
     "externalAssetCount": 21,
     "externalAssetManifest": "backend/external-assets.json",
-    "nativeScope": "773919-local-matching-loot-fieldboss-shop-wallmode-activities",
-    "enabledNativeModules": 15,
-    "textSignatureCount": 109,
+    "nativeScope": "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty",
+    "enabledNativeModules": 17,
+    "textSignatureCount": 129,
     "catalogSourceSha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
     "nativeLoadOrder": [
       "tools/launcher_exception_observer.js",
@@ -51,6 +51,8 @@
       "tools/launcher_instance_bridge.js",
       "tools/launcher_instance_query_bridge.js",
       "tools/launcher_session_bridge.js",
+      "tools/launcher_difficulty_bridge.js",
+      "tools/launcher_void_vessel_bridge.js",
       "tools/launcher_shop_bridge.js",
       "tools/launcher_world_observer.js"
     ]
@@ -70,7 +72,7 @@
     "bytes": 8259,
     "sha256": "439b8bb2607a47c80a1fb218ed20f8f0d586c6fc6a0495e9d576dc42b6c3d47d"
   },
-  "sourceBuildIdentity": "616e1e02c2e14c27028134fdca35e8f0b5fd348e87f836efcdc159094783adb0",
+  "sourceBuildIdentity": "899232cda6192aaff3ca73869185db595e9120fd5496bff47f5ec9e788c07bea",
   "python": {
     "version": "3.14.2",
     "architecture": "x64",

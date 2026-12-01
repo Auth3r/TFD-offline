@@ -1,7 +1,10 @@
-// Pinned client a601a30d. Resume the original vessel-completion callback
+// 773919 / 59784 target. Resume the original vessel-completion callback
 // after its run/mission receipt is committed; never synthesize mission success.
 (() => {
  'use strict';
+ if(Process.platform!=='windows'||Process.arch!=='x64')throw Error('Unsupported vessel bridge platform');
+ if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.vesselBridgeVerified!==true)
+  throw Error('773919 vessel signatures were not verified before hooks');
  const b=Process.mainModule.base,zero=ptr(0),pending=new Map();
  // One indexed deadline per retained receipt; ACKs use an intrusive FIFO.
  // No per-frame map traversal, shift(), or stale timer nodes on repeated replies.
@@ -26,13 +29,13 @@
  }
  const retryDelay=e=>Math.min(1000*e.attempts,8000);
  const native=(r,type,args)=>new NativeFunction(b.add(r),type,args);
- const worldOf=native(0x6ea0730,'pointer',['pointer']),netMode=native(0x6ebc350,'int',['pointer']);
- const releaseArray=native(0x1125120,'void',['pointer']);
- const finish=native(0x433bc20,'void',['pointer','pointer']);
+ const worldOf=native(0x6ea33b0,'pointer',['pointer']),netMode=native(0x6ebefd0,'int',['pointer']);
+ const releaseArray=native(0x1125360,'void',['pointer']);
+ const finish=native(0x433cd70,'void',['pointer','pointer']);
  const report=(event,v={})=>send({event,...v});
  function actor(index,serial){
-  if(index<0||index>=b.add(0xb89c294).readS32()||!serial)return null;
-  const chunks=b.add(0xb89c280).readPointer();if(chunks.isNull())return null;
+  if(index<0||index>=b.add(0xb8a1394).readS32()||!serial)return null;
+  const chunks=b.add(0xb8a1380).readPointer();if(chunks.isNull())return null;
   const chunk=chunks.add((index>>>16)*8).readPointer();if(chunk.isNull())return null;
   const e=chunk.add((index&65535)*24);
   if(e.add(16).readU32()!==serial||(e.add(8).readU32()&0x30200000))return null;
@@ -54,8 +57,8 @@
  const replacement=new NativeCallback((self,accounts,remain,delegate)=>{
   let handled=false;
   try{
-   if(delegate.isNull()||!delegate.readPointer().equals(b.add(0x433bc20))||
-      !delegate.add(16).readPointer().isNull()||!delegate.add(32).readPointer().equals(b.add(0xa1edb30)))return original(self,accounts,remain,delegate);
+   if(delegate.isNull()||!delegate.readPointer().equals(b.add(0x433cd70))||
+      !delegate.add(16).readPointer().isNull()||!delegate.add(32).readPointer().equals(b.add(0xa1e8b90)))return original(self,accounts,remain,delegate);
    const index=delegate.add(40).readS32(),serial=delegate.add(44).readU32(),owner=actor(index,serial);
    if(owner===null)return original(self,accounts,remain,delegate);
    const mission=owner.add(0x98).readPointer();
@@ -70,7 +73,7 @@
     players.push(uid);}
    const receipt=[LAUNCH.run_id,'vessel',index,serial,world.toString()].join(':');
    handled=true;
-   // Match ownership cleanup at the tail of 144566c70 exactly once.
+   // Match ownership cleanup at the tail of 144567fa0 exactly once.
    releaseArray(accounts);
    const storage=delegate.add(32),destroy=new NativeFunction(storage.readPointer().add(16).readPointer(),'void',['pointer']);destroy(storage);
    if(!pending.has(receipt)){
@@ -79,7 +82,7 @@
    }
   }catch(err){report('native_vessel_completion_error',{phase:'capture',error:String(err)});if(!handled)return original(self,accounts,remain,delegate);}
  },'void',['pointer','pointer','int','pointer']);
- original=new NativeFunction(Interceptor.replaceFast(b.add(0x4566c70),replacement),'void',['pointer','pointer','int','pointer']);
+ original=new NativeFunction(Interceptor.replaceFast(b.add(0x4567fa0),replacement),'void',['pointer','pointer','int','pointer']);
  function validResult(result){
   if(!result||!Array.isArray(result.Tids)||!result.Tids.length||result.Tids.length>16||
      result.Tids.some(v=>!v||!Number.isInteger(v.Id)||v.Id<=0||v.Id>2147483647))return false;
@@ -150,5 +153,6 @@
    }
   }
  }};
- Interceptor.attach(b.add(0x449d540),tick);
+ Interceptor.attach(b.add(0x449e690),tick);
+ report('native_vessel_bridge_ready',{scope:'owned-vessel-completion-only'});
 })();

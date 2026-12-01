@@ -14,11 +14,11 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_FILE = 8 * 1024 * 1024
 MAX_TOTAL = 16 * 1024 * 1024
 EXES = {"app/bin/GPW.Client.exe", "updater/TFD.Updater.exe"}
-NATIVE_SCOPE = "773919-local-matching-loot-fieldboss-shop-wallmode-activities"
+NATIVE_SCOPE = "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty"
 NATIVE_MODULES = {"tools/launcher_" + name + ".js" for name in (
     "exception_observer", "event_router", "bridge", "title_creation_bridge", "progress_bridge", "selection_bridge",
     "boundary_bridge", "field_boss_bridge", "wallcrasher_mode_bridge", "field_loot_bridge", "instance_bridge",
-    "instance_query_bridge", "session_bridge", "shop_bridge", "world_observer")}
+    "instance_query_bridge", "session_bridge", "difficulty_bridge", "void_vessel_bridge", "shop_bridge", "world_observer")}
 MODE_ENTRY_SIGNATURES = {"0x44fc046": "488d55c0488bcee87edaffff41c68588", "0x79b9680": "48894c24085355565741574883ec3048"}
 ACTIVITY_QUERY_SIGNATURES = {
     0x1a5b190: "488b42204533c04885c0410f95c04c03",
@@ -41,6 +41,50 @@ ACTIVITY_SERVICE_SLOTS = {
     (0x9b6f640, 16, 0x52d35c0), (0x9b6f640, 24, 0x18eb9e0),
     (0x9b6f640, 32, 0x113e8a0), (0x9b6f640, 40, 0x52d8ec0),
     (0x9b6f640, 48, 0x52d8ee0), (0x9b6f640, 56, 0x1125450),
+}
+ENDGAME_SIGNATURES = {
+    0x4567fa0: "4c8bdc41564881ecb0000000488b8188",
+    0x433cd70: "e92b0affffcccccccccccccccccccccc",
+    0x432d7a0: "448b51044c8bda4c8bc94585d20f84a5",
+    0x432c980: "48895c24105556574154415541564157",
+    0x432d500: "4885c90f848702000048894c24085541",
+    0x3d07ae0: "488d0589cc240548894210488d4218f2",
+    0x1144420: "488d4108c3cccccccccccccccccccccc",
+    0x1144430: "488b0133d248ff6018cccccccccccccc",
+    0x1144bb0: "40534883ec20488d0593fbe007488bd9",
+    0x36fa570: "488bc4534883ec5048897010488bda48",
+    0x44e6840: "48895c24084889742410574883ec2041",
+    0x36fa890: "48895c2420574883ec50488974246033",
+    0x44e62b0: "48896c24104889742418574883ec2049",
+    0x3731210: "488bc44889580848897010574883ec50",
+    0x4553950: "488954241048894c24085341554883ec",
+    0x422a010: "48895c24104889742418574883ec7048",
+    0x422b250: "48895c2420574883ec20488b018bda48",
+    0x4229b70: "48895c24104889742418574883ec2048",
+    0x7a1a800: "83b908020000007e54488b8100020000",
+    0x4e1dea9: "e8c2bc40ff488bcb8b10e888d240ff48",
+}
+ENDGAME_VTABLE_SLOTS = {
+    (0xa1e8b90, 0, 0x3d07ae0),
+    (0xa1e8b90, 8, 0x1144420),
+    (0xa1e8b90, 16, 0x1144430),
+    (0xa1e8b90, 24, 0x1144bb0),
+    (0x9b6dd10, 0, 0x36fb970),
+    (0x9b6dd10, 8, 0x1125450),
+    (0x9b6dd10, 16, 0x52d35c0),
+    (0x9b6dd10, 24, 0x18eb9e0),
+    (0x9b6dd10, 32, 0x113e8a0),
+    (0x9b6dd10, 40, 0x52d8ec0),
+    (0x9b6dd10, 48, 0x52d8ee0),
+    (0x9b6dd10, 56, 0x1125450),
+    (0x9b90cb0, 0, 0x3731620),
+    (0x9b90cb0, 8, 0x1125450),
+    (0x9b90cb0, 16, 0x52d35c0),
+    (0x9b90cb0, 24, 0x18eb9e0),
+    (0x9b90cb0, 32, 0x113e8a0),
+    (0x9b90cb0, 40, 0x52d8ec0),
+    (0x9b90cb0, 48, 0x52d8ee0),
+    (0x9b90cb0, 56, 0x1125450),
 }
 PRIVATE_DIRS = {"data", "logs", "cache", "saves", "accounts", "licensing", "profile", "runtime", "artifacts", "outputs", "__pycache__", ".git", ".repo-review"}
 DENIED = {".sqlite", ".sqlite3", ".db", ".sav", ".zip", ".7z", ".gz", ".i64", ".id0", ".id1", ".dll", ".pyd", ".pyc", ".pfx", ".pem", ".log", ".jsonl", ".png", ".jpg", ".bmp"}
@@ -146,7 +190,7 @@ def validate(blobs, policy):
         if native["target_client_sha256"] != values["ClientSha256"] or native["scope"] != NATIVE_SCOPE or native["scope"] != components["backend"]["nativeScope"] or native["offset_overrides_allowed"] is not False: errors.append("Native target/scope/override gate differs")
         signature_contract = native["signature_contract"]
         signature_count = components["backend"]["textSignatureCount"]
-        if type(signature_count) is not int or signature_count != 109 or signature_count != signature_contract["required_code_entries"]: errors.append("Native code-signature count differs")
+        if type(signature_count) is not int or signature_count != 129 or signature_count != signature_contract["required_code_entries"]: errors.append("Native code-signature count differs")
         if any(signature_contract.get(name) != count for name, count in {
             "required_field_boss_scheduler_vtable_slots": 4, "required_shop_caller_entries": 3, "required_shop_predicates": 2}.items()): errors.append("Native field/shop signature profile differs")
         mode_entries = signature_contract.get("wallcrasher_mode_entry_signatures", [])
@@ -161,9 +205,17 @@ def validate(blobs, policy):
         if (signature_contract.get("required_activity_service_vtable_slots") != 16 or len(activity_slots) != 16
                 or {(entry["vtable_rva"], entry["offset"], entry["target_rva"]) for entry in activity_slots} != ACTIVITY_SERVICE_SLOTS):
             errors.append("Native activity service vtable profile differs")
+        endgame_entries = signature_contract.get("endgame_entry_signatures", [])
+        if (signature_contract.get("required_endgame_code_entries") != 20 or len(endgame_entries) != 20
+                or {(entry["rva"], entry["prefix16"]) for entry in endgame_entries} != set(ENDGAME_SIGNATURES.items())):
+            errors.append("Native instance completion entry signature profile differs")
+        endgame_slots = signature_contract.get("endgame_vtable_slots", [])
+        if (signature_contract.get("required_endgame_vtable_slots") != 20 or len(endgame_slots) != 20
+                or {(entry["vtable_rva"], entry["offset"], entry["target_rva"]) for entry in endgame_slots} != ENDGAME_VTABLE_SLOTS):
+            errors.append("Native instance completion vtable profile differs")
         enabled = [entry["relative"] for entry in native["enabled_modules"]]
         order = native["load_order"]
-        if len(enabled) != 15 or set(enabled) != NATIVE_MODULES or len(enabled) != components["backend"]["enabledNativeModules"] or len(enabled) != len(set(enabled)) or set(enabled) & set(native["disabled_modules"]) or len(order) != len(set(order)) or set(order) != set(enabled) or order != components["backend"]["nativeLoadOrder"]: errors.append("Native exact module roster/load order differs")
+        if len(enabled) != 17 or set(enabled) != NATIVE_MODULES or len(enabled) != components["backend"]["enabledNativeModules"] or len(enabled) != len(set(enabled)) or set(enabled) & set(native["disabled_modules"]) or len(order) != len(set(order)) or set(order) != set(enabled) or order != components["backend"]["nativeLoadOrder"]: errors.append("Native exact module roster/load order differs")
         for entry in native["enabled_modules"]:
             data = blobs.get("backend/" + entry["relative"], b"")
             if not data or hashlib.sha256(data).hexdigest() != entry["sha256"]: errors.append("Native module bytes differ: " + entry["relative"])

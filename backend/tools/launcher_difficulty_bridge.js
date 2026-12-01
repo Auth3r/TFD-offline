@@ -1,13 +1,16 @@
 // Keep the field selector separate from the current city/instance difficulty.
-// Static evidence: archives/bug-docx-round6-20261120/work/core-difficulty.
+// 773919 port: bounded old/target initialize, getter, setter and exact
+// map-bootstrap caller match; preserve the reviewed field-selector behavior.
 (() => {
  'use strict';
+ if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.fieldDifficultyBridgeVerified!==true)
+  throw Error('773919 field difficulty signatures were not verified before hooks');
  const base=Process.mainModule.base;
- const playerOf=new NativeFunction(base.add(0x7a17940),'pointer',['pointer']);
- const accountOf=new NativeFunction(base.add(0x44bfc80),'pointer',['pointer']);
- const netMode=new NativeFunction(base.add(0x6ebc350),'int',['pointer']);
+ const playerOf=new NativeFunction(base.add(0x7a1a800),'pointer',['pointer']);
+ const accountOf=new NativeFunction(base.add(0x44c0f20),'pointer',['pointer']);
+ const netMode=new NativeFunction(base.add(0x6ebefd0),'int',['pointer']);
  const worldGetters=new Map(),fieldMaps=new Set(LAUNCH.field_map_ids||[]);
- const initializations=new Map(),mapInitialRead=base.add(0x4e1b3de);
+ const initializations=new Map(),mapInitialRead=base.add(0x4e1deae);
  const valid=value=>value===1||value===2;
  let reports=0,errors=0,lastFieldDifficulty=0;
  function context(model){
@@ -37,9 +40,9 @@
   if(reports++<16)send({event,account_uid:LAUNCH.account_uid,from,to});
  }
  function failure(e){if(errors++<3)send({event:'native_field_difficulty_error',error:String(e)});}
- // Initialize ends in a tail-call to the history setter. Track its real call
- // scope because the setter's return address still belongs to Initialize's caller.
- Interceptor.attach(base.add(0x4228ec0),{
+ // Track Initialize's own history-setter call scope; its current city/instance
+ // value must not become an explicit public-field difficulty choice.
+ Interceptor.attach(base.add(0x422a010),{
   onEnter(args){
    this.initialModel=args[0];
    const stack=initializations.get(this.threadId)||[];
@@ -52,7 +55,7 @@
  });
  // Keep the original history setter, service request and notification paths.
  // Instance-only values must never overwrite field history (account +3a0).
- Interceptor.attach(base.add(0x422a100),{
+ Interceptor.attach(base.add(0x422b250),{
   onEnter(args){try{
    const model=args[0],incoming=args[1].toInt32();
    if(model.isNull()||model.add(0x58).readU8()!==0)return;
@@ -65,13 +68,13 @@
    report('native_field_difficulty_history_guarded',incoming,difficulty);
   }catch(e){failure(e);}}
  });
- Interceptor.attach(base.add(0x4228a20),{
+ Interceptor.attach(base.add(0x4229b70),{
   onEnter(args){
    this.model=args[0];this.output=args[1];this.forceCurrent=!!(args[2].toInt32()&255);
    this.mapInitialRead=this.returnAddress.equals(mapInitialRead);
   },
   onLeave(){try{
-   // Only the world-map bootstrap at 144e1b3d9 feeds a forced current value
+   // Only the world-map bootstrap at 144e1dea9 feeds a forced current value
    // straight into the field selection setter. Other forced-current calls stay native.
    if(this.forceCurrent&&!this.mapInitialRead)return;
    const model=this.model,output=this.output;
@@ -95,4 +98,5 @@
    if(leaked!==difficulty)report('native_field_difficulty_restored',leaked,difficulty);
   }catch(e){failure(e);}}
  });
+ send({event:'native_field_difficulty_ready',preserves_explicit_world_selection:true,field_difficulty_values:[1,2]});
 })();

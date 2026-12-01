@@ -31,7 +31,7 @@ CLIENT_SHA = "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896"
 CATALOG_SHA = "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316"
 CONTENT_SHA = "87e0af7b71bceb6ae8cd21a427b558bc85a6ea37b59f0027a861332b3fd021c0"
 NATIVE_MANIFEST = SOURCE / "assets/native-entry-manifest.json"
-SOURCE_ID = "1b9de9fb1f6d65fc6831bfc4e2902367238d4adb9e75b0f3905641c820873e92"
+SOURCE_ID = "fcdb4ecd3e990bef189442aae24de34ee7a5a67638d0dbdc453cf85d209c3c56"
 FIELDS = {"SourceRoot", "PythonExecutable", "DataRoot", "GameExecutable",
           "ExpectedGameSha256", "AdapterPath"}
 sys.dont_write_bytecode = True
@@ -166,7 +166,7 @@ def validate_inputs(config):
     sys.path.insert(0, str(config.source))
     from launcher_runtime import entry_bridge_reader
     _, scope = entry_bridge_reader({"native_entry_manifest": str(checked_path(NATIVE_MANIFEST, must_file=True))})
-    if scope.get("scope") != "773919-local-matching-loot-fieldboss-shop-wallmode-activities" or len(scope.get("enabled_modules", [])) != 15:
+    if scope.get("scope") != "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty" or len(scope.get("enabled_modules", [])) != 17:
         raise AdapterError("native_entry_scope_mismatch")
     if config.game is not None and digest(config.game) != CLIENT_SHA:
         raise AdapterError("game_fingerprint_mismatch")

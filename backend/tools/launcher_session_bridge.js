@@ -10,6 +10,8 @@
   throw Error('Instance session signatures are not verified');
  if(LauncherEntrySignatures.activityQueriesVerified!==true)
   throw Error('Activity session signatures are not verified');
+ if(LauncherEntrySignatures.vesselBridgeVerified!==true||LauncherEntrySignatures.erosionBridgeVerified!==true)
+  throw Error('Vessel/erosion session signatures are not verified');
  if(typeof LauncherEventRouter==='undefined'||typeof LauncherEventRouter.register!=='function')
   throw Error('Instance session event router is unavailable');
  const base=Process.mainModule.base,active=new Map(),listeners=[];
@@ -18,6 +20,7 @@
  const netMode=new NativeFunction(base.add(0x6ebefd0),'int',['pointer']);
  const vtable=base.add(0x9b7cdf0);
  const limitVtable=base.add(0x9b70a80),invasionVtable=base.add(0x9b6f640);
+ const vesselVtable=base.add(0x9b6dd10),erosionVtable=base.add(0x9b90cb0);
  const sessionOf=new NativeFunction(base.add(0x44c0da0),'pointer',['pointer']);
  const invasionServiceOf=new NativeFunction(base.add(0x40e2000),'pointer',['pointer']);
  const requestInvasion=new NativeFunction(base.add(0x44f7500),'void',['pointer']);
@@ -34,9 +37,16 @@
   const account=accountOf(component);
   return live(account)&&account.add(0x28).readS64().toString()===LAUNCH.account_uid;
  }
- function array(p,max){
+ function array(p,max,min=0){
   const count=p.add(8).readS32(),capacity=p.add(12).readS32();
-  return count>=0&&count<=max&&capacity>=count&&(count===0||!p.readPointer().isNull());
+  return count>=min&&count<=max&&capacity>=count&&(count===0||!p.readPointer().isNull());
+ }
+ const reason=p=>p.readS32()>=0&&p.readS32()<256;
+ function erosionEntrance(p){
+  if(!reason(p)||![1,2].includes(p.add(4).readU8())||p.add(8).readS32()<0||p.add(12).readS32()<0||p.add(16).readS32()<0||!array(p.add(24),128))return false;
+  const data=p.add(24).readPointer(),count=p.add(32).readS32();
+  for(let i=0;i<count;i++)if(data.add(i*8).readS32()<=0||data.add(i*8+4).readS32()<=0)return false;
+  return true;
  }
  function invasionEntrance(p){
   if(p.readU8()>1||p.add(4).readS32()<0||p.add(8).readS32()<0||!array(p.add(16),64))return false;
@@ -58,11 +68,17 @@
   {name:'dungeon_limit',procedure:1322,vtable:limitVtable,entry:base.add(0x3705300),impl:0x44f6d50,
    check:p=>p.readS32()>=0&&array(p.add(8),64)},
   {name:'invasion_entrance_request',procedure:1323,vtable:invasionVtable,entry:base.add(0x33edaf0),impl:0x44f7550,noArgs:true,check:()=>true},
-  {name:'invasion_entrance',procedure:1323,vtable:invasionVtable,entry:base.add(0x3705910),impl:0x44f7950,check:invasionEntrance}
+  {name:'invasion_entrance',procedure:1323,vtable:invasionVtable,entry:base.add(0x3705910),impl:0x44f7950,check:invasionEntrance},
+  {name:'vessel_open',procedure:11326,vtable:vesselVtable,entry:base.add(0x36fa570),impl:0x44e6840,kind:'split24int',
+   check:p=>reason(p)&&array(p.add(8),4096)&&p.add(24).readS32()>0},
+  {name:'vessel_offer',procedure:0,vtable:vesselVtable,entry:base.add(0x36fa890),impl:0x44e62b0,kind:'split16struct',
+   check:p=>array(p,16,1)&&array(p.add(24),256)},
+  {name:'erosion_entrance',procedure:1327,vtable:erosionVtable,entry:base.add(0x3731210),impl:0x4553950,check:erosionEntrance}
  ];
  for(const spec of specs){
   spec.vtable=spec.vtable||vtable;
-  spec.apply=new NativeFunction(base.add(spec.impl),'void',spec.noArgs?['pointer']:['pointer','pointer']);
+  const args=spec.noArgs?['pointer']:spec.kind==='split24int'?['pointer','pointer','int']:spec.kind==='split16struct'?['pointer','pointer','pointer']:['pointer','pointer'];
+  spec.apply=new NativeFunction(base.add(spec.impl),'void',args);
  }
  const byEntry=new Map(specs.map(s=>[s.vtable.toString()+':'+s.entry.toString(),s]));
  const invasionRequests=new Map();let invasionCheckAt=0,invasionRetryAt=0,invasionErrorAt=0;
@@ -98,7 +114,10 @@
     const call=this.sessionCall;if(!call)return;
     try{
      if(!call.delivered&&local(call.self,call.spec.vtable)&&call.spec.check(call.payload)){
-      if(call.spec.noArgs)call.spec.apply(call.self);else call.spec.apply(call.self,call.payload);
+      if(call.spec.noArgs)call.spec.apply(call.self);
+      else if(call.spec.kind==='split24int')call.spec.apply(call.self,call.payload,call.payload.add(24).readS32());
+      else if(call.spec.kind==='split16struct')call.spec.apply(call.self,call.payload,call.payload.add(16));
+      else call.spec.apply(call.self,call.payload);
       send({event:'native_session_reply_delivered',procedure:call.spec.procedure,phase:call.spec.name});
      }
     }catch(error){fail('delivery',error,call.spec.procedure);}
@@ -148,5 +167,5 @@
   for(const listener of listeners)try{listener.detach();}catch(_){}
   throw error;
  }
- send({event:'native_session_bridge_ready',scope:'instance-completion-and-activity-queries',procedures:[...new Set(specs.map(s=>s.procedure))]});
+ send({event:'native_session_bridge_ready',scope:'instance-completion-activity-vessel-erosion',procedures:[...new Set(specs.map(s=>s.procedure))]});
 })();

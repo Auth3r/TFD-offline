@@ -28,13 +28,13 @@ from app_paths import APP_DIR, resource_text as original_resource_text
 
 
 def entry_bridge_reader(config):
-    """Load only the reviewed entry/matching/loot and field/shop native modules."""
+    """Load only the reviewed entry, field and instance completion modules."""
     expected = ROOT / 'assets/native-entry-manifest.json'
     selected = config.get('native_entry_manifest')
     if not selected or Path(selected).resolve(strict=True) != expected.resolve(strict=True):
         raise ValueError('Matching candidate requires its reviewed native entry manifest')
     manifest = json.loads(expected.read_text(encoding='utf-8-sig'))
-    if manifest.get('target_client_sha256') != CLIENT_SHA256 or manifest.get('scope') != '773919-local-matching-loot-fieldboss-shop-wallmode-activities':
+    if manifest.get('target_client_sha256') != CLIENT_SHA256 or manifest.get('scope') != '773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty':
         raise ValueError('Native entry scope does not match the target client')
     enabled = {row['relative']: row['sha256'] for row in manifest.get('enabled_modules', [])}
     if len(enabled) != len(manifest.get('enabled_modules', [])):
@@ -46,7 +46,8 @@ def entry_bridge_reader(config):
         'tools/launcher_instance_bridge.js', 'tools/launcher_instance_query_bridge.js',
         'tools/launcher_session_bridge.js', 'tools/launcher_field_loot_bridge.js',
         'tools/launcher_field_boss_bridge.js', 'tools/launcher_shop_bridge.js',
-        'tools/launcher_wallcrasher_mode_bridge.js'}
+        'tools/launcher_wallcrasher_mode_bridge.js',
+        'tools/launcher_void_vessel_bridge.js', 'tools/launcher_difficulty_bridge.js'}
     if set(enabled) != required:
         raise ValueError('Native entry modules must exactly match the reviewed matching scope')
     disabled = set(manifest.get('disabled_modules', []))

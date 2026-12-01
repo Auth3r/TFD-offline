@@ -113,26 +113,30 @@ namespace Gpw.Publishing
             Key=Path.Combine(Run,"external-signing-private.xml");GoodOutput=Path.Combine(Run,"synthetic-release");
             using(var rsa=new RSACryptoServiceProvider(2048)){rsa.PersistKeyInCsp=false;File.WriteAllText(Key,rsa.ToXmlString(true),new UTF8Encoding(false));}
             var roster=new List<KeyValuePair<string,string>>();var nativeRows=new List<object>();
-            for(int i=0;i<15;i++)
+            for(int i=0;i<17;i++)
             {
-                string relative=i==14?"tools/launcher_wallcrasher_mode_bridge.js":"tools/synthetic_module_"+i.ToString("D2")+".js";FileText(Candidate,"backend/"+relative,"// synthetic bytes, never native execution\n"+i);
+                string relative=i==16?"tools/launcher_difficulty_bridge.js":i==15?"tools/launcher_void_vessel_bridge.js":i==0?"tools/launcher_session_bridge.js":i==14?"tools/launcher_wallcrasher_mode_bridge.js":"tools/synthetic_module_"+i.ToString("D2")+".js";FileText(Candidate,"backend/"+relative,"// synthetic bytes, never native execution\n"+i);
                 string sha=Hash(UpdatePaths.Child(Candidate,"backend/"+relative));roster.Add(new KeyValuePair<string,string>(relative,sha));nativeRows.Add(new {relative=relative,sha256=sha});
             }
             foreach(string relative in new[]{"assets/gm-images.zip","assets/launcher-poster.jpg","assets/logo_v2.png"})
             { FileText(Candidate,"backend/"+relative,"synthetic-public-asset");roster.Add(new KeyValuePair<string,string>(relative,Hash(UpdatePaths.Child(Candidate,"backend/"+relative)))); }
             string nativePath=UpdatePaths.Child(Candidate,"backend/assets/native-entry-manifest.json");
-            Write(nativePath,new {target_client_sha256=ReleaseIdentity.ClientSha256,scope="773919-local-matching-loot-fieldboss-shop-wallmode-activities",enabled_modules=nativeRows,
-                signature_contract=new {required_code_entries=109,required_field_boss_scheduler_vtable_slots=4,required_shop_caller_entries=3,required_shop_predicates=2,
+            Write(nativePath,new {target_client_sha256=ReleaseIdentity.ClientSha256,scope="773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty",enabled_modules=nativeRows,
+                signature_contract=new {required_code_entries=129,required_field_boss_scheduler_vtable_slots=4,required_shop_caller_entries=3,required_shop_predicates=2,
                     required_activity_query_code_entries=10,
                     activity_query_entry_signatures=Publisher.ActivityQuerySignatures.Select(x=>new {rva=x.Key,prefix16=x.Value}).ToArray(),
                     required_activity_service_vtable_slots=16,
                     activity_service_vtable_slots=Publisher.ActivityServiceSlots.Select(x=>new {vtable_rva=x.Item1,offset=x.Item2,target_rva=x.Item3}).ToArray(),
+                    required_endgame_code_entries=20,
+                    endgame_entry_signatures=Publisher.EndgameSignatures.Select(x=>new {rva=x.Key,prefix16=x.Value}).ToArray(),
+                    required_endgame_vtable_slots=20,
+                    endgame_vtable_slots=Publisher.EndgameSlots.Select(x=>new {vtable_rva=x.Item1,offset=x.Item2,target_rva=x.Item3}).ToArray(),
                     required_wallcrasher_mode_code_entries=2,wallcrasher_mode_entry_signatures=new[]{
                         new{rva="0x44fc046",prefix16="488d55c0488bcee87edaffff41c68588"},
                         new{rva="0x79b9680",prefix16="48894c24085355565741574883ec3048"}}}});
             roster.Add(new KeyValuePair<string,string>("assets/native-entry-manifest.json",Hash(nativePath)));
-            for(int i=0;i<282;i++)
-            { string relative=i==281?"tools/synthetic_spare_disabled_mode.js":"synthetic_"+i.ToString("D3")+".py";FileText(Candidate,"backend/"+relative,"# synthetic program bytes\n"+i);roster.Add(new KeyValuePair<string,string>(relative,Hash(UpdatePaths.Child(Candidate,"backend/"+relative)))); }
+            for(int i=0;i<280;i++)
+            { string relative=i==279?"tools/synthetic_spare_disabled_mode.js":"synthetic_"+i.ToString("D3")+".py";FileText(Candidate,"backend/"+relative,"# synthetic program bytes\n"+i);roster.Add(new KeyValuePair<string,string>(relative,Hash(UpdatePaths.Child(Candidate,"backend/"+relative)))); }
             if(roster.Count!=301)throw new Exception("fixture roster count");
             string identity=Publisher.SourceIdentity(roster),sourceManifest=UpdatePaths.Child(Candidate,"backend/source-manifest.json");
             Write(sourceManifest,new {final_source_identity_sha256=identity,target_client_sha256=ReleaseIdentity.ClientSha256,files=roster.Select(x=>new {relative=x.Key,sha256=x.Value}).ToArray()});
@@ -193,9 +197,64 @@ namespace Gpw.Publishing
                     try{File.AppendAllText(path,"\nother-cohort");var plan=Clone();RefreshRow(plan,"backend/synthetic_001.py");Reject("mixed-source",plan);}finally{File.WriteAllBytes(path,old);}
                 });
                 Check("wrong_native_scope_or_signature_rejected_after_consistent301_reseal",()=>{
-                    const string reason="原生组件清单与已审15模块、109签名及每日玩法/破墙者模式/普通商店范围不一致。";
+                    const string reason="原生组件清单与已审17模块、129签名及虚空玩法/世界难度/活动/破墙者/商店范围不一致。";
                     RejectResealedNative("wrong-profile-scope",native=>native["scope"]="773919-unreviewed-scope",reason);
                     RejectResealedNative("wrong-profile-signature",native=>UpdateTrust.Object(native["signature_contract"])["required_shop_predicates"]=1,reason);
+                });
+                Check("each_endgame_prefix_missing_or_changed_rejected_after_consistent301_reseal",()=>{
+                    for(int index=0;index<Publisher.EndgameSignatures.Count;index++)
+                    {
+                        int selected=index;
+                        RejectResealedNative("endgame-missing-"+index,native=>{
+                            var contract=UpdateTrust.Object(native["signature_contract"]);
+                            contract["endgame_entry_signatures"]=UpdateTrust.Array(contract,"endgame_entry_signatures").Where((x,i)=>i!=selected).ToArray();
+                        },Publisher.EndgameQueryProfileError);
+                        RejectResealedNative("endgame-changed-"+index,native=>{
+                            var contract=UpdateTrust.Object(native["signature_contract"]);
+                            UpdateTrust.Object(UpdateTrust.Array(contract,"endgame_entry_signatures")[selected])["prefix16"]=new string('0',32);
+                        },Publisher.EndgameQueryProfileError);
+                    }
+                    RejectResealedNative("endgame-count",native=>UpdateTrust.Object(native["signature_contract"])["required_endgame_code_entries"]=19,Publisher.EndgameQueryProfileError);
+                    RejectResealedNative("endgame-duplicate",native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);object[] entries=UpdateTrust.Array(contract,"endgame_entry_signatures");
+                        entries[entries.Length-1]=entries[0];contract["endgame_entry_signatures"]=entries;
+                    },Publisher.EndgameQueryProfileError);
+                });
+                Check("each_endgame_slot_missing_or_changed_rejected_after_consistent301_reseal",()=>{
+                    for(int index=0;index<Publisher.EndgameSlots.Length;index++)
+                    {
+                        int selected=index;
+                        RejectResealedNative("endgame-slot-missing-"+index,native=>{
+                            var contract=UpdateTrust.Object(native["signature_contract"]);
+                            contract["endgame_vtable_slots"]=UpdateTrust.Array(contract,"endgame_vtable_slots").Where((x,i)=>i!=selected).ToArray();
+                        },Publisher.EndgameServiceProfileError);
+                        foreach(string field in new[]{"vtable_rva","offset","target_rva"})
+                        {
+                            string selectedField=field;
+                            RejectResealedNative("endgame-slot-changed-"+index+"-"+field,native=>{
+                                var contract=UpdateTrust.Object(native["signature_contract"]);
+                                var row=UpdateTrust.Object(UpdateTrust.Array(contract,"endgame_vtable_slots")[selected]);
+                                row[selectedField]=UpdateTrust.Number(row,selectedField)+8;
+                            },Publisher.EndgameServiceProfileError);
+                        }
+                    }
+                    RejectResealedNative("endgame-slot-count",native=>UpdateTrust.Object(native["signature_contract"])["required_endgame_vtable_slots"]=19,Publisher.EndgameServiceProfileError);
+                    RejectResealedNative("endgame-slot-duplicate",native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);object[] entries=UpdateTrust.Array(contract,"endgame_vtable_slots");
+                        entries[entries.Length-1]=entries[0];contract["endgame_vtable_slots"]=entries;
+                    },Publisher.EndgameServiceProfileError);
+                });
+                Check("new_instance_module_disabled_despite129_and17_rejected_after_consistent301_reseal",()=>{
+                    foreach(string relative in new[]{"tools/launcher_void_vessel_bridge.js","tools/launcher_difficulty_bridge.js","tools/launcher_session_bridge.js"})
+                    {
+                        RejectResealedNative("endgame-module-"+Path.GetFileName(relative),native=>{
+                            var rows=UpdateTrust.Array(native,"enabled_modules").Select(UpdateTrust.Object).ToArray();
+                            var row=rows.Single(x=>(string)x["relative"]==relative);
+                            row["relative"]="tools/synthetic_spare_disabled_mode.js";
+                            row["sha256"]=Hash(UpdatePaths.Child(Candidate,"backend/tools/synthetic_spare_disabled_mode.js"));
+                            native["enabled_modules"]=rows;
+                        },"缺少已审虚空舰、净化进度或世界难度组件。");
+                    }
                 });
                 Check("mode_first_entry_missing_rejected_after_consistent301_reseal",()=>{
                     RejectResealedNative("mode-missing-44fc046",native=>{
@@ -224,8 +283,8 @@ namespace Gpw.Publishing
                         UpdateTrust.Object(UpdateTrust.Array(contract,"wallcrasher_mode_entry_signatures")[0])["prefix16"]=new string('0',32);
                     },"破墙者模式原生入口签名缺失、重复或不匹配。");
                 });
-                Check("mode_disabled_despite109_and15_rejected_after_consistent301_reseal",()=>{
-                    RejectResealedNative("mode-disabled-with109",native=>{
+                Check("mode_disabled_despite129_and17_rejected_after_consistent301_reseal",()=>{
+                    RejectResealedNative("mode-disabled-with129",native=>{
                         var rows=UpdateTrust.Array(native,"enabled_modules").Select(UpdateTrust.Object).ToArray();
                         var mode=rows.Single(x=>(string)x["relative"]=="tools/launcher_wallcrasher_mode_bridge.js");
                         mode["relative"]="tools/synthetic_spare_disabled_mode.js";

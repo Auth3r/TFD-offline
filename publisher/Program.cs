@@ -42,6 +42,54 @@ namespace Gpw.Publishing
             Tuple.Create(0x9b6f640L, 32L, 0x113e8a0L), Tuple.Create(0x9b6f640L, 40L, 0x52d8ec0L),
             Tuple.Create(0x9b6f640L, 48L, 0x52d8ee0L), Tuple.Create(0x9b6f640L, 56L, 0x1125450L)
         };
+        internal const string EndgameQueryProfileError = "虚空玩法与世界难度原生签名缺失、重复或不匹配。";
+        internal const string EndgameServiceProfileError = "虚空玩法原生服务槽缺失、重复或不匹配。";
+        internal static readonly Dictionary<long, string> EndgameSignatures = new Dictionary<long, string>
+        {
+            { 0x4567fa0, "4c8bdc41564881ecb0000000488b8188" },
+            { 0x433cd70, "e92b0affffcccccccccccccccccccccc" },
+            { 0x432d7a0, "448b51044c8bda4c8bc94585d20f84a5" },
+            { 0x432c980, "48895c24105556574154415541564157" },
+            { 0x432d500, "4885c90f848702000048894c24085541" },
+            { 0x3d07ae0, "488d0589cc240548894210488d4218f2" },
+            { 0x1144420, "488d4108c3cccccccccccccccccccccc" },
+            { 0x1144430, "488b0133d248ff6018cccccccccccccc" },
+            { 0x1144bb0, "40534883ec20488d0593fbe007488bd9" },
+            { 0x36fa570, "488bc4534883ec5048897010488bda48" },
+            { 0x44e6840, "48895c24084889742410574883ec2041" },
+            { 0x36fa890, "48895c2420574883ec50488974246033" },
+            { 0x44e62b0, "48896c24104889742418574883ec2049" },
+            { 0x3731210, "488bc44889580848897010574883ec50" },
+            { 0x4553950, "488954241048894c24085341554883ec" },
+            { 0x422a010, "48895c24104889742418574883ec7048" },
+            { 0x422b250, "48895c2420574883ec20488b018bda48" },
+            { 0x4229b70, "48895c24104889742418574883ec2048" },
+            { 0x7a1a800, "83b908020000007e54488b8100020000" },
+            { 0x4e1dea9, "e8c2bc40ff488bcb8b10e888d240ff48" },
+        };
+        internal static readonly Tuple<long, long, long>[] EndgameSlots =
+        {
+            Tuple.Create(0xa1e8b90L, 0L, 0x3d07ae0L),
+            Tuple.Create(0xa1e8b90L, 8L, 0x1144420L),
+            Tuple.Create(0xa1e8b90L, 16L, 0x1144430L),
+            Tuple.Create(0xa1e8b90L, 24L, 0x1144bb0L),
+            Tuple.Create(0x9b6dd10L, 0L, 0x36fb970L),
+            Tuple.Create(0x9b6dd10L, 8L, 0x1125450L),
+            Tuple.Create(0x9b6dd10L, 16L, 0x52d35c0L),
+            Tuple.Create(0x9b6dd10L, 24L, 0x18eb9e0L),
+            Tuple.Create(0x9b6dd10L, 32L, 0x113e8a0L),
+            Tuple.Create(0x9b6dd10L, 40L, 0x52d8ec0L),
+            Tuple.Create(0x9b6dd10L, 48L, 0x52d8ee0L),
+            Tuple.Create(0x9b6dd10L, 56L, 0x1125450L),
+            Tuple.Create(0x9b90cb0L, 0L, 0x3731620L),
+            Tuple.Create(0x9b90cb0L, 8L, 0x1125450L),
+            Tuple.Create(0x9b90cb0L, 16L, 0x52d35c0L),
+            Tuple.Create(0x9b90cb0L, 24L, 0x18eb9e0L),
+            Tuple.Create(0x9b90cb0L, 32L, 0x113e8a0L),
+            Tuple.Create(0x9b90cb0L, 40L, 0x52d8ec0L),
+            Tuple.Create(0x9b90cb0L, 48L, 0x52d8ee0L),
+            Tuple.Create(0x9b90cb0L, 56L, 0x1125450L),
+        };
         static readonly string[] Required = { "app/bin/GPW.Client.exe", "app/bin/GPW.Client.exe.config", "updater/TFD.Updater.exe",
             "offline_entry.py", "legacy_import.py", "client_state.py", "test_profile_copy.py", "adapter/python_desktop_adapter.py", "backend/source-manifest.json" };
         internal static int Main(string[] args)
@@ -187,14 +235,14 @@ namespace Gpw.Publishing
             var native = ReadObject(UpdatePaths.Child(candidate, "backend/assets/native-entry-manifest.json"));
             var signatureContract = UpdateTrust.Object(native["signature_contract"]);
             if (UpdateTrust.Text(native, "target_client_sha256") != ReleaseIdentity.ClientSha256
-                || UpdateTrust.Text(native, "scope") != "773919-local-matching-loot-fieldboss-shop-wallmode-activities"
-                || UpdateTrust.Array(native, "enabled_modules").Length != 15
-                || UpdateTrust.Number(signatureContract, "required_code_entries") != 109
+                || UpdateTrust.Text(native, "scope") != "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty"
+                || UpdateTrust.Array(native, "enabled_modules").Length != 17
+                || UpdateTrust.Number(signatureContract, "required_code_entries") != 129
                 || UpdateTrust.Number(signatureContract, "required_field_boss_scheduler_vtable_slots") != 4
                 || UpdateTrust.Number(signatureContract, "required_shop_caller_entries") != 3
                 || UpdateTrust.Number(signatureContract, "required_shop_predicates") != 2
                 || UpdateTrust.Number(signatureContract, "required_wallcrasher_mode_code_entries") != 2)
-                throw new InvalidDataException("原生组件清单与已审15模块、109签名及每日玩法/破墙者模式/普通商店范围不一致。");
+                throw new InvalidDataException("原生组件清单与已审17模块、129签名及虚空玩法/世界难度/活动/破墙者/商店范围不一致。");
             var modeSignatures = new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 { "0x44fc046", "488d55c0488bcee87edaffff41c68588" },
@@ -236,12 +284,40 @@ namespace Gpw.Publishing
                 var slot = Tuple.Create(UpdateTrust.Number(entry, "vtable_rva"), UpdateTrust.Number(entry, "offset"), UpdateTrust.Number(entry, "target_rva"));
                 if (!activitySlots.Remove(slot)) throw new InvalidDataException(ActivityServiceProfileError);
             }
+            if (!signatureContract.ContainsKey("required_endgame_code_entries")
+                || !signatureContract.ContainsKey("endgame_entry_signatures")
+                || UpdateTrust.Number(signatureContract, "required_endgame_code_entries") != 20)
+                throw new InvalidDataException(EndgameQueryProfileError);
+            var endgameSignatures = new Dictionary<long, string>(EndgameSignatures);
+            object[] endgameEntries = UpdateTrust.Array(signatureContract, "endgame_entry_signatures");
+            if (endgameEntries.Length != endgameSignatures.Count) throw new InvalidDataException(EndgameQueryProfileError);
+            foreach (object raw in endgameEntries)
+            {
+                var entry = UpdateTrust.Object(raw); long rva = UpdateTrust.Number(entry, "rva"); string expected;
+                if (!endgameSignatures.TryGetValue(rva, out expected) || UpdateTrust.Text(entry, "prefix16") != expected)
+                    throw new InvalidDataException(EndgameQueryProfileError);
+                endgameSignatures.Remove(rva);
+            }
+            if (!signatureContract.ContainsKey("required_endgame_vtable_slots")
+                || !signatureContract.ContainsKey("endgame_vtable_slots")
+                || UpdateTrust.Number(signatureContract, "required_endgame_vtable_slots") != 20)
+                throw new InvalidDataException(EndgameServiceProfileError);
+            var endgameSlots = new HashSet<Tuple<long, long, long>>(EndgameSlots);
+            object[] endgameSlotEntries = UpdateTrust.Array(signatureContract, "endgame_vtable_slots");
+            if (endgameSlotEntries.Length != endgameSlots.Count) throw new InvalidDataException(EndgameServiceProfileError);
+            foreach (object raw in endgameSlotEntries)
+            {
+                var entry = UpdateTrust.Object(raw);
+                var slot = Tuple.Create(UpdateTrust.Number(entry, "vtable_rva"), UpdateTrust.Number(entry, "offset"), UpdateTrust.Number(entry, "target_rva"));
+                if (!endgameSlots.Remove(slot)) throw new InvalidDataException(EndgameServiceProfileError);
+            }
             var nativeSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (object raw in UpdateTrust.Array(native, "enabled_modules"))
             {
                 var row = UpdateTrust.Object(raw); string relative = UpdateTrust.Text(row, "relative"), sha = UpdateTrust.Text(row, "sha256");
                 if (!nativeSeen.Add(relative) || !seen.ContainsKey(relative) || seen[relative] != sha) throw new InvalidDataException("原生启用模块与源码锁不一致。");
             }
+            if (!new[] { "tools/launcher_void_vessel_bridge.js", "tools/launcher_difficulty_bridge.js", "tools/launcher_session_bridge.js" }.All(nativeSeen.Contains)) throw new InvalidDataException("缺少已审虚空舰、净化进度或世界难度组件。");
             if (!nativeSeen.Contains("tools/launcher_wallcrasher_mode_bridge.js")) throw new InvalidDataException("缺少已审破墙者专用地图模式组件。");
         }
         static Dictionary<string, object> Metadata(Dictionary<string, object> input, string schema)

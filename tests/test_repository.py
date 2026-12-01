@@ -88,7 +88,7 @@ class RepositoryChecks(unittest.TestCase):
         blobs["adapter/python_desktop_adapter.py"] = re.sub(r'^SOURCE_ID\s*=\s*"[0-9a-f]{64}"', 'SOURCE_ID = "' + identity + '"', adapter, flags=re.M).encode()
         return blobs
 
-    def test_each_mode_entry_is_required_even_with_total_109(self):
+    def test_each_mode_entry_is_required_even_with_total_129(self):
         for index in (0, 1):
             with self.subTest(missing_entry=index):
                 def mutate(native, components):
@@ -144,9 +144,62 @@ class RepositoryChecks(unittest.TestCase):
             native["enabled_modules"] = [row for row in native["enabled_modules"] if row["relative"] != mode]
             native["load_order"].remove(mode)
             native["disabled_modules"].append(mode)
-            components["backend"]["enabledNativeModules"] = 14
+            components["backend"]["enabledNativeModules"] = 16
             components["backend"]["nativeLoadOrder"] = list(native["load_order"])
         self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy), ["Native exact module roster/load order differs"])
+
+    def test_each_instance_completion_prefix_is_required_after_coherent_reseal(self):
+        for index in range(20):
+            with self.subTest(missing_prefix=index):
+                def mutate(native, components):
+                    native["signature_contract"]["endgame_entry_signatures"].pop(index)
+                self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy),
+                                 ["Native instance completion entry signature profile differs"])
+
+    def test_wrong_duplicate_or_count_only_instance_prefixes_are_rejected(self):
+        for index in range(20):
+            with self.subTest(wrong_prefix=index):
+                def mutate(native, components):
+                    native["signature_contract"]["endgame_entry_signatures"][index]["prefix16"] = "00" * 16
+                self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy),
+                                 ["Native instance completion entry signature profile differs"])
+        for defect in ("duplicate", "count"):
+            def mutate(native, components):
+                contract = native["signature_contract"]
+                if defect == "count": contract["required_endgame_code_entries"] = 19
+                else: contract["endgame_entry_signatures"][-1] = contract["endgame_entry_signatures"][0]
+            self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy),
+                             ["Native instance completion entry signature profile differs"])
+
+    def test_instance_service_and_delegate_slots_are_required_after_coherent_reseal(self):
+        for index in range(20):
+            for defect in ("missing", "vtable_rva", "offset", "target_rva"):
+                with self.subTest(slot=index, defect=defect):
+                    def mutate(native, components):
+                        rows = native["signature_contract"]["endgame_vtable_slots"]
+                        if defect == "missing": rows.pop(index)
+                        else: rows[index][defect] += 8
+                    self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy),
+                                     ["Native instance completion vtable profile differs"])
+        for defect in ("duplicate", "count"):
+            def mutate(native, components):
+                contract = native["signature_contract"]
+                if defect == "count": contract["required_endgame_vtable_slots"] = 19
+                else: contract["endgame_vtable_slots"][-1] = contract["endgame_vtable_slots"][0]
+            self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy),
+                             ["Native instance completion vtable profile differs"])
+
+    def test_vessel_and_world_difficulty_modules_cannot_be_omitted(self):
+        for relative in ("tools/launcher_void_vessel_bridge.js", "tools/launcher_difficulty_bridge.js"):
+            with self.subTest(module=relative):
+                def mutate(native, components):
+                    native["enabled_modules"] = [row for row in native["enabled_modules"] if row["relative"] != relative]
+                    native["load_order"].remove(relative)
+                    native["disabled_modules"].append(relative)
+                    components["backend"]["enabledNativeModules"] = 16
+                    components["backend"]["nativeLoadOrder"] = list(native["load_order"])
+                self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy),
+                                 ["Native exact module roster/load order differs"])
 
 
 if __name__ == "__main__": unittest.main()

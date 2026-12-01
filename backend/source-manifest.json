@@ -1,5 +1,5 @@
 {
-  "final_source_identity_sha256": "1b9de9fb1f6d65fc6831bfc4e2902367238d4adb9e75b0f3905641c820873e92",
+  "final_source_identity_sha256": "fcdb4ecd3e990bef189442aae24de34ee7a5a67638d0dbdc453cf85d209c3c56",
   "files": [
     {
       "relative": "account_feedback_actions.py",
@@ -83,7 +83,7 @@
     },
     {
       "relative": "assets/native-entry-manifest.json",
-      "sha256": "2a1a3d833430047fd968be24c33561ce9f918f6d58ec7bc31858b13f3b82e7c0"
+      "sha256": "985fc6ecbc21be940e2b41e2db6b2eeb1e66e1c2feb2eb627a2b189a0e7e5f25"
     },
     {
       "relative": "assets/network-expansion.json",
@@ -539,7 +539,7 @@
     },
     {
       "relative": "launcher_runtime.py",
-      "sha256": "b5033d4528c969eb2ec406d96281430cd10aa38874ff8d8f7af217e4f6dc677f"
+      "sha256": "cce0871a0c97be12d0350194f27ca851ddc81506e8c5ecad38e1dc410502eb75"
     },
     {
       "relative": "launcher_ui.py",
@@ -987,7 +987,7 @@
     },
     {
       "relative": "tools/launcher_bridge.js",
-      "sha256": "93b56869c1a380ba8c9548881a9f4081ada1e6ffc482272e0663bf209fa4638e"
+      "sha256": "5cf6de36d3f22ca7239dc0855d2de98551c7ecc580eafa87f8018880bfa5b7bc"
     },
     {
       "relative": "tools/launcher_content_calendar_bridge.js",
@@ -999,7 +999,7 @@
     },
     {
       "relative": "tools/launcher_difficulty_bridge.js",
-      "sha256": "63b5d846975acd8dffdbb4e31cdd85c5e19793b28704e27b144177cd1f76b731"
+      "sha256": "6e253c2ae95132e88128819442f1e02018bbd33d5c9afde035f77e201bb6d699"
     },
     {
       "relative": "tools/launcher_event_router.js",
@@ -1103,7 +1103,7 @@
     },
     {
       "relative": "tools/launcher_session_bridge.js",
-      "sha256": "4fd9d98034f5aaf3a8ef392f713b6f7759292b012bab0d17cdd46d1a3d8e5048"
+      "sha256": "a60d9e511f3170e717d5d7fe2e92777ac5466af5330422505b0298c963cd9fa8"
     },
     {
       "relative": "tools/launcher_shop_bridge.js",
@@ -1115,7 +1115,7 @@
     },
     {
       "relative": "tools/launcher_void_vessel_bridge.js",
-      "sha256": "565e9ba694e6d4783947422f9a23dccecb3f462b3fec78a9553e8a5dd0883ec2"
+      "sha256": "11d54bdfa3daa0904c92b2399f43969dc7d17abffc452d4a4215b169729b054d"
     },
     {
       "relative": "tools/launcher_wallcrasher_mode_bridge.js",
@@ -1209,7 +1209,7 @@
   "upstream_live_validated_source": "c6ed6aedf37806c65aafad040ab324c3597301cea6abf437d3becc0464382dca",
   "target_client_sha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896",
   "catalog_source_sha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
-  "scope": "773919-local-matching-loot-fieldboss-shop-wallmode-activities-candidate",
-  "previous_source_identity_sha256": "f0ba61aa9e5ac13524b50e9e454c8c99b1afb137d0c14a69c964e36e93d380ce",
+  "scope": "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-candidate",
+  "previous_source_identity_sha256": "1b9de9fb1f6d65fc6831bfc4e2902367238d4adb9e75b0f3905641c820873e92",
   "native_gameplay_verified": false
 }
