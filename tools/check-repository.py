@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_FILE = 8 * 1024 * 1024
 MAX_TOTAL = 16 * 1024 * 1024
 EXES = {"app/bin/GPW.Client.exe", "updater/TFD.Updater.exe"}
-NATIVE_SCOPE = "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty"
+NATIVE_SCOPE = "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin"
 NATIVE_MODULES = {"tools/launcher_" + name + ".js" for name in (
     "exception_observer", "event_router", "bridge", "title_creation_bridge", "progress_bridge", "selection_bridge",
     "boundary_bridge", "field_boss_bridge", "wallcrasher_mode_bridge", "field_loot_bridge", "instance_bridge",
@@ -85,6 +85,24 @@ ENDGAME_VTABLE_SLOTS = {
     (0x9b90cb0, 40, 0x52d8ec0),
     (0x9b90cb0, 48, 0x52d8ee0),
     (0x9b90cb0, 56, 0x1125450),
+}
+EROSION_RELOGIN_SIGNATURES = {
+    0x4337c70: "48895c24084889742410574883ec2048",
+    0x4553500: "48895c2408574883ec20488bda488bf9",
+    0x4553560: "405541544881ec980000004c8be2488b",
+    0x3731380: "48895c24104889742418574883ec2048",
+    0x4133110: "8b41304c8bd1440fb60a3b415c743b48",
+    0x422b140: "48895c2408574883ec20488b018bda48",
+    0x422b320: "ff9018030000488bcee8f25b29008998",
+    0x4e1de98: "807b6800751a41b001488d542430488b",
+    0x4e161eb: "e8504f41ff498d8f600700008bd3488b",
+    0x481e913: "e828c8a0ff488b742438488bd5488bcf",
+    0x481f6c5: "e876baa0ff488d4c2440e88c5c90fc48",
+    0x4e2f499: "e8a2bc3fff498b4500498bcd488b150c",
+}
+EROSION_RELOGIN_VTABLE_SLOTS = {
+    (0x9b90cb0, 616, 0x52bab30),
+    (0x9b90cb0, 800, 0x4553560),
 }
 PRIVATE_DIRS = {"data", "logs", "cache", "saves", "accounts", "licensing", "profile", "runtime", "artifacts", "outputs", "__pycache__", ".git", ".repo-review"}
 DENIED = {".sqlite", ".sqlite3", ".db", ".sav", ".zip", ".7z", ".gz", ".i64", ".id0", ".id1", ".dll", ".pyd", ".pyc", ".pfx", ".pem", ".log", ".jsonl", ".png", ".jpg", ".bmp"}
@@ -190,7 +208,7 @@ def validate(blobs, policy):
         if native["target_client_sha256"] != values["ClientSha256"] or native["scope"] != NATIVE_SCOPE or native["scope"] != components["backend"]["nativeScope"] or native["offset_overrides_allowed"] is not False: errors.append("Native target/scope/override gate differs")
         signature_contract = native["signature_contract"]
         signature_count = components["backend"]["textSignatureCount"]
-        if type(signature_count) is not int or signature_count != 129 or signature_count != signature_contract["required_code_entries"]: errors.append("Native code-signature count differs")
+        if type(signature_count) is not int or signature_count != 141 or signature_count != signature_contract["required_code_entries"]: errors.append("Native code-signature count differs")
         if any(signature_contract.get(name) != count for name, count in {
             "required_field_boss_scheduler_vtable_slots": 4, "required_shop_caller_entries": 3, "required_shop_predicates": 2}.items()): errors.append("Native field/shop signature profile differs")
         mode_entries = signature_contract.get("wallcrasher_mode_entry_signatures", [])
@@ -213,6 +231,14 @@ def validate(blobs, policy):
         if (signature_contract.get("required_endgame_vtable_slots") != 20 or len(endgame_slots) != 20
                 or {(entry["vtable_rva"], entry["offset"], entry["target_rva"]) for entry in endgame_slots} != ENDGAME_VTABLE_SLOTS):
             errors.append("Native instance completion vtable profile differs")
+        relogin_entries = signature_contract.get("erosion_relogin_entry_signatures", [])
+        if (signature_contract.get("required_erosion_relogin_code_entries") != 12 or len(relogin_entries) != 12
+                or {(entry["rva"], entry["prefix16"]) for entry in relogin_entries} != set(EROSION_RELOGIN_SIGNATURES.items())):
+            errors.append("Native erosion relogin entry signature profile differs")
+        relogin_slots = signature_contract.get("erosion_relogin_vtable_slots", [])
+        if (signature_contract.get("required_erosion_relogin_vtable_slots") != 2 or len(relogin_slots) != 2
+                or {(entry["vtable_rva"], entry["offset"], entry["target_rva"]) for entry in relogin_slots} != EROSION_RELOGIN_VTABLE_SLOTS):
+            errors.append("Native erosion relogin vtable profile differs")
         enabled = [entry["relative"] for entry in native["enabled_modules"]]
         order = native["load_order"]
         if len(enabled) != 17 or set(enabled) != NATIVE_MODULES or len(enabled) != components["backend"]["enabledNativeModules"] or len(enabled) != len(set(enabled)) or set(enabled) & set(native["disabled_modules"]) or len(order) != len(set(order)) or set(order) != set(enabled) or order != components["backend"]["nativeLoadOrder"]: errors.append("Native exact module roster/load order differs")

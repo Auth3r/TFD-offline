@@ -121,12 +121,16 @@ namespace Gpw.Publishing
             foreach(string relative in new[]{"assets/gm-images.zip","assets/launcher-poster.jpg","assets/logo_v2.png"})
             { FileText(Candidate,"backend/"+relative,"synthetic-public-asset");roster.Add(new KeyValuePair<string,string>(relative,Hash(UpdatePaths.Child(Candidate,"backend/"+relative)))); }
             string nativePath=UpdatePaths.Child(Candidate,"backend/assets/native-entry-manifest.json");
-            Write(nativePath,new {target_client_sha256=ReleaseIdentity.ClientSha256,scope="773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty",enabled_modules=nativeRows,
-                signature_contract=new {required_code_entries=129,required_field_boss_scheduler_vtable_slots=4,required_shop_caller_entries=3,required_shop_predicates=2,
+            Write(nativePath,new {target_client_sha256=ReleaseIdentity.ClientSha256,scope="773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin",enabled_modules=nativeRows,
+                signature_contract=new {required_code_entries=141,required_field_boss_scheduler_vtable_slots=4,required_shop_caller_entries=3,required_shop_predicates=2,
                     required_activity_query_code_entries=10,
                     activity_query_entry_signatures=Publisher.ActivityQuerySignatures.Select(x=>new {rva=x.Key,prefix16=x.Value}).ToArray(),
                     required_activity_service_vtable_slots=16,
                     activity_service_vtable_slots=Publisher.ActivityServiceSlots.Select(x=>new {vtable_rva=x.Item1,offset=x.Item2,target_rva=x.Item3}).ToArray(),
+                    required_erosion_relogin_code_entries=12,
+                    erosion_relogin_entry_signatures=Publisher.ErosionReloginSignatures.Select(x=>new {rva=x.Key,prefix16=x.Value}).ToArray(),
+                    required_erosion_relogin_vtable_slots=2,
+                    erosion_relogin_vtable_slots=Publisher.ErosionReloginSlots.Select(x=>new {vtable_rva=x.Item1,offset=x.Item2,target_rva=x.Item3}).ToArray(),
                     required_endgame_code_entries=20,
                     endgame_entry_signatures=Publisher.EndgameSignatures.Select(x=>new {rva=x.Key,prefix16=x.Value}).ToArray(),
                     required_endgame_vtable_slots=20,
@@ -197,7 +201,7 @@ namespace Gpw.Publishing
                     try{File.AppendAllText(path,"\nother-cohort");var plan=Clone();RefreshRow(plan,"backend/synthetic_001.py");Reject("mixed-source",plan);}finally{File.WriteAllBytes(path,old);}
                 });
                 Check("wrong_native_scope_or_signature_rejected_after_consistent301_reseal",()=>{
-                    const string reason="原生组件清单与已审17模块、129签名及虚空玩法/世界难度/活动/破墙者/商店范围不一致。";
+                    const string reason="原生组件清单与已审17模块、141签名及虚空玩法/世界难度/活动/破墙者/商店范围不一致。";
                     RejectResealedNative("wrong-profile-scope",native=>native["scope"]="773919-unreviewed-scope",reason);
                     RejectResealedNative("wrong-profile-signature",native=>UpdateTrust.Object(native["signature_contract"])["required_shop_predicates"]=1,reason);
                 });
@@ -255,6 +259,49 @@ namespace Gpw.Publishing
                             native["enabled_modules"]=rows;
                         },"缺少已审虚空舰、净化进度或世界难度组件。");
                     }
+                });
+                Check("relogin_prefix_profile_rejects_missing_changed_duplicate_and_count_only",()=>{
+                    for(int index=0;index<Publisher.ErosionReloginSignatures.Count;index++)
+                    {
+                        int selected=index;
+                        RejectResealedNative("relogin-prefix-missing-"+index,native=>{
+                            var contract=UpdateTrust.Object(native["signature_contract"]);
+                            contract["erosion_relogin_entry_signatures"]=UpdateTrust.Array(contract,"erosion_relogin_entry_signatures").Where((x,i)=>i!=selected).ToArray();
+                        },Publisher.ErosionReloginProfileError);
+                        RejectResealedNative("relogin-prefix-changed-"+index,native=>{
+                            var contract=UpdateTrust.Object(native["signature_contract"]);
+                            UpdateTrust.Object(UpdateTrust.Array(contract,"erosion_relogin_entry_signatures")[selected])["prefix16"]=new string('0',32);
+                        },Publisher.ErosionReloginProfileError);
+                    }
+                    RejectResealedNative("relogin-prefix-count",native=>UpdateTrust.Object(native["signature_contract"])["required_erosion_relogin_code_entries"]=11,Publisher.ErosionReloginProfileError);
+                    RejectResealedNative("relogin-prefix-duplicate",native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);object[] rows=UpdateTrust.Array(contract,"erosion_relogin_entry_signatures");
+                        rows[rows.Length-1]=rows[0];contract["erosion_relogin_entry_signatures"]=rows;
+                    },Publisher.ErosionReloginProfileError);
+                });
+                Check("relogin_slot_profile_rejects_missing_changed_duplicate_and_count_only",()=>{
+                    for(int index=0;index<Publisher.ErosionReloginSlots.Length;index++)
+                    {
+                        int selected=index;
+                        RejectResealedNative("relogin-slot-missing-"+index,native=>{
+                            var contract=UpdateTrust.Object(native["signature_contract"]);
+                            contract["erosion_relogin_vtable_slots"]=UpdateTrust.Array(contract,"erosion_relogin_vtable_slots").Where((x,i)=>i!=selected).ToArray();
+                        },Publisher.ErosionReloginSlotError);
+                        foreach(string field in new[]{"vtable_rva","offset","target_rva"})
+                        {
+                            string selectedField=field;
+                            RejectResealedNative("relogin-slot-changed-"+index+"-"+field,native=>{
+                                var contract=UpdateTrust.Object(native["signature_contract"]);
+                                var row=UpdateTrust.Object(UpdateTrust.Array(contract,"erosion_relogin_vtable_slots")[selected]);
+                                row[selectedField]=UpdateTrust.Number(row,selectedField)+8;
+                            },Publisher.ErosionReloginSlotError);
+                        }
+                    }
+                    RejectResealedNative("relogin-slot-count",native=>UpdateTrust.Object(native["signature_contract"])["required_erosion_relogin_vtable_slots"]=1,Publisher.ErosionReloginSlotError);
+                    RejectResealedNative("relogin-slot-duplicate",native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);object[] rows=UpdateTrust.Array(contract,"erosion_relogin_vtable_slots");
+                        rows[rows.Length-1]=rows[0];contract["erosion_relogin_vtable_slots"]=rows;
+                    },Publisher.ErosionReloginSlotError);
                 });
                 Check("mode_first_entry_missing_rejected_after_consistent301_reseal",()=>{
                     RejectResealedNative("mode-missing-44fc046",native=>{

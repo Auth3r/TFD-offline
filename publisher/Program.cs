@@ -90,6 +90,28 @@ namespace Gpw.Publishing
             Tuple.Create(0x9b90cb0L, 48L, 0x52d8ee0L),
             Tuple.Create(0x9b90cb0L, 56L, 0x1125450L),
         };
+        internal const string ErosionReloginProfileError = "净化重登与世界难度原生签名缺失、重复或不匹配。";
+        internal const string ErosionReloginSlotError = "净化重登原生服务槽缺失、重复或不匹配。";
+        internal static readonly Dictionary<long, string> ErosionReloginSignatures = new Dictionary<long, string>
+        {
+            { 0x4337c70, "48895c24084889742410574883ec2048" },
+            { 0x4553500, "48895c2408574883ec20488bda488bf9" },
+            { 0x4553560, "405541544881ec980000004c8be2488b" },
+            { 0x3731380, "48895c24104889742418574883ec2048" },
+            { 0x4133110, "8b41304c8bd1440fb60a3b415c743b48" },
+            { 0x422b140, "48895c2408574883ec20488b018bda48" },
+            { 0x422b320, "ff9018030000488bcee8f25b29008998" },
+            { 0x4e1de98, "807b6800751a41b001488d542430488b" },
+            { 0x4e161eb, "e8504f41ff498d8f600700008bd3488b" },
+            { 0x481e913, "e828c8a0ff488b742438488bd5488bcf" },
+            { 0x481f6c5, "e876baa0ff488d4c2440e88c5c90fc48" },
+            { 0x4e2f499, "e8a2bc3fff498b4500498bcd488b150c" },
+        };
+        internal static readonly Tuple<long, long, long>[] ErosionReloginSlots =
+        {
+            Tuple.Create(0x9b90cb0L, 616L, 0x52bab30L),
+            Tuple.Create(0x9b90cb0L, 800L, 0x4553560L),
+        };
         static readonly string[] Required = { "app/bin/GPW.Client.exe", "app/bin/GPW.Client.exe.config", "updater/TFD.Updater.exe",
             "offline_entry.py", "legacy_import.py", "client_state.py", "test_profile_copy.py", "adapter/python_desktop_adapter.py", "backend/source-manifest.json" };
         internal static int Main(string[] args)
@@ -235,14 +257,14 @@ namespace Gpw.Publishing
             var native = ReadObject(UpdatePaths.Child(candidate, "backend/assets/native-entry-manifest.json"));
             var signatureContract = UpdateTrust.Object(native["signature_contract"]);
             if (UpdateTrust.Text(native, "target_client_sha256") != ReleaseIdentity.ClientSha256
-                || UpdateTrust.Text(native, "scope") != "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty"
+                || UpdateTrust.Text(native, "scope") != "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin"
                 || UpdateTrust.Array(native, "enabled_modules").Length != 17
-                || UpdateTrust.Number(signatureContract, "required_code_entries") != 129
+                || UpdateTrust.Number(signatureContract, "required_code_entries") != 141
                 || UpdateTrust.Number(signatureContract, "required_field_boss_scheduler_vtable_slots") != 4
                 || UpdateTrust.Number(signatureContract, "required_shop_caller_entries") != 3
                 || UpdateTrust.Number(signatureContract, "required_shop_predicates") != 2
                 || UpdateTrust.Number(signatureContract, "required_wallcrasher_mode_code_entries") != 2)
-                throw new InvalidDataException("原生组件清单与已审17模块、129签名及虚空玩法/世界难度/活动/破墙者/商店范围不一致。");
+                throw new InvalidDataException("原生组件清单与已审17模块、141签名及虚空玩法/世界难度/活动/破墙者/商店范围不一致。");
             var modeSignatures = new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 { "0x44fc046", "488d55c0488bcee87edaffff41c68588" },
@@ -310,6 +332,31 @@ namespace Gpw.Publishing
                 var entry = UpdateTrust.Object(raw);
                 var slot = Tuple.Create(UpdateTrust.Number(entry, "vtable_rva"), UpdateTrust.Number(entry, "offset"), UpdateTrust.Number(entry, "target_rva"));
                 if (!endgameSlots.Remove(slot)) throw new InvalidDataException(EndgameServiceProfileError);
+            }
+            if (!signatureContract.ContainsKey("required_erosion_relogin_code_entries") || !signatureContract.ContainsKey("erosion_relogin_entry_signatures")
+                || UpdateTrust.Number(signatureContract, "required_erosion_relogin_code_entries") != 12)
+                throw new InvalidDataException(ErosionReloginProfileError);
+            var reloginSignatures = new Dictionary<long, string>(ErosionReloginSignatures);
+            object[] reloginEntries = UpdateTrust.Array(signatureContract, "erosion_relogin_entry_signatures");
+            if (reloginEntries.Length != reloginSignatures.Count) throw new InvalidDataException(ErosionReloginProfileError);
+            foreach (object raw in reloginEntries)
+            {
+                var row = UpdateTrust.Object(raw); long rva = UpdateTrust.Number(row, "rva"); string expected;
+                if (!reloginSignatures.TryGetValue(rva, out expected) || UpdateTrust.Text(row, "prefix16") != expected)
+                    throw new InvalidDataException(ErosionReloginProfileError);
+                reloginSignatures.Remove(rva);
+            }
+            if (!signatureContract.ContainsKey("required_erosion_relogin_vtable_slots") || !signatureContract.ContainsKey("erosion_relogin_vtable_slots")
+                || UpdateTrust.Number(signatureContract, "required_erosion_relogin_vtable_slots") != 2)
+                throw new InvalidDataException(ErosionReloginSlotError);
+            var reloginSlots = new HashSet<Tuple<long, long, long>>(ErosionReloginSlots);
+            object[] reloginSlotEntries = UpdateTrust.Array(signatureContract, "erosion_relogin_vtable_slots");
+            if (reloginSlotEntries.Length != reloginSlots.Count) throw new InvalidDataException(ErosionReloginSlotError);
+            foreach (object raw in reloginSlotEntries)
+            {
+                var row = UpdateTrust.Object(raw);
+                if (!reloginSlots.Remove(Tuple.Create(UpdateTrust.Number(row, "vtable_rva"), UpdateTrust.Number(row, "offset"), UpdateTrust.Number(row, "target_rva"))))
+                    throw new InvalidDataException(ErosionReloginSlotError);
             }
             var nativeSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (object raw in UpdateTrust.Array(native, "enabled_modules"))

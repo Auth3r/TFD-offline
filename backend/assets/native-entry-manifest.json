@@ -2,7 +2,7 @@
   "schema_version": 1,
   "target_client_sha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896",
   "reference_client_sha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
-  "scope": "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty",
+  "scope": "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin",
   "enabled_modules": [
     {
       "relative": "tools/launcher_exception_observer.js",
@@ -20,13 +20,14 @@
     },
     {
       "relative": "tools/launcher_bridge.js",
-      "sha256": "5cf6de36d3f22ca7239dc0855d2de98551c7ecc580eafa87f8018880bfa5b7bc",
+      "sha256": "938a9d79f860898ae91265de9aaf84ec8fb180a8d878561aea739cdc0f560bf0",
       "before_sha256": "e00ccf7a6d361f7912ae1a0f4e3897d41eb16e01328a35056326c34e7a01480c",
       "changed": true,
       "role": "first-world-native-entry",
       "previous_first_world_sha256": "6328f4225c84dac1380c66dbe973ef4cde062140dd02731672762308b5d726aa",
       "previous_matching_loot_sha256": "533f68ef7045b1ae583438eb99e722260d2a077fe6a63bf4b500e383e9c352a9",
-      "previous_stable_0_3_0_sha256": "bac4ef5269e044c154864697babb5fefa64f48e8bb22d8f71f53e143774a7eb8"
+      "previous_stable_0_3_0_sha256": "bac4ef5269e044c154864697babb5fefa64f48e8bb22d8f71f53e143774a7eb8",
+      "previous_stable_0_3_2_sha256": "5cf6de36d3f22ca7239dc0855d2de98551c7ecc580eafa87f8018880bfa5b7bc"
     },
     {
       "relative": "tools/launcher_title_creation_bridge.js",
@@ -95,16 +96,18 @@
       "relative": "tools/launcher_session_bridge.js",
       "before_sha256": "13e923d246a50e072aa5ee47b1bf3b1f7df0ab1274eae9abfc7e44263cbde098",
       "role": "local-instance-matching",
-      "sha256": "a60d9e511f3170e717d5d7fe2e92777ac5466af5330422505b0298c963cd9fa8",
+      "sha256": "6cd5ac36200c67144360e4fadfe3ea67142b37eb75d156f9b1c0fbdcedc8d283",
       "changed": true,
-      "previous_stable_0_3_0_sha256": "0414fce04944fe24b3021b6da5c2b0df529514bf04d6e89563dad5b08efa0beb"
+      "previous_stable_0_3_0_sha256": "0414fce04944fe24b3021b6da5c2b0df529514bf04d6e89563dad5b08efa0beb",
+      "previous_stable_0_3_2_sha256": "a60d9e511f3170e717d5d7fe2e92777ac5466af5330422505b0298c963cd9fa8"
     },
     {
       "relative": "tools/launcher_difficulty_bridge.js",
       "before_sha256": "63b5d846975acd8dffdbb4e31cdd85c5e19793b28704e27b144177cd1f76b731",
       "changed": true,
       "role": "reviewed-owned-endgame-native",
-      "sha256": "6e253c2ae95132e88128819442f1e02018bbd33d5c9afde035f77e201bb6d699"
+      "sha256": "3bfd08eb8cfd949cbbde3b6b43e328db211e33c9969c8b05d9e6dd2dfbb43225",
+      "previous_stable_0_3_2_sha256": "6e253c2ae95132e88128819442f1e02018bbd33d5c9afde035f77e201bb6d699"
     },
     {
       "relative": "tools/launcher_void_vessel_bridge.js",
@@ -177,7 +180,7 @@
     "before_first_game_hook": "tools/launcher_bridge.js prelude",
     "preceding_exception_observer": "OS API only after removing two unported reference-client phase hooks; Windows+x64+M1 branch covered by inert API fixture",
     "preceding_event_router": "definition only; start called after all modules",
-    "required_code_entries": 129,
+    "required_code_entries": 141,
     "required_title_vtable_slots": 4,
     "optional_world_code_entries": 10,
     "required_mismatch": "Refuse installation before first game hook",
@@ -510,6 +513,70 @@
         "offset": 56,
         "target_rva": 17978448
       }
+    ],
+    "required_erosion_relogin_code_entries": 12,
+    "erosion_relogin_entry_signatures": [
+      {
+        "rva": 70483056,
+        "prefix16": "48895c24084889742410574883ec2048"
+      },
+      {
+        "rva": 72692992,
+        "prefix16": "48895c2408574883ec20488bda488bf9"
+      },
+      {
+        "rva": 72693088,
+        "prefix16": "405541544881ec980000004c8be2488b"
+      },
+      {
+        "rva": 57873280,
+        "prefix16": "48895c24104889742418574883ec2048"
+      },
+      {
+        "rva": 68366608,
+        "prefix16": "8b41304c8bd1440fb60a3b415c743b48"
+      },
+      {
+        "rva": 69382464,
+        "prefix16": "48895c2408574883ec20488b018bda48"
+      },
+      {
+        "rva": 69382944,
+        "prefix16": "ff9018030000488bcee8f25b29008998"
+      },
+      {
+        "rva": 81911448,
+        "prefix16": "807b6800751a41b001488d542430488b"
+      },
+      {
+        "rva": 81879531,
+        "prefix16": "e8504f41ff498d8f600700008bd3488b"
+      },
+      {
+        "rva": 75622675,
+        "prefix16": "e828c8a0ff488b742438488bd5488bcf"
+      },
+      {
+        "rva": 75626181,
+        "prefix16": "e876baa0ff488d4c2440e88c5c90fc48"
+      },
+      {
+        "rva": 81982617,
+        "prefix16": "e8a2bc3fff498b4500498bcd488b150c"
+      }
+    ],
+    "required_erosion_relogin_vtable_slots": 2,
+    "erosion_relogin_vtable_slots": [
+      {
+        "vtable_rva": 163122352,
+        "offset": 616,
+        "target_rva": 86747952
+      },
+      {
+        "vtable_rva": 163122352,
+        "offset": 800,
+        "target_rva": 72693088
+      }
     ]
   },
   "recovered_guard_targets": [
@@ -634,5 +701,10 @@
       193598356
     ],
     "gobjects_static_zero_not_a_guard": true
+  },
+  "relogin_fix_scope": {
+    "erosion": "Query original1327 for missing/expired owned native cache; no fabricated floor completion",
+    "field_difficulty": "Preserve type6 instance value; isolate field-service argument/account history and rebuild only G-map selection",
+    "native_gameplay_verified": false
   }
 }

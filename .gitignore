@@ -369,7 +369,9 @@
 !/requirements-runtime.txt
 !/test_profile_copy.py
 !/tests/MemberProbe.cs
+!/tests/native_difficulty_erosion_regression.cjs
 !/tests/test_legacy_wal.py
+!/tests/test_native_difficulty_and_erosion_bootstrap.py
 !/tests/test_nickname_binding.py
 !/tests/test_portability.py
 !/tests/test_repository.py

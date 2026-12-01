@@ -12,6 +12,8 @@
   throw Error('Activity session signatures are not verified');
  if(LauncherEntrySignatures.vesselBridgeVerified!==true||LauncherEntrySignatures.erosionBridgeVerified!==true)
   throw Error('Vessel/erosion session signatures are not verified');
+ if(LauncherEntrySignatures.erosionBootstrapVerified!==true)
+  throw Error('Erosion bootstrap signatures are not verified');
  if(typeof LauncherEventRouter==='undefined'||typeof LauncherEventRouter.register!=='function')
   throw Error('Instance session event router is unavailable');
  const base=Process.mainModule.base,active=new Map(),listeners=[];
@@ -24,6 +26,10 @@
  const sessionOf=new NativeFunction(base.add(0x44c0da0),'pointer',['pointer']);
  const invasionServiceOf=new NativeFunction(base.add(0x40e2000),'pointer',['pointer']);
  const requestInvasion=new NativeFunction(base.add(0x44f7500),'void',['pointer']);
+ const erosionServiceOf=new NativeFunction(base.add(0x4337c70),'pointer',['pointer']);
+ const requestErosion=new NativeFunction(base.add(0x4553500),'void',['pointer','pointer']);
+ const erosionStep=new NativeFunction(base.add(0x4133110),'int',['pointer','pointer']);
+ const erosionDifficulties=[1,2].map(difficulty=>{const argument=Memory.alloc(1);argument.writeU8(difficulty);return {difficulty,argument};});
  let errors=0;
  function fail(phase,error,procedure){
   if(errors++<8)send({event:'native_session_bridge_error',phase,procedure,error:String(error)});
@@ -73,6 +79,8 @@
    check:p=>reason(p)&&array(p.add(8),4096)&&p.add(24).readS32()>0},
   {name:'vessel_offer',procedure:0,vtable:vesselVtable,entry:base.add(0x36fa890),impl:0x44e62b0,kind:'split16struct',
    check:p=>array(p,16,1)&&array(p.add(24),256)},
+  {name:'erosion_request',procedure:1327,vtable:erosionVtable,entry:base.add(0x3731380),impl:0x4553560,
+   check:p=>[1,2].includes(p.readU8())},
   {name:'erosion_entrance',procedure:1327,vtable:erosionVtable,entry:base.add(0x3731210),impl:0x4553950,check:erosionEntrance}
  ];
  for(const spec of specs){
@@ -87,10 +95,83 @@
   if(invasionRequests.size>=32&&!invasionRequests.has(key))invasionRequests.clear();
   invasionRequests.set(key,Date.now());
  }
+ const erosionStates=new Map();let erosionCheckAt=0,erosionReadRetryAt=0;
+ function forgetErosion(component){
+  if(component)for(const [key,state] of erosionStates)if(state.component.equals(component))erosionStates.delete(key);
+ }
+ function ownedErosion(component,hint){
+  const unavailable=()=>{forgetErosion(component);return null;};
+  if(!component||!live(component)||!component.readPointer().add(0x6c0).readPointer().equals(base.add(0x44bc930)))return unavailable();
+  const pc=component.add(0x98).readPointer();
+  if(!live(pc)||pc.add(0x108).readU8()!==3||netMode(pc)!==0)return unavailable();
+  const account=accountOf(component);
+  // Original erosion Initialize4553410 queries in account mode0/6; its base
+  // Initialize455d210 sets service+38. Invasion's separate mode4 stays unchanged.
+  if(!live(account)||account.add(0x28).readS64().toString()!==LAUNCH.account_uid||![0,6].includes(account.add(0x36c).readU8()))return unavailable();
+  const session=sessionOf(component);if(session.isNull())return unavailable();
+  const connection=session.add(0x38).readPointer(),cache=account.add(0x4a8).readPointer();
+  if(connection.isNull()||cache.isNull())return unavailable();
+  const service=hint||erosionServiceOf(component);
+  if(!live(service)||!service.readPointer().equals(erosionVtable)||!componentOf(service).equals(component)||service.add(0x38).readU8()!==1)return unavailable();
+  return {component,account,session,connection,cache,service,
+   key:[component,account,session,connection,cache,service].map(p=>p.toString()).join(':')};
+ }
+ function erosionStateFor(owner){
+  let state=erosionStates.get(owner.key);
+  if(!state){
+   if(erosionStates.size>=8)erosionStates.delete(erosionStates.keys().next().value);
+   state={component:owner.component,entries:{1:{last:null,attempts:0,warm:false,rejected:false},2:{last:null,attempts:0,warm:false,rejected:false}}};
+   erosionStates.set(owner.key,state);
+  }
+  return state;
+ }
+ function rememberErosionRequest(self,payload){
+  const difficulty=payload.readU8();if(![1,2].includes(difficulty))return;
+  const owner=ownedErosion(componentOf(self),self);if(!owner)return;
+  erosionStateFor(owner).entries[difficulty].last=Date.now();
+ }
+ function rememberErosionResult(self,payload){
+  const owner=ownedErosion(componentOf(self),self);if(!owner)return;
+  const difficulty=payload.add(4).readU8(),entry=erosionStateFor(owner).entries[difficulty];
+  entry.last=Date.now();entry.rejected=payload.readS32()!==2;
+ }
+ function erosionWarm(cache,difficulty,argument,nowTicks){
+  // Target4133110 only reads the difficulty->Step map; absence returns-1.
+  // Callback4553950 fills rotation rows (difficulty,step,tid) and expiry+e0.
+  if(erosionStep(cache,argument)<1||BigInt(cache.add(0xe0).readS64().toString())<=nowTicks)return false;
+  const data=cache.add(0xd0).readPointer(),count=cache.add(0xd8).readS32();
+  for(let i=0;i<count;i++){
+   const row=data.add(i*12);
+   if(row.readU8()===difficulty&&row.add(4).readS32()>0&&row.add(8).readS32()>0)return true;
+  }
+  return false;
+ }
+ function refreshErosion(component){
+  const now=Date.now();if(now<erosionCheckAt||now<erosionReadRetryAt)return;
+  erosionCheckAt=now+1000;
+  try{
+   const owner=ownedErosion(component);if(!owner||!array(owner.cache.add(0xd0),128))return;
+   const state=erosionStateFor(owner),nowTicks=BigInt(now)*10000n+621355968000000000n;
+   for(const {difficulty,argument} of erosionDifficulties){
+    const entry=state.entries[difficulty];
+    if(erosionWarm(owner.cache,difficulty,argument,nowTicks)){
+     entry.warm=true;entry.attempts=0;entry.rejected=false;continue;
+    }
+    if(entry.warm){entry.warm=false;entry.attempts=0;entry.last=null;}
+    if(entry.rejected||entry.attempts>=3||(entry.last!==null&&now-entry.last<15000))continue;
+    entry.last=now;entry.attempts++;
+    requestErosion(owner.service,argument);
+    send({event:'native_erosion_entrance_requested',difficulty,attempt:entry.attempts});
+   }
+  }catch(error){erosionReadRetryAt=now+5000;fail('erosion_refresh',error,1327);}
+ }
  try{
   for(const spec of specs)listeners.push(Interceptor.attach(base.add(spec.impl),{onEnter(a){
    if(spec.name==='invasion_entrance_request')try{
     if(local(a[0],invasionVtable))rememberInvasionRequest(a[0]);
+   }catch(_){}
+   if(spec.name==='erosion_request')try{
+    if(local(a[0],erosionVtable))rememberErosionRequest(a[0],a[1]);
    }catch(_){}
    // UHT may copy payloads to its stack. Match the innermost route/service,
    // rather than pointer identity, so native delivery is never replayed.
@@ -120,6 +201,8 @@
       else call.spec.apply(call.self,call.payload);
       send({event:'native_session_reply_delivered',procedure:call.spec.procedure,phase:call.spec.name});
      }
+     if(call.spec.name==='erosion_entrance'&&local(call.self,erosionVtable)&&erosionEntrance(call.payload))
+      rememberErosionResult(call.self,call.payload);
     }catch(error){fail('delivery',error,call.spec.procedure);}
     finally{
      const stack=active.get(this.threadId)||[],index=stack.lastIndexOf(call);
@@ -134,6 +217,7 @@
   listeners.push(Interceptor.attach(base.add(0x449e690),{
    onEnter(a){this.invasionComponent=a[0];},
    onLeave(){
+    refreshErosion(this.invasionComponent);
     const now=Date.now();if(now<invasionRetryAt||now<invasionCheckAt)return;
     invasionCheckAt=now+1000;
     try{

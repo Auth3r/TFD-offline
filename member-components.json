@@ -4,12 +4,12 @@
   "platform": "Windows x64",
   "framework": ".NET Framework 4.8",
   "release": {
-    "Version": "0.3.2",
-    "Build": "20261201.9",
-    "AssemblyVersion": "0.3.2.0",
-    "FileVersion": "0.3.2.9",
+    "Version": "0.3.3-preview.1",
+    "Build": "20261202.1",
+    "AssemblyVersion": "0.3.3.0",
+    "FileVersion": "0.3.3.1",
     "UpdaterVersion": "0.3.0.0",
-    "Channel": "stable",
+    "Channel": "test",
     "ClientRevision": "1.4.10.773919",
     "SteamBuild": "26892955",
     "ClientSha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896"
@@ -17,25 +17,25 @@
   "desktop": {
     "path": "app/bin/GPW.Client.exe",
     "bytes": 279552,
-    "sha256": "bc9c5ed495052333550b8e9925d019d403b3a750675a40c42e8e5a0463ff1197",
+    "sha256": "99089593f718b8e8f7b9ac130ece8f1d8057320509eb42ecc4b44c009a56e2c2",
     "managedTargetFramework": ".NETFramework,Version=v4.8"
   },
   "updater": {
     "path": "updater/TFD.Updater.exe",
-    "bytes": 83968,
-    "sha256": "010614cbf45bdae0b666c4992f9fdb590d1a2573eb6e3cb4c2deb92fc44fae0e",
+    "bytes": 84480,
+    "sha256": "5295a12d85a8aaf99fc3505c4d59147b0b9ceae87024053aa5526ba2aa3cdda8",
     "managedTargetFramework": ".NETFramework,Version=v4.8"
   },
   "backend": {
-    "sourceIdentity": "fcdb4ecd3e990bef189442aae24de34ee7a5a67638d0dbdc453cf85d209c3c56",
+    "sourceIdentity": "a27a52bc9011d545250420022710732dddc84a36b8bf875cf1e632f64a1170e0",
     "sourceManifest": "backend/source-manifest.json",
     "sourceRosterCount": 301,
     "gitCodeAndContractCount": 280,
     "externalAssetCount": 21,
     "externalAssetManifest": "backend/external-assets.json",
-    "nativeScope": "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty",
+    "nativeScope": "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin",
     "enabledNativeModules": 17,
-    "textSignatureCount": 129,
+    "textSignatureCount": 141,
     "catalogSourceSha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
     "nativeLoadOrder": [
       "tools/launcher_exception_observer.js",
@@ -72,7 +72,7 @@
     "bytes": 8259,
     "sha256": "439b8bb2607a47c80a1fb218ed20f8f0d586c6fc6a0495e9d576dc42b6c3d47d"
   },
-  "sourceBuildIdentity": "899232cda6192aaff3ca73869185db595e9120fd5496bff47f5ec9e788c07bea",
+  "sourceBuildIdentity": "dd12eaa71f075bdfff74aac1bc4cda19971fca86dddb81c7138b3d0aac9a16f7",
   "python": {
     "version": "3.14.2",
     "architecture": "x64",

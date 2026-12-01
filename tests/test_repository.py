@@ -88,7 +88,7 @@ class RepositoryChecks(unittest.TestCase):
         blobs["adapter/python_desktop_adapter.py"] = re.sub(r'^SOURCE_ID\s*=\s*"[0-9a-f]{64}"', 'SOURCE_ID = "' + identity + '"', adapter, flags=re.M).encode()
         return blobs
 
-    def test_each_mode_entry_is_required_even_with_total_129(self):
+    def test_each_mode_entry_is_required_even_with_total_141(self):
         for index in (0, 1):
             with self.subTest(missing_entry=index):
                 def mutate(native, components):
@@ -200,6 +200,42 @@ class RepositoryChecks(unittest.TestCase):
                     components["backend"]["nativeLoadOrder"] = list(native["load_order"])
                 self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy),
                                  ["Native exact module roster/load order differs"])
+
+    def test_relogin_prefixes_reject_missing_changed_duplicate_or_count_only_after_reseal(self):
+        for index in range(12):
+            for defect in ("missing", "prefix"):
+                with self.subTest(entry=index, defect=defect):
+                    def mutate(native, components):
+                        rows = native["signature_contract"]["erosion_relogin_entry_signatures"]
+                        if defect == "missing": rows.pop(index)
+                        else: rows[index]["prefix16"] = "00" * 16
+                    self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy),
+                                     ["Native erosion relogin entry signature profile differs"])
+        for defect in ("duplicate", "count"):
+            def mutate(native, components):
+                contract = native["signature_contract"]
+                if defect == "count": contract["required_erosion_relogin_code_entries"] = 11
+                else: contract["erosion_relogin_entry_signatures"][-1] = contract["erosion_relogin_entry_signatures"][0]
+            self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy),
+                             ["Native erosion relogin entry signature profile differs"])
+
+    def test_relogin_service_slots_reject_missing_changed_duplicate_or_count_only_after_reseal(self):
+        for index in range(2):
+            for defect in ("missing", "vtable_rva", "offset", "target_rva"):
+                with self.subTest(entry=index, defect=defect):
+                    def mutate(native, components):
+                        rows = native["signature_contract"]["erosion_relogin_vtable_slots"]
+                        if defect == "missing": rows.pop(index)
+                        else: rows[index][defect] += 8
+                    self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy),
+                                     ["Native erosion relogin vtable profile differs"])
+        for defect in ("duplicate", "count"):
+            def mutate(native, components):
+                contract = native["signature_contract"]
+                if defect == "count": contract["required_erosion_relogin_vtable_slots"] = 1
+                else: contract["erosion_relogin_vtable_slots"][-1] = contract["erosion_relogin_vtable_slots"][0]
+            self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy),
+                             ["Native erosion relogin vtable profile differs"])
 
 
 if __name__ == "__main__": unittest.main()

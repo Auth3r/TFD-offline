@@ -34,7 +34,7 @@ def entry_bridge_reader(config):
     if not selected or Path(selected).resolve(strict=True) != expected.resolve(strict=True):
         raise ValueError('Matching candidate requires its reviewed native entry manifest')
     manifest = json.loads(expected.read_text(encoding='utf-8-sig'))
-    if manifest.get('target_client_sha256') != CLIENT_SHA256 or manifest.get('scope') != '773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty':
+    if manifest.get('target_client_sha256') != CLIENT_SHA256 or manifest.get('scope') != '773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin':
         raise ValueError('Native entry scope does not match the target client')
     enabled = {row['relative']: row['sha256'] for row in manifest.get('enabled_modules', [])}
     if len(enabled) != len(manifest.get('enabled_modules', [])):
