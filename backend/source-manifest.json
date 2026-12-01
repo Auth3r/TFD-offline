@@ -1,5 +1,5 @@
 {
-  "final_source_identity_sha256": "b28f7b2d8dc86c5f98d021d898ec0d896ad5645330149f3f8a3e49f8014d34b4",
+  "final_source_identity_sha256": "f0ba61aa9e5ac13524b50e9e454c8c99b1afb137d0c14a69c964e36e93d380ce",
   "files": [
     {
       "relative": "account_feedback_actions.py",
@@ -83,7 +83,7 @@
     },
     {
       "relative": "assets/native-entry-manifest.json",
-      "sha256": "452e60bf2eb7be94fc90eff8dbae678b200405708683a98775dd9df836f399b2"
+      "sha256": "2a1a3d833430047fd968be24c33561ce9f918f6d58ec7bc31858b13f3b82e7c0"
     },
     {
       "relative": "assets/network-expansion.json",
@@ -539,7 +539,7 @@
     },
     {
       "relative": "launcher_runtime.py",
-      "sha256": "9f97d6dcef129fbad0b552fb8b921669174a06462e4cf9ac814ed05aef0c1d99"
+      "sha256": "b5033d4528c969eb2ec406d96281430cd10aa38874ff8d8f7af217e4f6dc677f"
     },
     {
       "relative": "launcher_ui.py",
@@ -987,7 +987,7 @@
     },
     {
       "relative": "tools/launcher_bridge.js",
-      "sha256": "bac4ef5269e044c154864697babb5fefa64f48e8bb22d8f71f53e143774a7eb8"
+      "sha256": "93b56869c1a380ba8c9548881a9f4081ada1e6ffc482272e0663bf209fa4638e"
     },
     {
       "relative": "tools/launcher_content_calendar_bridge.js",
@@ -1103,7 +1103,7 @@
     },
     {
       "relative": "tools/launcher_session_bridge.js",
-      "sha256": "0414fce04944fe24b3021b6da5c2b0df529514bf04d6e89563dad5b08efa0beb"
+      "sha256": "4fd9d98034f5aaf3a8ef392f713b6f7759292b012bab0d17cdd46d1a3d8e5048"
     },
     {
       "relative": "tools/launcher_shop_bridge.js",
@@ -1209,7 +1209,7 @@
   "upstream_live_validated_source": "c6ed6aedf37806c65aafad040ab324c3597301cea6abf437d3becc0464382dca",
   "target_client_sha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896",
   "catalog_source_sha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
-  "scope": "773919-local-matching-loot-fieldboss-shop-candidate",
-  "previous_source_identity_sha256": "8e6416968b0ff62e23febc0052822fd6f5c8c9c6df74974027437955de445a8d",
+  "scope": "773919-local-matching-loot-fieldboss-shop-wallmode-activities-candidate",
+  "previous_source_identity_sha256": "b28f7b2d8dc86c5f98d021d898ec0d896ad5645330149f3f8a3e49f8014d34b4",
   "native_gameplay_verified": false
 }

@@ -9,11 +9,13 @@ using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
+using System.Reflection;
 using Gpw.Updates;
 
 static class UpdateFixture
 {
-    static string suite, worker;
+    static string suite, worker, oldClient;
     static readonly List<object> results = new List<object>();
     static int failures;
     sealed class BrokenObserver : IProgress<UpdateProgress> { public void Report(UpdateProgress value) { throw new IOException("synthetic observation failure"); } }
@@ -59,11 +61,17 @@ static class UpdateFixture
             payload = Convert.ToBase64String(bytes), signature = Convert.ToBase64String(key.SignData(bytes, CryptoConfig.MapNameToOID("SHA256"))) }));
     }
     sealed class Package
-    { internal string Path; internal byte[] Envelope; internal Dictionary<string, byte[]> NewFiles; }
-    static Package MakePackage(string root, RSACryptoServiceProvider signer, string suffix = "valid", string injected = null, bool incompatible = false, bool corruptFile = false, string version = "0.3.1", string channel = "stable")
+    { internal string Path; internal byte[] Envelope; internal Dictionary<string, byte[]> NewFiles; internal Dictionary<string, object> Payload; }
+    static Package MakePackage(string root, RSACryptoServiceProvider signer, string suffix = "valid", string injected = null, bool incompatible = false, bool corruptFile = false, string version = "0.3.1", string channel = "stable", bool versioned = false)
     {
         var files = new Dictionary<string, byte[]> { { Programs[0], File.ReadAllBytes(Self) }, { Programs[1], Encoding.UTF8.GetBytes("# new synthetic importer\n") },
             { Programs[2], Encoding.UTF8.GetBytes("# new synthetic backend\n") }, { Programs[3], File.ReadAllBytes(worker) } };
+        if (versioned)
+        {
+            files[Programs[0]] = files[Programs[0]].Concat(Encoding.ASCII.GetBytes("fixture-program-version:" + version)).ToArray();
+            files[Programs[1]] = Encoding.UTF8.GetBytes("# synthetic importer " + version + "\n");
+            files[Programs[2]] = Encoding.UTF8.GetBytes("# synthetic backend " + version + "\n");
+        }
         var payload = Metadata("tfd.program-update.v1", version, channel); if (incompatible) payload["requires_migration"] = true;
         payload["files"] = Programs.Select(p => (object)new Dictionary<string, object> { { "path", p }, { "size", files[p].Length }, { "sha256", BytesHash(files[p]) },
             { "previous_sha256", new[] { UpdatePaths.Hash(Path.Combine(root, p)) } }, { "allow_missing", false } }).ToArray();
@@ -75,7 +83,46 @@ static class UpdateFixture
             { byte[] data = (byte[])pair.Value.Clone(); if (corruptFile && pair.Key == Programs[1]) data[0] ^= 1; output.Write(data, 0, data.Length); }
             if (injected != null) using (var output = zip.CreateEntry(injected).Open()) { byte[] data = Encoding.UTF8.GetBytes("unsigned injected bytes"); output.Write(data, 0, data.Length); }
         }
-        return new Package { Path = path, Envelope = envelope, NewFiles = files };
+        return new Package { Path = path, Envelope = envelope, NewFiles = files, Payload = payload };
+    }
+    static Package Variant(Package source, RSACryptoServiceProvider signer, string suffix, string omit, bool extra)
+    {
+        var payload = UpdateTrust.Object(UpdateTrust.Json.DeserializeObject(UpdateTrust.Json.Serialize(source.Payload)));
+        var files = source.NewFiles.Where(x => x.Key != omit).ToDictionary(x => x.Key, x => x.Value);
+        var declarations = UpdateTrust.Array(payload, "files").Select(UpdateTrust.Object).Where(x => UpdateTrust.Text(x, "path") != omit).Cast<object>().ToList();
+        if (extra)
+        {
+            string name = "backend/fixture_extra.py"; byte[] data = Encoding.UTF8.GetBytes("# signed unexpected roster member\n"); files.Add(name, data);
+            declarations.Add(new Dictionary<string, object> { { "path", name }, { "size", data.Length }, { "sha256", BytesHash(data) }, { "previous_sha256", new string[0] }, { "allow_missing", true } });
+        }
+        payload["files"] = declarations.ToArray(); byte[] envelope = Sign(payload, signer);
+        string path = source.Path + "." + suffix + ".zip";
+        using (var zip = ZipFile.Open(path, ZipArchiveMode.Create))
+        {
+            using (var output = zip.CreateEntry("update.manifest.json").Open()) output.Write(envelope, 0, envelope.Length);
+            foreach (var file in files) using (var output = zip.CreateEntry(file.Key).Open()) output.Write(file.Value, 0, file.Value.Length);
+        }
+        return new Package { Path = path, Envelope = envelope, NewFiles = files, Payload = payload };
+    }
+    static Tuple<Package, Package> StablePreview(string root, RSACryptoServiceProvider signer)
+    {
+        var stable = MakePackage(root, signer, "stable-030", null, false, false, "0.3.0", "stable", true);
+        UpdateInstaller.Install(Import(root, stable), root, null, CancellationToken.None);
+        var preview = MakePackage(root, signer, "preview-031", null, false, false, "0.3.1-preview.1", "test", true);
+        UpdateInstaller.Install(Import(root, preview), root, null, CancellationToken.None);
+        return Tuple.Create(stable, preview);
+    }
+    static object OldCore(string type, string method, params object[] args)
+    { return Assembly.LoadFile(oldClient).GetType("Gpw.Updates." + type, true).GetMethod(method, BindingFlags.Public | BindingFlags.Static).Invoke(null, args); }
+    static void OldCanRead(string root, bool pending)
+    { Assert((bool)OldCore("UpdateInstaller", "NeedsRecovery", root) == pending, "Released stable recovery reader disagrees"); }
+    static void OldImport(string root, Package package)
+    {
+        var assembly = Assembly.LoadFile(oldClient); var settings = OldCore("UpdateSettings", "Load", root);
+        var type = assembly.GetType("Gpw.Updates.UpdateClient", true); var client = Activator.CreateInstance(type, new[] { (object)root, settings });
+        var task = (Task)type.GetMethod("ImportLocalAsync").Invoke(client, new object[] { package.Path, null, CancellationToken.None }); task.GetAwaiter().GetResult();
+        var verified = task.GetType().GetProperty("Result").GetValue(task, null); var manifest = verified.GetType().GetProperty("Manifest").GetValue(verified, null);
+        Assert((string)manifest.GetType().GetProperty("Version").GetValue(manifest, null) == "0.3.1-preview.1", "Released stable could not verify future preview metadata");
     }
     static void IsNew(string root, Package package)
     { foreach (var file in package.NewFiles) Assert(UpdatePaths.Hash(Path.Combine(root, file.Key)) == BytesHash(file.Value), "New program mismatch " + file.Key); }
@@ -98,10 +145,10 @@ static class UpdateFixture
     { var clock = Stopwatch.StartNew(); while (!File.Exists(path) && clock.ElapsedMilliseconds < milliseconds) Thread.Sleep(50); Assert(File.Exists(path), "Timed out waiting " + Path.GetFileName(path)); }
     sealed class GitHubReleaseFixture
     { internal Dictionary<string, object> Row, Index; internal Package Package; internal string IndexCdn, PackageCdn, IndexRoute, PackageRoute; }
-    static GitHubReleaseFixture AddGitHubRelease(string root, FixtureHttp server, RSACryptoServiceProvider signer, long id, string version, bool prerelease, bool draft = false)
+    static GitHubReleaseFixture AddGitHubRelease(string root, FixtureHttp server, RSACryptoServiceProvider signer, long id, string version, bool prerelease, bool draft = false, bool versioned = false)
     {
         string channel = prerelease ? "test" : "stable", tag = "v" + version, prefix = "/fixture/repository/releases/download/" + tag + "/";
-        var package = MakePackage(root, signer, version, null, false, false, version, channel);
+        var package = MakePackage(root, signer, version, null, false, false, version, channel, versioned);
         var index = Metadata("tfd.update-index.v1", version, channel); index["package_url"] = server.Url.TrimEnd('/') + prefix + UpdateDefaults.PackageAssetName;
         index["package_size"] = new FileInfo(package.Path).Length; index["package_sha256"] = UpdatePaths.Hash(package.Path); index["release_manifest_sha256"] = BytesHash(package.Envelope);
         byte[] signed = Sign(index, signer); string indexCdn = "/cdn/" + tag + "/index", packageCdn = "/cdn/" + tag + "/program";
@@ -144,13 +191,17 @@ static class UpdateFixture
         { using (UpdateInstaller.OwnInstallation(args[1])) { Text(args[3], "ready"); var deadline = DateTime.UtcNow.AddMinutes(2); while (!File.Exists(args[2]) && DateTime.UtcNow < deadline) Thread.Sleep(50); } return 0; }
         if (args.Length != 0 && args[0] == "--interrupt")
         { UpdateInstaller.FixtureAfterReplace = count => { if (count == 2) Environment.Exit(17); }; UpdateInstaller.Install(UpdateClient.VerifyCached(args[1], args[2], null), args[1], null, CancellationToken.None); return 3; }
+        if (args.Length != 0 && args[0] == "--interrupt-return")
+        { UpdateInstaller.FixtureAfterRestore = count => { if (count == 1) Environment.Exit(19); }; UpdateInstaller.Install(UpdateClient.VerifyCached(args[1], args[2], null), args[1], null, CancellationToken.None); return 3; }
         if (args.Length != 0 && args[0] == "--handoff")
         {
             string plan = UpdateInstaller.PrepareHandoff(args[1], UpdateClient.VerifyCached(args[1], args[2], null), Process.GetCurrentProcess().Id, true);
             Text(Path.Combine(args[1], "logs/updates/fixture-plan.txt"), plan); UpdateInstaller.StartUpdater(args[1], plan, true); return 0;
         }
-        if (args.Length != 2) return 2;
+        if (args.Length != 2 && args.Length != 3) return 2;
         suite = Path.GetFullPath(args[0]); worker = Path.GetFullPath(args[1]);
+        oldClient = args.Length == 3 ? Path.GetFullPath(args[2]) : "";
+        if (oldClient.Length != 0) Assert(FileVersionInfo.GetVersionInfo(oldClient).FileVersion == "0.3.0.5", "Expected the released stable0.3.0 assembly");
         string owned = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "runs"));
         Assert(suite.StartsWith(owned + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase), "Fixture must remain in owned QA runs"); Directory.CreateDirectory(suite);
         using (var signer = new RSACryptoServiceProvider(2048))
@@ -171,6 +222,50 @@ static class UpdateFixture
                 UpdateInstaller.Install(verified, root, null, CancellationToken.None); // no-op must not consume previous.
                 Assert(Directory.GetFiles(Path.Combine(root, "logs/updates/transactions"), "journal.json", SearchOption.AllDirectories).Length == 1, "No-op created another completed transaction");
                 UpdateInstaller.RollbackPrevious(root, null); IsOld(root, old); PersonalUnchanged(root, personal); Assert(!UpdateInstaller.HasPrevious(root), "Rollback exposed unbounded older history");
+            });
+            Case("stable-channel-can-download-older-stable-after-preview-with-complete-signed-cohort", () => {
+                string root = Fresh("stable-preview-stable", signer); var personal = Personal(root);
+                using (var server = new FixtureHttp())
+                {
+                    var stable = AddGitHubRelease(root, server, signer, 1, "0.3.0", false, false, true);
+                    UpdateInstaller.Install(Import(root, stable.Package), root, null, CancellationToken.None);
+                    var preview = AddGitHubRelease(root, server, signer, 2, "0.3.1-preview.1", true, false, true); Releases(server, stable, preview);
+                    var client = new UpdateClient(root, GitHubSettings(root, server));
+                    var next = client.CheckAsync("test", null, CancellationToken.None).GetAwaiter().GetResult(); Assert(next.Version == "0.3.1-preview.1", "Preview channel missing");
+                    if (oldClient.Length != 0) OldImport(root, preview.Package);
+                    UpdateInstaller.Install(client.DownloadAsync(next, null, CancellationToken.None).GetAwaiter().GetResult(), root, null, CancellationToken.None); IsNew(root, preview.Package);
+                    var back = client.CheckAsync("stable", null, CancellationToken.None).GetAwaiter().GetResult(); Assert(back.Version == "0.3.0", "Stable selection incorrectly filtered as older");
+                    UpdateInstaller.Install(client.DownloadAsync(back, null, CancellationToken.None).GetAwaiter().GetResult(), root, null, CancellationToken.None); IsNew(root, stable.Package);
+                    Assert(!UpdateInstaller.NeedsRecovery(root) && !UpdateInstaller.HasPrevious(root), "Stable return did not consume previous-program choice");
+                    if (oldClient.Length != 0) { OldCanRead(root, false); Assert(!(bool)OldCore("UpdateInstaller", "HasPrevious", root), "Released stable cannot read the rollback barrier"); }
+                }
+                PersonalUnchanged(root, personal);
+            });
+            Case("stable-return-refuses-missing-extra-roster-and-every-unknown-current-program", () => {
+                string root = Fresh("stable-return-refusals", signer); var personal = Personal(root); var pair = StablePreview(root, signer);
+                foreach (var package in new[] { Variant(pair.Item1, signer, "missing", Programs[1], false), Variant(pair.Item1, signer, "extra", null, true) })
+                { var before = Old(root); Rejected(() => UpdateInstaller.Install(Import(root, package), root, null, CancellationToken.None)); IsOld(root, before); }
+                foreach (string relative in Programs)
+                {
+                    string path = Path.Combine(root, relative); byte[] saved = File.ReadAllBytes(path); Write(path, saved.Concat(new byte[] { 17 }).ToArray()); var before = Old(root);
+                    Rejected(() => UpdateInstaller.Install(Import(root, pair.Item1), root, null, CancellationToken.None)); IsOld(root, before); Write(path, saved);
+                }
+                IsNew(root, pair.Item2); PersonalUnchanged(root, personal); Assert(!UpdateInstaller.NeedsRecovery(root), "Refused return mutated programs");
+            });
+            Case("stable-return-needs-current-release-declared-predecessor-not-just-valid-signature", () => {
+                string root = Fresh("stable-return-predecessor", signer); var personal = Personal(root); var pair = StablePreview(root, signer);
+                var next = MakePackage(root, signer, "preview-next", null, false, false, "0.3.1-preview.2", "test", true);
+                UpdateInstaller.Install(Import(root, next), root, null, CancellationToken.None); var before = Old(root);
+                Rejected(() => UpdateInstaller.Install(Import(root, pair.Item1), root, null, CancellationToken.None)); IsOld(root, before); PersonalUnchanged(root, personal);
+            });
+            Case("interrupted-stable-return-recovers-under-released-stable-journal-contract", () => {
+                string root = Fresh("stable-return-interrupted", signer); var personal = Personal(root); var pair = StablePreview(root, signer); var verified = Import(root, pair.Item1);
+                using (var child = Child("--interrupt-return " + Q(root) + " " + Q(verified.Directory))) Assert(child.WaitForExit(10000) && child.ExitCode == 19, "Return interruption did not happen after a real replacement");
+                Assert(UpdateInstaller.NeedsRecovery(root), "Reverse prepared journal missing");
+                Assert(Programs.Any(p => UpdatePaths.Hash(Path.Combine(root, p)) != BytesHash(pair.Item1.NewFiles[p])) && Programs.Any(p => UpdatePaths.Hash(Path.Combine(root, p)) != BytesHash(pair.Item2.NewFiles[p])), "Expected mixed intermediate program files");
+                if (oldClient.Length != 0) { OldCanRead(root, true); OldCore("UpdateInstaller", "RecoverBeforeLaunch", root, null); OldCanRead(root, false); Assert(!(bool)OldCore("UpdateInstaller", "HasPrevious", root), "Old recovery exposed consumed preview"); }
+                else UpdateInstaller.RecoverBeforeLaunch(root, null);
+                IsNew(root, pair.Item1); PersonalUnchanged(root, personal); Assert(!UpdateInstaller.NeedsRecovery(root), "Stable recovery remains pending");
             });
             Case("controlled-http-signed-index-download-install-same-chain", () => {
                 string root = Fresh("online", signer); var personal = Personal(root); var package = MakePackage(root, signer);
@@ -341,7 +436,8 @@ static class UpdateFixture
             });
         }
         Text(Path.Combine(suite, "results.json"), UpdateTrust.Json.Serialize(new { passed = failures == 0, cases = results, tests = results.Count, failures = failures,
-            realWindows = true, controlledLoopbackOnly = true, signingPrivateKeyPersisted = false, gameOrRealLauncherStarted = false, personalSentinelHashAndMtimeChecked = true }));
+            realWindows = true, controlledLoopbackOnly = true, signingPrivateKeyPersisted = false, gameOrRealLauncherStarted = false, personalSentinelHashAndMtimeChecked = true,
+            releasedStableAssemblyUsed = oldClient, releasedStableAssemblySha256 = oldClient.Length == 0 ? "" : UpdatePaths.Hash(oldClient) }));
         return failures == 0 ? 0 : 1;
     }
     sealed class FixtureHttp : IDisposable

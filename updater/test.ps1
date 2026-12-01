@@ -1,3 +1,4 @@
+param([string]$OldClientAssembly='')
 $ErrorActionPreference='Stop'
 $updateProjectRoot=Split-Path -Parent $PSScriptRoot
 & (Join-Path $PSScriptRoot 'build.ps1')
@@ -12,7 +13,9 @@ $fixtureArgs=@('/nologo','/target:exe','/platform:x64','/warnaserror+','/optimiz
 & 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe' @fixtureArgs @updateSources (Join-Path $updateProjectRoot 'updates/tests/UpdateFixture.cs')
 if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 $fixtureRun=Join-Path $updateQa ('runs/'+(Get-Date -Format 'yyyyMMdd-HHmmss'))
-& $fixture $fixtureRun (Join-Path $PSScriptRoot 'bin/TFD.Updater.exe')
+$fixtureRunArgs=@($fixtureRun,(Join-Path $PSScriptRoot 'bin/TFD.Updater.exe'))
+if($OldClientAssembly){$fixtureRunArgs+=((Resolve-Path -LiteralPath $OldClientAssembly).Path)}
+& $fixture @fixtureRunArgs
 $fixtureExit=$LASTEXITCODE
 Write-Output ('Fixture result: '+(Join-Path $fixtureRun 'results.json'))
 exit $fixtureExit

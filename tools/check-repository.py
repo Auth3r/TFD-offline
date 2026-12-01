@@ -14,12 +14,34 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_FILE = 8 * 1024 * 1024
 MAX_TOTAL = 16 * 1024 * 1024
 EXES = {"app/bin/GPW.Client.exe", "updater/TFD.Updater.exe"}
-NATIVE_SCOPE = "773919-local-matching-loot-fieldboss-shop-wallmode"
+NATIVE_SCOPE = "773919-local-matching-loot-fieldboss-shop-wallmode-activities"
 NATIVE_MODULES = {"tools/launcher_" + name + ".js" for name in (
     "exception_observer", "event_router", "bridge", "title_creation_bridge", "progress_bridge", "selection_bridge",
     "boundary_bridge", "field_boss_bridge", "wallcrasher_mode_bridge", "field_loot_bridge", "instance_bridge",
     "instance_query_bridge", "session_bridge", "shop_bridge", "world_observer")}
 MODE_ENTRY_SIGNATURES = {"0x44fc046": "488d55c0488bcee87edaffff41c68588", "0x79b9680": "48894c24085355565741574883ec3048"}
+ACTIVITY_QUERY_SIGNATURES = {
+    0x1a5b190: "488b42204533c04885c0410f95c04c03",
+    0x44f6990: "40554881eca0000000488be9e8ff6306",
+    0x3705300: "48895c24084889742410574883ec4033",
+    0x44f6d50: "48895c2408574883ec20488bda488bf9",
+    0x33edaf0: "488b42204533c04885c0410f95c04c03",
+    0x44f7550: "40554881eca0000000488be9e83f5806",
+    0x3705910: "48895c24084889742410574883ec4033",
+    0x44f7950: "48895c2420574883ec60488b05c7af16",
+    0x44f7500: "40574883ec20488bf9e892580600488b",
+    0x40e2000: "48895c24084889742410574883ec2048",
+}
+ACTIVITY_SERVICE_SLOTS = {
+    (0x9b70a80, 0, 0x37055b0), (0x9b70a80, 8, 0x1125450),
+    (0x9b70a80, 16, 0x52d35c0), (0x9b70a80, 24, 0x18eb9e0),
+    (0x9b70a80, 32, 0x113e8a0), (0x9b70a80, 40, 0x52d8ec0),
+    (0x9b70a80, 48, 0x52d8ee0), (0x9b70a80, 56, 0x1125450),
+    (0x9b6f640, 0, 0x3705c50), (0x9b6f640, 8, 0x1125450),
+    (0x9b6f640, 16, 0x52d35c0), (0x9b6f640, 24, 0x18eb9e0),
+    (0x9b6f640, 32, 0x113e8a0), (0x9b6f640, 40, 0x52d8ec0),
+    (0x9b6f640, 48, 0x52d8ee0), (0x9b6f640, 56, 0x1125450),
+}
 PRIVATE_DIRS = {"data", "logs", "cache", "saves", "accounts", "licensing", "profile", "runtime", "artifacts", "outputs", "__pycache__", ".git", ".repo-review"}
 DENIED = {".sqlite", ".sqlite3", ".db", ".sav", ".zip", ".7z", ".gz", ".i64", ".id0", ".id1", ".dll", ".pyd", ".pyc", ".pfx", ".pem", ".log", ".jsonl", ".png", ".jpg", ".bmp"}
 
@@ -124,13 +146,21 @@ def validate(blobs, policy):
         if native["target_client_sha256"] != values["ClientSha256"] or native["scope"] != NATIVE_SCOPE or native["scope"] != components["backend"]["nativeScope"] or native["offset_overrides_allowed"] is not False: errors.append("Native target/scope/override gate differs")
         signature_contract = native["signature_contract"]
         signature_count = components["backend"]["textSignatureCount"]
-        if type(signature_count) is not int or signature_count != 99 or signature_count != signature_contract["required_code_entries"]: errors.append("Native code-signature count differs")
+        if type(signature_count) is not int or signature_count != 109 or signature_count != signature_contract["required_code_entries"]: errors.append("Native code-signature count differs")
         if any(signature_contract.get(name) != count for name, count in {
             "required_field_boss_scheduler_vtable_slots": 4, "required_shop_caller_entries": 3, "required_shop_predicates": 2}.items()): errors.append("Native field/shop signature profile differs")
         mode_entries = signature_contract.get("wallcrasher_mode_entry_signatures", [])
         if (signature_contract.get("required_wallcrasher_mode_code_entries") != 2 or len(mode_entries) != 2
                 or {(entry["rva"], entry["prefix16"]) for entry in mode_entries} != set(MODE_ENTRY_SIGNATURES.items())):
             errors.append("Native Wallcrasher mode entry signature profile differs")
+        activity_entries = signature_contract.get("activity_query_entry_signatures", [])
+        if (signature_contract.get("required_activity_query_code_entries") != 10 or len(activity_entries) != 10
+                or {(entry["rva"], entry["prefix16"]) for entry in activity_entries} != set(ACTIVITY_QUERY_SIGNATURES.items())):
+            errors.append("Native activity query entry signature profile differs")
+        activity_slots = signature_contract.get("activity_service_vtable_slots", [])
+        if (signature_contract.get("required_activity_service_vtable_slots") != 16 or len(activity_slots) != 16
+                or {(entry["vtable_rva"], entry["offset"], entry["target_rva"]) for entry in activity_slots} != ACTIVITY_SERVICE_SLOTS):
+            errors.append("Native activity service vtable profile differs")
         enabled = [entry["relative"] for entry in native["enabled_modules"]]
         order = native["load_order"]
         if len(enabled) != 15 or set(enabled) != NATIVE_MODULES or len(enabled) != components["backend"]["enabledNativeModules"] or len(enabled) != len(set(enabled)) or set(enabled) & set(native["disabled_modules"]) or len(order) != len(set(order)) or set(order) != set(enabled) or order != components["backend"]["nativeLoadOrder"]: errors.append("Native exact module roster/load order differs")

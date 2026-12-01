@@ -16,6 +16,32 @@ namespace Gpw.Publishing
     internal static class Publisher
     {
         internal const string LegacyImportSha = "f435668179dc537a079cf90f107700133eeaeab1decd2c80c18532189f50068a";
+        internal const string ActivityQueryProfileError = "每日玩法原生查询签名缺失、重复或不匹配。";
+        internal const string ActivityServiceProfileError = "每日玩法原生服务槽缺失、重复或不匹配。";
+        internal static readonly Dictionary<long, string> ActivityQuerySignatures = new Dictionary<long, string>
+        {
+            { 0x1a5b190, "488b42204533c04885c0410f95c04c03" },
+            { 0x44f6990, "40554881eca0000000488be9e8ff6306" },
+            { 0x3705300, "48895c24084889742410574883ec4033" },
+            { 0x44f6d50, "48895c2408574883ec20488bda488bf9" },
+            { 0x33edaf0, "488b42204533c04885c0410f95c04c03" },
+            { 0x44f7550, "40554881eca0000000488be9e83f5806" },
+            { 0x3705910, "48895c24084889742410574883ec4033" },
+            { 0x44f7950, "48895c2420574883ec60488b05c7af16" },
+            { 0x44f7500, "40574883ec20488bf9e892580600488b" },
+            { 0x40e2000, "48895c24084889742410574883ec2048" }
+        };
+        internal static readonly Tuple<long, long, long>[] ActivityServiceSlots =
+        {
+            Tuple.Create(0x9b70a80L, 0L, 0x37055b0L), Tuple.Create(0x9b70a80L, 8L, 0x1125450L),
+            Tuple.Create(0x9b70a80L, 16L, 0x52d35c0L), Tuple.Create(0x9b70a80L, 24L, 0x18eb9e0L),
+            Tuple.Create(0x9b70a80L, 32L, 0x113e8a0L), Tuple.Create(0x9b70a80L, 40L, 0x52d8ec0L),
+            Tuple.Create(0x9b70a80L, 48L, 0x52d8ee0L), Tuple.Create(0x9b70a80L, 56L, 0x1125450L),
+            Tuple.Create(0x9b6f640L, 0L, 0x3705c50L), Tuple.Create(0x9b6f640L, 8L, 0x1125450L),
+            Tuple.Create(0x9b6f640L, 16L, 0x52d35c0L), Tuple.Create(0x9b6f640L, 24L, 0x18eb9e0L),
+            Tuple.Create(0x9b6f640L, 32L, 0x113e8a0L), Tuple.Create(0x9b6f640L, 40L, 0x52d8ec0L),
+            Tuple.Create(0x9b6f640L, 48L, 0x52d8ee0L), Tuple.Create(0x9b6f640L, 56L, 0x1125450L)
+        };
         static readonly string[] Required = { "app/bin/GPW.Client.exe", "app/bin/GPW.Client.exe.config", "updater/TFD.Updater.exe",
             "offline_entry.py", "legacy_import.py", "client_state.py", "test_profile_copy.py", "adapter/python_desktop_adapter.py", "backend/source-manifest.json" };
         internal static int Main(string[] args)
@@ -161,14 +187,14 @@ namespace Gpw.Publishing
             var native = ReadObject(UpdatePaths.Child(candidate, "backend/assets/native-entry-manifest.json"));
             var signatureContract = UpdateTrust.Object(native["signature_contract"]);
             if (UpdateTrust.Text(native, "target_client_sha256") != ReleaseIdentity.ClientSha256
-                || UpdateTrust.Text(native, "scope") != "773919-local-matching-loot-fieldboss-shop-wallmode"
+                || UpdateTrust.Text(native, "scope") != "773919-local-matching-loot-fieldboss-shop-wallmode-activities"
                 || UpdateTrust.Array(native, "enabled_modules").Length != 15
-                || UpdateTrust.Number(signatureContract, "required_code_entries") != 99
+                || UpdateTrust.Number(signatureContract, "required_code_entries") != 109
                 || UpdateTrust.Number(signatureContract, "required_field_boss_scheduler_vtable_slots") != 4
                 || UpdateTrust.Number(signatureContract, "required_shop_caller_entries") != 3
                 || UpdateTrust.Number(signatureContract, "required_shop_predicates") != 2
                 || UpdateTrust.Number(signatureContract, "required_wallcrasher_mode_code_entries") != 2)
-                throw new InvalidDataException("原生组件清单与已审15模块、99签名及破墙者模式/普通商店范围不一致。");
+                throw new InvalidDataException("原生组件清单与已审15模块、109签名及每日玩法/破墙者模式/普通商店范围不一致。");
             var modeSignatures = new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 { "0x44fc046", "488d55c0488bcee87edaffff41c68588" },
@@ -182,6 +208,33 @@ namespace Gpw.Publishing
                 if (!modeSignatures.TryGetValue(rva, out expected) || UpdateTrust.Text(entry, "prefix16") != expected)
                     throw new InvalidDataException("破墙者模式原生入口签名缺失、重复或不匹配。");
                 modeSignatures.Remove(rva);
+            }
+            if (!signatureContract.ContainsKey("required_activity_query_code_entries")
+                || !signatureContract.ContainsKey("activity_query_entry_signatures")
+                || UpdateTrust.Number(signatureContract, "required_activity_query_code_entries") != 10)
+                throw new InvalidDataException(ActivityQueryProfileError);
+            var activitySignatures = new Dictionary<long, string>(ActivityQuerySignatures);
+            object[] activityEntries = UpdateTrust.Array(signatureContract, "activity_query_entry_signatures");
+            if (activityEntries.Length != activitySignatures.Count) throw new InvalidDataException(ActivityQueryProfileError);
+            foreach (object raw in activityEntries)
+            {
+                var entry = UpdateTrust.Object(raw); long rva = UpdateTrust.Number(entry, "rva"); string expected;
+                if (!activitySignatures.TryGetValue(rva, out expected) || UpdateTrust.Text(entry, "prefix16") != expected)
+                    throw new InvalidDataException(ActivityQueryProfileError);
+                activitySignatures.Remove(rva);
+            }
+            if (!signatureContract.ContainsKey("required_activity_service_vtable_slots")
+                || !signatureContract.ContainsKey("activity_service_vtable_slots")
+                || UpdateTrust.Number(signatureContract, "required_activity_service_vtable_slots") != 16)
+                throw new InvalidDataException(ActivityServiceProfileError);
+            var activitySlots = new HashSet<Tuple<long, long, long>>(ActivityServiceSlots);
+            object[] slotEntries = UpdateTrust.Array(signatureContract, "activity_service_vtable_slots");
+            if (slotEntries.Length != activitySlots.Count) throw new InvalidDataException(ActivityServiceProfileError);
+            foreach (object raw in slotEntries)
+            {
+                var entry = UpdateTrust.Object(raw);
+                var slot = Tuple.Create(UpdateTrust.Number(entry, "vtable_rva"), UpdateTrust.Number(entry, "offset"), UpdateTrust.Number(entry, "target_rva"));
+                if (!activitySlots.Remove(slot)) throw new InvalidDataException(ActivityServiceProfileError);
             }
             var nativeSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (object raw in UpdateTrust.Array(native, "enabled_modules"))

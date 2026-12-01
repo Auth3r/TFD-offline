@@ -121,8 +121,12 @@ namespace Gpw.Publishing
             foreach(string relative in new[]{"assets/gm-images.zip","assets/launcher-poster.jpg","assets/logo_v2.png"})
             { FileText(Candidate,"backend/"+relative,"synthetic-public-asset");roster.Add(new KeyValuePair<string,string>(relative,Hash(UpdatePaths.Child(Candidate,"backend/"+relative)))); }
             string nativePath=UpdatePaths.Child(Candidate,"backend/assets/native-entry-manifest.json");
-            Write(nativePath,new {target_client_sha256=ReleaseIdentity.ClientSha256,scope="773919-local-matching-loot-fieldboss-shop-wallmode",enabled_modules=nativeRows,
-                signature_contract=new {required_code_entries=99,required_field_boss_scheduler_vtable_slots=4,required_shop_caller_entries=3,required_shop_predicates=2,
+            Write(nativePath,new {target_client_sha256=ReleaseIdentity.ClientSha256,scope="773919-local-matching-loot-fieldboss-shop-wallmode-activities",enabled_modules=nativeRows,
+                signature_contract=new {required_code_entries=109,required_field_boss_scheduler_vtable_slots=4,required_shop_caller_entries=3,required_shop_predicates=2,
+                    required_activity_query_code_entries=10,
+                    activity_query_entry_signatures=Publisher.ActivityQuerySignatures.Select(x=>new {rva=x.Key,prefix16=x.Value}).ToArray(),
+                    required_activity_service_vtable_slots=16,
+                    activity_service_vtable_slots=Publisher.ActivityServiceSlots.Select(x=>new {vtable_rva=x.Item1,offset=x.Item2,target_rva=x.Item3}).ToArray(),
                     required_wallcrasher_mode_code_entries=2,wallcrasher_mode_entry_signatures=new[]{
                         new{rva="0x44fc046",prefix16="488d55c0488bcee87edaffff41c68588"},
                         new{rva="0x79b9680",prefix16="48894c24085355565741574883ec3048"}}}});
@@ -189,7 +193,7 @@ namespace Gpw.Publishing
                     try{File.AppendAllText(path,"\nother-cohort");var plan=Clone();RefreshRow(plan,"backend/synthetic_001.py");Reject("mixed-source",plan);}finally{File.WriteAllBytes(path,old);}
                 });
                 Check("wrong_native_scope_or_signature_rejected_after_consistent301_reseal",()=>{
-                    const string reason="原生组件清单与已审15模块、99签名及破墙者模式/普通商店范围不一致。";
+                    const string reason="原生组件清单与已审15模块、109签名及每日玩法/破墙者模式/普通商店范围不一致。";
                     RejectResealedNative("wrong-profile-scope",native=>native["scope"]="773919-unreviewed-scope",reason);
                     RejectResealedNative("wrong-profile-signature",native=>UpdateTrust.Object(native["signature_contract"])["required_shop_predicates"]=1,reason);
                 });
@@ -220,14 +224,69 @@ namespace Gpw.Publishing
                         UpdateTrust.Object(UpdateTrust.Array(contract,"wallcrasher_mode_entry_signatures")[0])["prefix16"]=new string('0',32);
                     },"破墙者模式原生入口签名缺失、重复或不匹配。");
                 });
-                Check("mode_disabled_despite99_and15_rejected_after_consistent301_reseal",()=>{
-                    RejectResealedNative("mode-disabled-with99",native=>{
+                Check("mode_disabled_despite109_and15_rejected_after_consistent301_reseal",()=>{
+                    RejectResealedNative("mode-disabled-with109",native=>{
                         var rows=UpdateTrust.Array(native,"enabled_modules").Select(UpdateTrust.Object).ToArray();
                         var mode=rows.Single(x=>(string)x["relative"]=="tools/launcher_wallcrasher_mode_bridge.js");
                         mode["relative"]="tools/synthetic_spare_disabled_mode.js";
                         mode["sha256"]=Hash(UpdatePaths.Child(Candidate,"backend/tools/synthetic_spare_disabled_mode.js"));
                         native["enabled_modules"]=rows;
                     },"缺少已审破墙者专用地图模式组件。");
+                });
+                Check("each_activity_query_prefix_missing_rejected_after_consistent301_reseal",()=>{
+                    for(int index=0;index<Publisher.ActivityQuerySignatures.Count;index++)
+                    {
+                        int selected=index;
+                        RejectResealedNative("activity-query-missing-"+index,native=>{
+                            var contract=UpdateTrust.Object(native["signature_contract"]);
+                            contract["activity_query_entry_signatures"]=UpdateTrust.Array(contract,"activity_query_entry_signatures").Where((x,i)=>i!=selected).ToArray();
+                        },Publisher.ActivityQueryProfileError);
+                    }
+                    RejectResealedNative("activity-query-count",native=>UpdateTrust.Object(native["signature_contract"])["required_activity_query_code_entries"]=9,Publisher.ActivityQueryProfileError);
+                });
+                Check("wrong_or_duplicate_activity_prefix_rejected_after_consistent301_reseal",()=>{
+                    for(int index=0;index<Publisher.ActivityQuerySignatures.Count;index++)
+                    {
+                        int selected=index;
+                        RejectResealedNative("activity-query-prefix-"+index,native=>{
+                            var contract=UpdateTrust.Object(native["signature_contract"]);
+                            UpdateTrust.Object(UpdateTrust.Array(contract,"activity_query_entry_signatures")[selected])["prefix16"]=new string('0',32);
+                        },Publisher.ActivityQueryProfileError);
+                    }
+                    RejectResealedNative("activity-query-duplicate",native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);object[] entries=UpdateTrust.Array(contract,"activity_query_entry_signatures");
+                        entries[entries.Length-1]=entries[0];contract["activity_query_entry_signatures"]=entries;
+                    },Publisher.ActivityQueryProfileError);
+                });
+                Check("each_activity_service_slot_missing_rejected_after_consistent301_reseal",()=>{
+                    for(int index=0;index<Publisher.ActivityServiceSlots.Length;index++)
+                    {
+                        int selected=index;
+                        RejectResealedNative("activity-slot-missing-"+index,native=>{
+                            var contract=UpdateTrust.Object(native["signature_contract"]);
+                            contract["activity_service_vtable_slots"]=UpdateTrust.Array(contract,"activity_service_vtable_slots").Where((x,i)=>i!=selected).ToArray();
+                        },Publisher.ActivityServiceProfileError);
+                    }
+                    RejectResealedNative("activity-slot-count",native=>UpdateTrust.Object(native["signature_contract"])["required_activity_service_vtable_slots"]=15,Publisher.ActivityServiceProfileError);
+                });
+                Check("wrong_or_duplicate_activity_slot_rejected_after_consistent301_reseal",()=>{
+                    for(int index=0;index<Publisher.ActivityServiceSlots.Length;index++)
+                    {
+                        int selected=index;
+                        RejectResealedNative("activity-slot-target-"+index,native=>{
+                            var contract=UpdateTrust.Object(native["signature_contract"]);var entry=UpdateTrust.Object(UpdateTrust.Array(contract,"activity_service_vtable_slots")[selected]);
+                            entry["target_rva"]=UpdateTrust.Number(entry,"target_rva")+8;
+                        },Publisher.ActivityServiceProfileError);
+                    }
+                    foreach(string field in new[]{"vtable_rva","offset"})
+                        RejectResealedNative("activity-slot-wrong-"+field,native=>{
+                            var contract=UpdateTrust.Object(native["signature_contract"]);var entry=UpdateTrust.Object(UpdateTrust.Array(contract,"activity_service_vtable_slots")[0]);
+                            entry[field]=UpdateTrust.Number(entry,field)+8;
+                        },Publisher.ActivityServiceProfileError);
+                    RejectResealedNative("activity-slot-duplicate",native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);object[] entries=UpdateTrust.Array(contract,"activity_service_vtable_slots");
+                        entries[entries.Length-1]=entries[0];contract["activity_service_vtable_slots"]=entries;
+                    },Publisher.ActivityServiceProfileError);
                 });
                 Check("missing_backend_roster_member_rejects_partial_package",()=>{
                     var plan=Clone();plan["program_files"]=UpdateTrust.Array(plan,"program_files").Where(x=>(string)UpdateTrust.Object(x)["path"]!="backend/synthetic_002.py").ToArray();Reject("missing-roster",plan);

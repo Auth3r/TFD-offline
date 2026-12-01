@@ -1,5 +1,6 @@
-// 773919/59784: only the two existing local instance-completion callbacks.
-// Authenticated world allocation, 11312/11313 and reward commits stay native/SQL.
+// 773919/59784: local instance completion and original daily-information RPCs.
+// The Standalone initializer fills the same native cache as the original reply.
+// Entry qualification, authenticated allocation and reward commits stay native/SQL.
 // The host verifies the exact image and the central prefix/vtable gate runs
 // before any game hook. Never reread shared getter prefixes after installation.
 (() => {
@@ -7,6 +8,8 @@
  if(Process.platform!=='windows'||Process.arch!=='x64')throw Error('Unsupported session bridge platform');
  if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.sessionBridgeVerified!==true)
   throw Error('Instance session signatures are not verified');
+ if(LauncherEntrySignatures.activityQueriesVerified!==true)
+  throw Error('Activity session signatures are not verified');
  if(typeof LauncherEventRouter==='undefined'||typeof LauncherEventRouter.register!=='function')
   throw Error('Instance session event router is unavailable');
  const base=Process.mainModule.base,active=new Map(),listeners=[];
@@ -14,13 +17,17 @@
  const accountOf=new NativeFunction(base.add(0x44c0f20),'pointer',['pointer']);
  const netMode=new NativeFunction(base.add(0x6ebefd0),'int',['pointer']);
  const vtable=base.add(0x9b7cdf0);
+ const limitVtable=base.add(0x9b70a80),invasionVtable=base.add(0x9b6f640);
+ const sessionOf=new NativeFunction(base.add(0x44c0da0),'pointer',['pointer']);
+ const invasionServiceOf=new NativeFunction(base.add(0x40e2000),'pointer',['pointer']);
+ const requestInvasion=new NativeFunction(base.add(0x44f7500),'void',['pointer']);
  let errors=0;
  function fail(phase,error,procedure){
   if(errors++<8)send({event:'native_session_bridge_error',phase,procedure,error:String(error)});
  }
  function live(p){return !p.isNull()&&!(p.add(8).readU32()&0x60000030);}
- function local(self){
-  if(!live(self)||!self.readPointer().equals(vtable))return false;
+ function local(self,expected){
+  if(!live(self)||!self.readPointer().equals(expected))return false;
   const component=componentOf(self);if(!live(component))return false;
   const pc=component.add(0x98).readPointer();
   if(!live(pc)||pc.add(0x108).readU8()!==3||netMode(pc)!==0)return false;
@@ -31,18 +38,44 @@
   const count=p.add(8).readS32(),capacity=p.add(12).readS32();
   return count>=0&&count<=max&&capacity>=count&&(count===0||!p.readPointer().isNull());
  }
+ function invasionEntrance(p){
+  if(p.readU8()>1||p.add(4).readS32()<0||p.add(8).readS32()<0||!array(p.add(16),64))return false;
+  const data=p.add(16).readPointer(),count=p.add(24).readS32();
+  for(let i=0;i<count;i++){
+   const row=data.add(i*24);
+   if(row.readS32()<0||row.add(4).readS32()<=0||!array(row.add(8),64))return false;
+  }
+  return true;
+ }
  // Bounds are inherited callback-read budgets. A skipped callback does not
  // classify a game record as illegal, close its connection or stop its process.
  const specs=[
   {name:'void_complete',procedure:11304,entry:base.add(0x3711180),impl:0x4519420,
    check:p=>p.readS32()>0&&p.add(4).readU8()<=1&&array(p.add(56),4096)},
   {name:'instance_complete',procedure:11322,entry:base.add(0x3710fa0),impl:0x4519a50,
-   check:p=>p.add(24).readS32()>=0&&p.add(24).readS32()<=4&&array(p.add(8),256)&&array(p.add(32),256)}
+   check:p=>p.add(24).readS32()>=0&&p.add(24).readS32()<=4&&array(p.add(8),256)&&array(p.add(32),256)},
+  {name:'dungeon_limit_request',procedure:1322,vtable:limitVtable,entry:base.add(0x1a5b190),impl:0x44f6990,noArgs:true,check:()=>true},
+  {name:'dungeon_limit',procedure:1322,vtable:limitVtable,entry:base.add(0x3705300),impl:0x44f6d50,
+   check:p=>p.readS32()>=0&&array(p.add(8),64)},
+  {name:'invasion_entrance_request',procedure:1323,vtable:invasionVtable,entry:base.add(0x33edaf0),impl:0x44f7550,noArgs:true,check:()=>true},
+  {name:'invasion_entrance',procedure:1323,vtable:invasionVtable,entry:base.add(0x3705910),impl:0x44f7950,check:invasionEntrance}
  ];
- for(const spec of specs)spec.apply=new NativeFunction(base.add(spec.impl),'void',['pointer','pointer']);
- const byEntry=new Map(specs.map(s=>[s.entry.toString(),s]));
+ for(const spec of specs){
+  spec.vtable=spec.vtable||vtable;
+  spec.apply=new NativeFunction(base.add(spec.impl),'void',spec.noArgs?['pointer']:['pointer','pointer']);
+ }
+ const byEntry=new Map(specs.map(s=>[s.vtable.toString()+':'+s.entry.toString(),s]));
+ const invasionRequests=new Map();let invasionCheckAt=0,invasionRetryAt=0,invasionErrorAt=0;
+ function rememberInvasionRequest(service){
+  const key=service.toString();
+  if(invasionRequests.size>=32&&!invasionRequests.has(key))invasionRequests.clear();
+  invasionRequests.set(key,Date.now());
+ }
  try{
   for(const spec of specs)listeners.push(Interceptor.attach(base.add(spec.impl),{onEnter(a){
+   if(spec.name==='invasion_entrance_request')try{
+    if(local(a[0],invasionVtable))rememberInvasionRequest(a[0]);
+   }catch(_){}
    // UHT may copy payloads to its stack. Match the innermost route/service,
    // rather than pointer identity, so native delivery is never replayed.
    const stack=active.get(this.threadId)||[];
@@ -50,13 +83,13 @@
     stack[i].delivered=true;break;
    }
   }}));
-  LauncherEventRouter.register(specs.map(s=>[vtable,s.entry]),{
+  LauncherEventRouter.register(specs.map(s=>[s.vtable,s.entry]),{
    onEnter(a){
     this.sessionCall=null;
     try{
-     if(a[0].isNull()||a[1].isNull()||a[2].isNull())return;
-     const spec=byEntry.get(a[1].add(0xd8).readPointer().toString());
-     if(!spec||!local(a[0])||!spec.check(a[2]))return;
+     if(a[0].isNull()||a[1].isNull())return;
+     const spec=byEntry.get(a[0].readPointer().toString()+':'+a[1].add(0xd8).readPointer().toString());
+     if(!spec||(!spec.noArgs&&a[2].isNull())||!local(a[0],spec.vtable)||!spec.check(a[2]))return;
      const call={spec,self:a[0],payload:a[2],delivered:false};this.sessionCall=call;
      const stack=active.get(this.threadId)||[];stack.push(call);active.set(this.threadId,stack);
     }catch(error){fail('capture',error);}
@@ -64,8 +97,8 @@
    onLeave(){
     const call=this.sessionCall;if(!call)return;
     try{
-     if(!call.delivered&&local(call.self)&&call.spec.check(call.payload)){
-      call.spec.apply(call.self,call.payload);
+     if(!call.delivered&&local(call.self,call.spec.vtable)&&call.spec.check(call.payload)){
+      if(call.spec.noArgs)call.spec.apply(call.self);else call.spec.apply(call.self,call.payload);
       send({event:'native_session_reply_delivered',procedure:call.spec.procedure,phase:call.spec.name});
      }
     }catch(error){fail('delivery',error,call.spec.procedure);}
@@ -76,9 +109,44 @@
     }
    }
   });
+  // Target 1444f7470 requests this only for NM_DedicatedServer (2).
+  // Wait for the existing owned component/session tick in Standalone (0).
+  // No quest flags, calendar, availability return values or rewards are edited.
+  listeners.push(Interceptor.attach(base.add(0x449e690),{
+   onEnter(a){this.invasionComponent=a[0];},
+   onLeave(){
+    const now=Date.now();if(now<invasionRetryAt||now<invasionCheckAt)return;
+    invasionCheckAt=now+1000;
+    try{
+     const component=this.invasionComponent;
+     if(!component||!live(component)||!component.readPointer().add(0x6c0).readPointer().equals(base.add(0x44bc930)))return;
+     const pc=component.add(0x98).readPointer();
+     if(!live(pc)||pc.add(0x108).readU8()!==3||netMode(pc)!==0)return;
+     const account=accountOf(component);
+     if(!live(account)||account.add(0x28).readS64().toString()!==LAUNCH.account_uid||![0,4].includes(account.add(0x36c).readU8()))return;
+     const session=sessionOf(component);
+     if(session.isNull()||session.add(0x38).readPointer().isNull())return;
+     const cache=account.add(0x4a0).readPointer();
+     if(cache.isNull()||!array(cache.add(0x38),64))return;
+     const expires=BigInt(cache.add(0x30).readS64().toString());
+     const nowTicks=BigInt(now)*10000n+621355968000000000n;
+     if(cache.add(0x40).readS32()>0&&expires>nowTicks)return;
+     const service=invasionServiceOf(component);
+     if(!live(service)||!service.readPointer().equals(invasionVtable)||!service.add(0x20).readPointer().equals(component)||service.add(0x38).readU8()!==1)return;
+     if(now-(invasionRequests.get(service.toString())||0)<15000)return;
+     const reason=cache.add(0x40).readS32()===0?'initial':'rotation_expired';
+     rememberInvasionRequest(service);
+     requestInvasion(service);
+     send({event:'native_invasion_entrance_requested',reason});
+    }catch(error){
+     invasionRetryAt=now+5000;
+     if(now>=invasionErrorAt){invasionErrorAt=now+30000;fail('invasion_refresh',error,1323);}
+    }
+   }
+  }));
  }catch(error){
   for(const listener of listeners)try{listener.detach();}catch(_){}
   throw error;
  }
- send({event:'native_session_bridge_ready',scope:'instance-completion-only',procedures:specs.map(s=>s.procedure)});
+ send({event:'native_session_bridge_ready',scope:'instance-completion-and-activity-queries',procedures:[...new Set(specs.map(s=>s.procedure))]});
 })();

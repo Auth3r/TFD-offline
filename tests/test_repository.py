@@ -88,7 +88,7 @@ class RepositoryChecks(unittest.TestCase):
         blobs["adapter/python_desktop_adapter.py"] = re.sub(r'^SOURCE_ID\s*=\s*"[0-9a-f]{64}"', 'SOURCE_ID = "' + identity + '"', adapter, flags=re.M).encode()
         return blobs
 
-    def test_each_mode_entry_is_required_even_with_total_99(self):
+    def test_each_mode_entry_is_required_even_with_total_109(self):
         for index in (0, 1):
             with self.subTest(missing_entry=index):
                 def mutate(native, components):
@@ -100,6 +100,43 @@ class RepositoryChecks(unittest.TestCase):
         def mutate(native, components):
             native["signature_contract"]["wallcrasher_mode_entry_signatures"][0]["prefix16"] = "00" * 16
         self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy), ["Native Wallcrasher mode entry signature profile differs"])
+
+    def test_each_activity_query_prefix_is_required_after_coherent_reseal(self):
+        for index in range(10):
+            with self.subTest(missing_prefix=index):
+                def mutate(native, components):
+                    native["signature_contract"]["activity_query_entry_signatures"].pop(index)
+                self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy), ["Native activity query entry signature profile differs"])
+
+    def test_wrong_or_duplicate_activity_prefix_is_rejected_after_coherent_reseal(self):
+        for index in range(10):
+            with self.subTest(wrong_prefix=index):
+                def mutate(native, components):
+                    native["signature_contract"]["activity_query_entry_signatures"][index]["prefix16"] = "00" * 16
+                self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy), ["Native activity query entry signature profile differs"])
+        def duplicate(native, components):
+            entries = native["signature_contract"]["activity_query_entry_signatures"]
+            entries[-1] = entries[0]
+        self.assertEqual(CHECK.validate(self.coherent_native_change(duplicate), self.policy), ["Native activity query entry signature profile differs"])
+
+    def test_each_activity_service_slot_is_required_after_coherent_reseal(self):
+        for index in range(16):
+            with self.subTest(missing_slot=index):
+                def mutate(native, components):
+                    native["signature_contract"]["activity_service_vtable_slots"].pop(index)
+                self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy), ["Native activity service vtable profile differs"])
+
+    def test_wrong_or_duplicate_activity_slot_is_rejected_after_coherent_reseal(self):
+        for field in ("vtable_rva", "offset", "target_rva"):
+            for index in range(16):
+                with self.subTest(wrong_slot=index, field=field):
+                    def mutate(native, components):
+                        native["signature_contract"]["activity_service_vtable_slots"][index][field] += 8
+                    self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy), ["Native activity service vtable profile differs"])
+        def duplicate(native, components):
+            slots = native["signature_contract"]["activity_service_vtable_slots"]
+            slots[-1] = slots[0]
+        self.assertEqual(CHECK.validate(self.coherent_native_change(duplicate), self.policy), ["Native activity service vtable profile differs"])
 
     def test_mode_cannot_be_omitted_from_coherent_module_roster(self):
         def mutate(native, components):
