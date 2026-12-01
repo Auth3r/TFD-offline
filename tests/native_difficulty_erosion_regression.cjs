@@ -8,7 +8,7 @@ const base=0x140000000,results=[],contracts=[];
 const hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 function test(name,run){if(only&&!name.includes(only))return;try{run();results.push({name,passed:true});}catch(error){results.push({name,passed:false,error:String(error.stack||error)});}}
 function machine(file){
- const regions=[],hooks=new Map(),events=[],bindings=new Map();let next=0x100000,now=1800000000000,constructors=0;
+ const regions=[],hooks=new Map(),listeners=new Map(),events=[],bindings=new Map();let next=0x100000,now=1800000000000,constructors=0;
  class P{
   constructor(n){this.n=Number(n);}add(n){return new P(this.n+Number(n));}isNull(){return this.n===0;}equals(p){return p instanceof P&&this.n===p.n;}compare(p){return Math.sign(this.n-p.n);}toString(){return '0x'+this.n.toString(16);}toInt32(){return this.n|0;}
   at(size){const row=regions.find(r=>this.n>=r.start&&this.n+size<=r.start+r.data.length);assert(row,'unmapped synthetic read '+this);return row.data.subarray(this.n-row.start,this.n-row.start+size);}
@@ -23,11 +23,21 @@ function machine(file){
  const clock=class extends Date{static now(){return now;}};
  const context={Process:{platform:'windows',arch:'x64',mainModule:{base:p(base)}},LAUNCH:{account_uid:'1',field_map_ids:[610002002]},LauncherEntrySignatures:flags,
   NativeFunction:function(address){constructors++;const rva=address.n-base;assert(bindings.has(rva),'undeclared native substitute0x'+rva.toString(16));return bindings.get(rva);},
-  Interceptor:{attach(address,callbacks){const rva=address.n-base;assert(!hooks.has(rva),'duplicate hook');hooks.set(rva,callbacks);return {detach(){hooks.delete(rva);}};}},
+  Interceptor:{attach(address,callbacks){
+   const rva=address.n-base;assert(!hooks.has(rva),'duplicate hook');
+   assert(typeof callbacks==='function'||callbacks&&typeof callbacks==='object','unsupported listener API');
+   // Frida16.7.19: a JS function selects JSProbeListener (native on_leave=NULL).
+   // An object selects JSCallListener, whose native on_leave is non-null even
+   // when the object has no JS onLeave. This records API selection only: no
+   // Gum trampoline, return-slot rewrite or native CPU execution is simulated.
+   listeners.set(rva,{callback_kind:typeof callbacks==='function'?'probe-function':'call-object',native_on_leave:typeof callbacks!=='function'});
+   hooks.set(rva,callbacks);return {detach(){hooks.delete(rva);listeners.delete(rva);}};
+  }},
   Memory:{alloc},ptr:p,Date:clock,send:event=>events.push(event)};
- return {P,p,alloc,hooks,events,bindings,flags,context,get now(){return now;},advance(ms){now+=ms;},get constructors(){return constructors;},
+ const hit=(rva,state,args)=>{const hook=hooks.get(rva);if(typeof hook==='function')hook.call(state,args);else if(hook&&hook.onEnter)hook.onEnter.call(state,args);};
+ return {P,p,alloc,hooks,listeners,hit,events,bindings,flags,context,get now(){return now;},advance(ms){now+=ms;},get constructors(){return constructors;},
   load(){vm.runInNewContext(fs.readFileSync(file,'utf8'),context,{filename:file});},
-  before(rva,args,caller=0,registers={}){const state={threadId:7,returnAddress:p(base+caller),context:{rsp:p(0x70000000),...registers}};const hook=hooks.get(rva);if(hook&&hook.onEnter)hook.onEnter.call(state,args);return state;},
+  before(rva,args,caller=0,registers={}){const state={threadId:7,returnAddress:p(base+caller),context:{rsp:p(0x70000000),...registers}};hit(rva,state,args);return state;},
   after(rva,state){const hook=hooks.get(rva);if(hook&&hook.onLeave)hook.onLeave.call(state,p(0));}};
 }
 function difficulty(){
@@ -44,8 +54,8 @@ function difficulty(){
   // can alter RDX without altering EBX/model's actual instance difficulty.
   const special={5:0x3a8,7:0x3a4,10:0x3ac};let serviceArg=null;
   if(!(kind in special)){
-   const hook=f.hooks.get(0x422b320),instruction={threadId:7,context:{rdi:model,rbp:f.p(kind),rdx:f.p(accepted),rbx:f.p(accepted),rsp:f.p(0x6fffff80)}};
-   if(hook&&hook.onEnter)hook.onEnter.call(instruction,[]);
+   const instruction={threadId:7,context:{rdi:model,rbp:f.p(kind),rdx:f.p(accepted),rbx:f.p(accepted),rsp:f.p(0x6fffff80)}};
+   f.hit(0x422b320,instruction,[]);
    serviceArg=instruction.context.rdx.toInt32();assert.equal(instruction.context.rbx.toInt32(),accepted,'EBX must keep instance difficulty');
   }
   f.account.add(special[kind]||0x3a0).writeS32(accepted);
@@ -57,10 +67,10 @@ function difficulty(){
   out.writeS32(value);f.after(0x4229b70,state);return out.readS32();
  };
  f.select=(model,value,caller)=>{const args=[model,f.p(value)],state=f.before(0x422b140,args,caller),chosen=args[1].toInt32();model.add(0x64).writeS32(chosen);model.add(0x68).writeU8(1);f.broadcasts.push({chosen,caller});f.after(0x422b140,state);return model.add(0x64).readS32();};
- f.Gmap=model=>{const hook=f.hooks.get(0x4e1de98);if(hook&&hook.onEnter)hook.onEnter.call({threadId:7,context:{rbx:model}},[]);if(!model.add(0x68).readU8())f.select(model,f.get(model,true,0x4e1deae),0x4e1deb8);return f.get(model);};
+ f.Gmap=model=>{f.hit(0x4e1de98,{threadId:7,context:{rbx:model}},[]);if(!model.add(0x68).readU8())f.select(model,f.get(model,true,0x4e1deae),0x4e1deb8);return f.get(model);};
  return f;
 }
-if(part!=='erosion'){
+if(['all','difficulty'].includes(part)){
  test('actual Type6 join/default-slot overwrite -> G map; keep instance1 and field-service/worldHard2 separate',()=>{
   const f=difficulty();f.account.add(0x3a0).writeS32(2);f.account.add(0x370).writeS32(1);f.account.add(0x36c).writeU8(6);f.load();
   const instance=f.model(6),world=f.model(0),after=f.history(instance,1);f.account.add(0x36c).writeU8(0);
@@ -98,6 +108,15 @@ if(part!=='erosion'){
   test('logging failure does not cancel native history isolation or G-map recovery',()=>{const f=difficulty();f.account.add(0x3a0).writeS32(2);f.account.add(0x370).writeS32(1);f.load();f.context.send=()=>{throw Error('simulated observation failure');};const value=f.history(f.model(6),1);assert.equal(value.serviceArg,2);assert.equal(value.field,2);assert.equal(value.instanceCache,1);assert.equal(f.Gmap(f.model(0)),2);});
  }
 }
+
+const midpointApi=[];
+if(part==='listener')for(const rva of [0x422b320,0x4e1de98])test('instruction probe API contract at0x'+rva.toString(16),()=>{
+ const f=difficulty();f.load();const registration=f.listeners.get(rva);
+ assert(registration,'required midpoint missing');
+ midpointApi.push({rva:'0x'+rva.toString(16),...registration});
+ assert.equal(typeof f.hooks.get(rva),'function','MIDPOINT_CALL_LISTENER_FORBIDDEN: callbacks object requests native return trapping at an instruction site');
+ assert.equal(registration.callback_kind,'probe-function');assert.equal(registration.native_on_leave,false);
+});
 
 // Values come from actual synthetic Store settlement10802 then cold1327
 // queries: normal2/Last1, hard1/Last0. No quest, time rule or reward is changed.
@@ -144,7 +163,7 @@ function session(){
  f.tick=()=>{const state=f.before(0x449e690,[f.component]);f.after(0x449e690,state);};
  return f;
 }
-if(part!=='difficulty'){
+if(['all','erosion'].includes(part)){
  test('cold login without menu click: request1/2 -> real reply shapes -> retained normalFloor2/hardFloor1',()=>{
   const f=session();f.load();f.tick();for(let i=0;i<7;i++){f.advance(1000);f.tick();}
   contracts.push({name:'cold query before manual input',actual:f.sent.slice(),goal:[1,2],satisfied:JSON.stringify(f.sent)==='[1,2]'});
@@ -185,8 +204,8 @@ if(part!=='difficulty'){
  }
 }
 assert(results.length>0,'No matching regression case ran');
-const report={mode,part,passed:results.every(r=>r.passed),tests:results,contracts,old_product_contract_passed:mode==='baseline'?contracts.every(c=>c.satisfied):undefined,source_sha256:{difficulty:hash(difficultyFile),session:hash(sessionFile)},
+const report={mode,part,passed:results.every(r=>r.passed),tests:results,contracts,midpoint_listener_api:midpointApi,old_product_contract_passed:mode==='baseline'?contracts.every(c=>c.satisfied):undefined,source_sha256:{difficulty:hash(difficultyFile),session:hash(sessionFile)},
  baseline_requires_two_real_script_failures:mode==='baseline',native_functions_and_cache_writes_simulated:true,
- proof_scope:'Actual JS guards, call arguments, instance/field separation, cold request queuing and callback/cache interaction only; not target machine memory, protocol transport or G-map/floor UI acceptance.',
+ proof_scope:'Actual JS guards, call arguments, instance/field separation, cold request queuing and callback/cache interaction; midpoint callback kind selects the documented Frida16.7.19 listener API. Not actual Gum execution, ABI/trampoline/return-slot validation, target memory, protocol transport, loading safety or G-map/floor UI acceptance.',
  game_started:false,Frida_used:false,network_used:false,user_database_opened:false};
 console.log(JSON.stringify(report));if(!report.passed)process.exitCode=1;

@@ -110,14 +110,15 @@
  });
  // Exact vcall [rax+318]. RDX is the field service's int; EBX remains the
  // original instance value used by the rest of the native history method.
- Interceptor.attach(base.add(0x422b320),{onEnter(){try{
+ // This is an instruction probe: a call listener would also trap a return.
+ Interceptor.attach(base.add(0x422b320),function(){try{
   const stack=erosionHistories.get(this.threadId)||[],state=stack[stack.length-1];
   if(!state||!this.context.rdi.equals(state.model)||(this.context.rbp.toInt32()&255)!==6||
      this.context.rbx.toInt32()!==state.incoming||this.context.rdx.toInt32()!==state.incoming)return;
   const c=context(state.model);
   if(!c||!c.account.equals(state.account)||!c.world.equals(state.world))return;
   this.context.rdx=ptr(state.saved);state.serviceAdjusted=true;
- }catch(e){failure(e);}}});
+ }catch(e){failure(e);}});
  Interceptor.attach(base.add(0x422b140),{
   onEnter(args){try{
    const model=args[0],incoming=args[1].toInt32();
@@ -140,7 +141,8 @@
  });
  // The original G-map cmp is skipped when an instance populated shared
  // selected-valid. Clearing only this stale valid bit reuses native bootstrap.
- Interceptor.attach(base.add(0x4e1de98),{onEnter(){try{
+ // Use an instruction probe here too, never a function-call listener.
+ Interceptor.attach(base.add(0x4e1de98),function(){try{
   const model=this.context.rbx;
   if(model.isNull()||model.add(0x58).readU8()!==0||!model.add(0x68).readU8())return;
   const c=context(model);if(!c)return;
@@ -149,7 +151,7 @@
   const field=recover(c);if(!valid(c.saved)||selected===field)return;
   model.add(0x68).writeU8(0);
   report('native_field_difficulty_map_selection_reset',selected,field);
- }catch(e){failure(e);}}});
+ }catch(e){failure(e);}});
  Interceptor.attach(base.add(0x4229b70),{
   onEnter(args){
    this.model=args[0];this.output=args[1];this.forceCurrent=!!(args[2].toInt32()&255);

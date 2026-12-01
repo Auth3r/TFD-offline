@@ -1,5 +1,5 @@
 {
-  "final_source_identity_sha256": "a27a52bc9011d545250420022710732dddc84a36b8bf875cf1e632f64a1170e0",
+  "final_source_identity_sha256": "fc5cd109bae58e8d5ef4b65df92015f804f884756cd981ee3b3a82d195a0f912",
   "files": [
     {
       "relative": "account_feedback_actions.py",
@@ -83,7 +83,7 @@
     },
     {
       "relative": "assets/native-entry-manifest.json",
-      "sha256": "1ee17d65d12f7178300b07d2070aa9e1c82dbf913de76fb3779d77c45feed72b"
+      "sha256": "6ca1797bbec3cd9f7e42cb373bac4714224c020ee2e4f8a47ee20ed0fd033ca6"
     },
     {
       "relative": "assets/network-expansion.json",
@@ -999,7 +999,7 @@
     },
     {
       "relative": "tools/launcher_difficulty_bridge.js",
-      "sha256": "3bfd08eb8cfd949cbbde3b6b43e328db211e33c9969c8b05d9e6dd2dfbb43225"
+      "sha256": "9eafb9baa735d1c395acc58e23ddd53d7dc24b2a4d7d118d806675f8c122724d"
     },
     {
       "relative": "tools/launcher_event_router.js",
@@ -1210,6 +1210,6 @@
   "target_client_sha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896",
   "catalog_source_sha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
   "scope": "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin-candidate",
-  "previous_source_identity_sha256": "fcdb4ecd3e990bef189442aae24de34ee7a5a67638d0dbdc453cf85d209c3c56",
+  "previous_source_identity_sha256": "a27a52bc9011d545250420022710732dddc84a36b8bf875cf1e632f64a1170e0",
   "native_gameplay_verified": false
 }
