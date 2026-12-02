@@ -3,11 +3,14 @@
 // synchronously by that route. SQL mutations remain owned by the local service.
 (() => {
  'use strict';
+ // 773919 / 59784c80: checked paired code, service vtables and UHT fields.
+ if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.inventoryBridgeVerified!==true)
+  throw new Error('Inventory bridge requires verified 773919 native signatures');
  const image=Process.mainModule.base;
- const componentOf=new NativeFunction(image.add(0x455ba70),'pointer',['pointer']);
- const accountOf=new NativeFunction(image.add(0x44bfc80),'pointer',['pointer']);
- const netMode=new NativeFunction(image.add(0x6ebc350),'int',['pointer']);
- const runeVtable=image.add(0x9b88d20),consumableVtable=image.add(0x9b65160);
+ const componentOf=new NativeFunction(image.add(0x455cda0),'pointer',['pointer']);
+ const accountOf=new NativeFunction(image.add(0x44c0f20),'pointer',['pointer']);
+ const netMode=new NativeFunction(image.add(0x6ebefd0),'int',['pointer']);
+ const runeVtable=image.add(0x9b8c280),consumableVtable=image.add(0x9b67de0);
  function local(self,vtable){
   if(self.isNull()||!self.readPointer().equals(vtable))return false;
   const component=componentOf(self);if(component.isNull())return false;
@@ -56,45 +59,47 @@
    }
   });
  }
- install('rune_loadout',0x37240d0,0x453a3b0,[0x453a3b0],runeVtable,['pointer','pointer'],a=>owner(a[1]));
- install('rune_bundle',0x4539fe0,0x453ad00,[0x453ad00],runeVtable,['pointer','pointer'],a=>{
+ install('rune_loadout',0x3724930,0x453b6e0,[0x453b6e0],runeVtable,['pointer','pointer'],a=>owner(a[1]));
+ install('rune_bundle',0x453b310,0x453c030,[0x453c030],runeVtable,['pointer','pointer'],a=>{
   if(!array(a[1],1024))return false;
   const data=a[1].readPointer(),n=a[1].add(8).readS32();
   for(let i=0;i<n;i++)if(!owner(data.add(i*80)))return false;
   return true;
  });
- install('rune_selection',0x453a1f0,0x453ad70,[0x453ad70],runeVtable,['pointer','pointer'],a=>array(a[1],64));
- install('experience_item',0x44d3dc0,0x44d3fb0,[0x44d3fb0,0x44d4000],consumableVtable,
+ install('rune_selection',0x453b520,0x453c0a0,[0x453c0a0],runeVtable,['pointer','pointer'],a=>array(a[1],64));
+ install('experience_item',0x44d5090,0x44d5280,[0x44d5280,0x44d52d0],consumableVtable,
   ['pointer','pointer','int','uint8','pointer'],a=>
    a[1].readS32()>0&&a[2].toInt32()>0&&[2,5,12].includes(a[3].toInt32())&&array(a[4],64));
 
  // These notifications use ProcessEvent directly, rather than a separate RPC
  // wrapper. Its UFunction native entry (+0xd8) identifies the exact operation.
  // Complete a skipped local dispatch once, on the same thread and stack frame.
- const cosmeticVtable=image.add(0x9b60b40),cosmeticActive=new Map();
- const refreshVehicle=new NativeFunction(image.add(0x44d8690),'void',['pointer']);
+ const cosmeticVtable=image.add(0x9b643b0),cosmeticActive=new Map();
+ const refreshVehicle=new NativeFunction(image.add(0x44d9960),'void',['pointer']);
  // The vehicle ACK updates the skin category and refreshes the model/UI.
  // A 1579 inventory notification alone only changes the cached skin list.
- install('vehicle_cosmetic',0x44df810,0x44df920,[0x44df920],cosmeticVtable,
+ install('vehicle_cosmetic',0x44e0ae0,0x44e0bf0,[0x44e0bf0],cosmeticVtable,
   ['pointer','int','int','uint8','int'],a=>a[1].toInt32()>0&&
    a[2].toInt32()>=(a[3].toInt32()?1:0)&&[0,1].includes(a[3].toInt32())&&a[4].toInt32()===1);
  const accountPayload=p=>!p.isNull()&&p.readS64().toString()===LAUNCH.account_uid;
  const loadoutPayload=p=>accountPayload(p)&&p.add(8).readS32()>0&&
   p.add(12).readS32()>=0&&p.add(12).readS32()<p.add(16).readS32()&&p.add(16).readS32()<=64;
- const boundPayload=p=>accountPayload(p)&&p.add(8).readS32()>0&&array(p.add(16),4096)&&array(p.add(32),4096);
+ const skinBoundPayload=p=>accountPayload(p)&&p.add(8).readS32()>0&&array(p.add(16),4096)&&array(p.add(32),4096);
+ // Character binding has one array in its 32-byte UHT structure; skin has two.
+ const characterBoundPayload=p=>accountPayload(p)&&p.add(8).readS32()>0&&array(p.add(16),4096);
  const reason=p=>p.readS32()>=0&&p.readS32()<256;
- // a601a30d UHT ACK entries: the original implementations broadcast the
+ // 59784c80 UHT ACK entries: the original implementations broadcast the
  // selection/rename completion after the earlier inventory notification.
  const cosmetics=[
-  ['rune_select_ack',0x3723e50,0x45336e0,reason,runeVtable],
-  ['rune_rename_ack',0x37231e0,0x4535060,reason,runeVtable],
-  ['character_cosmetic_loadout',0x36f2aa0,0x44e1180,loadoutPayload],
-  ['fellow_cosmetic_loadout',0x36f29b0,0x44e14b0,loadoutPayload],
-  ['skin_paints',0x36f2e60,0x44e0430,p=>accountPayload(p)&&[8,24,40,56,72,88,104].every(o=>array(p.add(o),4096))],
-  ['character_paints',0x36f2d00,0x44e1f10,p=>accountPayload(p)&&array(p.add(8),4096)],
-  ['cosmetic_inventory',0x36f2b90,0x44e2200,p=>accountPayload(p)&&[5,12,16].includes(p.add(8).readU8())&&p.add(12).readS32()>0&&array(p.add(16),4096)],
-  ['skin_bound_dyes',0x36f3420,0x44e0250,boundPayload],
-  ['character_bound_dyes',0x36f32c0,0x44e0370,boundPayload]
+  ['rune_select_ack',0x37246b0,0x4534a10,reason,runeVtable],
+  ['rune_rename_ack',0x3723a40,0x4536390,reason,runeVtable],
+  ['character_cosmetic_loadout',0x36f3300,0x44e2450,loadoutPayload],
+  ['fellow_cosmetic_loadout',0x36f3210,0x44e2780,loadoutPayload],
+  ['skin_paints',0x36f36c0,0x44e1700,p=>accountPayload(p)&&[8,24,40,56,72,88,104].every(o=>array(p.add(o),4096))],
+  ['character_paints',0x36f3560,0x44e31e0,p=>accountPayload(p)&&array(p.add(8),4096)],
+  ['cosmetic_inventory',0x36f33f0,0x44e34d0,p=>accountPayload(p)&&[5,12,16].includes(p.add(8).readU8())&&p.add(12).readS32()>0&&array(p.add(16),4096)],
+  ['skin_bound_dyes',0x36f3c80,0x44e1520,skinBoundPayload],
+  ['character_bound_dyes',0x36f3b20,0x44e1640,characterBoundPayload]
  ].map(([name,exec,impl,check,vtable=cosmeticVtable])=>({name,exec:image.add(exec),impl,check,vtable,apply:new NativeFunction(image.add(impl),'void',['pointer','pointer'])}));
  for(const spec of cosmetics)Interceptor.attach(image.add(spec.impl),{onEnter(a){
   this.vehicleService=null;
@@ -108,7 +113,7 @@
    stack[i].delivered=true;break;
   }
  },onLeave(){
-  // 1444e2200 updates cache only. Refresh after the restored original skin is
+  // 1444e34d0 updates cache only. Refresh after the restored original skin is
   // committed to it, including the notice sent after an unequip ACK.
   if(this.vehicleService)try{
    if(local(this.vehicleService,cosmeticVtable))refreshVehicle(this.vehicleService);

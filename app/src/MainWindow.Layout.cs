@@ -200,7 +200,7 @@ namespace Gpw.Client
             Section(savesPage, "旧版进度", "legacySectionTitle", 425, 800);
             legacyButton = Theme.Button(savesPage, app.LocalRuntime.PythonBackendSelected ? "导入旧存档" : "旧档转换", "legacyConversionNavigation", 0, 467, 156, false);
             legacyButton.Click += async delegate { await OpenLegacyImport(); };
-            HelpLabel(savesPage, "原档保留，导入时验证账号与所选角色档。", "legacyImportNotice", 174, 476, 610, 46);
+            HelpLabel(savesPage, "只选 characters.sqlite3，自动处理账号；原档保留。", "legacyImportNotice", 174, 476, 610, 46);
             savesPage.AutoScrollMinSize = new Size(0, 540);
         }
         private void BuildLogsPage()
@@ -321,13 +321,18 @@ namespace Gpw.Client
             if (!app.LocalRuntime.PythonBackendSelected) { using (LegacySaveWindow legacy = new LegacySaveWindow()) legacy.ShowDialog(this); return; }
             if (runtimeBusy || app.LocalRuntime.Lifecycle.Active || app.LocalRuntime.OfflineExitConfirmationPending) return;
             if (!File.Exists(app.LocalRuntime.ClientEntry)) { footer.Text = "请先在设置中选择已适配的 M1 程序。"; return; }
-            string source = FolderPicker.Pick(this, "选择旧版文件夹或其中的 data\\launcher 目录");
-            if (source == null) return;
+            string source;
+            using (var picker = new OpenFileDialog { Title="选择要导入的 characters.sqlite3", Filter="角色存档 (characters*.sqlite3)|characters*.sqlite3|SQLite 存档 (*.sqlite3)|*.sqlite3", CheckFileExists=true, Multiselect=false, RestoreDirectory=true })
+            {
+                if (picker.ShowDialog(this)!=DialogResult.OK) return;
+                source=picker.FileName;
+            }
             runtimeBusy = true; RenderRuntime();
             try
             {
                 var choices = await Task.Run(() => app.LocalRuntime.ReadLegacyCandidates(source));
-                using (var import = new LegacyImportWindow(source, choices, ImportLegacyForCheck)) import.ShowDialog(this);
+                if (choices.Count!=1) throw new InvalidOperationException("请选择一份角色存档。");
+                using (var import = new LegacyImportWindow(choices[0], ImportLegacyForCheck)) import.ShowDialog(this);
             }
             catch (Exception error) { footer.Text = error.Message; runtimeError = error.Message; }
             finally { runtimeBusy = false; RenderRuntime(); }

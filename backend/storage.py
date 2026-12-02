@@ -128,6 +128,54 @@ def _canonical_equipment(schema, value):
     return parse(schema, wire), len(wire)
 
 
+@lru_cache(maxsize=8192)
+def _cosmetic_item_wire_size(fields, values):
+    # Cache native validation for up to two inventories of integer-only rows.
+    # The key includes the schema and all field values, including the stock.
+    from wire_schemas import encode
+    row = {name: value for (name, _), value in zip(fields, values)}
+    return len(encode(fields, row, context='collection.customize_inventory.GainItems'))
+
+
+def _canonical_customization(schema, value):
+    from collection_schemas import CUSTOMIZE_ITEM
+    from protocol import signed
+    from wire_schemas import encode, parse
+
+    field = ('GainItems', ('array', CUSTOMIZE_ITEM))
+    fields = tuple(CUSTOMIZE_ITEM)
+    names = tuple(name for name, _ in fields)
+    keys = set(names)
+    items = value.get('GainItems')
+    if (field in schema and all(kind in ('raw32', 'i32') for _, kind in fields)
+            and type(items) is list and len(items) <= 4096):
+        detached = []
+        size = len(signed(len(items)))
+        for item in items:
+            if type(item) is not dict or item.keys() != keys:
+                break
+            values = tuple(item[name] for name in names)
+            if not all(type(number) is int for number in values):
+                break  # Bool compares equal to int; never admit it to the cache.
+            size += _cosmetic_item_wire_size(fields, values)
+            detached.append(dict(zip(names, values)))
+        else:
+            other = dict(value)
+            del other['GainItems']
+            rest = [entry for entry in schema if entry != field]
+            wire = encode(rest, other, context='collection.customize_inventory')
+            size += len(wire)
+            if size > 1048576:
+                raise ValueError('Collection exceeds 1 MiB')
+            canonical = parse(rest, wire)
+            canonical['GainItems'] = detached
+            return {name: canonical[name] for name, _ in schema}, size
+    wire = encode(schema, value, context='collection.customize_inventory')
+    if len(wire) > 1048576:
+        raise ValueError('Collection exceeds 1 MiB')
+    return parse(schema, wire), len(wire)
+
+
 class Store:
     def __init__(self, path):
         self.path = Path(path).resolve()
@@ -361,17 +409,24 @@ class Store:
         from wire_schemas import encode, parse
         if key not in COLLECTION_SCHEMAS:
             raise ValueError('Unknown account collection')
-        from client_state_migration import migrate
-        value=migrate(key,value)
+        from client_state_migration import migrate, with_customization_defaults
+        if key == 'customize_inventory':
+            # Canonicalization below validates the full collection and returns
+            # detached rows. Its only legacy default is a top-level field.
+            value = with_customization_defaults(value)
+        else:
+            value=migrate(key,value)
         schema = COLLECTION_SCHEMAS[key]
         if key == 'equipment_inventory':
             value, wire_size = _canonical_equipment(schema, value)
+        elif key == 'customize_inventory':
+            value, wire_size = _canonical_customization(schema, value)
         else:
             wire = encode(schema, value, context='collection.'+key)
             wire_size = len(wire)
         if wire_size > 1048576:
             raise ValueError('Collection exceeds 1 MiB')
-        if key != 'equipment_inventory':
+        if key not in ('equipment_inventory', 'customize_inventory'):
             # Canonicalize native float32 values before saving/comparing revisions.
             value = parse(schema, wire)
         if key in ('inventory_slots','boost_effects'):

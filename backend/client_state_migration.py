@@ -1,6 +1,14 @@
 """Explicit additive save migration for the November 17 client."""
 from copy import deepcopy
 
+def with_customization_defaults(value):
+    """Add the legacy skin-options field without modifying the input tree."""
+    if not isinstance(value, dict):
+        raise ValueError('Invalid customization inventory')
+    if 'CustomizeSkinOptions' in value:
+        return value
+    return dict(value, CustomizeSkinOptions=[])
+
 def migrate(key,value,*,db=None,uid=None):
     out=deepcopy(value)
     if key=='inventory_slots':
@@ -19,7 +27,7 @@ def migrate(key,value,*,db=None,uid=None):
     elif key=='boost_effects':
         # Existing timed boosters retain their original expiry and multiplier.
         for row in out['DataList']:row.setdefault('RemainCount',0)
-    elif key=='customize_inventory':out.setdefault('CustomizeSkinOptions',[])
+    elif key=='customize_inventory':return with_customization_defaults(out)
     elif key=='battle_pass_seasons':
         for row in out['Bundles']:
             old=row.pop('Premium',False)

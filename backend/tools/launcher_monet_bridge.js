@@ -4,16 +4,21 @@
 // Evidence: evidence/native-v61-difficulty-monet-20261118.md.
 (() => {
  'use strict';
+ if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.characterExtrasVerified!==true)throw Error('Character and marker native signatures were not verified');
  const base=Process.mainModule.base,scopes=new Map();
  const missing='Toast_Monet_Rune01_Active1_NoTarget',fallback='Key_UI_Character_NoTarget';
- const worldOf=new NativeFunction(base.add(0x1371980),'pointer',['pointer']);
- const playerOf=new NativeFunction(base.add(0x7a17940),'pointer',['pointer']);
- const accountOf=new NativeFunction(base.add(0x44bfc80),'pointer',['pointer']);
- const netMode=new NativeFunction(base.add(0x6ebc350),'int',['pointer']);
+ // The actual M1UIToastMessage vtable uses the UUserWidget world getter.
+ // The Niagara component getter reads a different +0x98/+0xa0 layout.
+ const worldOf=new NativeFunction(base.add(0x6b1d350),'pointer',['pointer']);
+ const playerOf=new NativeFunction(base.add(0x7a1a800),'pointer',['pointer']);
+ const accountOf=new NativeFunction(base.add(0x44c0f20),'pointer',['pointer']);
+ const netMode=new NativeFunction(base.add(0x6ebefd0),'int',['pointer']);
  let reported=false;
  const live=p=>!p.isNull()&&!(p.add(8).readU32()&0x60000030);
  function localView(view){
   if(!live(view))return false;
+  const vtable=view.readPointer();
+  if(vtable.isNull()||!vtable.add(0x188).readPointer().equals(base.add(0x6b1d350)))return false;
   const world=worldOf(view);if(world.isNull())return false;
   const pc=playerOf(world);if(!live(pc)||pc.add(0x108).readU8()!==3||netMode(pc)!==0)return false;
   const comp=pc.add(0x830).readPointer();if(comp.isNull())return false;
@@ -22,7 +27,7 @@
  }
  function toastOf(data){
   if(!live(data))return null;
-  const wanted=base.add(0xbcd9c30).readPointer(),actual=data.add(0x10).readPointer();
+  const wanted=base.add(0xbcdee40).readPointer(),actual=data.add(0x10).readPointer();
   if(wanted.isNull()||actual.isNull())return null;
   const depth=wanted.add(0x38).readS32(),count=actual.add(0x38).readS32();
   if(depth<0||depth>count||count>=128)return null;
@@ -32,7 +37,7 @@
  }
  // Only this native M1UIToastMessage refresh authorizes the nested formatter.
  // A stack preserves that boundary across recursive calls on the same thread.
- Interceptor.attach(base.add(0x4818100),{
+ Interceptor.attach(base.add(0x4819e80),{
   onEnter(args){
    this.scope={toast:null};
    const stack=scopes.get(this.threadId)||[];stack.push(this.scope);scopes.set(this.threadId,stack);
@@ -44,11 +49,11 @@
    if(!stack.length)scopes.delete(this.threadId);
   }
  });
- Interceptor.attach(base.add(0x4817a70),{
+ Interceptor.attach(base.add(0x48197f0),{
   onEnter(args){try{
    const stack=scopes.get(this.threadId),scope=stack&&stack[stack.length-1],toast=args[0];
    if(!scope||!scope.toast||!scope.toast.equals(toast)||!live(toast))return;
-   // Missing-row creation at 0x4817870 -> 0x4817f60 stores the failed key in
+   // Missing-row creation at 0x48195f0 -> 0x4819ce0 stores the failed key in
    // +0x38 and may put a DEFAULT toast row at +0x30. The exact override key,
    // not a null row, identifies this path. A resolved Monet row has no override.
    const text=toast.add(0x38),n=text.add(8).readS32(),capacity=text.add(12).readS32();

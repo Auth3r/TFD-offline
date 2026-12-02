@@ -45,10 +45,15 @@ class InventoryTransaction:
         if key not in self.values:
             row=self.db.execute('SELECT value_json FROM account_collections WHERE account_uid=? AND collection_key=?',(self.uid,key)).fetchone()
             value=json.loads(row[0]) if row else initial_collection(key)
-            # migrate returns a detached working copy. Keep the decoded snapshot for change detection.
+            # Retain a separate original for the value comparison at commit.
             self.original[key] = value
-            from client_state_migration import migrate
-            self.values[key]=migrate(key,value,db=self.db,uid=self.uid)
+            from client_state_migration import migrate, with_customization_defaults
+            if key == 'customize_inventory' and row is not None:
+                # A second JSON decode detaches every nested object. For a full
+                # wardrobe this is cheaper than recursively deep-copying each item.
+                self.values[key] = with_customization_defaults(json.loads(row[0]))
+            else:
+                self.values[key]=migrate(key,value,db=self.db,uid=self.uid)
         return self.values[key]
 
     def allocate(self):

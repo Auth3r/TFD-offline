@@ -2,6 +2,7 @@
 from contextlib import closing
 import hashlib
 import json
+import os
 from pathlib import Path
 import sqlite3
 import sys
@@ -11,6 +12,7 @@ import unittest
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'backend'))
+sys.path.insert(0,str(ROOT))
 from world_compat_773919 import FreshWorldProfile773919,CLIENT_SHA256
 from protocol import ProtocolError
 
@@ -78,6 +80,68 @@ class SelectedImportTests(unittest.TestCase):
                     db.execute('PRAGMA user_version=23');db.commit()
         receipt=self.data/'migration-receipt.json';receipt.write_bytes(receipt.read_bytes()+b' ')
         with self.assertRaises(ProtocolError):self.read()
+
+    def single_file_receipt(self):
+        self.record.update(purpose='v71-single-file-import',prepared_by='V71.single-file-selection/sqlite-backup')
+        self.receipt.update(schema='tfd.single-file-import-receipt.v3',selection_method='explicit-character-file',
+                            source_launcher_account_imported=False,local_launcher_account_created=True)
+        del self.receipt['source_account_sha256']
+        self.write()
+
+    def test_single_file_copy_reads_and_nickname_can_change(self):
+        self.single_file_receipt();self.read()
+        with closing(sqlite3.connect(self.save)) as db:
+            db.execute("UPDATE accounts SET name='只改昵称 !'");db.commit()
+        self.read()
+
+    def test_single_file_copy_keeps_identity_and_receipt_boundaries(self):
+        self.single_file_receipt()
+        self.test_uid_creation_schema_and_receipt_tampering_stay_rejected()
+
+    def test_single_file_receipt_cannot_claim_recovered_old_credentials(self):
+        self.single_file_receipt()
+        for key,bad in (('password_verified',True),('source_launcher_account_imported',True),
+                        ('local_launcher_account_created',False),('selection_confirmed',False),
+                        ('selected_account_id','e'*32),('selection_method','explicit-local-save'),
+                        ('source_game_sha256','')):
+            with self.subTest(key=key):
+                original=self.receipt[key];self.receipt[key]=bad;self.write()
+                with self.assertRaises(ProtocolError):self.read()
+                self.receipt[key]=original;self.write()
+        self.receipt['source_account_sha256']='a'*64;self.write()
+        with self.assertRaises(ProtocolError):self.read()
+
+
+@unittest.skipUnless(os.name=='nt','Source-file protection uses Windows sharing semantics.')
+class StandaloneFileSelection(unittest.TestCase):
+    def test_one_file_without_launcher_directory_previews_and_stays_unchanged(self):
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('standalone_import',ROOT/'legacy_import.py')
+        importer=importlib.util.module_from_spec(spec);spec.loader.exec_module(importer)
+        parent=ROOT/'.repo-review/temp';parent.mkdir(parents=True,exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix='orphan-',dir=parent) as folder:
+            base=Path(folder);source=base/'只有一个档';source.mkdir()
+            path=source/'characters.sqlite3';importer.ROOT=base/'installation'
+            with closing(sqlite3.connect(path)) as db:
+                db.executescript("""
+                    CREATE TABLE accounts(uid INTEGER PRIMARY KEY,name TEXT,created_at TEXT);
+                    CREATE TABLE characters(uid INTEGER PRIMARY KEY,account_uid INTEGER,level INTEGER);
+                    CREATE TABLE account_character_selection(account_uid INTEGER,character_uid INTEGER);
+                    CREATE TABLE account_currencies(account_uid INTEGER,currency_type INTEGER,amount INTEGER);
+                    INSERT INTO accounts VALUES(17,'昵称 !','original-created');
+                    INSERT INTO characters VALUES(23,17,37);
+                    INSERT INTO account_character_selection VALUES(17,23);
+                    INSERT INTO account_currencies VALUES(17,1,98765);
+                    PRAGMA user_version=23;
+                """)
+            original=(path.read_bytes(),path.stat().st_mtime_ns)
+            result=importer.candidates(path)
+            self.assertEqual(1,len(result))
+            self.assertEqual(('昵称 !',1,37,98765),
+                tuple(result[0][key] for key in ('game_name','character_count','selected_level','gold')))
+            self.assertEqual({'characters.sqlite3'},{p.name for p in source.iterdir()})
+            self.assertEqual(original,(path.read_bytes(),path.stat().st_mtime_ns))
+            self.assertEqual(result,importer.candidates(path))
 
 
 if __name__=='__main__':unittest.main()

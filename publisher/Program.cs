@@ -15,7 +15,7 @@ namespace Gpw.Publishing
 {
     internal static class Publisher
     {
-        internal const string LegacyImportSha = "e3f2c86f1d4ff7bf94dda3c1ddee67a1887d426fcdfd239236d9ae3fe1c83b4b";
+        internal const string LegacyImportSha = "d9c27b15af2519973aa38520d4deaf5371dcae183e566faa0a25d81b7f59c595";
         internal const string ActivityQueryProfileError = "每日玩法原生查询签名缺失、重复或不匹配。";
         internal const string ActivityServiceProfileError = "每日玩法原生服务槽缺失、重复或不匹配。";
         internal static readonly Dictionary<long, string> ActivityQuerySignatures = new Dictionary<long, string>
@@ -111,6 +111,322 @@ namespace Gpw.Publishing
         {
             Tuple.Create(0x9b90cb0L, 616L, 0x52bab30L),
             Tuple.Create(0x9b90cb0L, 800L, 0x4553560L),
+        };
+        internal const string NativeScope = "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin-missions-inventory-fortress-offline-extras";
+        internal const string NativeScopeError = "原生组件清单与已审30模块、287签名及完整离线修复范围不一致。";
+        internal const string NativeModuleProfileError = "原生启用组件必须按已审顺序精确匹配30项组件。";
+        internal const string ThreeChainProfileError = "任务、背包与要塞原生签名缺失、重复、顺序错误或不匹配。";
+        internal const string ThreeChainSlotError = "任务、背包与要塞原生槽缺失、重复、顺序错误或不匹配。";
+        internal static readonly string[] ReviewedNativeModules =
+        {
+            "tools/launcher_exception_observer.js",
+            "tools/launcher_event_router.js",
+            "tools/launcher_bridge.js",
+            "tools/launcher_name_display_bridge.js",
+            "tools/launcher_title_creation_bridge.js",
+            "tools/launcher_progress_bridge.js",
+            "tools/launcher_selection_bridge.js",
+            "tools/launcher_inventory_bridge.js",
+            "tools/launcher_wheel_bridge.js",
+            "tools/launcher_boundary_bridge.js",
+            "tools/launcher_mission_bridge.js",
+            "tools/launcher_outpost_marker_bridge.js",
+            "tools/launcher_fortress_bridge.js",
+            "tools/launcher_fortress_core_bridge.js",
+            "tools/launcher_field_boss_bridge.js",
+            "tools/launcher_wallcrasher_mode_bridge.js",
+            "tools/launcher_field_loot_bridge.js",
+            "tools/launcher_gameplay_observer.js",
+            "tools/launcher_instance_bridge.js",
+            "tools/launcher_instance_query_bridge.js",
+            "tools/launcher_session_bridge.js",
+            "tools/launcher_period_rewards_bridge.js",
+            "tools/launcher_difficulty_bridge.js",
+            "tools/launcher_monet_bridge.js",
+            "tools/launcher_luna_bridge.js",
+            "tools/launcher_weapon_paint_bridge.js",
+            "tools/launcher_void_vessel_bridge.js",
+            "tools/launcher_shop_bridge.js",
+            "tools/launcher_rotation_shop_bridge.js",
+            "tools/launcher_world_observer.js",
+        };
+        internal static readonly Tuple<long,string>[] ThreeChainSignatures =
+        {
+            Tuple.Create(0x42c8cc0L, "4883ec28448b49044c8bd24c8bc14585"),
+            Tuple.Create(0x42d0740L, "e97b85ffffcccccccccccccccccccccc"),
+            Tuple.Create(0x4564fd0L, "4c8bdc554156498dab58ffffff4881ec"),
+            Tuple.Create(0x36f3210L, "48895c24084889742410574883ec400f"),
+            Tuple.Create(0x36f3300L, "48895c24084889742410574883ec400f"),
+            Tuple.Create(0x36f33f0L, "488bc44889580848897010574883ec40"),
+            Tuple.Create(0x36f3560L, "48895c24084889742410574883ec400f"),
+            Tuple.Create(0x36f36c0L, "48895c2408488974241048897c241855"),
+            Tuple.Create(0x36f3b20L, "48895c24084889742410574883ec4033"),
+            Tuple.Create(0x36f3c80L, "488bc44889580848897010574883ec50"),
+            Tuple.Create(0x3723a40L, "48895c24104889742418574883ec2033"),
+            Tuple.Create(0x37246b0L, "48895c24084889742410574883ec4033"),
+            Tuple.Create(0x3724930L, "48895c2408488974241048897c241855"),
+            Tuple.Create(0x44d5090L, "48895c241048896c2418574156415748"),
+            Tuple.Create(0x44d5280L, "48895c240848896c2410488974241857"),
+            Tuple.Create(0x44d52d0L, "48895c2410488974241848897c242041"),
+            Tuple.Create(0x44d9960L, "48895c2408574883ec20488bd9e82e34"),
+            Tuple.Create(0x44e0ae0L, "48895c2418565741574883ec40450fb6"),
+            Tuple.Create(0x44e0bf0L, "48895c240848896c2410488974241857"),
+            Tuple.Create(0x44e1520L, "48895c241848897c242041564883ec30"),
+            Tuple.Create(0x44e1640L, "48895c2418564883ec30488bf2e84eb7"),
+            Tuple.Create(0x44e1700L, "48895c24185556574154415541564157"),
+            Tuple.Create(0x44e2450L, "48894c2408555356574156488d6c24c9"),
+            Tuple.Create(0x44e2780L, "48894c2408555356574156488d6c24c9"),
+            Tuple.Create(0x44e31e0L, "405553564157488d6c24c14881ecf800"),
+            Tuple.Create(0x44e34d0L, "48896c2420564883ec30488beae8be98"),
+            Tuple.Create(0x4534a10L, "48895c2408574883ec20488bfa488bd9"),
+            Tuple.Create(0x4536390L, "48895c2408574883ec20488bda488bf9"),
+            Tuple.Create(0x453b310L, "48895c241048896c2418488974242057"),
+            Tuple.Create(0x453b520L, "48895c24084889742410574883ec3048"),
+            Tuple.Create(0x453b6e0L, "48894c240855564156488d6c24b94881"),
+            Tuple.Create(0x453c030L, "48895c24084889742410574883ec2048"),
+            Tuple.Create(0x453c0a0L, "405341574883ec38488bda4c8bf9e8ed"),
+            Tuple.Create(0x50f0b50L, "48895c241848897c242055488bec4883"),
+            Tuple.Create(0x795f620L, "48895c24084889742410574883ec2048"),
+            Tuple.Create(0x43af950L, "80b978020000000f95c004028802488b"),
+            Tuple.Create(0x401eb20L, "40574883ec2080b96004000003488bf9"),
+            Tuple.Create(0x438ab30L, "40534883ec20488b99500100004885db"),
+            Tuple.Create(0x42b3720L, "48895c24084889742410574883ec2048"),
+            Tuple.Create(0x11471a0L, "4c8bdc4883ec78488b05625dbd0a4885"),
+            Tuple.Create(0x1169890L, "4c8bdc4883ec78488b05524fc20a4885"),
+            Tuple.Create(0x1147170L, "4885d2741d486342384c8d42303b4138"),
+            Tuple.Create(0x52dd9e0L, "40555356574154415541564157488dac"),
+            Tuple.Create(0x415b5b0L, "4053574881ecb8000000488b05677350"),
+            Tuple.Create(0x6ebb600L, "4055565741544157488dac24a0feffff"),
+            Tuple.Create(0x6ebec90L, "440fb64160410fb6c0c0e8073ac27413"),
+            Tuple.Create(0x6ebecc0L, "4c8bdc564881ec00010000488b05563c"),
+            Tuple.Create(0x7139670L, "48895c2418555657415641574881ec00"),
+            Tuple.Create(0x71398f0L, "48895c2418555657415641574881ec00"),
+            Tuple.Create(0x70aff70L, "48895c2408574883ec30488b010f57c0"),
+            Tuple.Create(0x6eb97c0L, "4883ec28488b050552ed044885c0751a"),
+            Tuple.Create(0x4387df0L, "405541554156488d6c24b94881ecd000"),
+            Tuple.Create(0x4389830L, "405557488d6c24b14881ecf800000048"),
+            Tuple.Create(0x42e83e0L, "48895c2408574883ec20488b02488bf9"),
+            Tuple.Create(0x345a1c0L, "66c742010000488bc2c60203c3cccccc"),
+            Tuple.Create(0x4385580L, "40534883ec20488bd9e8b235b202488b"),
+        };
+        internal static readonly Tuple<long,long,long>[] ThreeChainSlots =
+        {
+            Tuple.Create(0x90b0158L, 0L, 0x1341f00L),
+            Tuple.Create(0x90b0158L, 8L, 0x1144420L),
+            Tuple.Create(0x90b0158L, 16L, 0x1144430L),
+            Tuple.Create(0x90b0158L, 24L, 0x1144bb0L),
+            Tuple.Create(0x9b643b0L, 0L, 0x36f9580L),
+            Tuple.Create(0x9b643b0L, 616L, 0x52bab30L),
+            Tuple.Create(0x9b67de0L, 0L, 0x36f09e0L),
+            Tuple.Create(0x9b67de0L, 616L, 0x52bab30L),
+            Tuple.Create(0x9b8c280L, 0L, 0x3725b30L),
+            Tuple.Create(0x9b8c280L, 616L, 0x52bab30L),
+            Tuple.Create(0x99fb308L, 0L, 0x35df540L),
+            Tuple.Create(0x99fb308L, 8L, 0x1125450L),
+            Tuple.Create(0x99fb308L, 16L, 0x52d35c0L),
+            Tuple.Create(0x99fb308L, 24L, 0x18eb9e0L),
+            Tuple.Create(0x99fb308L, 32L, 0x113e8a0L),
+            Tuple.Create(0x99fb308L, 40L, 0x6ea3300L),
+            Tuple.Create(0x99fb308L, 48L, 0x52d8ee0L),
+            Tuple.Create(0x99fb308L, 56L, 0x1125450L),
+            Tuple.Create(0x99fb308L, 64L, 0x114eba0L),
+            Tuple.Create(0x99fb308L, 72L, 0x24b25e0L),
+            Tuple.Create(0x99fb308L, 80L, 0x1125450L),
+            Tuple.Create(0x99fb308L, 88L, 0x1125450L),
+            Tuple.Create(0x9a08908L, 0L, 0x35e81b0L),
+            Tuple.Create(0x9a08908L, 8L, 0x1125450L),
+            Tuple.Create(0x9a08908L, 16L, 0x52d35c0L),
+            Tuple.Create(0x9a08908L, 24L, 0x18eb9e0L),
+            Tuple.Create(0x9a08908L, 32L, 0x113e8a0L),
+            Tuple.Create(0x9a08908L, 40L, 0x6ea3300L),
+            Tuple.Create(0x9a08908L, 48L, 0x52d8ee0L),
+            Tuple.Create(0x9a08908L, 56L, 0x1125450L),
+            Tuple.Create(0x9a08908L, 64L, 0x114eba0L),
+            Tuple.Create(0x9a08908L, 72L, 0x24b25e0L),
+            Tuple.Create(0x9a08908L, 80L, 0x1125450L),
+            Tuple.Create(0x9a08908L, 88L, 0x1125450L),
+            Tuple.Create(0x995ebe0L, 0L, 0x357f530L),
+            Tuple.Create(0x995ebe0L, 8L, 0x1125450L),
+            Tuple.Create(0x995ebe0L, 16L, 0x52d35c0L),
+            Tuple.Create(0x995ebe0L, 24L, 0x18eb9e0L),
+            Tuple.Create(0x995ebe0L, 32L, 0x113e8a0L),
+            Tuple.Create(0x995ebe0L, 40L, 0x6ea3300L),
+            Tuple.Create(0x995ebe0L, 48L, 0x52d8ee0L),
+            Tuple.Create(0x995ebe0L, 56L, 0x1125450L),
+            Tuple.Create(0x995ebe0L, 64L, 0x114eba0L),
+            Tuple.Create(0x995ebe0L, 72L, 0x24b25e0L),
+            Tuple.Create(0x995ebe0L, 80L, 0x1125450L),
+            Tuple.Create(0x995ebe0L, 88L, 0x1125450L),
+            Tuple.Create(0x99fb308L, 1976L, 0x4395f10L),
+            Tuple.Create(0x99fb308L, 2032L, 0x43a4c60L),
+            Tuple.Create(0x99fb308L, 2080L, 0x43892c0L),
+            Tuple.Create(0x99fb308L, 2216L, 0x4387b10L),
+            Tuple.Create(0x9a08908L, 1976L, 0x43874f0L),
+            Tuple.Create(0x9a08908L, 2032L, 0x43874c0L),
+            Tuple.Create(0x9a08908L, 2080L, 0x43892c0L),
+            Tuple.Create(0x9a08908L, 2216L, 0x4387b10L),
+            Tuple.Create(0x995ebe0L, 1296L, 0x42c0da0L),
+        };
+        internal const string RemainingOfflineProfileError = "补充离线原生签名缺失、重复、顺序错误或不匹配。";
+        internal const string RemainingOfflineSlotError = "补充离线原生槽缺失、重复、顺序错误或不匹配。";
+        internal static readonly Tuple<long,string>[] RemainingOfflineSignatures =
+        {
+            Tuple.Create(0x1793400L, "488d4128c3cccccccccccccccccccccc"),
+            Tuple.Create(0x3527630L, "4c8bdc4883ec78488b05faad78084885"),
+            Tuple.Create(0x3683190L, "40534883ec20488b01488d5970ff90d0"),
+            Tuple.Create(0x3683280L, "4c8bdc4883ec78488b0582b063084885"),
+            Tuple.Create(0x36f5750L, "48895c2418555657415641574883ec40"),
+            Tuple.Create(0x38836b0L, "48895c24104889742418574883ec2033"),
+            Tuple.Create(0x38a3120L, "4c8bdc4883ec78488b0562bf42084885"),
+            Tuple.Create(0x3c01440L, "4885d20f84d4090000488bc455564154"),
+            Tuple.Create(0x4105d30L, "48895c2420895424105556574883ec40"),
+            Tuple.Create(0x41078f0L, "40534883ec204c63c2b207e8f0f1ffff"),
+            Tuple.Create(0x4109a20L, "48895c2408574883ec308bda488bf9e8"),
+            Tuple.Create(0x44dd9d0L, "48895c240848896c2410488974241857"),
+            Tuple.Create(0x44df4f0L, "48894c24085357415441554883ec3845"),
+            Tuple.Create(0x458b690L, "4883c128e9a7cbbbfccccccccccccccc"),
+            Tuple.Create(0x4c4fff0L, "48895c2408574883ec208bf9e8cfff8b"),
+            Tuple.Create(0x5084a00L, "48896c24184889742420574883ec2048"),
+            Tuple.Create(0x44df4e0L, "0fb644242888442428e902000000cccc"),
+            Tuple.Create(0x3686690L, "40534883ec20488b194885db743ee86d"),
+            Tuple.Create(0x3c83e5fL, "488b1d825d12084883bba00200000075"),
+            Tuple.Create(0x12d76f0L, "448b0d9d539a0a4585c9744a488b058d"),
+            Tuple.Create(0x12d5ec0L, "40534883ec20488bd9e8221800004885"),
+            Tuple.Create(0x12cc8a0L, "48895c24088b81d800000033db4c8bd9"),
+            Tuple.Create(0x12cc9f0L, "48895c240848896c2410488974241857"),
+            Tuple.Create(0x12221d0L, "4883ec58488b05ed3ca50a4885c00f85"),
+            Tuple.Create(0x121e980L, "4883ec58488b05e578a50a4885c00f85"),
+            Tuple.Create(0x3385c10L, "4c8bdc4883ec78488b05baa093084885"),
+            Tuple.Create(0x50f0300L, "48895c2408574883ec30488bd9488954"),
+            Tuple.Create(0x1283ec0L, "4055565741564883ec2844894108418b"),
+            Tuple.Create(0x1283d90L, "48895c240848896c2410488974241857"),
+            Tuple.Create(0x1284420L, "48895c24084889742410574883ec3048"),
+            Tuple.Create(0x1284630L, "48895c240848896c2410488974241857"),
+            Tuple.Create(0x1282410L, "48895c24084889742410574883ec2048"),
+            Tuple.Create(0x4634ff0L, "4053555741564883ec5880b9e8010000"),
+            Tuple.Create(0x4636a90L, "48894c240855564155488d6c24b94881"),
+            Tuple.Create(0x4567a20L, "4c8bdc5541564881ec88000000488b81"),
+            Tuple.Create(0x4567590L, "4c8bdc5541564881ec88000000488b81"),
+            Tuple.Create(0x4637520L, "40534883ec20488b8198000000488bd9"),
+            Tuple.Create(0x4135790L, "4c8bc980fa010f859c0000008b818000"),
+            Tuple.Create(0x415af90L, "488bc44889581048897018574883ec70"),
+            Tuple.Create(0x4137850L, "48895c24105556574154415541564157"),
+            Tuple.Create(0x4138336L, "498b06498bceff90880100004885c00f"),
+            Tuple.Create(0x4138b6bL, "33c0488945f848894500488945084889"),
+            Tuple.Create(0x4138b9cL, "4c8d45f8488d542430488bc8ffd3488d"),
+            Tuple.Create(0x144be80L, "40534883ec40488b0133d24c897c2420"),
+            Tuple.Create(0x35b6490L, "4c8bdc4883ec78488b05b21270084885"),
+            Tuple.Create(0x35b86f0L, "4c8bdc4883ec78488b0592f66f084885"),
+            Tuple.Create(0x35b8b70L, "4c8bdc4883ec78488b052aef6f084885"),
+            Tuple.Create(0x35cb870L, "4c8bdc4883ec78488b0502cc6e084885"),
+            Tuple.Create(0x35ef110L, "4c8bdc4883ec78488b0532a26c084885"),
+            Tuple.Create(0x3a193f0L, "4c8bdc4883ec78488b05425a2c084885"),
+            Tuple.Create(0x3a194a0L, "4c8bdc4883ec78488b057a592c084885"),
+            Tuple.Create(0x3ab09a0L, "4883c1b0e9f7030000cccccccccccccc"),
+            Tuple.Create(0x3ab1480L, "4056574883ec4880b9b2010000010fb6"),
+            Tuple.Create(0x3ad41e0L, "488bc44c8948204c8940184889501048"),
+            Tuple.Create(0x3ad75e0L, "488bc44c8948204c8940184889501048"),
+            Tuple.Create(0x3ad8b60L, "48895c24084488442418488954241055"),
+            Tuple.Create(0x434c28dL, "418b8638070000488d4c24484881c6e0"),
+            Tuple.Create(0x435ca00L, "4883ec2880b96404000000740b8b8160"),
+            Tuple.Create(0x436fcbdL, "488d05cc40670548898780030000488d"),
+            Tuple.Create(0x43704f0L, "8b81b8040000c3cccccccccccccccccc"),
+            Tuple.Create(0x43aba01L, "8982380800008b8f180a0000ffc04983"),
+            Tuple.Create(0x43c2ee0L, "48895c2420555657488dac24b0fcffff"),
+            Tuple.Create(0x43c47b0L, "40555356574154415541564157488bec"),
+            Tuple.Create(0x43c4f20L, "48895c2408574883ec20488bfa4c8bc1"),
+            Tuple.Create(0x46a65f0L, "488bc441554883ec4080b98402000002"),
+            Tuple.Create(0x48195f0L, "48895c24205556574881ecd000000048"),
+            Tuple.Create(0x48197f0L, "48895c2418488974242055574156488d"),
+            Tuple.Create(0x4819ce0L, "48895c2418574881ecc0000000488b05"),
+            Tuple.Create(0x4819e80L, "40555357488d6c24b94881ecf0000000"),
+            Tuple.Create(0x6b1d350L, "40564883ec20448b894c020000488bf1"),
+            Tuple.Create(0x79735b0L, "4885d20f84a70200005553488d6c24b1"),
+        };
+        internal static readonly Tuple<long,long,long>[] RemainingOfflineSlots =
+        {
+            Tuple.Create(0x9b643b0L, 0L, 0x36f9580L),
+            Tuple.Create(0x9b643b0L, 616L, 0x52bab30L),
+            Tuple.Create(0x9b643b0L, 952L, 0x44df4e0L),
+            Tuple.Create(0x9adc9c8L, 712L, 0x458b690L),
+            Tuple.Create(0x9adc9c8L, 720L, 0x1793400L),
+            Tuple.Create(0x9adc9c8L, 752L, 0x3683190L),
+            Tuple.Create(0x909e240L, 0L, 0x12cd070L),
+            Tuple.Create(0x909e240L, 8L, 0x1125450L),
+            Tuple.Create(0x909e240L, 16L, 0x52d35c0L),
+            Tuple.Create(0x909e240L, 24L, 0x18eb9e0L),
+            Tuple.Create(0x909e240L, 768L, 0x12cc8a0L),
+            Tuple.Create(0x909dc10L, 0L, 0x12cd230L),
+            Tuple.Create(0x909dc10L, 8L, 0x1125450L),
+            Tuple.Create(0x909dc10L, 16L, 0x52d35c0L),
+            Tuple.Create(0x909dc10L, 24L, 0x18eb9e0L),
+            Tuple.Create(0x909dc10L, 768L, 0x12cc9f0L),
+            Tuple.Create(0x9bdc618L, 0L, 0x3762f40L),
+            Tuple.Create(0x9bdc618L, 8L, 0x1125450L),
+            Tuple.Create(0x9bdc618L, 16L, 0x52d35c0L),
+            Tuple.Create(0x9bdc618L, 24L, 0x18eb9e0L),
+            Tuple.Create(0x9bdc618L, 392L, 0x1372150L),
+            Tuple.Create(0x90deab8L, 0L, 0x14477c0L),
+            Tuple.Create(0x90deab8L, 8L, 0x1125450L),
+            Tuple.Create(0x90deab8L, 16L, 0x52d35c0L),
+            Tuple.Create(0x90deab8L, 24L, 0x1449fa0L),
+            Tuple.Create(0x90deab8L, 32L, 0x113e8a0L),
+            Tuple.Create(0x90deab8L, 40L, 0x52d8ec0L),
+            Tuple.Create(0x90deab8L, 48L, 0x52d8ee0L),
+            Tuple.Create(0x90deab8L, 56L, 0x1125450L),
+            Tuple.Create(0x90deab8L, 64L, 0x114eba0L),
+            Tuple.Create(0x90deab8L, 72L, 0x710f7e0L),
+            Tuple.Create(0x90deab8L, 80L, 0x1125450L),
+            Tuple.Create(0x90deab8L, 88L, 0x1125450L),
+            Tuple.Create(0x90deab8L, 1104L, 0x71311b0L),
+            Tuple.Create(0x99e3d90L, 16L, 0x43704f0L),
+            Tuple.Create(0xa0f6c40L, 0L, 0x3a19ed0L),
+            Tuple.Create(0xa0f6c40L, 392L, 0x6b1d350L),
+            Tuple.Create(0xa0f6c40L, 1360L, 0x4819e80L),
+        };
+        internal static readonly string[] RemainingOfflineModules =
+        {
+            "tools/launcher_name_display_bridge.js",
+            "tools/launcher_wheel_bridge.js",
+            "tools/launcher_weapon_paint_bridge.js",
+            "tools/launcher_luna_bridge.js",
+            "tools/launcher_monet_bridge.js",
+            "tools/launcher_outpost_marker_bridge.js",
+            "tools/launcher_period_rewards_bridge.js",
+            "tools/launcher_rotation_shop_bridge.js",
+            "tools/launcher_gameplay_observer.js",
+        };
+        internal const int RequiredCodeEntries = 287;
+        internal const string PaintPreviewLookupProfileError = "染料预览列表原生签名缺失、重复、顺序错误或不匹配。";
+        internal static readonly Tuple<long,string>[] PaintPreviewLookupSignatures =
+        {
+            Tuple.Create(0x487a640L, "4055535641564157488bec4883ec704c"),
+            Tuple.Create(0x487a705L, "e8369c52ff4c8bf84885c074294863f7"),
+        };
+        internal const string CosmeticShopProfileError = "服装与染色商城原生签名缺失、重复、顺序错误或不匹配。";
+        internal static readonly Tuple<long,string>[] CosmeticShopSignatures =
+        {
+            Tuple.Create(0x4896ac0L, "4885d20f849d04000055564155488bec"),
+            Tuple.Create(0x4896f70L, "4885d20f84990400005541564157488d"),
+            Tuple.Create(0x487b1d0L, "48895c2418488974242055574156488d"),
+            Tuple.Create(0x4130b90L, "48895c24184c894c2420555657415441"),
+            Tuple.Create(0x413106dL, "e87e84500084c00f859d000000488b06"),
+            Tuple.Create(0x4896bd1L, "e8ba9f89ff8b5dd8eb0c8bdf48897dd0"),
+            Tuple.Create(0x4897030L, "e8fbd150ff4885c00f84a903000033c0"),
+            Tuple.Create(0x487b28bL, "e8b09052ff4885c07434488b8e780700"),
+        };
+        internal const string ShopSlotProfileError = "礼包栏位原生签名缺失、重复、顺序错误或不匹配。";
+        internal static readonly Tuple<long,string>[] ShopSlotSignatures =
+        {
+            Tuple.Create(0x4d01220L, "40555741544156488d6c24e84881ec18"),
+            Tuple.Create(0x40fa930L, "48895c2408574883ec30488bb9180300"),
+            Tuple.Create(0x40fa0c0L, "48895c241848897c242041564883ec30"),
+            Tuple.Create(0x4111d80L, "8b81b00400004c8bd9440fb6d23b81dc"),
+            Tuple.Create(0x17893e0L, "448b49044585c974448b0185c0783e3b"),
+            Tuple.Create(0x40fa6a0L, "8b81980200004c8bc93b81c402000074"),
+            Tuple.Create(0x4d017b1L, "e87a913fff84c00f84980000004883c3"),
+            Tuple.Create(0x40fa952L, "e869f7ffffb203488bcf488bd8e81c74"),
+            Tuple.Create(0x40fa95fL, "e81c740100394308488d4c24200f9cc3"),
         };
         static readonly string[] Required = { "app/bin/GPW.Client.exe", "app/bin/GPW.Client.exe.config", "updater/TFD.Updater.exe",
             "offline_entry.py", "legacy_import.py", "client_state.py", "test_profile_copy.py", "adapter/python_desktop_adapter.py", "backend/source-manifest.json" };
@@ -257,14 +573,14 @@ namespace Gpw.Publishing
             var native = ReadObject(UpdatePaths.Child(candidate, "backend/assets/native-entry-manifest.json"));
             var signatureContract = UpdateTrust.Object(native["signature_contract"]);
             if (UpdateTrust.Text(native, "target_client_sha256") != ReleaseIdentity.ClientSha256
-                || UpdateTrust.Text(native, "scope") != "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin"
-                || UpdateTrust.Array(native, "enabled_modules").Length != 17
-                || UpdateTrust.Number(signatureContract, "required_code_entries") != 141
+                || UpdateTrust.Text(native, "scope") != NativeScope
+                || UpdateTrust.Array(native, "enabled_modules").Length != ReviewedNativeModules.Length
+                || UpdateTrust.Number(signatureContract, "required_code_entries") != RequiredCodeEntries
                 || UpdateTrust.Number(signatureContract, "required_field_boss_scheduler_vtable_slots") != 4
                 || UpdateTrust.Number(signatureContract, "required_shop_caller_entries") != 3
                 || UpdateTrust.Number(signatureContract, "required_shop_predicates") != 2
                 || UpdateTrust.Number(signatureContract, "required_wallcrasher_mode_code_entries") != 2)
-                throw new InvalidDataException("原生组件清单与已审17模块、141签名及虚空玩法/世界难度/活动/破墙者/商店范围不一致。");
+                throw new InvalidDataException(NativeScopeError);
             var modeSignatures = new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 { "0x44fc046", "488d55c0488bcee87edaffff41c68588" },
@@ -358,6 +674,90 @@ namespace Gpw.Publishing
                 if (!reloginSlots.Remove(Tuple.Create(UpdateTrust.Number(row, "vtable_rva"), UpdateTrust.Number(row, "offset"), UpdateTrust.Number(row, "target_rva"))))
                     throw new InvalidDataException(ErosionReloginSlotError);
             }
+            if (!signatureContract.ContainsKey("required_three_chain_code_entries") || !signatureContract.ContainsKey("three_chain_entry_signatures")
+                || UpdateTrust.Number(signatureContract,"required_three_chain_code_entries") != ThreeChainSignatures.Length)
+                throw new InvalidDataException(ThreeChainProfileError);
+            object[] threeChainEntries=UpdateTrust.Array(signatureContract,"three_chain_entry_signatures");
+            if(threeChainEntries.Length!=ThreeChainSignatures.Length)throw new InvalidDataException(ThreeChainProfileError);
+            for(int i=0;i<ThreeChainSignatures.Length;i++)
+            {
+                var row=UpdateTrust.Object(threeChainEntries[i]);var expected=ThreeChainSignatures[i];
+                if(UpdateTrust.Number(row,"rva")!=expected.Item1 || UpdateTrust.Text(row,"prefix16")!=expected.Item2)
+                    throw new InvalidDataException(ThreeChainProfileError);
+            }
+            if (!signatureContract.ContainsKey("required_three_chain_vtable_slots") || !signatureContract.ContainsKey("three_chain_vtable_slots")
+                || UpdateTrust.Number(signatureContract,"required_three_chain_vtable_slots") != ThreeChainSlots.Length)
+                throw new InvalidDataException(ThreeChainSlotError);
+            object[] threeChainSlots=UpdateTrust.Array(signatureContract,"three_chain_vtable_slots");
+            if(threeChainSlots.Length!=ThreeChainSlots.Length)throw new InvalidDataException(ThreeChainSlotError);
+            for(int i=0;i<ThreeChainSlots.Length;i++)
+            {
+                var row=UpdateTrust.Object(threeChainSlots[i]);var expected=ThreeChainSlots[i];
+                if(UpdateTrust.Number(row,"vtable_rva")!=expected.Item1 || UpdateTrust.Number(row,"offset")!=expected.Item2
+                    || UpdateTrust.Number(row,"target_rva")!=expected.Item3)throw new InvalidDataException(ThreeChainSlotError);
+            }
+            if (!signatureContract.ContainsKey("required_shop_slot_code_entries") || !signatureContract.ContainsKey("shop_slot_entry_signatures")
+                || UpdateTrust.Number(signatureContract,"required_shop_slot_code_entries") != ShopSlotSignatures.Length
+                || signatureContract.ContainsKey("required_shop_slot_vtable_slots") || signatureContract.ContainsKey("shop_slot_vtable_slots"))
+                throw new InvalidDataException(ShopSlotProfileError);
+            object[] shopSlotEntries=UpdateTrust.Array(signatureContract,"shop_slot_entry_signatures");
+            if(shopSlotEntries.Length!=ShopSlotSignatures.Length)throw new InvalidDataException(ShopSlotProfileError);
+            for(int i=0;i<ShopSlotSignatures.Length;i++)
+            {
+                var row=UpdateTrust.Object(shopSlotEntries[i]);var expected=ShopSlotSignatures[i];
+                if(UpdateTrust.Number(row,"rva")!=expected.Item1 || UpdateTrust.Text(row,"prefix16")!=expected.Item2)
+                    throw new InvalidDataException(ShopSlotProfileError);
+            }
+            if (!signatureContract.ContainsKey("required_remaining_offline_code_entries") || !signatureContract.ContainsKey("remaining_offline_entry_signatures")
+                || UpdateTrust.Number(signatureContract,"required_remaining_offline_code_entries") != RemainingOfflineSignatures.Length)
+                throw new InvalidDataException(RemainingOfflineProfileError);
+            object[] remainingEntries=UpdateTrust.Array(signatureContract,"remaining_offline_entry_signatures");
+            if(remainingEntries.Length!=RemainingOfflineSignatures.Length)throw new InvalidDataException(RemainingOfflineProfileError);
+            for(int i=0;i<RemainingOfflineSignatures.Length;i++)
+            {
+                var row=UpdateTrust.Object(remainingEntries[i]);var expected=RemainingOfflineSignatures[i];
+                if(UpdateTrust.Number(row,"rva")!=expected.Item1 || UpdateTrust.Text(row,"prefix16")!=expected.Item2)
+                    throw new InvalidDataException(RemainingOfflineProfileError);
+            }
+            if (!signatureContract.ContainsKey("required_remaining_offline_vtable_slots") || !signatureContract.ContainsKey("remaining_offline_vtable_slots")
+                || UpdateTrust.Number(signatureContract,"required_remaining_offline_vtable_slots") != RemainingOfflineSlots.Length)
+                throw new InvalidDataException(RemainingOfflineSlotError);
+            object[] remainingSlots=UpdateTrust.Array(signatureContract,"remaining_offline_vtable_slots");
+            if(remainingSlots.Length!=RemainingOfflineSlots.Length)throw new InvalidDataException(RemainingOfflineSlotError);
+            for(int i=0;i<RemainingOfflineSlots.Length;i++)
+            {
+                var row=UpdateTrust.Object(remainingSlots[i]);var expected=RemainingOfflineSlots[i];
+                if(UpdateTrust.Number(row,"vtable_rva")!=expected.Item1 || UpdateTrust.Number(row,"offset")!=expected.Item2
+                    || UpdateTrust.Number(row,"target_rva")!=expected.Item3)throw new InvalidDataException(RemainingOfflineSlotError);
+            }
+            if (!signatureContract.ContainsKey("required_cosmetic_shop_code_entries") || !signatureContract.ContainsKey("cosmetic_shop_entry_signatures")
+                || UpdateTrust.Number(signatureContract,"required_cosmetic_shop_code_entries") != CosmeticShopSignatures.Length
+                || signatureContract.ContainsKey("required_cosmetic_shop_vtable_slots") || signatureContract.ContainsKey("cosmetic_shop_vtable_slots")
+                || !native.ContainsKey("cosmetic_shop_candidate"))
+                throw new InvalidDataException(CosmeticShopProfileError);
+            object[] cosmeticShopEntries=UpdateTrust.Array(signatureContract,"cosmetic_shop_entry_signatures");
+            if(cosmeticShopEntries.Length!=CosmeticShopSignatures.Length)throw new InvalidDataException(CosmeticShopProfileError);
+            for(int i=0;i<CosmeticShopSignatures.Length;i++)
+            {
+                var row=UpdateTrust.Object(cosmeticShopEntries[i]);var expected=CosmeticShopSignatures[i];
+                if(UpdateTrust.Number(row,"rva")!=expected.Item1 || UpdateTrust.Text(row,"prefix16")!=expected.Item2)
+                    throw new InvalidDataException(CosmeticShopProfileError);
+            }
+            var cosmeticShopCandidate=UpdateTrust.Object(native["cosmetic_shop_candidate"]);
+            if(!cosmeticShopCandidate.ContainsKey("gate") || UpdateTrust.Text(cosmeticShopCandidate,"gate")!="cosmeticShopLookupVerified")
+                throw new InvalidDataException(CosmeticShopProfileError);
+            if (!signatureContract.ContainsKey("required_paint_preview_lookup_code_entries") || !signatureContract.ContainsKey("paint_preview_lookup_entry_signatures")
+                || UpdateTrust.Number(signatureContract,"required_paint_preview_lookup_code_entries") != PaintPreviewLookupSignatures.Length
+                || signatureContract.ContainsKey("required_paint_preview_lookup_vtable_slots") || signatureContract.ContainsKey("paint_preview_lookup_vtable_slots"))
+                throw new InvalidDataException(PaintPreviewLookupProfileError);
+            object[] paintPreviewEntries=UpdateTrust.Array(signatureContract,"paint_preview_lookup_entry_signatures");
+            if(paintPreviewEntries.Length!=PaintPreviewLookupSignatures.Length)throw new InvalidDataException(PaintPreviewLookupProfileError);
+            for(int i=0;i<PaintPreviewLookupSignatures.Length;i++)
+            {
+                var row=UpdateTrust.Object(paintPreviewEntries[i]);var expected=PaintPreviewLookupSignatures[i];
+                if(UpdateTrust.Number(row,"rva")!=expected.Item1 || UpdateTrust.Text(row,"prefix16")!=expected.Item2)
+                    throw new InvalidDataException(PaintPreviewLookupProfileError);
+            }
             var nativeSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (object raw in UpdateTrust.Array(native, "enabled_modules"))
             {
@@ -366,6 +766,8 @@ namespace Gpw.Publishing
             }
             if (!new[] { "tools/launcher_void_vessel_bridge.js", "tools/launcher_difficulty_bridge.js", "tools/launcher_session_bridge.js" }.All(nativeSeen.Contains)) throw new InvalidDataException("缺少已审虚空舰、净化进度或世界难度组件。");
             if (!nativeSeen.Contains("tools/launcher_wallcrasher_mode_bridge.js")) throw new InvalidDataException("缺少已审破墙者专用地图模式组件。");
+            string[] orderedModules=UpdateTrust.Array(native,"enabled_modules").Select(x=>UpdateTrust.Text(UpdateTrust.Object(x),"relative")).ToArray();
+            if(!orderedModules.SequenceEqual(ReviewedNativeModules,StringComparer.Ordinal))throw new InvalidDataException(NativeModuleProfileError);
         }
         static Dictionary<string, object> Metadata(Dictionary<string, object> input, string schema)
         {

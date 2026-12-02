@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import shutil
 import sqlite3
 import tempfile
@@ -25,12 +26,12 @@ def move_directory(source,target):
 def digest(path):
     with Path(path).open('rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
 
-def source_root(value):
+def source_file(value):
     from offline_entry import local_path
     path=local_path(value)
-    candidates=[p for p in (path,path/'data/launcher',path/'launcher') if (p/'launcher-accounts.sqlite3').is_file()]
-    if len(candidates)!=1:raise ValueError('请选择旧版文件夹或其中的 data\\launcher 文件夹。')
-    return candidates[0]
+    if not path.is_file() or path.suffix.lower()!='.sqlite3':
+        raise ValueError('请选择要导入的 characters.sqlite3 文件，无需旧账号目录。')
+    return path
 
 def _source_stat(path):
     try:
@@ -116,89 +117,78 @@ def rows(path):
     with closing(sqlite3.connect(path.as_uri()+'?mode=ro',uri=True)) as db:
         return {name:db.execute('SELECT * FROM "'+name+'"').fetchall() for name, in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
 
-def candidates(value):
-    source=source_root(value);auth=source/'launcher-accounts.sqlite3'
-    result=[]
-    with source_snapshot(auth) as (view,_):
-        with closing(sqlite3.connect(view.as_uri()+'?mode=ro',uri=True)) as db:accounts=db.execute('SELECT account_id,username FROM launcher_accounts').fetchall()
-    for aid,username in accounts:
-        if not re.fullmatch('[0-9a-f]{32}',aid):continue
-        for path in sorted((source/'saves'/aid).glob('characters*.sqlite3')):
-            with source_snapshot(path) as (view,_):
-                with closing(sqlite3.connect(view.as_uri()+'?mode=ro',uri=True)) as db:
-                    if db.execute('PRAGMA user_version').fetchone()[0]!=23:continue
-                    game=db.execute('SELECT uid,name FROM accounts').fetchall()
-                    if len(game)!=1:continue
-                    uid,name=game[0]
-                    count=db.execute('SELECT COUNT(*) FROM characters WHERE account_uid=?',(uid,)).fetchone()[0]
-                    selected=db.execute('SELECT c.level FROM characters c JOIN account_character_selection s ON s.character_uid=c.uid AND s.account_uid=c.account_uid WHERE c.account_uid=?',(uid,)).fetchone()
-                    gold=db.execute('SELECT amount FROM account_currencies WHERE account_uid=? AND currency_type=1',(uid,)).fetchone()
-                    result.append(dict(path=str(path),file_name=path.name,account_id=aid,account_username=username,game_name=name,character_count=count,selected_level=selected[0] if selected else 0,gold=gold[0] if gold else 0))
-    if not result:raise ValueError('未发现可导入的 V71 进度。')
-    return result
+def selection_fingerprint(files):
+    return hashlib.sha256(json.dumps(files,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
-def migrate(value,save_file='',expected_game_name=''):
+def read_progress(path):
+    with closing(sqlite3.connect(path.as_uri()+'?mode=ro',uri=True)) as db:
+        if db.execute('PRAGMA quick_check').fetchone()[0]!='ok' or db.execute('PRAGMA user_version').fetchone()[0]!=23:
+            raise ValueError('这份角色存档的版本或完整性检查未通过，原档未改动。')
+        if db.execute('PRAGMA foreign_key_check').fetchone():
+            raise ValueError('角色存档的数据关联检查未通过，原档未改动。')
+        game=db.execute('SELECT uid,name,created_at FROM accounts').fetchall()
+        if len(game)!=1:raise ValueError('角色存档必须只包含一个游戏账号。')
+        uid,name,created=game[0]
+        if type(uid) is not int or not isinstance(name,str) or not name:
+            raise ValueError('角色存档的游戏账号记录无效。')
+        count=db.execute('SELECT COUNT(*) FROM characters WHERE account_uid=?',(uid,)).fetchone()[0]
+        selected=db.execute('SELECT c.level FROM characters c JOIN account_character_selection s ON s.character_uid=c.uid AND s.account_uid=c.account_uid WHERE c.account_uid=?',(uid,)).fetchone()
+        gold=db.execute('SELECT amount FROM account_currencies WHERE account_uid=? AND currency_type=1',(uid,)).fetchone()
+    return dict(game_uid=uid,game_name=name,account_created_at=created,character_count=count,
+                selected_level=selected[0] if selected else 0,gold=gold[0] if gold else 0)
+
+def candidates(value):
+    source=source_file(value)
+    with source_snapshot(source) as (view,files):
+        info=read_progress(view)
+    return [dict(info,path=str(source),file_name=source.name,source_fingerprint=selection_fingerprint(files))]
+
+def migrate(value,expected_game_name='',source_fingerprint=''):
     from offline_entry import preferences,verified_game,inspect_profile,save_launcher_settings
-    from launcher_accounts import Account,normalize_username
     from local_licensing import LocalLicenseClient
     from storage import Store
     from world_snapshot import build_world_snapshot
     from world_compat_773919 import FreshWorldProfile773919,CLIENT_SHA256
-    source=source_root(value)
-    if source==ROOT/'data/launcher' or source.is_relative_to(ROOT/'data'):
-        raise ValueError('请选择旧版目录；不会把本包当前存档作为旧档再次导入。')
+    source=source_file(value)
+    if source.is_relative_to(ROOT/'data'):
+        raise ValueError('请选择本包存档目录以外的角色文件；原档不会被移动或覆盖。')
     prefs=preferences(require_save=False);verified_game(prefs['game'])
-    choices=candidates(source)
-    selected=[r for r in choices if Path(r['path'])==Path(save_file)] if save_file else []
-    if len(selected)!=1 or not expected_game_name or selected[0]['game_name']!=expected_game_name:
-        raise ValueError('请先在进度列表确认游戏内名字、角色等级和金币，再导入；不会按文件名猜测目标存档。')
-    chosen=selected[0]
+    if not expected_game_name or not re.fullmatch('[0-9a-f]{64}',source_fingerprint):
+        raise ValueError('请先选择角色存档并核对游戏内名字和进度，再确认导入。')
     staging=ROOT/'data'/('import-pending-'+uuid.uuid4().hex)
     staging.mkdir(parents=True,exist_ok=False)
-    auth=staging/'launcher-accounts.sqlite3'
-    auth_files={};auth_hash=backup(source/'launcher-accounts.sqlite3',auth,source_files=auth_files)
-    with closing(sqlite3.connect(auth)) as db:
-        db.row_factory=sqlite3.Row
-        if db.execute('PRAGMA user_version').fetchone()[0]!=1:raise ValueError('旧账号库版本暂不支持。')
-        matches=[dict(r) for r in db.execute('SELECT * FROM launcher_accounts WHERE account_id=?',(chosen['account_id'],))]
-        if len(matches)!=1:raise ValueError('旧账号不存在或不唯一，原档未改动。')
-        old=matches[0];aid=old['account_id']
-        if chosen['account_id']!=aid:raise ValueError('所选进度不属于这个旧账号。')
-        if not re.fullmatch('[0-9a-f]{32}',aid):raise ValueError('旧账号标识无效。')
-        # Preserve the selected account ID, password salt/hash and creation time.
-        # Only the old online lookup key is normalized for the local login API.
-        db.execute('DELETE FROM online_account_links WHERE local_account_id<>?',(aid,))
-        db.execute('DELETE FROM launcher_accounts WHERE account_id<>?',(aid,))
-        db.execute('UPDATE launcher_accounts SET username_key=? WHERE account_id=?',(normalize_username(old['username'])[1],aid))
-        db.commit()
-    original=Path(chosen['path'])
-    save=staging/'saves'/aid/'characters.sqlite3'
-    game_files={};game_hash=backup(original,save,source_files=game_files)
-    before=rows(save)
-    with closing(sqlite3.connect(save)) as db:
-        if db.execute('PRAGMA user_version').fetchone()[0]!=23:raise ValueError('这份旧档的角色库版本暂不支持。')
-        accounts=db.execute('SELECT uid,name,created_at FROM accounts').fetchall()
-        if len(accounts)!=1:raise ValueError('旧角色库中存在多个游戏账号，已停止导入。')
-        uid,name,created=accounts[0]
-        if name!=expected_game_name:raise ValueError('所选进度的游戏内名字发生变化，未导入。')
-        count=db.execute('SELECT COUNT(*) FROM characters WHERE account_uid=?',(uid,)).fetchone()[0]
-    # Retain native client preferences/saves if the old per-account folder has them.
-    for item in original.parent.rglob('*'):
-        if item.is_file() and item.suffix.lower() in ('.sav','.ini'):
-            destination=save.parent/item.relative_to(original.parent)
-            destination.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(item,destination)
-    receipt=dict(schema='tfd.v71-selected-import-receipt.v2',account_id=aid,game_uid=uid,
-        source_account_sha256=auth_hash,source_game_sha256=game_hash,
-        source_account_files=auth_files,source_game_files=game_files,
+    snapshot=staging/'selected-progress.sqlite3'
+    game_files={};game_hash=backup(source,snapshot,source_files=game_files)
+    if selection_fingerprint(game_files)!=source_fingerprint:
+        raise ValueError('所选文件在确认后发生变化，请重新选择并核对；当前进度未切换。')
+    chosen=read_progress(snapshot)
+    uid,name,created,count=(chosen[key] for key in ('game_uid','game_name','account_created_at','character_count'))
+    if name!=expected_game_name:raise ValueError('所选进度的游戏内名字不一致，未导入。')
+    before=rows(snapshot)
+    client=LocalLicenseClient(ROOT/'backend',staging)
+    try:
+        # No launcher credentials exist in a standalone character file. Use
+        # the existing local API to create a separate identity, then replace
+        # only its newly generated game DB with the selected consistent copy.
+        client.login('Imported_'+secrets.token_hex(5),secrets.token_urlsafe(32))
+        aid,username=client.account.account_id,client.account.username
+        save=client.accounts.save_path(client.account)
+        with closing(sqlite3.connect(snapshot)) as src,closing(sqlite3.connect(save)) as dst:src.backup(dst)
+        snapshot.unlink()
+        client.validate_local()
+    finally:client.close()
+    receipt=dict(schema='tfd.single-file-import-receipt.v3',account_id=aid,game_uid=uid,
+        source_game_sha256=game_hash,source_game_files=game_files,
         password_verified=False,password_recorded=False,selection_confirmed=True,
-        selection_method='explicit-local-save',selected_account_id=aid,original_rows_preserved=True,initial_character_count=count,
-        confirmed_game_name=name,source_file=original.name,selected_level=chosen['selected_level'],gold=chosen['gold'])
+        source_launcher_account_imported=False,local_launcher_account_created=True,
+        selection_method='explicit-character-file',selected_account_id=aid,original_rows_preserved=True,initial_character_count=count,
+        confirmed_game_name=name,source_file=source.name,selected_level=chosen['selected_level'],gold=chosen['gold'])
     receipt_path=staging/'migration-receipt.json'
     receipt_path.write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
-    record=dict(schema='tfd.imported-world-profile773919.v1',purpose='v71-selected-save-import',
+    record=dict(schema='tfd.imported-world-profile773919.v1',purpose='v71-single-file-import',
         path_format='relative-to-manifest-parent-v1',data_root='.',protocol_revision=773919,
-        client_sha256=CLIENT_SHA256,prepared_by='V71.explicit-selection/sqlite-backup',
-        account_id=aid,username=old['username'],game_username=name,game_uid=uid,account_created_at=created,
+        client_sha256=CLIENT_SHA256,prepared_by='V71.single-file-selection/sqlite-backup',
+        account_id=aid,username=username,game_username=name,game_uid=uid,account_created_at=created,
         store_path='saves/'+aid+'/characters.sqlite3',initial_character_count=count,
         initial_schema_user_version=23,original_account_imported=True,password_or_ticket_recorded=False,
         migration_receipt_sha256=digest(receipt_path))
@@ -206,21 +196,18 @@ def migrate(value,save_file='',expected_game_name=''):
     manifest.write_text(json.dumps(record,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     client=LocalLicenseClient(ROOT/'backend',staging)
     try:
-        # The user explicitly selected this local save. Preserve its account
-        # record and restore its local session; no password check is claimed.
-        client._accept(Account(aid,old['username']))
-        client.validate_local()
-        if client.account.account_id!=aid:raise ValueError('旧档导入没有恢复原账号，已停止切换。')
+        client.restore();client.validate_local()
+        if client.account.account_id!=aid:raise ValueError('导入副本的本地账号不一致，已停止切换。')
         store=Store(save)
         profile=FreshWorldProfile773919(store,manifest,verified_game_sha256=CLIENT_SHA256)
         snapshot=build_world_snapshot(store,{'AccountUid':uid,'Name':name},610000001,entered=False)
-        projected=profile.project(snapshot,{'AccountUid':uid,'Name':name})
-        after=rows(save)
-        if before!=after:raise ValueError('兼容检查改动了原角色进度，已停止切换。')
+        profile.project(snapshot,{'AccountUid':uid,'Name':name})
+        if before!=rows(save):raise ValueError('兼容检查改动了原角色进度，已停止切换。')
         profile_info=inspect_profile(staging)
         save_launcher_settings(profile_info,prefs['game'])
     finally:client.close()
-    # Promote only after selection validation, strict wire encoding and data comparison.
+    # Only the validated independent copy is promoted. Existing progress is
+    # archived and machine client caches remain outside this directory.
     target=ROOT/'data/launcher';archived=None
     if target.exists():
         if any(target.iterdir()):

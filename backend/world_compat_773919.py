@@ -129,12 +129,13 @@ class FreshWorldProfile773919:
         record = json.loads(raw.decode('utf-8-sig'))
         imported=record.get('schema')=='tfd.imported-world-profile773919.v1'
         selected_import=imported and record.get('purpose')=='v71-selected-save-import'
+        single_file_import=imported and record.get('purpose')=='v71-single-file-import'
         if (path != expected_manifest or record.get('schema') not in ('tfd.fresh-world-profile773919.v1','tfd.imported-world-profile773919.v1')
-                or record.get('purpose') != ('v71-selected-save-import' if selected_import else 'v71-password-verified-import' if imported else 'tester-local')
+                or record.get('purpose') != ('v71-single-file-import' if single_file_import else 'v71-selected-save-import' if selected_import else 'v71-password-verified-import' if imported else 'tester-local')
                 or record.get('path_format') != PATH_FORMAT or record.get('data_root') != '.'):
             raise ProtocolError('Tester profile origin or relative path format mismatch')
         if (record.get('protocol_revision') != PROTOCOL_REVISION or record.get('client_sha256') != CLIENT_SHA256
-                or record.get('prepared_by') != ('V71.explicit-selection/sqlite-backup' if selected_import else 'V71.password-verified/sqlite-backup' if imported else 'LocalLicenseClient.login/new-account')
+                or record.get('prepared_by') != ('V71.single-file-selection/sqlite-backup' if single_file_import else 'V71.explicit-selection/sqlite-backup' if selected_import else 'V71.password-verified/sqlite-backup' if imported else 'LocalLicenseClient.login/new-account')
                 or type(record.get('initial_character_count')) is not int or (record.get('initial_character_count') < 0 if imported else record.get('initial_character_count') != 0)
                 or record.get('initial_schema_user_version') != 23
                 or record.get('original_account_imported') is not imported
@@ -145,8 +146,8 @@ class FreshWorldProfile773919:
             receipt_raw=receipt_path.read_bytes()
             receipt=json.loads(receipt_raw)
             if (hashlib.sha256(receipt_raw).hexdigest()!=record.get('migration_receipt_sha256')
-                    or receipt.get('schema')!=('tfd.v71-selected-import-receipt.v2' if selected_import else 'tfd.v71-import-receipt.v1')
-                    or receipt.get('password_verified') is not (False if selected_import else True) or receipt.get('password_recorded') is not False
+                    or receipt.get('schema')!=('tfd.single-file-import-receipt.v3' if single_file_import else 'tfd.v71-selected-import-receipt.v2' if selected_import else 'tfd.v71-import-receipt.v1')
+                    or receipt.get('password_verified') is not (False if selected_import or single_file_import else True) or receipt.get('password_recorded') is not False
                     or receipt.get('original_rows_preserved') is not True
                     or receipt.get('account_id')!=record.get('account_id') or receipt.get('game_uid')!=record.get('game_uid')
                     or receipt.get('initial_character_count')!=record.get('initial_character_count')
@@ -158,6 +159,15 @@ class FreshWorldProfile773919:
                     or any(not isinstance(receipt.get(key),str) or not re.fullmatch('[0-9a-f]{64}',receipt[key])
                            for key in ('source_account_sha256','source_game_sha256'))):
                 raise ProtocolError('Imported profile does not have an explicit local save selection')
+            if single_file_import and (receipt.get('selection_confirmed') is not True
+                    or receipt.get('selection_method')!='explicit-character-file'
+                    or receipt.get('selected_account_id')!=record.get('account_id')
+                    or receipt.get('source_launcher_account_imported') is not False
+                    or receipt.get('local_launcher_account_created') is not True
+                    or 'source_account_sha256' in receipt
+                    or not isinstance(receipt.get('source_game_sha256'),str)
+                    or not re.fullmatch('[0-9a-f]{64}',receipt['source_game_sha256'])):
+                raise ProtocolError('Single-file import requires an explicit file selection and new local identity')
         aid = record.get('account_id')
         if not isinstance(aid, str) or not re.fullmatch('[0-9a-f]{32}', aid):
             raise ProtocolError('Tester account identity is invalid')

@@ -1,7 +1,7 @@
 {
   "schema": "tfd.external-runtime-assets.v1",
   "source_manifest": "backend/source-manifest.json",
-  "source_identity_sha256": "814ae6aba4e29d829a6cd04dc2c66414c83600472d21ac7f9f02dd3050c24361",
+  "source_identity_sha256": "7be7ae668d478b29c8e83959f2ff7ff80e2066ceefc9865c20aa145063b311c7",
   "source_code_only": true,
   "release_page": "https://github.com/Auth3r/TFD-offline/releases",
   "instruction": "Use a reviewed full runtime Release. Source checkout alone omits these files and must fail runtime preflight until exact assets are supplied. Do not copy any account or personal data.",

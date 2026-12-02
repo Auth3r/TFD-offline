@@ -23,6 +23,35 @@ class RepositoryChecks(unittest.TestCase):
         blobs = dict(self.blobs); blobs["member-components.json"] = json.dumps(components).encode()
         self.assertTrue(any("Native code-signature count differs" in item for item in CHECK.validate(blobs, self.policy)))
 
+    def test_each_paint_preview_prefix_is_required_after_coherent_reseal(self):
+        for index in range(2):
+            with self.subTest(missing_prefix=index):
+                def mutate(native, components):
+                    native['signature_contract']['paint_preview_lookup_entry_signatures'].pop(index)
+                self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy),
+                                 ['Native paint preview lookup entry signature profile differs'])
+
+    def test_paint_preview_profile_rejects_changed_duplicate_order_and_self_reported_count(self):
+        for defect in ('changed rva', 'changed prefix', 'duplicate', 'reordered', 'count', 'adjusted short list'):
+            with self.subTest(defect=defect):
+                def mutate(native, components):
+                    contract = native['signature_contract']; rows = contract['paint_preview_lookup_entry_signatures']
+                    if defect == 'changed rva': rows[0]['rva'] += 8
+                    elif defect == 'changed prefix': rows[0]['prefix16'] = '00'*16
+                    elif defect == 'duplicate': rows[-1] = dict(rows[0])
+                    elif defect == 'reordered': rows[0], rows[1] = rows[1], rows[0]
+                    elif defect == 'count': contract['required_paint_preview_lookup_code_entries'] = 1
+                    else: rows.pop(); contract['required_paint_preview_lookup_code_entries'] = 1
+                self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy),
+                                 ['Native paint preview lookup entry signature profile differs'])
+
+    def test_old285_total_cannot_replace_current287_after_coherent_reseal(self):
+        def mutate(native, components):
+            native['signature_contract']['required_code_entries'] = 285
+            components['backend']['textSignatureCount'] = 285
+        self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy),
+                         ['Native code-signature count differs'])
+
     def test_database_bytes_cannot_hide_as_code(self):
         blobs = dict(self.blobs); blobs["backend/protocol.py"] = b"SQLite format 3\0synthetic only"
         self.assertTrue(any("database or personal save" in item for item in CHECK.validate(blobs, self.policy)))
@@ -236,6 +265,78 @@ class RepositoryChecks(unittest.TestCase):
                 else: contract["erosion_relogin_vtable_slots"][-1] = contract["erosion_relogin_vtable_slots"][0]
             self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy),
                              ["Native erosion relogin vtable profile differs"])
+
+
+    def test_three_chain_proofs_reject_missing_changed_duplicate_and_count_only(self):
+        for field, count_field, value_field, message in (
+            ('three_chain_entry_signatures', 'required_three_chain_code_entries', 'prefix16', 'entry signature'),
+            ('three_chain_vtable_slots', 'required_three_chain_vtable_slots', 'target_rva', 'vtable'),
+        ):
+            for defect in ('missing', 'changed', 'duplicate', 'count'):
+                with self.subTest(contract=field, defect=defect):
+                    def mutate(native, components):
+                        contract=native['signature_contract'];rows=contract[field]
+                        if defect=='missing': rows.pop()
+                        elif defect=='changed': rows[-1][value_field]='00'*16 if value_field=='prefix16' else 0
+                        elif defect=='duplicate': rows[-1]=rows[0]
+                        else: contract[count_field]-=1
+                    self.assertEqual(CHECK.validate(self.coherent_native_change(mutate),self.policy),
+                                     ['Native mission/inventory/fortress '+message+' profile differs'])
+
+    def test_each_three_chain_module_is_required_after_coherent_reseal(self):
+        for name in ('mission_bridge','inventory_bridge','fortress_bridge','fortress_core_bridge'):
+            with self.subTest(module=name):
+                def mutate(native, components):
+                    relative='tools/launcher_'+name+'.js'
+                    native['enabled_modules']=[r for r in native['enabled_modules'] if r['relative']!=relative]
+                    native['load_order'].remove(relative);native['disabled_modules'].append(relative)
+                    components['backend']['enabledNativeModules']=len(native['enabled_modules'])
+                    components['backend']['nativeLoadOrder']=list(native['load_order'])
+                self.assertEqual(CHECK.validate(self.coherent_native_change(mutate),self.policy),
+                                 ['Native exact module roster/load order differs'])
+
+    def test_owned_character_shop_capacity_proof_cannot_be_resealed_away(self):
+        for defect in ('missing', 'changed', 'duplicate', 'count'):
+            with self.subTest(defect=defect):
+                def mutate(native, components):
+                    contract=native['signature_contract'];rows=contract['shop_slot_entry_signatures']
+                    if defect=='missing': rows.pop()
+                    elif defect=='changed': rows[-1]['prefix16']='00'*16
+                    elif defect=='duplicate': rows[-1]=rows[0]
+                    else: contract['required_shop_slot_code_entries']-=1
+                self.assertEqual(CHECK.validate(self.coherent_native_change(mutate),self.policy),
+                                 ['Native owned-character shop slot entry signature profile differs'])
+
+
+    def test_remaining_offline_proof_rejects_missing_changed_duplicate_and_count_only(self):
+        for field, count_field, value_field, message in (
+            ('remaining_offline_entry_signatures','required_remaining_offline_code_entries','prefix16','entry signature'),
+            ('remaining_offline_vtable_slots','required_remaining_offline_vtable_slots','target_rva','vtable'),
+        ):
+            for defect in ('missing','changed','duplicate','count'):
+                with self.subTest(contract=field,defect=defect):
+                    def mutate(native,components):
+                        contract=native['signature_contract'];rows=contract[field]
+                        if defect=='missing':rows.pop()
+                        elif defect=='changed':rows[-1][value_field]='00'*16 if value_field=='prefix16' else 0
+                        elif defect=='duplicate':rows[-1]=rows[0]
+                        else:contract[count_field]-=1
+                    self.assertEqual(CHECK.validate(self.coherent_native_change(mutate),self.policy),
+                                     ['Native remaining offline '+message+' profile differs'])
+
+    def test_each_remaining_offline_module_is_required_after_coherent_reseal(self):
+        names=('name_display_bridge','wheel_bridge','weapon_paint_bridge','luna_bridge','monet_bridge',
+               'outpost_marker_bridge','period_rewards_bridge','rotation_shop_bridge','gameplay_observer')
+        for name in names:
+            with self.subTest(module=name):
+                def mutate(native,components):
+                    relative='tools/launcher_'+name+'.js'
+                    native['enabled_modules']=[r for r in native['enabled_modules'] if r['relative']!=relative]
+                    native['load_order'].remove(relative);native['disabled_modules'].append(relative)
+                    components['backend']['enabledNativeModules']=len(native['enabled_modules'])
+                    components['backend']['nativeLoadOrder']=list(native['load_order'])
+                self.assertEqual(CHECK.validate(self.coherent_native_change(mutate),self.policy),
+                                 ['Native exact module roster/load order differs'])
 
 
 if __name__ == "__main__": unittest.main()

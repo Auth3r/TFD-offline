@@ -71,6 +71,22 @@ def owned_skin(inv,t):
     if item is None or data is None:raise Reject(6,'Cosmetic not owned')
     return item,data
 
+
+def owned_cosmetic_snapshot(inventory):
+    """1558 lists usable dye stock and per-skin permanent bindings independently."""
+    rows = inventory['GainItems']
+    if not any(row['StackCount'] == 0 for row in rows):
+        return inventory
+    definitions = by_id('M1CustomizingItemData')
+    def depleted(row):
+        if row['StackCount'] != 0 or row['EvolutionIdx'] or row['EvolutionComplete']:
+            return False
+        item = definitions.get(row['Tid'])
+        return item is not None and item['Category'] == 110 and item['MaxStackCount'] > 1 and not item['bEvolvable']
+
+    owned = [row for row in rows if not depleted(row)]
+    return dict(inventory, GainItems=owned)
+
 def ensure_default_skins(tx,inv,skins):
     """A validated owned target includes its catalog default skins."""
     for skin in skins:

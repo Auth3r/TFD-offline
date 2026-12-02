@@ -1,8 +1,9 @@
-// Client a601a30d. Keep original finite Luna Rune01/Rune06 waves alive when the
+// Client 773919 / 59784c80. Keep original finite Luna Rune01/Rune06 waves alive when the
 // standalone authority finishes its short/absent montage before Niagara ticks.
 // Evidence: evidence/native-luna-wave-lifetime-20261120.md.
 (() => {
  'use strict';
+ if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.characterExtrasVerified!==true)throw Error('Character and marker native signatures were not verified');
  const base=Process.mainModule.base, listeners=[], spawns=new Map(), ends=new Map();
  const classes=new Map(), particles=new Map();
  const noise=/^Skill_(?:Ultimate_)?Luna_Rune01_Active0[234]_C$/;
@@ -11,17 +12,17 @@
  // Rune06 CharmAOE_Start is a loop and must remain owned by the skill.
  const artistAssets=new Set(['NS_UltimateLuna_Rune06_SE_Debuff','NS_UltimateLuna_Rune06_CharmAOE']);
  const nf=(r,t,a)=>new NativeFunction(base.add(r),t,a);
- const nameString=nf(0x50ee120,'pointer',['pointer','pointer']);
- const freeString=nf(0x1125120,'void',['pointer']);
- const allocateSerial=nf(0x52d0a70,'uint',['pointer','int']);
- const ownerOf=nf(0x3aafd20,'pointer',['pointer']);
- const worldOf=nf(0x1371980,'pointer',['pointer']);
- const actorWorld=nf(0x6ea0730,'pointer',['pointer']);
- const playerOf=nf(0x7a17940,'pointer',['pointer']);
- const accountOf=nf(0x44bfc80,'pointer',['pointer']);
- const netMode=nf(0x6ebc350,'int',['pointer']);
- const removeFX=nf(0x46a52d0,'void',['pointer','pointer']);
- const clearTimers=nf(0x79706f0,'void',['pointer','pointer']);
+ const nameString=nf(0x50f0b50,'pointer',['pointer','pointer']);
+ const freeString=nf(0x1125360,'void',['pointer']);
+ const allocateSerial=nf(0x52d3380,'uint',['pointer','int']);
+ const ownerOf=nf(0x3ab09a0,'pointer',['pointer']);
+ const worldOf=nf(0x1372150,'pointer',['pointer']);
+ const actorWorld=nf(0x6ea33b0,'pointer',['pointer']);
+ const playerOf=nf(0x7a1a800,'pointer',['pointer']);
+ const accountOf=nf(0x44c0f20,'pointer',['pointer']);
+ const netMode=nf(0x6ebefd0,'int',['pointer']);
+ const removeFX=nf(0x46a65f0,'void',['pointer','pointer']);
+ const clearTimers=nf(0x79735b0,'void',['pointer','pointer']);
  let enabled=true, errors=0, reports=0;
  const live=p=>!p.isNull()&&!(p.add(8).readU32()&0x60000030);
  function report(phase,details){
@@ -43,8 +44,8 @@
   return n;
  }
  function weakEntry(index,serial){
-  const n=base.add(0xb89c294).readS32();if(index<0||index>=n||!serial)return null;
-  const chunks=base.add(0xb89c280).readPointer();if(chunks.isNull())return null;
+  const n=base.add(0xb8a1394).readS32();if(index<0||index>=n||!serial)return null;
+  const chunks=base.add(0xb8a1380).readPointer();if(chunks.isNull())return null;
   const chunk=chunks.add((index>>>16)*8).readPointer();if(chunk.isNull())return null;
   const e=chunk.add((index&65535)*24);
   if(e.add(0x10).readU32()!==serial||(e.add(8).readU32()&0x30200000))return null;
@@ -53,9 +54,9 @@
  // Registered UObjects are valid before their first FWeakObjectPtr exists.
  function registered(object){
   if(!live(object))return null;
-  const index=object.add(0xc).readS32(),n=base.add(0xb89c294).readS32();
+  const index=object.add(0xc).readS32(),n=base.add(0xb8a1394).readS32();
   if(index<0||index>=n)return null;
-  const chunks=base.add(0xb89c280).readPointer();if(chunks.isNull())return null;
+  const chunks=base.add(0xb8a1380).readPointer();if(chunks.isNull())return null;
   const chunk=chunks.add((index>>>16)*8).readPointer();if(chunk.isNull())return null;
   const e=chunk.add((index&65535)*24);
   return e.readPointer().equals(object)&&!(e.add(8).readU32()&0x30200000)?{index,entry:e}:null;
@@ -97,19 +98,19 @@
  try{
   // Every changed layout/call boundary belongs to this one client image.
   for(const [r,hex] of [
-   [0x3ad3560,'488bc44c8948204c8940184889501048'],
-   [0x3ad6960,'488bc44c8948204c8940184889501048'],
-   [0x3ad7ee0,'48895c24084488442418488954241055'],
-   [0x3ab0800,'4056574883ec4880b9b2010000010fb6'],
-   [0x46a52d0,'488bc441554883ec4080b98402000002'],
-   [0x79706f0,'4885d20f84a70200005553488d6c24b1'],
-   [0x1371980,'40574883ec20488b81a0000000488bf9'],
-   [0x144b680,'40534883ec40488b0133d24c897c2420'],
-   [0x52d0a70,'40534883ec203b1518b85c06']]){
+   [0x3ad41e0,'488bc44c8948204c8940184889501048'],
+   [0x3ad75e0,'488bc44c8948204c8940184889501048'],
+   [0x3ad8b60,'48895c24084488442418488954241055'],
+   [0x3ab1480,'4056574883ec4880b9b2010000010fb6'],
+   [0x46a65f0,'488bc441554883ec4080b98402000002'],
+   [0x79735b0,'4885d20f84a70200005553488d6c24b1'],
+   [0x1372150,'40574883ec20488b81a0000000488bf9'],
+   [0x144be80,'40534883ec40488b0133d24c897c2420'],
+   [0x52d3380,'40534883ec203b1508e05c06']]){
    const bytes=new Uint8Array(base.add(r).readByteArray(hex.length/2));
    if(Array.from(bytes,v=>v.toString(16).padStart(2,'0')).join('')!==hex)throw Error('Luna lifetime signature mismatch');
   }
-  listeners.push(Interceptor.attach(base.add(0x3ad3560),{
+  listeners.push(Interceptor.attach(base.add(0x3ad41e0),{
    onEnter(a){
     this.scope={candidate:null,output:a[1],pending:new Map()};push(spawns,this.threadId,this.scope);
     if(!enabled)return;
@@ -124,8 +125,8 @@
     const scope=this.scope,c=scope.candidate;
     try{
      if(!enabled||!c||!scope.pending.size)return;
-     // The caller assigns each component's weak serial at 0x3ad3ff8..0x3ad4004,
-     // after 0x3ad6960 returns. Record only its final, registered output here.
+     // The caller assigns each component's weak serial after the inner spawn
+     // returns. Record only its final, registered output here.
      const n=count(scope.output,32),data=scope.output.readPointer();
      for(let i=0;i<n;i++){
       const p=data.add(i*8).readPointer(),seen=scope.pending.get(p.toString());
@@ -138,7 +139,7 @@
     finally{scope.pending.clear();pop(spawns,this.threadId,scope);}
    }
   }));
-  listeners.push(Interceptor.attach(base.add(0x3ad6960),{
+  listeners.push(Interceptor.attach(base.add(0x3ad75e0),{
    onEnter(a){
     if(!enabled)return;
     const scope=top(spawns,this.threadId),c=scope&&scope.candidate;
@@ -162,7 +163,7 @@
     }catch(e){fail('particle_return',e);}
    }
   }));
-  listeners.push(Interceptor.attach(base.add(0x3ab0800),{
+  listeners.push(Interceptor.attach(base.add(0x3ab1480),{
    onEnter(a){
     this.scope={candidate:null};push(ends,this.threadId,this.scope);
     if(!enabled||!particles.size||(a[1].toInt32()&255))return;
@@ -176,13 +177,13 @@
     pop(ends,this.threadId,this.scope);
    }
   }));
-  listeners.push(Interceptor.attach(base.add(0x3ad7ee0),{
+  listeners.push(Interceptor.attach(base.add(0x3ad8b60),{
    onEnter(a){
     if(!enabled||!particles.size||(a[2].toInt32()&255)!==1)return;
     const scope=top(ends,this.threadId),c=scope&&scope.candidate;
     if(!c||!c.iface.equals(a[0]))return;
     try{
-     if(!a[0].readPointer().add(0x258).readPointer().equals(base.add(0x46a52d0)))return;
+     if(!a[0].readPointer().add(0x258).readPointer().equals(base.add(0x46a65f0)))return;
      const n=count(a[1],128),data=a[1].readPointer();
      for(let i=0;i<n;i++){
       const row=data.add(i*12),index=row.add(4).readS32(),serial=row.add(8).readU32();
@@ -191,7 +192,7 @@
       particles.delete(key);
       if(row.readU8()!==1||row.add(1).readU8()!==0)continue;
       const p=weakEntry(index,serial);
-      if(!p||!p.readPointer().equals(base.add(0x90db3f0))||p.add(0x5a0).readU8()!==0||
+      if(!p||!p.readPointer().equals(base.add(0x90deab8))||p.add(0x5a0).readU8()!==0||
          !(p.add(0x92).readU8()&4)||p.add(0x568).readPointer().isNull()||
          (p.add(0x5d4).readU32()&0x180))continue;
       const world=worldOf(p);if(!world.equals(c.world))continue;
@@ -203,7 +204,7 @@
       removeFX(a[0],p);
       clearTimers(timers,p);
       const stillLive=weakEntry(index,serial);if(!stillLive||!stillLive.equals(p))continue;
-      // Non-pooled Niagara completion at 0x144b84f uses this exact flag to
+      // The audited non-pooled Niagara completion uses this exact flag to
       // DestroyComponent. Keep its original simulation, transforms and assets.
       p.add(0x598).writeU32((p.add(0x598).readU32()|1)>>>0);
       row.writeU8(0);

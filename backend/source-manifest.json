@@ -1,5 +1,5 @@
 {
-  "final_source_identity_sha256": "814ae6aba4e29d829a6cd04dc2c66414c83600472d21ac7f9f02dd3050c24361",
+  "final_source_identity_sha256": "7be7ae668d478b29c8e83959f2ff7ff80e2066ceefc9865c20aa145063b311c7",
   "files": [
     {
       "relative": "account_feedback_actions.py",
@@ -83,7 +83,7 @@
     },
     {
       "relative": "assets/native-entry-manifest.json",
-      "sha256": "6ca1797bbec3cd9f7e42cb373bac4714224c020ee2e4f8a47ee20ed0fd033ca6"
+      "sha256": "a7beb8388487a06481447a24f6bc0265ea33d53f71734147ed1a6d3bef9668af"
     },
     {
       "relative": "assets/network-expansion.json",
@@ -147,7 +147,7 @@
     },
     {
       "relative": "challenge_progress.py",
-      "sha256": "31b9434283b2072bc8b08dfb6992be02907dd2eb3c99d59a5b3539dab8da484c"
+      "sha256": "69b2a5f5fdf0d9740ddc0e2baf714446afca59238227172c8d61d88c9d5e07ba"
     },
     {
       "relative": "character_creation.py",
@@ -179,7 +179,7 @@
     },
     {
       "relative": "client_state_migration.py",
-      "sha256": "891e380bf16ca7828f0a756dc66bfb84dcbf4c74f308a370b806398836513a06"
+      "sha256": "997b0da8eeb5b3b373fe57548c38635ea54ff7704f1ea156348dbb655061dabf"
     },
     {
       "relative": "collection_schemas.py",
@@ -467,7 +467,7 @@
     },
     {
       "relative": "interaction_cosmetics.py",
-      "sha256": "dd3e3f977943f5e6017516c48b927d2e7a355de891d71cecf72894ed349033cf"
+      "sha256": "4beff53e695043efc3f80d740476b3d2ee284fcc9742c2d95b0e79634369478b"
     },
     {
       "relative": "interaction_inventory.py",
@@ -503,7 +503,7 @@
     },
     {
       "relative": "inventory_transactions.py",
-      "sha256": "a5b43d625efd71e8f214b8e75b1d0621cea53ab193caac3487a60d9169a74ee8"
+      "sha256": "4bbadffa6522ac39507db0cc4d9525eb6c4adce442aa0f4bdcc648b08ecf5f2d"
     },
     {
       "relative": "item_box_schemas.py",
@@ -539,7 +539,7 @@
     },
     {
       "relative": "launcher_runtime.py",
-      "sha256": "fe291929e1cfacdca1451cf72f3caea908dc5cbfc71b7be556bdbc4dfaa13d71"
+      "sha256": "39c5647088d511a9f1d0ddba3e855b9f4bd7f24c6a3042f85b5f9b1aa046db7c"
     },
     {
       "relative": "launcher_ui.py",
@@ -571,7 +571,7 @@
     },
     {
       "relative": "login_server.py",
-      "sha256": "e7c08e64199d243017962994a83a84a09867f863eb2287e331c797311cdf7100"
+      "sha256": "bdbb025654140204e2d017c80fa6098163a98719541c9f57faec298beeaec32c"
     },
     {
       "relative": "mailbox_actions.py",
@@ -919,7 +919,7 @@
     },
     {
       "relative": "session_inventory.py",
-      "sha256": "6631f91298b413b5b74360e67865e82aa17649bf2172d3da146b010e0dedfdd4"
+      "sha256": "f8b78a5b1e892e69b71e32355f403de5bdedb9e3423f235a23d06f55990968ca"
     },
     {
       "relative": "session_rpc.py",
@@ -959,7 +959,7 @@
     },
     {
       "relative": "storage.py",
-      "sha256": "a6900d939e8b16d33c772f495c9fe3cb48ac2215aec53922efac4501e07c2abf"
+      "sha256": "4373ee118226240a4944a0f03fe347ac12ef5856a3339c8e050fc39468112168"
     },
     {
       "relative": "support_items.py",
@@ -987,7 +987,7 @@
     },
     {
       "relative": "tools/launcher_bridge.js",
-      "sha256": "938a9d79f860898ae91265de9aaf84ec8fb180a8d878561aea739cdc0f560bf0"
+      "sha256": "c0d12a390fbe19773b67567277ceed2eea7856aab70593f4dfe1e255361058e2"
     },
     {
       "relative": "tools/launcher_content_calendar_bridge.js",
@@ -1019,15 +1019,15 @@
     },
     {
       "relative": "tools/launcher_fortress_bridge.js",
-      "sha256": "b2a978c07c18b34f2819efcd451d65f3a2332d46ddcbdc3f5cd3488b2dd2794f"
+      "sha256": "84d9b3ae47a06f20aef29b8d8a765946dd5fccbf3bd96aef7e9d3918ca8989f3"
     },
     {
       "relative": "tools/launcher_fortress_core_bridge.js",
-      "sha256": "6ea7f485968f005f409a080015472e427baf80e53200ecc321fda7b0bd1cda9c"
+      "sha256": "6f19d28638e0b5188ad4dba824d9f6b2ee8cdf7da2936f2134a47d271277874b"
     },
     {
       "relative": "tools/launcher_gameplay_observer.js",
-      "sha256": "209e506abd013570d67b5b9da13c3b12398a9225ee02f03e5f806ed05c0e6424"
+      "sha256": "fd54915495e0d3325574dfe7e9a1d46fbe06ab5e17c4ac4a85ec0c776cc50739"
     },
     {
       "relative": "tools/launcher_initialization_observer.js",
@@ -1043,11 +1043,11 @@
     },
     {
       "relative": "tools/launcher_inventory_bridge.js",
-      "sha256": "18d62b42859dae1a6b7a5de30c4fdc8901779bd2ae083501eef74c327482dd9e"
+      "sha256": "9bb96927ca23c0cc80b8f9a361fe27d02b7bf5f033315755ec98363b958775fc"
     },
     {
       "relative": "tools/launcher_luna_bridge.js",
-      "sha256": "35e0c79ab8db0352d34403fc67d2f0a779ce396c29a5f01fbf409b2ea3240c3c"
+      "sha256": "495b0c50cf72457e3297f4b5a00223be1ef141a0d6013255927f011bcc42028b"
     },
     {
       "relative": "tools/launcher_luna_observer.js",
@@ -1055,11 +1055,11 @@
     },
     {
       "relative": "tools/launcher_mission_bridge.js",
-      "sha256": "18ed5aade6e559111b6745c5e788430f7767d27d67d3ef421d01d329c3ff246c"
+      "sha256": "b64d5bafdaa5a2b453222655156c39f58577fabaf10ae6bba68c294a6c11d3f5"
     },
     {
       "relative": "tools/launcher_monet_bridge.js",
-      "sha256": "a79f2376b18f68b05e31f3574a6315b20210531696c4590d127214f6704369a0"
+      "sha256": "1dba37793877199dce06e578be184cc396dcad516dc4dcf40dd66524c7532001"
     },
     {
       "relative": "tools/launcher_multiplayer_matching_bridge.js",
@@ -1079,15 +1079,15 @@
     },
     {
       "relative": "tools/launcher_name_display_bridge.js",
-      "sha256": "dd1813f81dfc1da6e14e3685ccfb7de4a29f346f1fd3ce030f10aed15d74e011"
+      "sha256": "b03a6aafbc7870793eef043e57627e649846bfd5af88bbc80d01a9f1cc10ca8b"
     },
     {
       "relative": "tools/launcher_outpost_marker_bridge.js",
-      "sha256": "fddc7acd1f4062af2bbab31b34c473c37aabafb31f2650e8c60db06c7efc8cca"
+      "sha256": "05c8efbb5dfe33f1d8398970ac4ccf553fd73f9546f95a5696b71569d5e53363"
     },
     {
       "relative": "tools/launcher_period_rewards_bridge.js",
-      "sha256": "4a7b7a1f314356e097e45ee6a72e83cf744f2cab2cc910030978a8906f5da675"
+      "sha256": "4a5270b7bafb56368d714abe7fae4f27dc523f709cb1ab64383342197b985b4e"
     },
     {
       "relative": "tools/launcher_progress_bridge.js",
@@ -1095,7 +1095,7 @@
     },
     {
       "relative": "tools/launcher_rotation_shop_bridge.js",
-      "sha256": "28fcc9dab200c5105d6dcf01a5777f03536a7ca0dcfdb80a35a7988e770adb21"
+      "sha256": "643017c14875b24b237d91f0ca6014ae359d4150756b4546b83308d1ca2a1307"
     },
     {
       "relative": "tools/launcher_selection_bridge.js",
@@ -1107,7 +1107,7 @@
     },
     {
       "relative": "tools/launcher_shop_bridge.js",
-      "sha256": "ff890e23f056317c1ebc75c8f3748a39a443d1d1f0b15d7d2cabf5c65898b21b"
+      "sha256": "f517c0f680de9c5b7c4933e89b42aaf04a9a7edcdb0e2a4803b2d999f18cfed2"
     },
     {
       "relative": "tools/launcher_title_creation_bridge.js",
@@ -1123,11 +1123,11 @@
     },
     {
       "relative": "tools/launcher_weapon_paint_bridge.js",
-      "sha256": "d20b88d0fb5585f676ed4c12038a77d76e76d56cadb7d10815870381e00cfda5"
+      "sha256": "1d31b2c659bd24a2018ea62929ad27a64122f94a30ee869d5b674f613d854f14"
     },
     {
       "relative": "tools/launcher_wheel_bridge.js",
-      "sha256": "ff48c97090e7632b5580479959dece5a483a02859f7d46146565419bdda97878"
+      "sha256": "314a9487e5afd8373ae385b17cd2779d6cf3d2bca93f6379b9342aabf0142025"
     },
     {
       "relative": "tools/launcher_world_observer.js",
@@ -1191,7 +1191,7 @@
     },
     {
       "relative": "world_compat_773919.py",
-      "sha256": "b94845cbff452eaf61af259d854fd7e0f29570aa01643b6ade5b0a9509ea6c33"
+      "sha256": "5b0ff3fe9afa029fdd8494b67518d81eb774de91963831751021d9b97ba677e0"
     },
     {
       "relative": "world_progress.py",
@@ -1210,6 +1210,6 @@
   "target_client_sha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896",
   "catalog_source_sha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
   "scope": "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin-candidate",
-  "previous_source_identity_sha256": "fc5cd109bae58e8d5ef4b65df92015f804f884756cd981ee3b3a82d195a0f912",
+  "previous_source_identity_sha256": "814ae6aba4e29d829a6cd04dc2c66414c83600472d21ac7f9f02dd3050c24361",
   "native_gameplay_verified": false
 }

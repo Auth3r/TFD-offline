@@ -14,11 +14,11 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_FILE = 8 * 1024 * 1024
 MAX_TOTAL = 16 * 1024 * 1024
 EXES = {"app/bin/GPW.Client.exe", "updater/TFD.Updater.exe"}
-NATIVE_SCOPE = "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin"
+NATIVE_SCOPE = "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin-missions-inventory-fortress-offline-extras"
 NATIVE_MODULES = {"tools/launcher_" + name + ".js" for name in (
     "exception_observer", "event_router", "bridge", "title_creation_bridge", "progress_bridge", "selection_bridge",
     "boundary_bridge", "field_boss_bridge", "wallcrasher_mode_bridge", "field_loot_bridge", "instance_bridge",
-    "instance_query_bridge", "session_bridge", "difficulty_bridge", "void_vessel_bridge", "shop_bridge", "world_observer")}
+    "instance_query_bridge", "session_bridge", "difficulty_bridge", "void_vessel_bridge", "shop_bridge", "inventory_bridge", "mission_bridge", "fortress_bridge", "fortress_core_bridge", "name_display_bridge", "wheel_bridge", "weapon_paint_bridge", "luna_bridge", "monet_bridge", "outpost_marker_bridge", "period_rewards_bridge", "rotation_shop_bridge", "gameplay_observer", "world_observer")}
 MODE_ENTRY_SIGNATURES = {"0x44fc046": "488d55c0488bcee87edaffff41c68588", "0x79b9680": "48894c24085355565741574883ec3048"}
 ACTIVITY_QUERY_SIGNATURES = {
     0x1a5b190: "488b42204533c04885c0410f95c04c03",
@@ -104,6 +104,259 @@ EROSION_RELOGIN_VTABLE_SLOTS = {
     (0x9b90cb0, 616, 0x52bab30),
     (0x9b90cb0, 800, 0x4553560),
 }
+THREE_CHAIN_SIGNATURES = {
+    0x42c8cc0: "4883ec28448b49044c8bd24c8bc14585",
+    0x42d0740: "e97b85ffffcccccccccccccccccccccc",
+    0x4564fd0: "4c8bdc554156498dab58ffffff4881ec",
+    0x36f3210: "48895c24084889742410574883ec400f",
+    0x36f3300: "48895c24084889742410574883ec400f",
+    0x36f33f0: "488bc44889580848897010574883ec40",
+    0x36f3560: "48895c24084889742410574883ec400f",
+    0x36f36c0: "48895c2408488974241048897c241855",
+    0x36f3b20: "48895c24084889742410574883ec4033",
+    0x36f3c80: "488bc44889580848897010574883ec50",
+    0x3723a40: "48895c24104889742418574883ec2033",
+    0x37246b0: "48895c24084889742410574883ec4033",
+    0x3724930: "48895c2408488974241048897c241855",
+    0x44d5090: "48895c241048896c2418574156415748",
+    0x44d5280: "48895c240848896c2410488974241857",
+    0x44d52d0: "48895c2410488974241848897c242041",
+    0x44d9960: "48895c2408574883ec20488bd9e82e34",
+    0x44e0ae0: "48895c2418565741574883ec40450fb6",
+    0x44e0bf0: "48895c240848896c2410488974241857",
+    0x44e1520: "48895c241848897c242041564883ec30",
+    0x44e1640: "48895c2418564883ec30488bf2e84eb7",
+    0x44e1700: "48895c24185556574154415541564157",
+    0x44e2450: "48894c2408555356574156488d6c24c9",
+    0x44e2780: "48894c2408555356574156488d6c24c9",
+    0x44e31e0: "405553564157488d6c24c14881ecf800",
+    0x44e34d0: "48896c2420564883ec30488beae8be98",
+    0x4534a10: "48895c2408574883ec20488bfa488bd9",
+    0x4536390: "48895c2408574883ec20488bda488bf9",
+    0x453b310: "48895c241048896c2418488974242057",
+    0x453b520: "48895c24084889742410574883ec3048",
+    0x453b6e0: "48894c240855564156488d6c24b94881",
+    0x453c030: "48895c24084889742410574883ec2048",
+    0x453c0a0: "405341574883ec38488bda4c8bf9e8ed",
+    0x50f0b50: "48895c241848897c242055488bec4883",
+    0x795f620: "48895c24084889742410574883ec2048",
+    0x43af950: "80b978020000000f95c004028802488b",
+    0x401eb20: "40574883ec2080b96004000003488bf9",
+    0x438ab30: "40534883ec20488b99500100004885db",
+    0x42b3720: "48895c24084889742410574883ec2048",
+    0x11471a0: "4c8bdc4883ec78488b05625dbd0a4885",
+    0x1169890: "4c8bdc4883ec78488b05524fc20a4885",
+    0x1147170: "4885d2741d486342384c8d42303b4138",
+    0x52dd9e0: "40555356574154415541564157488dac",
+    0x415b5b0: "4053574881ecb8000000488b05677350",
+    0x6ebb600: "4055565741544157488dac24a0feffff",
+    0x6ebec90: "440fb64160410fb6c0c0e8073ac27413",
+    0x6ebecc0: "4c8bdc564881ec00010000488b05563c",
+    0x7139670: "48895c2418555657415641574881ec00",
+    0x71398f0: "48895c2418555657415641574881ec00",
+    0x70aff70: "48895c2408574883ec30488b010f57c0",
+    0x6eb97c0: "4883ec28488b050552ed044885c0751a",
+    0x4387df0: "405541554156488d6c24b94881ecd000",
+    0x4389830: "405557488d6c24b14881ecf800000048",
+    0x42e83e0: "48895c2408574883ec20488b02488bf9",
+    0x345a1c0: "66c742010000488bc2c60203c3cccccc",
+    0x4385580: "40534883ec20488bd9e8b235b202488b",
+}
+THREE_CHAIN_VTABLE_SLOTS = {
+    (0x90b0158, 0, 0x1341f00),
+    (0x90b0158, 8, 0x1144420),
+    (0x90b0158, 16, 0x1144430),
+    (0x90b0158, 24, 0x1144bb0),
+    (0x9b643b0, 0, 0x36f9580),
+    (0x9b643b0, 616, 0x52bab30),
+    (0x9b67de0, 0, 0x36f09e0),
+    (0x9b67de0, 616, 0x52bab30),
+    (0x9b8c280, 0, 0x3725b30),
+    (0x9b8c280, 616, 0x52bab30),
+    (0x99fb308, 0, 0x35df540),
+    (0x99fb308, 8, 0x1125450),
+    (0x99fb308, 16, 0x52d35c0),
+    (0x99fb308, 24, 0x18eb9e0),
+    (0x99fb308, 32, 0x113e8a0),
+    (0x99fb308, 40, 0x6ea3300),
+    (0x99fb308, 48, 0x52d8ee0),
+    (0x99fb308, 56, 0x1125450),
+    (0x99fb308, 64, 0x114eba0),
+    (0x99fb308, 72, 0x24b25e0),
+    (0x99fb308, 80, 0x1125450),
+    (0x99fb308, 88, 0x1125450),
+    (0x9a08908, 0, 0x35e81b0),
+    (0x9a08908, 8, 0x1125450),
+    (0x9a08908, 16, 0x52d35c0),
+    (0x9a08908, 24, 0x18eb9e0),
+    (0x9a08908, 32, 0x113e8a0),
+    (0x9a08908, 40, 0x6ea3300),
+    (0x9a08908, 48, 0x52d8ee0),
+    (0x9a08908, 56, 0x1125450),
+    (0x9a08908, 64, 0x114eba0),
+    (0x9a08908, 72, 0x24b25e0),
+    (0x9a08908, 80, 0x1125450),
+    (0x9a08908, 88, 0x1125450),
+    (0x995ebe0, 0, 0x357f530),
+    (0x995ebe0, 8, 0x1125450),
+    (0x995ebe0, 16, 0x52d35c0),
+    (0x995ebe0, 24, 0x18eb9e0),
+    (0x995ebe0, 32, 0x113e8a0),
+    (0x995ebe0, 40, 0x6ea3300),
+    (0x995ebe0, 48, 0x52d8ee0),
+    (0x995ebe0, 56, 0x1125450),
+    (0x995ebe0, 64, 0x114eba0),
+    (0x995ebe0, 72, 0x24b25e0),
+    (0x995ebe0, 80, 0x1125450),
+    (0x995ebe0, 88, 0x1125450),
+    (0x99fb308, 1976, 0x4395f10),
+    (0x99fb308, 2032, 0x43a4c60),
+    (0x99fb308, 2080, 0x43892c0),
+    (0x99fb308, 2216, 0x4387b10),
+    (0x9a08908, 1976, 0x43874f0),
+    (0x9a08908, 2032, 0x43874c0),
+    (0x9a08908, 2080, 0x43892c0),
+    (0x9a08908, 2216, 0x4387b10),
+    (0x995ebe0, 1296, 0x42c0da0),
+}
+SHOP_SLOT_SIGNATURES = {
+    0x4d01220: "40555741544156488d6c24e84881ec18",
+    0x40fa930: "48895c2408574883ec30488bb9180300",
+    0x40fa0c0: "48895c241848897c242041564883ec30",
+    0x4111d80: "8b81b00400004c8bd9440fb6d23b81dc",
+    0x17893e0: "448b49044585c974448b0185c0783e3b",
+    0x40fa6a0: "8b81980200004c8bc93b81c402000074",
+    0x4d017b1: "e87a913fff84c00f84980000004883c3",
+    0x40fa952: "e869f7ffffb203488bcf488bd8e81c74",
+    0x40fa95f: "e81c740100394308488d4c24200f9cc3",
+}
+PAINT_PREVIEW_LOOKUP_SIGNATURES = {
+    0x487a640: "4055535641564157488bec4883ec704c",
+    0x487a705: "e8369c52ff4c8bf84885c074294863f7",
+}
+COSMETIC_SHOP_SIGNATURES = {
+    0x4896ac0: "4885d20f849d04000055564155488bec",
+    0x4896f70: "4885d20f84990400005541564157488d",
+    0x487b1d0: "48895c2418488974242055574156488d",
+    0x4130b90: "48895c24184c894c2420555657415441",
+    0x413106d: "e87e84500084c00f859d000000488b06",
+    0x4896bd1: "e8ba9f89ff8b5dd8eb0c8bdf48897dd0",
+    0x4897030: "e8fbd150ff4885c00f84a903000033c0",
+    0x487b28b: "e8b09052ff4885c07434488b8e780700",
+}
+REMAINING_OFFLINE_SIGNATURES = {
+    0x1793400: "488d4128c3cccccccccccccccccccccc",
+    0x3527630: "4c8bdc4883ec78488b05faad78084885",
+    0x3683190: "40534883ec20488b01488d5970ff90d0",
+    0x3683280: "4c8bdc4883ec78488b0582b063084885",
+    0x36f5750: "48895c2418555657415641574883ec40",
+    0x38836b0: "48895c24104889742418574883ec2033",
+    0x38a3120: "4c8bdc4883ec78488b0562bf42084885",
+    0x3c01440: "4885d20f84d4090000488bc455564154",
+    0x4105d30: "48895c2420895424105556574883ec40",
+    0x41078f0: "40534883ec204c63c2b207e8f0f1ffff",
+    0x4109a20: "48895c2408574883ec308bda488bf9e8",
+    0x44dd9d0: "48895c240848896c2410488974241857",
+    0x44df4f0: "48894c24085357415441554883ec3845",
+    0x458b690: "4883c128e9a7cbbbfccccccccccccccc",
+    0x4c4fff0: "48895c2408574883ec208bf9e8cfff8b",
+    0x5084a00: "48896c24184889742420574883ec2048",
+    0x44df4e0: "0fb644242888442428e902000000cccc",
+    0x3686690: "40534883ec20488b194885db743ee86d",
+    0x3c83e5f: "488b1d825d12084883bba00200000075",
+    0x12d76f0: "448b0d9d539a0a4585c9744a488b058d",
+    0x12d5ec0: "40534883ec20488bd9e8221800004885",
+    0x12cc8a0: "48895c24088b81d800000033db4c8bd9",
+    0x12cc9f0: "48895c240848896c2410488974241857",
+    0x12221d0: "4883ec58488b05ed3ca50a4885c00f85",
+    0x121e980: "4883ec58488b05e578a50a4885c00f85",
+    0x3385c10: "4c8bdc4883ec78488b05baa093084885",
+    0x50f0300: "48895c2408574883ec30488bd9488954",
+    0x1283ec0: "4055565741564883ec2844894108418b",
+    0x1283d90: "48895c240848896c2410488974241857",
+    0x1284420: "48895c24084889742410574883ec3048",
+    0x1284630: "48895c240848896c2410488974241857",
+    0x1282410: "48895c24084889742410574883ec2048",
+    0x4634ff0: "4053555741564883ec5880b9e8010000",
+    0x4636a90: "48894c240855564155488d6c24b94881",
+    0x4567a20: "4c8bdc5541564881ec88000000488b81",
+    0x4567590: "4c8bdc5541564881ec88000000488b81",
+    0x4637520: "40534883ec20488b8198000000488bd9",
+    0x4135790: "4c8bc980fa010f859c0000008b818000",
+    0x415af90: "488bc44889581048897018574883ec70",
+    0x4137850: "48895c24105556574154415541564157",
+    0x4138336: "498b06498bceff90880100004885c00f",
+    0x4138b6b: "33c0488945f848894500488945084889",
+    0x4138b9c: "4c8d45f8488d542430488bc8ffd3488d",
+    0x144be80: "40534883ec40488b0133d24c897c2420",
+    0x35b6490: "4c8bdc4883ec78488b05b21270084885",
+    0x35b86f0: "4c8bdc4883ec78488b0592f66f084885",
+    0x35b8b70: "4c8bdc4883ec78488b052aef6f084885",
+    0x35cb870: "4c8bdc4883ec78488b0502cc6e084885",
+    0x35ef110: "4c8bdc4883ec78488b0532a26c084885",
+    0x3a193f0: "4c8bdc4883ec78488b05425a2c084885",
+    0x3a194a0: "4c8bdc4883ec78488b057a592c084885",
+    0x3ab09a0: "4883c1b0e9f7030000cccccccccccccc",
+    0x3ab1480: "4056574883ec4880b9b2010000010fb6",
+    0x3ad41e0: "488bc44c8948204c8940184889501048",
+    0x3ad75e0: "488bc44c8948204c8940184889501048",
+    0x3ad8b60: "48895c24084488442418488954241055",
+    0x434c28d: "418b8638070000488d4c24484881c6e0",
+    0x435ca00: "4883ec2880b96404000000740b8b8160",
+    0x436fcbd: "488d05cc40670548898780030000488d",
+    0x43704f0: "8b81b8040000c3cccccccccccccccccc",
+    0x43aba01: "8982380800008b8f180a0000ffc04983",
+    0x43c2ee0: "48895c2420555657488dac24b0fcffff",
+    0x43c47b0: "40555356574154415541564157488bec",
+    0x43c4f20: "48895c2408574883ec20488bfa4c8bc1",
+    0x46a65f0: "488bc441554883ec4080b98402000002",
+    0x48195f0: "48895c24205556574881ecd000000048",
+    0x48197f0: "48895c2418488974242055574156488d",
+    0x4819ce0: "48895c2418574881ecc0000000488b05",
+    0x4819e80: "40555357488d6c24b94881ecf0000000",
+    0x6b1d350: "40564883ec20448b894c020000488bf1",
+    0x79735b0: "4885d20f84a70200005553488d6c24b1",
+}
+REMAINING_OFFLINE_SLOTS = {
+    (0x9b643b0, 0, 0x36f9580),
+    (0x9b643b0, 616, 0x52bab30),
+    (0x9b643b0, 952, 0x44df4e0),
+    (0x9adc9c8, 712, 0x458b690),
+    (0x9adc9c8, 720, 0x1793400),
+    (0x9adc9c8, 752, 0x3683190),
+    (0x909e240, 0, 0x12cd070),
+    (0x909e240, 8, 0x1125450),
+    (0x909e240, 16, 0x52d35c0),
+    (0x909e240, 24, 0x18eb9e0),
+    (0x909e240, 768, 0x12cc8a0),
+    (0x909dc10, 0, 0x12cd230),
+    (0x909dc10, 8, 0x1125450),
+    (0x909dc10, 16, 0x52d35c0),
+    (0x909dc10, 24, 0x18eb9e0),
+    (0x909dc10, 768, 0x12cc9f0),
+    (0x9bdc618, 0, 0x3762f40),
+    (0x9bdc618, 8, 0x1125450),
+    (0x9bdc618, 16, 0x52d35c0),
+    (0x9bdc618, 24, 0x18eb9e0),
+    (0x9bdc618, 392, 0x1372150),
+    (0x90deab8, 0, 0x14477c0),
+    (0x90deab8, 8, 0x1125450),
+    (0x90deab8, 16, 0x52d35c0),
+    (0x90deab8, 24, 0x1449fa0),
+    (0x90deab8, 32, 0x113e8a0),
+    (0x90deab8, 40, 0x52d8ec0),
+    (0x90deab8, 48, 0x52d8ee0),
+    (0x90deab8, 56, 0x1125450),
+    (0x90deab8, 64, 0x114eba0),
+    (0x90deab8, 72, 0x710f7e0),
+    (0x90deab8, 80, 0x1125450),
+    (0x90deab8, 88, 0x1125450),
+    (0x90deab8, 1104, 0x71311b0),
+    (0x99e3d90, 16, 0x43704f0),
+    (0xa0f6c40, 0, 0x3a19ed0),
+    (0xa0f6c40, 392, 0x6b1d350),
+    (0xa0f6c40, 1360, 0x4819e80),
+}
 PRIVATE_DIRS = {"data", "logs", "cache", "saves", "accounts", "licensing", "profile", "runtime", "artifacts", "outputs", "__pycache__", ".git", ".repo-review"}
 DENIED = {".sqlite", ".sqlite3", ".db", ".sav", ".zip", ".7z", ".gz", ".i64", ".id0", ".id1", ".dll", ".pyd", ".pyc", ".pfx", ".pem", ".log", ".jsonl", ".png", ".jpg", ".bmp"}
 
@@ -148,6 +401,75 @@ def privacy(name, data):
 def decode(blobs, name):
     if name not in blobs: raise ValueError("Required metadata missing: " + name)
     return json.loads(blobs[name].decode("utf-8-sig"))
+
+
+def cosmetic_shop_contract_errors(contract, bridge):
+    """Pin the new group and its unconditional checked gate, without executing JS."""
+    errors = []
+    expected = list(COSMETIC_SHOP_SIGNATURES.items())
+    rows = contract.get("cosmetic_shop_entry_signatures", [])
+    if (type(contract.get("required_cosmetic_shop_code_entries")) is not int
+            or contract.get("required_cosmetic_shop_code_entries") != 8
+            or not isinstance(rows, list)
+            or any(not isinstance(row, dict) or type(row.get("rva")) is not int for row in rows)
+            or [(row.get("rva"), row.get("prefix16")) for row in rows] != expected):
+        errors.append("Native cosmetic shop entry signature profile differs")
+    preview_expected = list(PAINT_PREVIEW_LOOKUP_SIGNATURES.items())
+    preview_rows = contract.get("paint_preview_lookup_entry_signatures", [])
+    if (type(contract.get("required_paint_preview_lookup_code_entries")) is not int
+            or contract.get("required_paint_preview_lookup_code_entries") != 2
+            or not isinstance(preview_rows, list)
+            or any(not isinstance(row, dict) or type(row.get("rva")) is not int for row in preview_rows)
+            or [(row.get("rva"), row.get("prefix16")) for row in preview_rows] != preview_expected
+            or "required_paint_preview_lookup_vtable_slots" in contract or "paint_preview_lookup_vtable_slots" in contract):
+        errors.append("Native paint preview lookup entry signature profile differs")
+    try:
+        gate, separator, _ = bridge.partition("})();")
+        if not separator:
+            raise ValueError("missing gate")
+        checker = re.search(r"function check\(rows\)\{.*?\n\s*\}\}", gate, re.S)
+        trusted_checker = """function check(rows){for(const [rva,expected] of rows){
+          const actual=Array.from(new Uint8Array(image.add(rva).readByteArray(16)),b=>b.toString(16).padStart(2,'0')).join('');
+          if(actual!==expected)throw Error('Native entry signature mismatch at 0x'+rva.toString(16));
+        }}"""
+        if not checker or re.sub(r"\s+", "", checker[0]) != re.sub(r"\s+", "", trusted_checker):
+            raise ValueError("checker bypassed")
+        call = re.search(r"^[ \t]*check\(", gate, re.M)
+        if not call or gate[checker.end():call.start()].strip():
+            raise ValueError("check is not unconditional")
+        text = gate[call.end():].lstrip()
+        checked, end = json.JSONDecoder().raw_decode(text)
+        if not text[end:].startswith(");") or not isinstance(checked, list):
+            raise ValueError("invalid check list")
+        if (len(checked) != 285 or any(not isinstance(row, list) or len(row) != 2
+                or type(row[0]) is not int or not isinstance(row[1], str)
+                or not re.fullmatch(r"[0-9a-f]{32}", row[1]) for row in checked)
+                or len({row[0] for row in checked}) != 285
+                or [tuple(row) for row in checked[-8:]] != expected):
+            raise ValueError("checked group differs")
+        # CASE17 deliberately preserves the original ordered 285-list verbatim
+        # and checks the two preview entries immediately after it. Both calls
+        # must be unconditional and precede the one returned proof object.
+        preview_call = re.match(r"\s*check\((\[\[.*?\]\])\);", text[end+2:], re.S)
+        if not preview_call:
+            raise ValueError("preview check not unconditional")
+        preview_checked = ast.literal_eval(preview_call[1])
+        if (not isinstance(preview_checked, list)
+                or any(not isinstance(row, list) or len(row) != 2 or type(row[0]) is not int for row in preview_checked)
+                or [tuple(row) for row in preview_checked] != preview_expected
+                or len({row[0] for row in checked + preview_checked}) != 287):
+            raise ValueError("preview checked group differs")
+        checked_end = call.end()+end+2+preview_call.end()
+        returns = list(re.finditer(r"return\s+Object\.freeze\(\{([^{}]*)\}\);", gate))
+        if (len(returns) != 1 or len(re.findall(r"\breturn\b", gate)) != 1
+                or returns[0].start() < checked_end or gate[returns[0].end():].strip()
+                or len(re.findall(r"\bcosmeticShopLookupVerified\s*:\s*true\b", returns[0][1])) != 1
+                or len(re.findall(r"\bpaintPreviewLookupVerified\s*:\s*true\b", returns[0][1])) != 1
+                or not re.search(r"\brequired_code_entries\s*:\s*287\b", gate)):
+            raise ValueError("flag not returned after checks")
+    except (ValueError, TypeError, IndexError, SyntaxError):
+        errors.append("Native cosmetic shop central checked gate differs")
+    return errors
 
 
 def validate(blobs, policy):
@@ -208,7 +530,8 @@ def validate(blobs, policy):
         if native["target_client_sha256"] != values["ClientSha256"] or native["scope"] != NATIVE_SCOPE or native["scope"] != components["backend"]["nativeScope"] or native["offset_overrides_allowed"] is not False: errors.append("Native target/scope/override gate differs")
         signature_contract = native["signature_contract"]
         signature_count = components["backend"]["textSignatureCount"]
-        if type(signature_count) is not int or signature_count != 141 or signature_count != signature_contract["required_code_entries"]: errors.append("Native code-signature count differs")
+        if type(signature_count) is not int or signature_count != 287 or signature_count != signature_contract["required_code_entries"]: errors.append("Native code-signature count differs")
+        errors.extend(cosmetic_shop_contract_errors(signature_contract, blobs.get("backend/tools/launcher_bridge.js", b"").decode("utf-8-sig")))
         if any(signature_contract.get(name) != count for name, count in {
             "required_field_boss_scheduler_vtable_slots": 4, "required_shop_caller_entries": 3, "required_shop_predicates": 2}.items()): errors.append("Native field/shop signature profile differs")
         mode_entries = signature_contract.get("wallcrasher_mode_entry_signatures", [])
@@ -239,9 +562,29 @@ def validate(blobs, policy):
         if (signature_contract.get("required_erosion_relogin_vtable_slots") != 2 or len(relogin_slots) != 2
                 or {(entry["vtable_rva"], entry["offset"], entry["target_rva"]) for entry in relogin_slots} != EROSION_RELOGIN_VTABLE_SLOTS):
             errors.append("Native erosion relogin vtable profile differs")
+        chain_entries = signature_contract.get("three_chain_entry_signatures", [])
+        if (signature_contract.get("required_three_chain_code_entries") != 56 or len(chain_entries) != 56
+                or {(entry["rva"], entry["prefix16"]) for entry in chain_entries} != set(THREE_CHAIN_SIGNATURES.items())):
+            errors.append("Native mission/inventory/fortress entry signature profile differs")
+        chain_slots = signature_contract.get("three_chain_vtable_slots", [])
+        if (signature_contract.get("required_three_chain_vtable_slots") != 55 or len(chain_slots) != 55
+                or {(entry["vtable_rva"], entry["offset"], entry["target_rva"]) for entry in chain_slots} != THREE_CHAIN_VTABLE_SLOTS):
+            errors.append("Native mission/inventory/fortress vtable profile differs")
+        shop_slot_entries = signature_contract.get("shop_slot_entry_signatures", [])
+        if (signature_contract.get("required_shop_slot_code_entries") != 9 or len(shop_slot_entries) != 9
+                or {(entry["rva"], entry["prefix16"]) for entry in shop_slot_entries} != set(SHOP_SLOT_SIGNATURES.items())):
+            errors.append("Native owned-character shop slot entry signature profile differs")
+        remaining_entries = signature_contract.get("remaining_offline_entry_signatures", [])
+        if (signature_contract.get("required_remaining_offline_code_entries") != 71 or len(remaining_entries) != 71
+                or {(entry["rva"], entry["prefix16"]) for entry in remaining_entries} != set(REMAINING_OFFLINE_SIGNATURES.items())):
+            errors.append("Native remaining offline entry signature profile differs")
+        remaining_slots = signature_contract.get("remaining_offline_vtable_slots", [])
+        if (signature_contract.get("required_remaining_offline_vtable_slots") != 38 or len(remaining_slots) != 38
+                or {(entry["vtable_rva"], entry["offset"], entry["target_rva"]) for entry in remaining_slots} != REMAINING_OFFLINE_SLOTS):
+            errors.append("Native remaining offline vtable profile differs")
         enabled = [entry["relative"] for entry in native["enabled_modules"]]
         order = native["load_order"]
-        if len(enabled) != 17 or set(enabled) != NATIVE_MODULES or len(enabled) != components["backend"]["enabledNativeModules"] or len(enabled) != len(set(enabled)) or set(enabled) & set(native["disabled_modules"]) or len(order) != len(set(order)) or set(order) != set(enabled) or order != components["backend"]["nativeLoadOrder"]: errors.append("Native exact module roster/load order differs")
+        if len(enabled) != 30 or set(enabled) != NATIVE_MODULES or len(enabled) != components["backend"]["enabledNativeModules"] or len(enabled) != len(set(enabled)) or set(enabled) & set(native["disabled_modules"]) or len(order) != len(set(order)) or set(order) != set(enabled) or order != components["backend"]["nativeLoadOrder"]: errors.append("Native exact module roster/load order differs")
         for entry in native["enabled_modules"]:
             data = blobs.get("backend/" + entry["relative"], b"")
             if not data or hashlib.sha256(data).hexdigest() != entry["sha256"]: errors.append("Native module bytes differ: " + entry["relative"])

@@ -1,14 +1,16 @@
-// Apply the same weekly binding as settlement, once the authenticated local
+// Target 773919 / 59784c80. Apply the weekly binding used by settlement, once the authenticated local
 // session is ready. Never hook the table-manager getter or force class loading.
 // Layouts and DataLink resolver are pinned to build_info.CLIENT_SHA256.
 (() => {
  'use strict';
  const policy=LAUNCH.period_reward_binding;if(!policy)return;
+ if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.scheduledExtrasVerified!==true)throw Error('Scheduled native signatures were not verified');
  const base=Process.mainModule.base;
- const managerOf=new NativeFunction(base.add(0x12d6f20),'pointer',[]);
- const reference=new NativeFunction(base.add(0x12d56f0),'pointer',['pointer']);
- const fname=new NativeFunction(base.add(0x50ee120),'pointer',['pointer','pointer']);
- const release=new NativeFunction(base.add(0x1125120),'void',['pointer']);
+ const managerOf=new NativeFunction(base.add(0x12d76f0),'pointer',[]);
+ const reference=new NativeFunction(base.add(0x12d5ec0),'pointer',['pointer']);
+ const fname=new NativeFunction(base.add(0x50f0b50),'pointer',['pointer','pointer']);
+ const release=new NativeFunction(base.add(0x1125360),'void',['pointer']);
+ const accountOf=new NativeFunction(base.add(0x44c0f20),'pointer',['pointer']);
  let done=false,failed=false;
  function name(p){
   const out=Memory.alloc(16);out.writeByteArray(new Uint8Array(16));fname(p,out);
@@ -32,7 +34,9 @@
  }
  function lookup(table,tid){
   const out=Memory.alloc(16);out.writeByteArray(new Uint8Array(16));
-  const fn=new NativeFunction(table.readPointer().add(0x300).readPointer(),'pointer',['pointer','pointer','int']);
+  const vtable=table.readPointer();
+  if(![0x909e240,0x909dc10].some(r=>vtable.equals(base.add(r))))throw Error('Weekly table identity mismatch');
+  const fn=new NativeFunction(vtable.add(0x300).readPointer(),'pointer',['pointer','pointer','int']);
   fn(table,out,tid);const row=out.add(8).readPointer();
   if(row.isNull())return null;
   if(row.add(8).readS32()!==tid)throw Error('Weekly template lookup mismatch');
@@ -47,7 +51,7 @@
   if(done||failed)return;
   try{
    // These globals are already-registered UScriptStructs, not lazy getters.
-   const poolClass=base.add(0xbc70d88).readPointer(),battleClass=base.add(0xbc71130).readPointer();
+   const poolClass=base.add(0xbc75ec8).readPointer(),battleClass=base.add(0xbc76270).readPointer();
    if(poolClass.isNull()||battleClass.isNull())return;
    const manager=managerOf();if(manager.isNull())return;
    const found=tables(manager,poolClass,battleClass);if(!found)return;
@@ -76,4 +80,13 @@
   }catch(error){failed=true;send({event:'native_period_reward_binding_error',error:String(error)});}
  }
  globalThis.LauncherPeriodRewards={prepare};
+ // Resume on the existing authenticated account lifecycle, after native state commits.
+ Interceptor.attach(base.add(0x44a64c0),{
+  onEnter(a){this.periodComponent=a[0];},
+  onLeave(){try{
+   if(this.periodComponent.isNull())return;
+   const account=accountOf(this.periodComponent);
+   if(!account.isNull()&&account.add(0x28).readS64().toString()===String(LAUNCH.account_uid))prepare();
+  }catch(error){send({event:'native_period_reward_binding_error',phase:'account_ready',error:String(error)});}}
+ });
 })();

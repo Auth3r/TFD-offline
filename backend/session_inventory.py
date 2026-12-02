@@ -18,7 +18,9 @@ def shop_visibility_config():
     import hashlib,json
     from build_info import TARGET_CLIENT_SHA256,CATALOG_SHA256
     from local_settings import SHOP_COUNTRY_CODE
-    products=by_id('M1ProductData');pairs=[];seen=set();windows={};excluded_recharge_count=0
+    products=by_id('M1ProductData');pairs=[];seen=set();windows={};excluded_recharge_count=0;slot_bundles=[]
+    slot_items=by_id('M1SlotExpansionItemData');balance=singleton('M1BalanceData')
+    character_slot_limit=balance['BaseCharacterSlot']+balance['CharacterIncrementSlotByCash']
 
     def number(value,maximum):
         if type(value) is not int and not (isinstance(value,str) and value.isascii() and value.isdecimal()):
@@ -43,12 +45,29 @@ def shop_visibility_config():
             if key in seen or (end and end<=start):raise ValueError('Duplicate ordinary shop product or invalid sale window')
             if tid in windows and windows[tid]!=window:raise ValueError('Conflicting ordinary shop product window')
             seen.add(key);windows[tid]=window;pairs.append([shop_id,tid,str(start),str(end)])
+            if product['Type']==2:
+                characters=[];gift_slots=0;other_count=0
+                for part in product['Items']:
+                    ref=part['Item'];link=ref.get('Reference');amount=part['Amount']
+                    if not link or not link.get('lookup_verified') or type(amount) is not int or amount<=0:break
+                    kind,template=ref['Type'],link['TemplateId']
+                    expansion=slot_items.get(template) if kind==3 else None
+                    if kind==5:
+                        if amount!=1 or template in characters:break
+                        characters.append(template)
+                    elif expansion and expansion['HowToUse']==3 and expansion['SlotExpansionType']==2:
+                        gift_slots+=expansion['ExpansionCount']*amount
+                    else:other_count+=amount
+                else:
+                    if characters and gift_slots>0 and other_count>0:
+                        slot_bundles.append([shop_id,tid,sorted(characters),gift_slots,other_count])
     if not 0<len(pairs)<=10000:raise ValueError('Invalid ordinary shop visibility catalog size')
-    pairs.sort()
+    pairs.sort();slot_bundles.sort()
     raw=json.dumps(pairs,separators=(',',':'),ensure_ascii=True).encode('ascii')
     return dict(enabled=True,protocol_revision=773919,client_sha256=TARGET_CLIENT_SHA256,
         pairs=pairs,catalog_sha256=hashlib.sha256(raw).hexdigest(),
         catalog_source='M1CommonShopData/M1ProductData',catalog_source_sha256=CATALOG_SHA256,
+        character_slot_bundles=slot_bundles,character_slot_limit=character_slot_limit,
         country_code=SHOP_COUNTRY_CODE.upper(),policy_source='session_inventory.purchases/local_settings',
         utc_sale_window=True,excluded_recharge_count=excluded_recharge_count)
 
@@ -85,7 +104,7 @@ def warehouse(tx,proc,req):
         row['WareHouseType']=dest;tx.updated.append(box(2,row))
     return 1
 
-def expand_slot(tx,definition,count):
+def expand_slot(tx,definition,count,*,saturate_gift=False):
     kind=definition['SlotExpansionType'];rules=singleton('M1BalanceData')
     mapping={1:(1,'EquipInventorySlot','EquipInventoryIncrementSlotByCash'),
              2:(3,None,'CharacterIncrementSlotByCash'),
@@ -98,8 +117,12 @@ def expand_slot(tx,definition,count):
     base=by_id('M1MasteryLevelData')[rank[0]][mastery_field] if mastery_field else rules['BaseCharacterSlot']
     row=slot_record(tx,inventory_type)
     maximum=base+rules[extra]+row.get('ExpandCountByBattlePass',0)
+    if saturate_gift and kind==2:maximum=base+rules[extra]
     target=row['MaxCount']+definition['ExpansionCount']*count
-    if target>maximum:raise Reject(17,'Inventory expansion limit reached')
+    if target>maximum:
+        if not saturate_gift or kind!=2:raise Reject(17,'Inventory expansion limit reached')
+        target=maximum
+    if saturate_gift and kind==2 and target<=row['MaxCount']:return None
     row.update(MaxCount=target,ExpandSlotItem=True)
     # Native 117 and notification 155 share serializer 144dfe8b0.
     return (155,encode(schema('M1InventorySlotCount'),row))
@@ -203,7 +226,24 @@ def purchases(tx,req,now=None):
             if k==3 and t in by_id('M1SlotExpansionItemData') and by_id('M1SlotExpansionItemData')[t]['HowToUse']==3}
         # A descendant bundle includes its new slot. Apply that slot before
         # checking the character capacity; the transaction still rolls back all.
-        for template,expansion in expansions.items():notices.append(expand_slot(tx,expansion,awards[3,template]))
+        # An effective mixed bundle may include character slots that are no
+        # longer useful. Keep its price and other rewards, without exceeding
+        # the ordinary expansion cap or treating a pure slot purchase as a gift.
+        mixed_gift=product['Type']==2 and bool(selected_rewards or any(
+            not (kind==3 and template in expansions) for kind,template in awards))
+        for template,expansion in expansions.items():
+            gifted=mixed_gift and expansion['SlotExpansionType']==2
+            before=slot_record(tx,3)['MaxCount'] if gifted else None
+            amount=awards[3,template]
+            notice=expand_slot(tx,expansion,amount,saturate_gift=gifted)
+            if notice is not None:notices.append(notice)
+            if gifted:
+                applied=slot_record(tx,3)['MaxCount']-before
+                # The slot notice carries the exact final capacity. The item
+                # receipt can represent only whole expansion-item units.
+                delivered=min(amount,applied//expansion['ExpansionCount'])
+                if delivered:awards[3,template]=delivered
+                else:awards.pop((3,template),None)
         for (kind,template),amount in awards.items():
             if not (kind==3 and template in expansions):
                 if kind not in (1,2,3,4,5,7,8,9,12,13,15,16):raise Reject(3,'Product reward requires a different acquisition operation')

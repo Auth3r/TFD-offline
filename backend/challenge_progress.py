@@ -60,6 +60,23 @@ def choose_daily(tx,now,previous):
     return c,chosen
 
 
+def cumulative_tiers(definitions):
+    """Only remove ordering for identical objectives with increasing targets."""
+    if len(definitions)<2:return False
+    objectives=[];targets=[]
+    for definition in definitions:
+        conditions=definition['CompleteConditions']
+        if not conditions:return False
+        # Keep nested subconditions and every other condition attribute intact.
+        objectives.append([{k:v for k,v in c.items() if k!='Count'} for c in conditions])
+        counts=tuple(c['Count'] for c in conditions)
+        if any(type(n) is not int or n<0 for n in counts):return False
+        targets.append(counts)
+    if any(objective!=objectives[0] for objective in objectives[1:]):return False
+    return all(all(b>=a for a,b in zip(before,after)) and before!=after
+               for before,after in zip(targets,targets[1:]))
+
+
 def refresh(tx,now=None):
     now=ticks() if now is None else now
     from offline_calendar import enabled
@@ -77,12 +94,13 @@ def refresh(tx,now=None):
         ids=challenge_quest_ids(detail['ChallengeData']);reset=detail['ChallengeData']['ResetType']
         if reset not in (0,1):raise ValueError('Unsupported challenge reset interval')
         epoch=f'{p["TemplateId"]}:{c["TemplateId"]}:'+str(day if reset==1 else 0)
+        ladder=cumulative_tiers([by_id('M1QuestData')[tid] for tid in ids])
         for index,tid in enumerate(ids):
             definition=by_id('M1QuestData')[tid]
             if definition['Type'] not in KINDS:raise ValueError('Unexpected challenge quest category')
             key=str(tid);old=previous.get('bindings',{}).get(key)
             entry=dict(pass_id=p['TemplateId'],challenge_id=c['TemplateId'],epoch=epoch,
-                previous=ids[index-1] if index else 0,exp=detail['RewardBattlePassEXP'],rewards=detail['Rewards'])
+                previous=0 if ladder or not index else ids[index-1],exp=detail['RewardBattlePassEXP'],rewards=detail['Rewards'])
             if key in bindings and bindings[key]!=entry:raise ValueError(f'Ambiguous challenge reward owner: {tid}, {bindings[key]["challenge_id"]}, {c["TemplateId"]}')
             bindings[key]=entry
             kind,initial=initial_quest(tid)

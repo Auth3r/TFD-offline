@@ -34,7 +34,7 @@ def entry_bridge_reader(config):
     if not selected or Path(selected).resolve(strict=True) != expected.resolve(strict=True):
         raise ValueError('Matching candidate requires its reviewed native entry manifest')
     manifest = json.loads(expected.read_text(encoding='utf-8-sig'))
-    if manifest.get('target_client_sha256') != CLIENT_SHA256 or manifest.get('scope') != '773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin':
+    if manifest.get('target_client_sha256') != CLIENT_SHA256 or manifest.get('scope') != '773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin-missions-inventory-fortress-offline-extras':
         raise ValueError('Native entry scope does not match the target client')
     enabled = {row['relative']: row['sha256'] for row in manifest.get('enabled_modules', [])}
     if len(enabled) != len(manifest.get('enabled_modules', [])):
@@ -47,7 +47,18 @@ def entry_bridge_reader(config):
         'tools/launcher_session_bridge.js', 'tools/launcher_field_loot_bridge.js',
         'tools/launcher_field_boss_bridge.js', 'tools/launcher_shop_bridge.js',
         'tools/launcher_wallcrasher_mode_bridge.js',
-        'tools/launcher_void_vessel_bridge.js', 'tools/launcher_difficulty_bridge.js'}
+        'tools/launcher_void_vessel_bridge.js', 'tools/launcher_difficulty_bridge.js',
+        'tools/launcher_inventory_bridge.js', 'tools/launcher_mission_bridge.js',
+        'tools/launcher_fortress_bridge.js', 'tools/launcher_fortress_core_bridge.js',
+        'tools/launcher_name_display_bridge.js',
+        'tools/launcher_wheel_bridge.js',
+        'tools/launcher_weapon_paint_bridge.js',
+        'tools/launcher_luna_bridge.js',
+        'tools/launcher_monet_bridge.js',
+        'tools/launcher_outpost_marker_bridge.js',
+        'tools/launcher_period_rewards_bridge.js',
+        'tools/launcher_rotation_shop_bridge.js',
+        'tools/launcher_gameplay_observer.js'}
     if set(enabled) != required:
         raise ValueError('Native entry modules must exactly match the reviewed matching scope')
     disabled = set(manifest.get('disabled_modules', []))
@@ -504,9 +515,9 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
             'field_map_ids':field_map_ids,'default_weapon_skins':weapon_paint_defaults,'multiplayer':multiplayer_config,'rotation_shop':rotation_catalog,'shop_visibility':shop_visibility,'period_reward_binding':weekly_binding,'recommendation_rules':recommendation_rules,'infiltration_presets':infiltration_presets(),'field_boxes':field_boxes,'crash_log':str(out/'native-crash.bin')}) + ';\n'
         source += resource_text('tools/launcher_exception_observer.js')
         source += '\n' + resource_text('tools/launcher_event_router.js')
-        # Validate native name entries before other bridges intercept AccountLoaded.
-        source += '\n' + resource_text('tools/launcher_name_display_bridge.js')
+        # The central code/slot gate must exist before name-display native use.
         source += '\n' + resource_text('tools/launcher_bridge.js')
+        source += '\n' + resource_text('tools/launcher_name_display_bridge.js')
         source += '\n' + resource_text('tools/launcher_title_creation_bridge.js')
         source += '\n' + resource_text('tools/launcher_progress_bridge.js')
         source += '\n' + resource_text('tools/launcher_selection_bridge.js')

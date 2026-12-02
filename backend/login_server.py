@@ -371,6 +371,9 @@ class LocalService:
                         return {'Value': value}
                     source = self.store._change_quests(account['AccountUid'], refresh)['Value']
             value=project_response(procedure,source,request,active_event_quests=active_events)
+            if procedure==1558:
+                from interaction_cosmetics import owned_cosmetic_snapshot
+                value=owned_cosmetic_snapshot(value)
             if procedure==1702:
                 from attendance_progress import client_counts
                 value=client_counts(value)
@@ -602,6 +605,24 @@ class LocalService:
                         body.finish()
                         self.event(service,f'client_notification_{procedure}',procedure=procedure)
                         continue
+                    elif service == 'ClientService' and procedure in (2100,2101):
+                        if account is None:raise ProtocolError('chat before authentication')
+                        if request_id<0:raise ProtocolError('invalid chat request id')
+                        # Target 59784: top-level ClientService, no GameService tag.
+                        # 4eb74f0: UI, Type:u8, Language, Message, LinkType:u8, LinkId:i64.
+                        # 4eb7640: UI, Language, ReceiverName, Message, LinkType:u8, LinkId:i64.
+                        # Both bytes are raw enums; LinkId uses plain zigzag, even
+                        # when the RPC envelope carries an object dictionary.
+                        body.string()
+                        if procedure==2100:body.take(1)
+                        else:body.string()
+                        body.string();body.string();body.take(1);body.signed(64);body.finish()
+                        # Solo mode has no remote chat delivery. The native shared
+                        # 2100/2101 receive branch reads exactly one signed i32.
+                        # Offline=10 reaches the normal chat error UI; never send
+                        # Success=1, ServerDown=-1 or a fabricated chat notice.
+                        answer=rpc(request_id,procedure,signed(10,32))
+                        self.event(service,'solo_chat_unavailable',procedure=procedure,result=10)
                     elif service == 'ClientService' and procedure in (2015,3550):
                         if account is None:raise ProtocolError('notification before authentication')
                         # Both 3550 and 2015 arrive during the native prologue,

@@ -215,7 +215,7 @@ def main(action,run_directory,directory=''):
         elif action=='import-legacy':
             from legacy_import import migrate
             request=json.loads(directory)
-            result.update(profile=migrate(request['source'],request.get('save_file',''),request.get('expected_game_name','')),success=True)
+            result.update(profile=migrate(request['source'],request.get('expected_game_name',''),request.get('source_fingerprint','')),success=True)
         elif action=='inspect-legacy':
             from legacy_import import candidates
             result.update(profile={'candidates_json':json.dumps(candidates(directory),ensure_ascii=False)},success=True)

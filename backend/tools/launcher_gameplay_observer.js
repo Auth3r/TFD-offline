@@ -1,69 +1,26 @@
-// Build a601a30d: mission observation and the preserved local rune preview.
-// Native request JSON: RBP+0x48; missing-endpoint result: RBP-8, success: RSP+0x30.
+// Client 773919 / 59784c80: authenticated owned-module recommendation preview only.
+// Passive mission/HTTP/decoder diagnostics remain withdrawn. The native decoder,
+// callback and destructor own result arrays; applying a preview uses normal equip RPCs.
 (() => {
  'use strict';
- const b=Process.mainModule.base;
- const missionId=new NativeFunction(b.add(0x42b25d0),'pointer',['pointer','pointer']);
- const worldOf=new NativeFunction(b.add(0x6ea0730),'pointer',['pointer']);
- const diagnosticListeners=[];let reports=0;
- // Only passive diagnostics belong here. The local recommendation callbacks
- // below remain installed after the shared log budget has been exhausted.
- function observe(offset,callbacks){
-  const guarded={};
-  for(const phase of ['onEnter','onLeave'])if(callbacks[phase])guarded[phase]=function(value){
-   if(reports<500)return callbacks[phase].call(this,value);
-  };
-  diagnosticListeners.push(Interceptor.attach(b.add(offset),guarded));
- }
- function emit(event,fields){
-  if(reports>=500)return;
-  reports++;
-  try{send({event,...fields});}
-  finally{if(reports===500)for(const listener of diagnosticListeners.splice(0))listener.detach();}
- }
- function state(p){
-  const result={object_index:p.add(12).readS32(),timer:p.add(0x628).readU64().toString(),
-   ended:p.add(0x371).readU8(),override_state:p.add(0x638).readU8(),override_set:p.add(0x639).readU8(),
-   score:p.add(0x458).readS32(),initial_score:p.add(0x484).readS32()};
-  const definition=p.add(0x298).readPointer();
-  if(!definition.isNull()){const out=Memory.alloc(4);result.mission_id=missionId(definition,out).readS32();}
-  const world=worldOf(p);
-  if(!world.isNull()){
-   const mode=world.add(0x158).readPointer();result.has_game_mode=!mode.isNull();
-   if(!mode.isNull())result.has_game_service=!mode.add(0x350).readPointer().isNull();
-  }
-  return result;
- }
- for(const [offset,phase,indirect] of [[0x42c6d50,'success_timer',true],[0x42c7810,'submit',false],
-   [0x42c6dd0,'end',false],[0x42c6e50,'failure',false],[0x42c36e0,'finish',false]]){
-  observe(offset,{
-   onEnter(a){if(reports>=500)return;try{this.owner=indirect?a[0].readPointer():a[0];
-    emit('native_mission_phase',{phase,...state(this.owner),...(phase==='finish'?{finish_state:a[1].toInt32()&255}:{})});
-   }catch(e){emit('native_mission_observer_error',{phase,error:String(e)});}},
-   ...(phase==='submit'?{onLeave(r){emit('native_mission_submit_returned',{submitted:!!(r.toInt32()&255)});}}:{})
-  });
- }
- observe(0x4563ca0,{onEnter(a){if(reports>=500)return;try{
-  const d=a[2],q=a[1],backend=a[0].add(0x188).readPointer();
-  emit('native_mission_backend_request',{mission_id:q.add(16).readS32(),account_count:q.add(8).readS32(),
-   has_backend:!backend.isNull(),has_connection:!backend.isNull()&&!backend.add(0x30).readPointer().isNull(),
-   callback:d.readPointer().sub(b).toString(),storage:d.add(32).readPointer().sub(b).toString(),
-   indirect_storage:!d.add(16).readPointer().isNull(),object_index:d.add(40).readS32(),serial:d.add(44).readU32()});
- }catch(e){emit('native_mission_observer_error',{phase:'backend',error:String(e)});}}});
- // The recommendation preview uses NX HTTP, not a GameService rune RPC.
- // Supply a local preview when NX is absent; applying it uses normal equipment RPCs.
+ if(!LAUNCH.recommendation_rules)return;
+ if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.recommendationPreviewVerified!==true)throw Error('Recommendation native signatures were not verified');
+ const b=Process.mainModule.base;let reports=0;
+ function emit(event,fields){if(reports++<500)send({event,...fields});}
  const recommendations=new Map();
- const recPlayerOf=new NativeFunction(b.add(0x72cab00),'pointer',['pointer','int']);
- const recAccountOf=new NativeFunction(b.add(0x44bfc80),'pointer',['pointer']);
- const recNetMode=new NativeFunction(b.add(0x6ebc350),'int',['pointer']);
- const recOwnerOf=new NativeFunction(b.add(0x4134640),'pointer',['pointer','uint8','int']);
- const decodeRecommendation=new NativeFunction(b.add(0x4159e40),'bool',['pointer','pointer']);
+ const recPlayerOf=new NativeFunction(b.add(0x72cd890),'pointer',['pointer','int']);
+ const recControllerClass=new NativeFunction(b.add(0x3385c10),'pointer',[]);
+ const recIsChildOf=new NativeFunction(b.add(0x1147170),'uint8',['pointer','pointer']);
+ const recAccountOf=new NativeFunction(b.add(0x44c0f20),'pointer',['pointer']);
+ const recNetMode=new NativeFunction(b.add(0x6ebefd0),'int',['pointer']);
+ const recOwnerOf=new NativeFunction(b.add(0x4135790),'pointer',['pointer','uint8','int']);
+ const decodeRecommendation=new NativeFunction(b.add(0x415af90),'bool',['pointer','pointer']);
 
- Interceptor.attach(b.add(0x4136700),{
+ Interceptor.attach(b.add(0x4137850),{
   onEnter(a){this.span={owner_type:a[1].toInt32()&255,owner_tid:a[2].toInt32(),json_ready:false,http_dispatched:false,missing_endpoint:false};
    try{
     const pc=recPlayerOf(a[0],0);
-    if(!pc.isNull()&&recNetMode(pc)===0){const comp=pc.add(0x830).readPointer();
+    if(!pc.isNull()&&recIsChildOf(pc.add(0x10).readPointer(),recControllerClass())&&recNetMode(pc)===0){const comp=pc.add(0x830).readPointer();
      if(!comp.isNull()){const account=recAccountOf(comp);
       if(!account.isNull()&&account.add(0x28).readS64().toString()===LAUNCH.account_uid&&account.add(0x358).readPointer().equals(a[0])){
        this.span.local=true;const owner=recOwnerOf(a[0],this.span.owner_type,this.span.owner_tid);
@@ -82,7 +39,7 @@
  const recommendation=()=>{const s=recommendations.get(Process.getCurrentThreadId());return s&&s[s.length-1];};
  // Mid-function probes must be instruction listeners: a function listener can
  // corrupt an outer onLeave return address when its stack frame is still active.
- Interceptor.attach(b.add(0x41371e6),function(){try{
+ Interceptor.attach(b.add(0x4138336),function(){try{
   const span=recommendation();if(!span)return;
   const value=this.context.rbp.add(0x48),count=value.add(8).readS32();
   if(count<1||count>524288)return;
@@ -141,7 +98,7 @@
   return {description:'本地模块推荐',results:[{theme_index:0,theme_name:'本地推荐',items:result,
    context:'根据已拥有模块、强化等级、槽位极性及容量生成',sub_context:'可预览后装配，也可自行调整',model_id:'local-owned-v24'}]};
  }
- Interceptor.attach(b.add(0x4137a4c),function(){try{
+ Interceptor.attach(b.add(0x4138b9c),function(){try{
   const span=recommendation();if(!span||!span.local||!span.missing_endpoint||!span.input)return;
   const response=recommend(span),json=JSON.stringify(response),chars=Memory.allocUtf16String(json),str=Memory.alloc(16);
   str.writePointer(chars);str.add(8).writeS32(json.length+1);str.add(12).writeS32(json.length+1);
@@ -149,11 +106,6 @@
   this.context.rsp.add(0x30).writeU8(1);
   emit('native_rune_recommendation_local',{owner_type:span.owner_type,owner_tid:span.owner_tid,count:response.results[0].items.length,result:true});
  }catch(e){emit('native_rune_recommendation_error',{phase:'local_preview',error:String(e)});}});
- Interceptor.attach(b.add(0x4137a1b),function(){const span=recommendation();if(span)span.missing_endpoint=true;});
- observe(0x3c8dc20,{onEnter(){const span=recommendation();
-  if(span&&this.returnAddress.equals(b.add(0x41379a6)))span.http_dispatched=true;}});
- observe(0x4159e40,{onEnter(a){this.response=a[1];},onLeave(r){try{
-  emit('native_rune_recommendation_decoded',{ok:!!(r.toInt32()&255),result_count:this.response.add(24).readS32()});
- }catch(e){emit('native_rune_recommendation_observer_error',{error:String(e)});}}});
- send({event:'native_mission_observer_ready',local_recommendation:true});
+ Interceptor.attach(b.add(0x4138b6b),function(){const span=recommendation();if(span)span.missing_endpoint=true;});
+ send({event:'native_rune_recommendation_ready',local_preview:true,passive_diagnostics:false});
 })();

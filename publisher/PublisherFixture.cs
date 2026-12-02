@@ -113,16 +113,31 @@ namespace Gpw.Publishing
             Key=Path.Combine(Run,"external-signing-private.xml");GoodOutput=Path.Combine(Run,"synthetic-release");
             using(var rsa=new RSACryptoServiceProvider(2048)){rsa.PersistKeyInCsp=false;File.WriteAllText(Key,rsa.ToXmlString(true),new UTF8Encoding(false));}
             var roster=new List<KeyValuePair<string,string>>();var nativeRows=new List<object>();
-            for(int i=0;i<17;i++)
+            for(int i=0;i<Publisher.ReviewedNativeModules.Length;i++)
             {
-                string relative=i==16?"tools/launcher_difficulty_bridge.js":i==15?"tools/launcher_void_vessel_bridge.js":i==0?"tools/launcher_session_bridge.js":i==14?"tools/launcher_wallcrasher_mode_bridge.js":"tools/synthetic_module_"+i.ToString("D2")+".js";FileText(Candidate,"backend/"+relative,"// synthetic bytes, never native execution\n"+i);
+                string relative=Publisher.ReviewedNativeModules[i];FileText(Candidate,"backend/"+relative,"// synthetic bytes, never native execution\n"+i);
                 string sha=Hash(UpdatePaths.Child(Candidate,"backend/"+relative));roster.Add(new KeyValuePair<string,string>(relative,sha));nativeRows.Add(new {relative=relative,sha256=sha});
             }
             foreach(string relative in new[]{"assets/gm-images.zip","assets/launcher-poster.jpg","assets/logo_v2.png"})
             { FileText(Candidate,"backend/"+relative,"synthetic-public-asset");roster.Add(new KeyValuePair<string,string>(relative,Hash(UpdatePaths.Child(Candidate,"backend/"+relative)))); }
             string nativePath=UpdatePaths.Child(Candidate,"backend/assets/native-entry-manifest.json");
-            Write(nativePath,new {target_client_sha256=ReleaseIdentity.ClientSha256,scope="773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin",enabled_modules=nativeRows,
-                signature_contract=new {required_code_entries=141,required_field_boss_scheduler_vtable_slots=4,required_shop_caller_entries=3,required_shop_predicates=2,
+            Write(nativePath,new {target_client_sha256=ReleaseIdentity.ClientSha256,scope=Publisher.NativeScope,enabled_modules=nativeRows,
+                cosmetic_shop_candidate=new {gate="cosmeticShopLookupVerified"},
+                signature_contract=new {required_code_entries=Publisher.RequiredCodeEntries,
+                    required_paint_preview_lookup_code_entries=Publisher.PaintPreviewLookupSignatures.Length,
+                    paint_preview_lookup_entry_signatures=Publisher.PaintPreviewLookupSignatures.Select(x=>new {rva=x.Item1,prefix16=x.Item2}).ToArray(),
+                    required_cosmetic_shop_code_entries=Publisher.CosmeticShopSignatures.Length,
+                    cosmetic_shop_entry_signatures=Publisher.CosmeticShopSignatures.Select(x=>new {rva=x.Item1,prefix16=x.Item2}).ToArray(),
+                    required_remaining_offline_code_entries=Publisher.RemainingOfflineSignatures.Length,
+                    remaining_offline_entry_signatures=Publisher.RemainingOfflineSignatures.Select(x=>new {rva=x.Item1,prefix16=x.Item2}).ToArray(),
+                    required_remaining_offline_vtable_slots=Publisher.RemainingOfflineSlots.Length,
+                    remaining_offline_vtable_slots=Publisher.RemainingOfflineSlots.Select(x=>new {vtable_rva=x.Item1,offset=x.Item2,target_rva=x.Item3}).ToArray(),
+                    required_shop_slot_code_entries=Publisher.ShopSlotSignatures.Length,
+                    shop_slot_entry_signatures=Publisher.ShopSlotSignatures.Select(x=>new {rva=x.Item1,prefix16=x.Item2}).ToArray(),
+                    required_three_chain_code_entries=Publisher.ThreeChainSignatures.Length,
+                    three_chain_entry_signatures=Publisher.ThreeChainSignatures.Select(x=>new {rva=x.Item1,prefix16=x.Item2}).ToArray(),
+                    required_three_chain_vtable_slots=Publisher.ThreeChainSlots.Length,
+                    three_chain_vtable_slots=Publisher.ThreeChainSlots.Select(x=>new {vtable_rva=x.Item1,offset=x.Item2,target_rva=x.Item3}).ToArray(),required_field_boss_scheduler_vtable_slots=4,required_shop_caller_entries=3,required_shop_predicates=2,
                     required_activity_query_code_entries=10,
                     activity_query_entry_signatures=Publisher.ActivityQuerySignatures.Select(x=>new {rva=x.Key,prefix16=x.Value}).ToArray(),
                     required_activity_service_vtable_slots=16,
@@ -139,8 +154,8 @@ namespace Gpw.Publishing
                         new{rva="0x44fc046",prefix16="488d55c0488bcee87edaffff41c68588"},
                         new{rva="0x79b9680",prefix16="48894c24085355565741574883ec3048"}}}});
             roster.Add(new KeyValuePair<string,string>("assets/native-entry-manifest.json",Hash(nativePath)));
-            for(int i=0;i<280;i++)
-            { string relative=i==279?"tools/synthetic_spare_disabled_mode.js":"synthetic_"+i.ToString("D3")+".py";FileText(Candidate,"backend/"+relative,"# synthetic program bytes\n"+i);roster.Add(new KeyValuePair<string,string>(relative,Hash(UpdatePaths.Child(Candidate,"backend/"+relative)))); }
+            for(int i=0;i<267;i++)
+            { string relative=i==266?"tools/synthetic_spare_disabled_mode.js":"synthetic_"+i.ToString("D3")+".py";FileText(Candidate,"backend/"+relative,"# synthetic program bytes\n"+i);roster.Add(new KeyValuePair<string,string>(relative,Hash(UpdatePaths.Child(Candidate,"backend/"+relative)))); }
             if(roster.Count!=301)throw new Exception("fixture roster count");
             string identity=Publisher.SourceIdentity(roster),sourceManifest=UpdatePaths.Child(Candidate,"backend/source-manifest.json");
             Write(sourceManifest,new {final_source_identity_sha256=identity,target_client_sha256=ReleaseIdentity.ClientSha256,files=roster.Select(x=>new {relative=x.Key,sha256=x.Value}).ToArray()});
@@ -166,11 +181,255 @@ namespace Gpw.Publishing
                 {"program_files",names.Select(x=>Row(Candidate,x)).ToArray()}};
             Input=WriteInput(Plan,"release-input");
         }
+        static void ShopSlotChecks(bool generate)
+        {
+            if(generate)Check("shop_slot_complete_profile_generates_and_reads_back_complete_signed_synthetic_cohort",()=>{
+                Publisher.Generate(Candidate,Input,Key,GoodOutput);
+                var report=UpdateTrust.Object(UpdateTrust.Json.DeserializeObject(File.ReadAllText(Path.Combine(GoodOutput,"publish-report.json"))));
+                if(Convert.ToInt32(report["source_members"])!=301 || Convert.ToInt32(report["program_members"])!=310 || !(bool)report["zip_readback"])
+                    throw new Exception("incremental positive report mismatch");
+            });
+            Check("all_nine_shop_slot_function_and_caller_entries_reject_missing_changed_prefix_and_rva_after_consistent301_reseal",()=>{
+                for(int index=0;index<Publisher.ShopSlotSignatures.Length;index++)
+                {
+                    int selected=index;
+                    RejectResealedNative("shop-slot-missing-"+index,native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);
+                        contract["shop_slot_entry_signatures"]=UpdateTrust.Array(contract,"shop_slot_entry_signatures").Where((x,i)=>i!=selected).ToArray();
+                    },Publisher.ShopSlotProfileError);
+                    foreach(string field in new[]{"rva","prefix16"})
+                    {
+                        string selectedField=field;
+                        RejectResealedNative("shop-slot-changed-"+index+"-"+field,native=>{
+                            var contract=UpdateTrust.Object(native["signature_contract"]);
+                            var row=UpdateTrust.Object(UpdateTrust.Array(contract,"shop_slot_entry_signatures")[selected]);
+                            if(selectedField=="rva")row[selectedField]=UpdateTrust.Number(row,selectedField)+8;
+                            else row[selectedField]=new string('0',32);
+                        },Publisher.ShopSlotProfileError);
+                    }
+                }
+            });
+            Check("shop_slot_profile_rejects_absent_count_duplicate_order_legacy_total_and_unreviewed_slots",()=>{
+                foreach(string field in new[]{"required_shop_slot_code_entries","shop_slot_entry_signatures"})
+                    RejectResealedNative("shop-slot-absent-"+field,native=>UpdateTrust.Object(native["signature_contract"]).Remove(field),Publisher.ShopSlotProfileError);
+                RejectResealedNative("shop-slot-count",native=>UpdateTrust.Object(native["signature_contract"])["required_shop_slot_code_entries"]=8,Publisher.ShopSlotProfileError);
+                foreach(bool duplicate in new[]{true,false})
+                    RejectResealedNative("shop-slot-"+(duplicate?"duplicate":"order"),native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);object[] rows=UpdateTrust.Array(contract,"shop_slot_entry_signatures");
+                        object first=rows[0];rows[0]=rows[1];rows[1]=duplicate?rows[0]:first;contract["shop_slot_entry_signatures"]=rows;
+                    },Publisher.ShopSlotProfileError);
+                foreach(int oldTotal in new[]{197,203})
+                {
+                    int selected=oldTotal;
+                    RejectResealedNative("shop-slot-legacy-total-"+oldTotal,native=>UpdateTrust.Object(native["signature_contract"])["required_code_entries"]=selected,Publisher.NativeScopeError);
+                }
+                foreach(string field in new[]{"required_shop_slot_vtable_slots","shop_slot_vtable_slots"})
+                    RejectResealedNative("shop-slot-unreviewed-"+field,native=>UpdateTrust.Object(native["signature_contract"])[field]=field=="shop_slot_vtable_slots"?(object)new object[0]:0,Publisher.ShopSlotProfileError);
+            });
+        }
+        static void RemainingOfflineChecks()
+        {
+            Check("remaining_offline_prefix_representatives_missing_changed_after_consistent301_reseal",()=>{
+                foreach(int index in new[]{0,18,19,42,43,70})
+                {
+                    int selected=index;
+                    RejectResealedNative("remaining-prefix-missing-"+index,native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);
+                        contract["remaining_offline_entry_signatures"]=UpdateTrust.Array(contract,"remaining_offline_entry_signatures").Where((x,i)=>i!=selected).ToArray();
+                    },Publisher.RemainingOfflineProfileError);
+                    foreach(string field in new[]{"rva","prefix16"})
+                    {
+                        string selectedField=field;
+                        RejectResealedNative("remaining-prefix-changed-"+index+"-"+field,native=>{
+                            var contract=UpdateTrust.Object(native["signature_contract"]);
+                            var row=UpdateTrust.Object(UpdateTrust.Array(contract,"remaining_offline_entry_signatures")[selected]);
+                            if(selectedField=="rva")row[selectedField]=UpdateTrust.Number(row,selectedField)+8;
+                            else row[selectedField]=new string('0',32);
+                        },Publisher.RemainingOfflineProfileError);
+                    }
+                }
+            });
+            Check("remaining_offline_prefix_absent_count_duplicate_order_and_forged_count_rejected",()=>{
+                foreach(string field in new[]{"required_remaining_offline_code_entries","remaining_offline_entry_signatures"})
+                    RejectResealedNative("remaining-prefix-absent-"+field,native=>UpdateTrust.Object(native["signature_contract"]).Remove(field),Publisher.RemainingOfflineProfileError);
+                RejectResealedNative("remaining-prefix-count",native=>UpdateTrust.Object(native["signature_contract"])["required_remaining_offline_code_entries"]=70,Publisher.RemainingOfflineProfileError);
+                foreach(bool duplicate in new[]{true,false})
+                    RejectResealedNative("remaining-prefix-"+(duplicate?"duplicate":"order"),native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);object[] rows=UpdateTrust.Array(contract,"remaining_offline_entry_signatures");
+                        object first=rows[0];rows[0]=rows[1];rows[1]=duplicate?rows[0]:first;contract["remaining_offline_entry_signatures"]=rows;
+                    },Publisher.RemainingOfflineProfileError);
+                RejectResealedNative("remaining-prefix-forged-count",native=>{
+                    var contract=UpdateTrust.Object(native["signature_contract"]);object[] rows=UpdateTrust.Array(contract,"remaining_offline_entry_signatures").Skip(1).ToArray();
+                    contract["remaining_offline_entry_signatures"]=rows;contract["required_remaining_offline_code_entries"]=rows.Length;
+                },Publisher.RemainingOfflineProfileError);
+            });
+            Check("remaining_offline_slot_representatives_missing_changed_after_consistent301_reseal",()=>{
+                foreach(int index in new[]{0,5,6,20,21,37})
+                {
+                    int selected=index;
+                    RejectResealedNative("remaining-slot-missing-"+index,native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);
+                        contract["remaining_offline_vtable_slots"]=UpdateTrust.Array(contract,"remaining_offline_vtable_slots").Where((x,i)=>i!=selected).ToArray();
+                    },Publisher.RemainingOfflineSlotError);
+                    foreach(string field in new[]{"vtable_rva","offset","target_rva"})
+                    {
+                        string selectedField=field;
+                        RejectResealedNative("remaining-slot-changed-"+index+"-"+field,native=>{
+                            var contract=UpdateTrust.Object(native["signature_contract"]);
+                            var row=UpdateTrust.Object(UpdateTrust.Array(contract,"remaining_offline_vtable_slots")[selected]);
+                            row[selectedField]=UpdateTrust.Number(row,selectedField)+8;
+                        },Publisher.RemainingOfflineSlotError);
+                    }
+                }
+            });
+            Check("remaining_offline_slot_absent_count_duplicate_order_and_forged_count_rejected",()=>{
+                foreach(string field in new[]{"required_remaining_offline_vtable_slots","remaining_offline_vtable_slots"})
+                    RejectResealedNative("remaining-slot-absent-"+field,native=>UpdateTrust.Object(native["signature_contract"]).Remove(field),Publisher.RemainingOfflineSlotError);
+                RejectResealedNative("remaining-slot-count",native=>UpdateTrust.Object(native["signature_contract"])["required_remaining_offline_vtable_slots"]=37,Publisher.RemainingOfflineSlotError);
+                foreach(bool duplicate in new[]{true,false})
+                    RejectResealedNative("remaining-slot-"+(duplicate?"duplicate":"order"),native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);object[] rows=UpdateTrust.Array(contract,"remaining_offline_vtable_slots");
+                        object first=rows[0];rows[0]=rows[1];rows[1]=duplicate?rows[0]:first;contract["remaining_offline_vtable_slots"]=rows;
+                    },Publisher.RemainingOfflineSlotError);
+                RejectResealedNative("remaining-slot-forged-count",native=>{
+                    var contract=UpdateTrust.Object(native["signature_contract"]);object[] rows=UpdateTrust.Array(contract,"remaining_offline_vtable_slots").Skip(1).ToArray();
+                    contract["remaining_offline_vtable_slots"]=rows;contract["required_remaining_offline_vtable_slots"]=rows.Length;
+                },Publisher.RemainingOfflineSlotError);
+            });
+            Check("each_of_nine_added_modules_disabled_rejected_after_consistent301_reseal",()=>{
+                foreach(string relative in Publisher.RemainingOfflineModules)
+                    RejectResealedNative("remaining-module-disabled-"+Path.GetFileName(relative),native=>{
+                        native["enabled_modules"]=UpdateTrust.Array(native,"enabled_modules").Where(x=>UpdateTrust.Text(UpdateTrust.Object(x),"relative")!=relative).ToArray();
+                    },Publisher.NativeScopeError);
+            });
+            Check("remaining_offline_old_scope_or_206_total_rejected_after_consistent301_reseal",()=>{
+                RejectResealedNative("remaining-old-scope",native=>native["scope"]=Publisher.NativeScope.Substring(0,Publisher.NativeScope.Length-"-offline-extras".Length),Publisher.NativeScopeError);
+                RejectResealedNative("remaining-old-206-total",native=>UpdateTrust.Object(native["signature_contract"])["required_code_entries"]=206,Publisher.NativeScopeError);
+            });
+        }
+        static void CosmeticShopChecks()
+        {
+            Check("all_eight_cosmetic_shop_entries_reject_missing_changed_rva_or_prefix_after_consistent301_reseal",()=>{
+                for(int index=0;index<Publisher.CosmeticShopSignatures.Length;index++)
+                {
+                    int selected=index;
+                    RejectResealedNative("cosmetic-shop-missing-"+index,native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);
+                        contract["cosmetic_shop_entry_signatures"]=UpdateTrust.Array(contract,"cosmetic_shop_entry_signatures").Where((x,i)=>i!=selected).ToArray();
+                    },Publisher.CosmeticShopProfileError);
+                    foreach(string field in new[]{"rva","prefix16"})
+                    {
+                        string selectedField=field;
+                        RejectResealedNative("cosmetic-shop-changed-"+index+"-"+field,native=>{
+                            var contract=UpdateTrust.Object(native["signature_contract"]);
+                            var row=UpdateTrust.Object(UpdateTrust.Array(contract,"cosmetic_shop_entry_signatures")[selected]);
+                            if(selectedField=="rva")row[selectedField]=UpdateTrust.Number(row,selectedField)+8;
+                            else row[selectedField]=new string('0',32);
+                        },Publisher.CosmeticShopProfileError);
+                    }
+                }
+            });
+            Check("cosmetic_shop_profile_rejects_absent_fields_wrong_counts_and_self_reported_short_list",()=>{
+                foreach(string field in new[]{"required_cosmetic_shop_code_entries","cosmetic_shop_entry_signatures"})
+                    RejectResealedNative("cosmetic-shop-absent-"+field,native=>UpdateTrust.Object(native["signature_contract"]).Remove(field),Publisher.CosmeticShopProfileError);
+                foreach(int count in new[]{0,7,9,277,285})
+                {
+                    int selected=count;
+                    RejectResealedNative("cosmetic-shop-count-"+count,native=>UpdateTrust.Object(native["signature_contract"])["required_cosmetic_shop_code_entries"]=selected,Publisher.CosmeticShopProfileError);
+                }
+                RejectResealedNative("cosmetic-shop-self-reported-short-list",native=>{
+                    var contract=UpdateTrust.Object(native["signature_contract"]);
+                    contract["cosmetic_shop_entry_signatures"]=UpdateTrust.Array(contract,"cosmetic_shop_entry_signatures").Skip(1).ToArray();
+                    contract["required_cosmetic_shop_code_entries"]=7;
+                },Publisher.CosmeticShopProfileError);
+                RejectResealedNative("cosmetic-shop-old277-total",native=>UpdateTrust.Object(native["signature_contract"])["required_code_entries"]=277,Publisher.NativeScopeError);
+            });
+            Check("cosmetic_shop_profile_rejects_duplicate_order_and_extra_entry_even_with_adjusted_count",()=>{
+                foreach(bool duplicate in new[]{true,false})
+                    RejectResealedNative("cosmetic-shop-"+(duplicate?"duplicate":"order"),native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);object[] rows=UpdateTrust.Array(contract,"cosmetic_shop_entry_signatures");
+                        object first=rows[0];rows[0]=rows[1];rows[1]=duplicate?rows[0]:first;contract["cosmetic_shop_entry_signatures"]=rows;
+                    },Publisher.CosmeticShopProfileError);
+                foreach(bool adjusted in new[]{false,true})
+                    RejectResealedNative("cosmetic-shop-extra-"+adjusted,native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);object[] rows=UpdateTrust.Array(contract,"cosmetic_shop_entry_signatures");
+                        contract["cosmetic_shop_entry_signatures"]=rows.Concat(new[]{rows[0]}).ToArray();
+                        if(adjusted)contract["required_cosmetic_shop_code_entries"]=9;
+                    },Publisher.CosmeticShopProfileError);
+                foreach(string field in new[]{"required_cosmetic_shop_vtable_slots","cosmetic_shop_vtable_slots"})
+                    RejectResealedNative("cosmetic-shop-unreviewed-"+field,native=>UpdateTrust.Object(native["signature_contract"])[field]=field=="cosmetic_shop_vtable_slots"?(object)new object[0]:0,Publisher.CosmeticShopProfileError);
+            });
+            Check("cosmetic_shop_profile_requires_exact_reviewed_gate",()=>{
+                RejectResealedNative("cosmetic-shop-candidate-absent",native=>native.Remove("cosmetic_shop_candidate"),Publisher.CosmeticShopProfileError);
+                RejectResealedNative("cosmetic-shop-gate-absent",native=>UpdateTrust.Object(native["cosmetic_shop_candidate"]).Remove("gate"),Publisher.CosmeticShopProfileError);
+                RejectResealedNative("cosmetic-shop-gate-wrong",native=>UpdateTrust.Object(native["cosmetic_shop_candidate"])["gate"]="shopVisibilityVerified",Publisher.CosmeticShopProfileError);
+            });
+        }
+        static void PaintPreviewLookupChecks()
+        {
+            Check("both_paint_preview_entries_reject_missing_changed_rva_or_prefix_after_consistent301_reseal",()=>{
+                for(int index=0;index<Publisher.PaintPreviewLookupSignatures.Length;index++)
+                {
+                    int selected=index;
+                    RejectResealedNative("paint-preview-missing-"+index,native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);
+                        contract["paint_preview_lookup_entry_signatures"]=UpdateTrust.Array(contract,"paint_preview_lookup_entry_signatures").Where((x,i)=>i!=selected).ToArray();
+                    },Publisher.PaintPreviewLookupProfileError);
+                    foreach(string field in new[]{"rva","prefix16"})
+                    {
+                        string selectedField=field;
+                        RejectResealedNative("paint-preview-changed-"+index+"-"+field,native=>{
+                            var contract=UpdateTrust.Object(native["signature_contract"]);
+                            var row=UpdateTrust.Object(UpdateTrust.Array(contract,"paint_preview_lookup_entry_signatures")[selected]);
+                            if(selectedField=="rva")row[selectedField]=UpdateTrust.Number(row,selectedField)+8;
+                            else row[selectedField]=new string('0',32);
+                        },Publisher.PaintPreviewLookupProfileError);
+                    }
+                }
+            });
+            Check("paint_preview_profile_rejects_absent_fields_wrong_counts_and_self_reported_short_list",()=>{
+                foreach(string field in new[]{"required_paint_preview_lookup_code_entries","paint_preview_lookup_entry_signatures"})
+                    RejectResealedNative("paint-preview-absent-"+field,native=>UpdateTrust.Object(native["signature_contract"]).Remove(field),Publisher.PaintPreviewLookupProfileError);
+                foreach(int count in new[]{0,1,3,285,287})
+                {
+                    int selected=count;
+                    RejectResealedNative("paint-preview-count-"+count,native=>UpdateTrust.Object(native["signature_contract"])["required_paint_preview_lookup_code_entries"]=selected,Publisher.PaintPreviewLookupProfileError);
+                }
+                RejectResealedNative("paint-preview-self-reported-short-list",native=>{
+                    var contract=UpdateTrust.Object(native["signature_contract"]);
+                    contract["paint_preview_lookup_entry_signatures"]=UpdateTrust.Array(contract,"paint_preview_lookup_entry_signatures").Skip(1).ToArray();
+                    contract["required_paint_preview_lookup_code_entries"]=1;
+                },Publisher.PaintPreviewLookupProfileError);
+                RejectResealedNative("paint-preview-old285-total",native=>UpdateTrust.Object(native["signature_contract"])["required_code_entries"]=285,Publisher.NativeScopeError);
+            });
+            Check("paint_preview_profile_rejects_duplicate_reordered_or_extra_entries_and_unreviewed_slots",()=>{
+                foreach(bool duplicate in new[]{true,false})
+                    RejectResealedNative("paint-preview-"+(duplicate?"duplicate":"order"),native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);object[] rows=UpdateTrust.Array(contract,"paint_preview_lookup_entry_signatures");
+                        object first=rows[0];rows[0]=rows[1];rows[1]=duplicate?rows[0]:first;contract["paint_preview_lookup_entry_signatures"]=rows;
+                    },Publisher.PaintPreviewLookupProfileError);
+                foreach(bool adjusted in new[]{false,true})
+                    RejectResealedNative("paint-preview-extra-"+adjusted,native=>{
+                        var contract=UpdateTrust.Object(native["signature_contract"]);object[] rows=UpdateTrust.Array(contract,"paint_preview_lookup_entry_signatures");
+                        contract["paint_preview_lookup_entry_signatures"]=rows.Concat(new[]{rows[0]}).ToArray();
+                        if(adjusted)contract["required_paint_preview_lookup_code_entries"]=3;
+                    },Publisher.PaintPreviewLookupProfileError);
+                foreach(string field in new[]{"required_paint_preview_lookup_vtable_slots","paint_preview_lookup_vtable_slots"})
+                    RejectResealedNative("paint-preview-unreviewed-"+field,native=>UpdateTrust.Object(native["signature_contract"])[field]=field=="paint_preview_lookup_vtable_slots"?(object)new object[0]:0,Publisher.PaintPreviewLookupProfileError);
+            });
+        }
         static int Main(string[] args)
         {
             try
             {
-                if(args.Length!=1)throw new ArgumentException("provide ui-update-work absolute path");Setup(args[0]);
+                if(args.Length<1 || args.Length>2 || (args.Length==2 && args[1]!="--shop-slot-only"))throw new ArgumentException("provide ui-update-work absolute path [--shop-slot-only]");Setup(args[0]);
+                if(args.Length==2)
+                {
+                    ShopSlotChecks(true);
+                    Write(Path.Combine(Run,"results.json"),new {synthetic_only=true,incremental_shop_slot_only=true,prior_full_profile_groups=50,actual_backend_301_not_packaged=true,
+                        game_started=false,frida_used=false,uploaded=false,passed=Results.Count,failed=0,checks=Results});
+                    Console.WriteLine(Path.Combine(Run,"results.json"));return 0;
+                }
                 Check("source_identity_encoding_matches_candidate_adapter_without_packaging_real_roster",()=>{
                     string path=Path.Combine(args[0],"backend","source-manifest.json");
                     var source=UpdateTrust.Object(UpdateTrust.Json.DeserializeObject(File.ReadAllText(path)));
@@ -201,7 +460,7 @@ namespace Gpw.Publishing
                     try{File.AppendAllText(path,"\nother-cohort");var plan=Clone();RefreshRow(plan,"backend/synthetic_001.py");Reject("mixed-source",plan);}finally{File.WriteAllBytes(path,old);}
                 });
                 Check("wrong_native_scope_or_signature_rejected_after_consistent301_reseal",()=>{
-                    const string reason="原生组件清单与已审17模块、141签名及虚空玩法/世界难度/活动/破墙者/商店范围不一致。";
+                    const string reason=Publisher.NativeScopeError;
                     RejectResealedNative("wrong-profile-scope",native=>native["scope"]="773919-unreviewed-scope",reason);
                     RejectResealedNative("wrong-profile-signature",native=>UpdateTrust.Object(native["signature_contract"])["required_shop_predicates"]=1,reason);
                 });
@@ -248,7 +507,7 @@ namespace Gpw.Publishing
                         entries[entries.Length-1]=entries[0];contract["endgame_vtable_slots"]=entries;
                     },Publisher.EndgameServiceProfileError);
                 });
-                Check("new_instance_module_disabled_despite129_and17_rejected_after_consistent301_reseal",()=>{
+                Check("new_instance_module_disabled_despite277_and30_rejected_after_consistent301_reseal",()=>{
                     foreach(string relative in new[]{"tools/launcher_void_vessel_bridge.js","tools/launcher_difficulty_bridge.js","tools/launcher_session_bridge.js"})
                     {
                         RejectResealedNative("endgame-module-"+Path.GetFileName(relative),native=>{
@@ -330,7 +589,7 @@ namespace Gpw.Publishing
                         UpdateTrust.Object(UpdateTrust.Array(contract,"wallcrasher_mode_entry_signatures")[0])["prefix16"]=new string('0',32);
                     },"破墙者模式原生入口签名缺失、重复或不匹配。");
                 });
-                Check("mode_disabled_despite129_and17_rejected_after_consistent301_reseal",()=>{
+                Check("mode_disabled_despite277_and30_rejected_after_consistent301_reseal",()=>{
                     RejectResealedNative("mode-disabled-with129",native=>{
                         var rows=UpdateTrust.Array(native,"enabled_modules").Select(UpdateTrust.Object).ToArray();
                         var mode=rows.Single(x=>(string)x["relative"]=="tools/launcher_wallcrasher_mode_bridge.js");
@@ -393,6 +652,86 @@ namespace Gpw.Publishing
                         var contract=UpdateTrust.Object(native["signature_contract"]);object[] entries=UpdateTrust.Array(contract,"activity_service_vtable_slots");
                         entries[entries.Length-1]=entries[0];contract["activity_service_vtable_slots"]=entries;
                     },Publisher.ActivityServiceProfileError);
+                });
+                Check("all_four_added_modules_are_required_after_consistent301_reseal",()=>{
+                    foreach(string relative in new[]{"tools/launcher_inventory_bridge.js","tools/launcher_mission_bridge.js","tools/launcher_fortress_bridge.js","tools/launcher_fortress_core_bridge.js"})
+                        RejectResealedNative("three-chain-module-"+Path.GetFileName(relative),native=>{
+                            var rows=UpdateTrust.Array(native,"enabled_modules").Select(UpdateTrust.Object).ToArray();
+                            var row=rows.Single(x=>(string)x["relative"]==relative);
+                            row["relative"]="tools/synthetic_spare_disabled_mode.js";
+                            row["sha256"]=Hash(UpdatePaths.Child(Candidate,"backend/tools/synthetic_spare_disabled_mode.js"));
+                            native["enabled_modules"]=rows;
+                        },Publisher.NativeModuleProfileError);
+                });
+                Check("three_chain_code_missing_prefix_rva_rejected_for_each_chain_after_consistent301_reseal",()=>{
+                    foreach(int index in new[]{0,3,Publisher.ThreeChainSignatures.Length-1})
+                    {
+                        int selected=index;
+                        RejectResealedNative("three-chain-code-missing-"+index,native=>{
+                            var contract=UpdateTrust.Object(native["signature_contract"]);
+                            contract["three_chain_entry_signatures"]=UpdateTrust.Array(contract,"three_chain_entry_signatures").Where((x,i)=>i!=selected).ToArray();
+                        },Publisher.ThreeChainProfileError);
+                        foreach(string field in new[]{"rva","prefix16"})
+                        {
+                            string selectedField=field;
+                            RejectResealedNative("three-chain-code-changed-"+index+"-"+field,native=>{
+                                var contract=UpdateTrust.Object(native["signature_contract"]);
+                                var row=UpdateTrust.Object(UpdateTrust.Array(contract,"three_chain_entry_signatures")[selected]);
+                                if(selectedField=="rva")row[selectedField]=UpdateTrust.Number(row,selectedField)+8;
+                                else row[selectedField]=new string('0',32);
+                            },Publisher.ThreeChainProfileError);
+                        }
+                    }
+                });
+                Check("three_chain_code_count_duplicate_and_order_rejected_after_consistent301_reseal",()=>{
+                    RejectResealedNative("three-chain-code-count",native=>UpdateTrust.Object(native["signature_contract"])["required_three_chain_code_entries"]=55,Publisher.ThreeChainProfileError);
+                    foreach(bool duplicate in new[]{true,false})
+                        RejectResealedNative("three-chain-code-"+(duplicate?"duplicate":"order"),native=>{
+                            var contract=UpdateTrust.Object(native["signature_contract"]);object[] rows=UpdateTrust.Array(contract,"three_chain_entry_signatures");
+                            object first=rows[0];rows[0]=rows[1];rows[1]=duplicate?rows[0]:first;contract["three_chain_entry_signatures"]=rows;
+                        },Publisher.ThreeChainProfileError);
+                });
+                Check("three_chain_slot_missing_or_changed_rejected_for_each_chain_after_consistent301_reseal",()=>{
+                    foreach(int index in new[]{0,4,Publisher.ThreeChainSlots.Length-1})
+                    {
+                        int selected=index;
+                        RejectResealedNative("three-chain-slot-missing-"+index,native=>{
+                            var contract=UpdateTrust.Object(native["signature_contract"]);
+                            contract["three_chain_vtable_slots"]=UpdateTrust.Array(contract,"three_chain_vtable_slots").Where((x,i)=>i!=selected).ToArray();
+                        },Publisher.ThreeChainSlotError);
+                        foreach(string field in new[]{"vtable_rva","offset","target_rva"})
+                        {
+                            string selectedField=field;
+                            RejectResealedNative("three-chain-slot-changed-"+index+"-"+field,native=>{
+                                var contract=UpdateTrust.Object(native["signature_contract"]);
+                                var row=UpdateTrust.Object(UpdateTrust.Array(contract,"three_chain_vtable_slots")[selected]);
+                                row[selectedField]=UpdateTrust.Number(row,selectedField)+8;
+                            },Publisher.ThreeChainSlotError);
+                        }
+                    }
+                });
+                Check("three_chain_slot_count_duplicate_and_order_rejected_after_consistent301_reseal",()=>{
+                    RejectResealedNative("three-chain-slot-count",native=>UpdateTrust.Object(native["signature_contract"])["required_three_chain_vtable_slots"]=54,Publisher.ThreeChainSlotError);
+                    foreach(bool duplicate in new[]{true,false})
+                        RejectResealedNative("three-chain-slot-"+(duplicate?"duplicate":"order"),native=>{
+                            var contract=UpdateTrust.Object(native["signature_contract"]);object[] rows=UpdateTrust.Array(contract,"three_chain_vtable_slots");
+                            object first=rows[0];rows[0]=rows[1];rows[1]=duplicate?rows[0]:first;contract["three_chain_vtable_slots"]=rows;
+                        },Publisher.ThreeChainSlotError);
+                });
+                Check("all30_real_module_names_and_reviewed_order_are_fixed",()=>{
+                    foreach(string relative in Publisher.ReviewedNativeModules)
+                    {
+                        string expected=relative=="tools/launcher_wallcrasher_mode_bridge.js"?"缺少已审破墙者专用地图模式组件。":
+                            new[]{"tools/launcher_void_vessel_bridge.js","tools/launcher_difficulty_bridge.js","tools/launcher_session_bridge.js"}.Contains(relative)?"缺少已审虚空舰、净化进度或世界难度组件。":Publisher.NativeModuleProfileError;
+                        RejectResealedNative("exact30-module-"+Path.GetFileName(relative),native=>{
+                            var rows=UpdateTrust.Array(native,"enabled_modules").Select(UpdateTrust.Object).ToArray();
+                            var row=rows.Single(x=>(string)x["relative"]==relative);row["relative"]="tools/synthetic_spare_disabled_mode.js";
+                            row["sha256"]=Hash(UpdatePaths.Child(Candidate,"backend/tools/synthetic_spare_disabled_mode.js"));native["enabled_modules"]=rows;
+                        },expected);
+                    }
+                    RejectResealedNative("exact30-module-order",native=>{
+                        object[] rows=UpdateTrust.Array(native,"enabled_modules");object first=rows[0];rows[0]=rows[1];rows[1]=first;native["enabled_modules"]=rows;
+                    },Publisher.NativeModuleProfileError);
                 });
                 Check("missing_backend_roster_member_rejects_partial_package",()=>{
                     var plan=Clone();plan["program_files"]=UpdateTrust.Array(plan,"program_files").Where(x=>(string)UpdateTrust.Object(x)["path"]!="backend/synthetic_002.py").ToArray();Reject("missing-roster",plan);
@@ -477,6 +816,10 @@ namespace Gpw.Publishing
                         if(!rejected)throw new Exception("different key was accepted over built-in trust");
                     }
                 });
+                ShopSlotChecks(false);
+                RemainingOfflineChecks();
+                CosmeticShopChecks();
+                PaintPreviewLookupChecks();
                 Write(Path.Combine(Run,"results.json"),new {synthetic_only=true,actual_backend_301_not_packaged=true,small_existing_control_binaries_copied_not_executed=true,game_started=false,frida_used=false,uploaded=false,passed=Results.Count,failed=0,checks=Results});
                 Console.WriteLine(Path.Combine(Run,"results.json"));return 0;
             }

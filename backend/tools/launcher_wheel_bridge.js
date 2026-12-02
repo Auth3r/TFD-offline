@@ -1,11 +1,13 @@
 // Exact-build local wheel callbacks. Persisted ownership belongs to GameService.
 (() => {
  'use strict';
- const base=Process.mainModule.base,vt=base.add(0x9b60b40),entry=base.add(0x36f4ef0);
- const componentOf=new NativeFunction(base.add(0x455ba70),'pointer',['pointer']);
- const accountOf=new NativeFunction(base.add(0x44bfc80),'pointer',['pointer']);
- const netMode=new NativeFunction(base.add(0x6ebc350),'int',['pointer']);
- const apply=new NativeFunction(base.add(0x44de220),'void',['pointer','int','int','int','uint8','int']);
+ if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.cosmeticExtrasVerified!==true)
+  throw Error('Cosmetic helpers require verified 773919 native signatures');
+ const base=Process.mainModule.base,vt=base.add(0x9b643b0),entry=base.add(0x36f5750);
+ const componentOf=new NativeFunction(base.add(0x455cda0),'pointer',['pointer']);
+ const accountOf=new NativeFunction(base.add(0x44c0f20),'pointer',['pointer']);
+ const netMode=new NativeFunction(base.add(0x6ebefd0),'int',['pointer']);
+ const apply=new NativeFunction(base.add(0x44df4f0),'void',['pointer','int','int','int','uint8','int']);
  const active=new Map();
  function local(self){
   if(self.isNull()||!self.readPointer().equals(vt))return false;
@@ -15,7 +17,7 @@
  }
  function payload(p){return !p.isNull()&&p.readS32()>=0&&p.add(4).readS32()>=0&&p.add(4).readS32()<4&&
   p.add(8).readS32()>=0&&p.add(8).readS32()<8&&p.add(12).readU8()<=1&&p.add(16).readS32()>=0&&p.add(16).readS32()<256;}
- Interceptor.attach(base.add(0x44de220),{onEnter(a){
+ Interceptor.attach(base.add(0x44df4f0),{onEnter(a){
   const stack=active.get(this.threadId)||[];
   for(let i=stack.length-1;i>=0;i--)if(stack[i].self.equals(a[0])){stack[i].delivered=true;break;}
  }});
