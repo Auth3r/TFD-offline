@@ -1,5 +1,5 @@
 {
-  "final_source_identity_sha256": "40911c294759c0724c301883ca1979c640843da5dcdc6db432ade0c8dc82c1fe",
+  "final_source_identity_sha256": "eb1685d88c16268574df706f573231bfa5e62929f0ad0f1b86ebc070738f513b",
   "files": [
     {
       "relative": "account_feedback_actions.py",
@@ -83,7 +83,7 @@
     },
     {
       "relative": "assets/native-entry-manifest.json",
-      "sha256": "3668a6abb7515f9065a6f1006c3bfa233ddb8c531fe6a15b753be88cb168c937"
+      "sha256": "777f5d72ec475cd2fe835a872cf09997c5678febec43c1a6710421b98af59325"
     },
     {
       "relative": "assets/network-expansion.json",
@@ -315,7 +315,7 @@
     },
     {
       "relative": "field_location.py",
-      "sha256": "7f6d0d1a80453b23b8ef9594a74c45802ca884062516bd6707598f10c4e907d6"
+      "sha256": "03e49807ed2df743541c18f7cca9253b6d1b521e8ad82db7eae27edd684704db"
     },
     {
       "relative": "field_loot.py",
@@ -343,7 +343,7 @@
     },
     {
       "relative": "gameplay_actions.py",
-      "sha256": "7aa496923febf97b1956384b09a8dc180eb8a1d6b1a3e2d1ddafd41249a0973a"
+      "sha256": "50bb1263e114a339217b27958e0a7a50e0290e091b9f9eca8ace8ef83025ef8c"
     },
     {
       "relative": "gameplay_catalog.py",
@@ -355,7 +355,7 @@
     },
     {
       "relative": "global_event_rewards.py",
-      "sha256": "af39633d38f37eabfc12757e6a749e3c060a2d253597d20659c16b6b1197e9bb"
+      "sha256": "1695bfd13fca67e70c12d3d545f8a9dbb9454f3b060d44c06eb820025ea4d3c3"
     },
     {
       "relative": "gm_affix_extensions.py",
@@ -539,7 +539,7 @@
     },
     {
       "relative": "launcher_runtime.py",
-      "sha256": "bee24e412cd78beecbd0e191152893ab15fdab7953da3bc6ae2fef93a1db052f"
+      "sha256": "5d9647cf03dd1299da49aa34051ebeaa512da006e11f9112f65a07a191df1dbb"
     },
     {
       "relative": "launcher_ui.py",
@@ -571,7 +571,7 @@
     },
     {
       "relative": "login_server.py",
-      "sha256": "8bd8aa5e06d4b6565d2985f410b1a25ae8c70736cdb719b3c981160ab147a1ff"
+      "sha256": "888e255f8ea3b3b3c628b187bfba549b15a26b5f021e4b4990a786beddd480b9"
     },
     {
       "relative": "mailbox_actions.py",
@@ -779,11 +779,11 @@
     },
     {
       "relative": "network_expansion.py",
-      "sha256": "e53137bdfe89e9ada30b611b29ac8017b062873d79113cc51072e42d1efec286"
+      "sha256": "7b36c3660e6d7d4adf216405a8db46abbe30adc72148e1863feebed675c975fc"
     },
     {
       "relative": "network_expansion_schemas.py",
-      "sha256": "bc0eadc5839d978e0417a11cfb2b10aaebf1ea7576bf527aac1e34ad9253f1ae"
+      "sha256": "820937e90370b9f7f8c26a9e2592ea4a013143561cdb52734ff2e4f6625e7e9c"
     },
     {
       "relative": "observed_rpc.py",
@@ -999,7 +999,7 @@
     },
     {
       "relative": "tools/launcher_difficulty_bridge.js",
-      "sha256": "b6d0c4f66d74ebc3066d6c033a1ef6d50652796c1af41c7ec8e8412dfdb7eac8"
+      "sha256": "33732a6400dd74901374f6d3a58eaac55fb5db58c3e116ec965927dc9c12df0f"
     },
     {
       "relative": "tools/launcher_event_router.js",
@@ -1015,7 +1015,7 @@
     },
     {
       "relative": "tools/launcher_field_loot_bridge.js",
-      "sha256": "5dd2b63de3129889574449cb666f2a2b8219c396af757409c3d8064d4630eae5"
+      "sha256": "90a3df2d0a6130a21f0bffd6769eb653f773051050d93ca2830b3332a7493f2f"
     },
     {
       "relative": "tools/launcher_fortress_bridge.js",
@@ -1055,7 +1055,7 @@
     },
     {
       "relative": "tools/launcher_mission_bridge.js",
-      "sha256": "b64d5bafdaa5a2b453222655156c39f58577fabaf10ae6bba68c294a6c11d3f5"
+      "sha256": "b024806cad5b25e6e12250e04a0cee625bd1afa68cbd37cc3f103651c587f67b"
     },
     {
       "relative": "tools/launcher_monet_bridge.js",
@@ -1107,7 +1107,7 @@
     },
     {
       "relative": "tools/launcher_shop_bridge.js",
-      "sha256": "9fb3c0ff1cf76c8414ab1ccba0a662ca01cc60f4587ab958c15b92a3ab5ca9b6"
+      "sha256": "92154258d34d32936a70a7bde24646eead8cba3dc1b9a577c5750c02211cc496"
     },
     {
       "relative": "tools/launcher_title_creation_bridge.js",
@@ -1191,7 +1191,7 @@
     },
     {
       "relative": "world_compat_773919.py",
-      "sha256": "5b0ff3fe9afa029fdd8494b67518d81eb774de91963831751021d9b97ba677e0"
+      "sha256": "71f3f3767cebc82e67bb76406297e6a4a3b37dda46d4a8316bab4bfd1d48d71c"
     },
     {
       "relative": "world_progress.py",
@@ -1203,13 +1203,13 @@
     },
     {
       "relative": "world_snapshot.py",
-      "sha256": "4efc3af34ef60a7e248e85be3f40588288138a451fd878c709e3bd4a08e370c6"
+      "sha256": "5f84b4599c0acb897a21d9d46d738400b277dd84612b46b669adaf5f1fe27aa1"
     }
   ],
   "upstream_live_validated_source": "c6ed6aedf37806c65aafad040ab324c3597301cea6abf437d3becc0464382dca",
   "target_client_sha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896",
   "catalog_source_sha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
   "scope": "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin-candidate",
-  "previous_source_identity_sha256": "814ae6aba4e29d829a6cd04dc2c66414c83600472d21ac7f9f02dd3050c24361",
+  "previous_source_identity_sha256": "36c257e8000231129a87d5efec201d78905417915d2434f9eb37af7b27f43a1c",
   "native_gameplay_verified": false
 }

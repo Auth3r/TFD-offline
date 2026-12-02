@@ -1,4 +1,6 @@
 """Remember a valid field zone without creating a world or granting access."""
+import json
+
 from interaction_inventory import Reject
 from runtime_content import by_id
 from session_state import read, write
@@ -39,12 +41,24 @@ def valid(map_id, zone_id):
                 any(zone and zone['TemplateId'] == zone_id for zone in definition['BattleZones']))
 
 
-def save(tx, req):
+def save(tx, req, context):
     map_id, zone_id = req['MapTemplateId']['Id'], req['BattleZoneId']['Id']
+    sub = context.get('map_sub_data', {}) if context else {}
+    if (not context or context.get('account_uid') != tx.uid or not context.get('world_id')
+            or context.get('map_template_id') != map_id or sub.get('Type') != 0 or sub.get('Id') != 0):
+        raise Reject(1, 'Battle zone update outside the active field')
     if not valid(map_id, zone_id):
-        raise Reject(3, 'Unknown field or mismatched battle zone')
+        raise Reject(2, 'Unknown field or mismatched battle zone')
+    # World entry and quest settlement publish this account's reconciled unlocks.
+    row = tx.db.execute('SELECT value_json FROM account_world_state WHERE account_uid=?',
+                        (tx.uid,)).fetchone()
+    fields = json.loads(row[0])['UnlockedFields'] if row else ()
+    zones = next((field['BattleZoneId'] for field in fields if field['MapTemplateId'] == map_id), ())
+    if not any(zone['Id'] == zone_id for zone in zones):
+        raise Reject(4, 'Battle zone is not unlocked')
     write(tx.db, tx.uid, 'last-field-zone', 0, dict(map=map_id, zone=zone_id))
-    return 1
+    # EM1LastBattleZoneSetReason::Success triggers the native current-zone write.
+    return 5
 
 
 def restore_zone(db, uid, account):

@@ -256,6 +256,7 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
         'revision':OFFLINE_REVISION,'os_version':platform.platform(),'elapsed':0}
     from runtime_event_log import RuntimeEventLog
     event_file = RuntimeEventLog(out / 'events.jsonl')
+    waypoint_file = None
     from background_settlements import BackgroundSettlements
     loot_delivery = None
     vessel_delivery = None
@@ -369,6 +370,19 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
 
     settlements=BackgroundSettlements(settle_gameplay)
 
+    def notify_axium_drop_zone_c_claim(uid, world, request_id):
+        if (script is None or multiplayer is not None or not settlements.accepting
+                or uid != service.account_uid or world.get('account_uid') != uid):
+            return
+        entry = world.get('native_loot_entry')
+        if not entry:
+            return
+        try:
+            script.post({'type': 'axium-drop-zone-c-claimed', 'payload': dict(
+                run_id=run_id, account_uid=str(uid), entry=entry, request_id=request_id)})
+        except Exception as exc:
+            record(dict(event='native_axium_drop_zone_c_cleanup_unavailable', reason=str(exc)))
+
     async def watch_authorization():
         while not stop.is_set():
             await asyncio.sleep(min(0.5 if authorization.is_trial else 60,max(0.05,authorization.valid_until-time.monotonic())))
@@ -399,7 +413,21 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
                 report['diagnostic_context']['map_template_id']=event['map_template_id']
             if event.get('event') in ('native_character_progress_ready','native_character_progress_applied') and type(event.get('tid')) is int:
                 report['diagnostic_context']['character_tid']=event['tid']
-            event_file.write(json.dumps(event, ensure_ascii=False) + '\n')
+            line = json.dumps(event, ensure_ascii=False) + '\n'
+            event_file.write(line)
+            if waypoint_file is not None:
+                name = event.get('event')
+                if name in ('native_waypoint_gate_observation', 'native_waypoint_context_corrected',
+                            'native_waypoint_context_unavailable'):
+                    waypoint_file.write(line)
+                elif name in ('world_reservation', 'private_world_account'):
+                    waypoint_file.write(json.dumps({
+                        'event': name, 'elapsed': event['elapsed'], 'map': event.get('map_template_id'),
+                        'subtype': event.get('map_sub_data', {}).get('Type'),
+                        'difficulty': event.get('map_sub_data', {}).get('FieldDifficulty'),
+                        'zone': event.get('map_sub_data', {}).get('BattleZoneId'),
+                        'account_entry_zone': event.get('account_entry_zone'),
+                    }) + '\n')
         if event.get('event') in ('native_mission_settlement_requested','native_vessel_completion_requested','native_field_drop_requested','native_field_vault_drop_requested','native_monster_drop_requested','native_field_pickup_requested'):
             settlements.submit(event)
         elif event.get('event')=='native_instance_bridge_ready':
@@ -527,6 +555,7 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
         from field_loot_delivery import FieldLootDelivery
         service.on_character_progress=send_character_progress
         service.on_equipment_selection=send_equipment_selection
+        service.on_axium_drop_zone_c_claimed = notify_axium_drop_zone_c_claim
         await service.start(0, 0)
         multiplayer, multiplayer_config = await connect_multiplayer(service, accounts.root,
             account.account_id, lambda text: emit('status', text=text))
@@ -569,7 +598,23 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
                 solo_recruitment = {'option': await asyncio.to_thread(load_recruitment_option, store, service.account_uid)}
             except (ValueError, OSError, sqlite3.DatabaseError):
                 record(dict(event='recruitment_option_read_unavailable'))
+        diagnostic_output = config.get('waypoint_diagnostic_output')
+        if diagnostic_output and multiplayer is None and accounts.root == ROOT.parent/'data/test-launcher':
+            try:
+                output = Path(diagnostic_output)
+                run_root = (ROOT.parent/'logs/runs').resolve(strict=True)
+                if (output.name == 'waypoint-diagnostic.jsonl' and output.parent.parent == run_root
+                        and output.parent.resolve(strict=True) == output.parent
+                        and not output.exists() and not output.is_symlink()):
+                    source_identity = json.loads(resource_text('source-manifest.json')).get('final_source_identity_sha256')
+                    waypoint_file = RuntimeEventLog(output, capacity=64, byte_limit=128*1024)
+                    waypoint_file.write(json.dumps({
+                        'event': 'waypoint_diagnostic_source', 'source_identity': source_identity,
+                    }) + '\n')
+            except (OSError, ValueError):
+                record({'event':'native_waypoint_gate_observation', 'stage':'destination_unavailable'})
         source = 'const LAUNCH = ' + json.dumps({'ticket': ticket, 'existing_character': has_character, 'account_uid': str(service.account_uid),'run_id':run_id,
+            'waypoint_diagnostic':waypoint_file is not None,
             'field_map_ids':field_map_ids,'default_weapon_skins':weapon_paint_defaults,'multiplayer':multiplayer_config,'solo_recruitment':solo_recruitment,'rotation_shop':rotation_catalog,'shop_visibility':shop_visibility,'period_reward_binding':weekly_binding,'recommendation_rules':recommendation_rules,'infiltration_presets':infiltration_presets(),'field_boxes':field_boxes,'field_vaults':field_vaults,'crash_log':str(out/'native-crash.bin')}) + ';\n'
         source += resource_text('tools/launcher_exception_observer.js')
         source += '\n' + resource_text('tools/launcher_event_router.js')
@@ -726,6 +771,8 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
         record({'event':'client_exit_observed','exit_code':report['exit_code'],
                 'termination_reason':report.get('termination_reason','launcher_error'),
                 'crash_reported':report.get('client_detach',{}).get('crash_reported',False)})
+        if waypoint_file is not None:
+            await asyncio.to_thread(waypoint_file.close)
         report['diagnostic_log'] = await asyncio.to_thread(event_file.close)
         (out / 'result.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf8')
         lock.close()

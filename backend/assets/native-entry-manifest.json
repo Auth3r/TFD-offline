@@ -83,7 +83,8 @@
       "before_sha256": "18ed5aade6e559111b6745c5e788430f7767d27d67d3ef421d01d329c3ff246c",
       "role": "authenticated-native-three-chain-test-candidate",
       "changed": true,
-      "sha256": "b64d5bafdaa5a2b453222655156c39f58577fabaf10ae6bba68c294a6c11d3f5"
+      "sha256": "b024806cad5b25e6e12250e04a0cee625bd1afa68cbd37cc3f103651c587f67b",
+      "previous_stable_0_5_0_sha256": "b64d5bafdaa5a2b453222655156c39f58577fabaf10ae6bba68c294a6c11d3f5"
     },
     {
       "relative": "tools/launcher_outpost_marker_bridge.js",
@@ -122,10 +123,12 @@
     },
     {
       "relative": "tools/launcher_field_loot_bridge.js",
-      "sha256": "5dd2b63de3129889574449cb666f2a2b8219c396af757409c3d8064d4630eae5",
+      "sha256": "90a3df2d0a6130a21f0bffd6769eb653f773051050d93ca2830b3332a7493f2f",
       "before_sha256": "b97a49f9ccd0ce0b8be94dfb5dfba23a654cf1d9092cf8b3bcf64b8b2a53ca0d",
       "changed": true,
-      "role": "authenticated-monster-and-field-loot"
+      "role": "authenticated-monster-and-field-loot",
+      "previous_preview_051_4_sha256": "5dd2b63de3129889574449cb666f2a2b8219c396af757409c3d8064d4630eae5",
+      "previous_preview_051_5_sha256": "8421eeb8188b1e893bcd17c9e07bef2097ece20e320da852015ce38d6765746b"
     },
     {
       "relative": "tools/launcher_gameplay_observer.js",
@@ -169,8 +172,14 @@
       "before_sha256": "63b5d846975acd8dffdbb4e31cdd85c5e19793b28704e27b144177cd1f76b731",
       "changed": true,
       "role": "reviewed-owned-endgame-native",
-      "sha256": "b6d0c4f66d74ebc3066d6c033a1ef6d50652796c1af41c7ec8e8412dfdb7eac8",
-      "previous_stable_0_3_2_sha256": "6e253c2ae95132e88128819442f1e02018bbd33d5c9afde035f77e201bb6d699"
+      "sha256": "33732a6400dd74901374f6d3a58eaac55fb5db58c3e116ec965927dc9c12df0f",
+      "previous_stable_0_3_2_sha256": "6e253c2ae95132e88128819442f1e02018bbd33d5c9afde035f77e201bb6d699",
+      "previous_preview_051_1_sha256": "b6d0c4f66d74ebc3066d6c033a1ef6d50652796c1af41c7ec8e8412dfdb7eac8",
+      "previous_preview_051_2_sha256": "cdecf1111d8f353f3bcd6ae71fd66c15466fa077cbc7bd51b57d6d788d62a551",
+      "previous_preview_051_3_sha256": "046046592062d01e2238c1b39f6fe203c35a5e92e6a185bd576bcc04f1cab990",
+      "previous_preview_051_4_sha256": "3bc85caed3185718d0a72b7dc51bed93a4d789bae5534762d7860b4ea0bf6b19",
+      "previous_preview_051_5_sha256": "061292e92a0bc3e04cae7565ca594a33bf59117f3bafb26de08c1d4f715a5d34",
+      "previous_preview_051_6_sha256": "ae489d02546068a50b027fabb0eef98df14f74b6923abcf962c515fbd2988df2"
     },
     {
       "relative": "tools/launcher_monet_bridge.js",
@@ -202,10 +211,13 @@
     },
     {
       "relative": "tools/launcher_shop_bridge.js",
-      "sha256": "9fb3c0ff1cf76c8414ab1ccba0a662ca01cc60f4587ab958c15b92a3ab5ca9b6",
+      "sha256": "92154258d34d32936a70a7bde24646eead8cba3dc1b9a577c5750c02211cc496",
       "before_sha256": "c2c103450d3bbd122d2eef4dfb6fe42a6c2d5f51f0b7427397db1bdc6535638e",
       "changed": true,
-      "role": "ordinary-catalog-category-visibility"
+      "role": "ordinary-catalog-category-visibility",
+      "previous_stable_0_5_0_sha256": "9fb3c0ff1cf76c8414ab1ccba0a662ca01cc60f4587ab958c15b92a3ab5ca9b6",
+      "previous_preview_051_1_sha256": "4761b88a43b9c8d2b3fdbf1060ff858096e900d639a9b47720a8b6a171d77727",
+      "previous_preview_051_2_sha256": "84da358bf4308fb12067ca6b2cd26dea211101e1f907a84d4bad3475f5c60dec"
     },
     {
       "relative": "tools/launcher_rotation_shop_bridge.js",

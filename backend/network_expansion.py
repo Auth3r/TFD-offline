@@ -48,6 +48,47 @@ def consume_rune(tx,group,row,count):
             inv[key]=[r for r in inv[key] if r['RuneUid']!=row['Uid']]
         tx.deleted.append(dict(Type=4,Uid=row['Uid']))
 
+
+def equipment_sale_price(row, definition):
+    if not definition:
+        raise Reject(5)
+    level = next((entry for entry in definition['Lv'] if entry['Level'] == row['Level']), None)
+    if level is None:
+        raise Reject(5)
+    price, currency = level['SellingPrice'], definition['SellingType']
+    if price <= 0 or not currency:
+        raise Reject(7)
+    return currency, price
+
+
+def sell_equipment_junk(tx, item_type):
+    from equipment_decompose import protected_uids
+
+    if item_type != 2:
+        raise Reject(4)
+    protected = protected_uids(tx)
+    protected.update(entry['ItemUid'] for preset in tx.read('equipment_presets')['Presets']
+                     for entry in preset['WearingList'] if entry['ItemTid']['Type'] == 2)
+    selected = [row for row in tx.read('equipment_inventory')['Equipments']
+                if row['TagStatus'] == 1 and not row['WareHouseType'] and row['Uid'] not in protected]
+    if not selected:
+        raise Reject(3)
+
+    definitions = by_id('M1EquipmentData')
+    currencies = by_id('M1CurrencyData')
+    payout = Counter()
+    for row in selected:
+        currency, price = equipment_sale_price(row, definitions.get(row['Tid']))
+        if currency not in currencies:
+            raise Reject(7)
+        payout[currency] += price
+
+    tx.remove_equipment(row['Uid'] for row in selected)
+    for currency, amount in payout.items():
+        tx.currency(currency, amount)
+    return 1
+
+
 def sell(tx,request):
     kind,item_uid=request['ItemUid']['Type'],request['ItemUid']['Uid'];count=request['Count']
     if count<=0:raise Reject(14)
@@ -56,12 +97,7 @@ def sell(tx,request):
         if row is None:raise Reject(3)
         if count!=1:raise Reject(14)
         if row['TagStatus']>=2 or row['WareHouseType'] or any(r['EquipmentUid']==item_uid for r in inv['WearingList']):raise Reject(7)
-        data=by_id('M1EquipmentData').get(row['Tid'])
-        if not data:raise Reject(5)
-        level=next((r for r in data['Lv'] if r['Level']==row['Level']),None)
-        if not level:raise Reject(5)
-        price=level['SellingPrice'];currency=data['SellingType']
-        if price<=0 or not currency:raise Reject(7)
+        currency,price=equipment_sale_price(row,by_id('M1EquipmentData').get(row['Tid']))
         tx.remove_equipment([item_uid])
     elif kind==3:
         inv=tx.read('material_inventory');row=next((r for r in inv['Consumables'] if r['Uid']==item_uid),None)
@@ -253,18 +289,19 @@ def handle(service,account,proc,body):
     with service.store.connection() as db:
         db.execute('BEGIN IMMEDIATE');tx=InventoryTransaction(db,uid)
         if not db.execute('SELECT 1 FROM accounts WHERE uid=?',(uid,)).fetchone():raise ProtocolError('unknown account')
-        if proc in (409,410,601):
+        if proc in (409,410,601,603):
             db.execute('SAVEPOINT inventory_action')
             try:
                 if proc==410:response['Notification']=compose(tx,request,random.SystemRandom())
                 elif proc==409:response['Notification']=decompose(tx,request)
+                elif proc==603:response['Notification']=sell_equipment_junk(tx,request['ItemType'])
                 else:
                     sell(tx,request);response['Notification'].update(AccountUid=uid,ItemUid=request['ItemUid'],Count=request['Count'],Result=1)
             except Reject as exc:
                 # Keep SQL and staged collections atomic, including dismissal's
                 # history, currency and character removal.
                 db.execute('ROLLBACK TO inventory_action')
-                if proc==409:response['Notification']=exc.reason
+                if proc in (409,603):response['Notification']=exc.reason
                 else:response['Notification']['Result']=exc.reason
                 tx=InventoryTransaction(db,uid)
                 if proc in (409,410):
@@ -356,7 +393,7 @@ def handle(service,account,proc,body):
         # A codec failure must roll back consumed modules and currency too.
         payload=encode(response_schema(proc),response)
     service.event('GameService','account_request_handled',procedure=proc,
-        **({'result':response['Notification']['Result']} if proc in (410,601) else {'result':response['Notification']} if proc==409 else {}))
+        **({'result':response['Notification']['Result']} if proc in (410,601) else {'result':response['Notification']} if proc in (409,603) else {}))
     reply=GameReply(payload,notices)
-    if proc in (409,410,601):reply.notices_before_reply=True
+    if proc in (409,410,601,603):reply.notices_before_reply=True
     return reply

@@ -7,7 +7,7 @@ from captured_schemas import field_decoder, load_contract
 from functools import lru_cache
 
 DATA, NAMES = load_contract('network-expansion.json', 'Network schema version mismatch')
-NAMES = {**NAMES, 2502: 'SetCodexTracker', 2503: 'UnSetCodexTracker'}
+NAMES = {**NAMES, 603: 'SellJunkItemRequest', 2502: 'SetCodexTracker', 2503: 'UnSetCodexTracker'}
 META = DATA['schemas']
 ONEWAY=frozenset((1410,3920))
 
@@ -27,6 +27,8 @@ def schema(name):
 field_type = field_decoder(schema, scalar_kinds={'i16', 'i32', 'i64', 'u8', 'bool', 'float', 'string'})
 
 def request_schema(proc):
+    # 773919 keeps the template list in the caller; 603 sends only the account and item type.
+    if proc==603:return [('AccountUid','i64'),('ItemType','u8')]
     # 773919 writers 4f08080 and 4ef0940 use the same entry layout as 2504.
     if proc==2502:return [('AccountUid','i64'),('Info',schema('M1CodexTrackingData'))]
     if proc==2503:return [('AccountUid','i64'),('SlotIndex','s8')]
@@ -34,6 +36,7 @@ def request_schema(proc):
 
 def response_schema(proc):
     if proc in ONEWAY:return None
+    if proc==603:return [('Notification','i32')]
     # 4edd35d/4edd3c3 deserialize only the bool. The native callbacks
     # reconstruct Info or SlotIndex from their own pending request.
     if proc in (2502,2503):return [('Notification','bool')]

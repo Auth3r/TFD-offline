@@ -53,6 +53,7 @@ class LocalService:
         self.field_vault_bridge_ready = False
         self.on_character_progress = None
         self.on_equipment_selection = None
+        self.on_axium_drop_zone_c_claimed = None
         self.instance_entry_enabled = False
         self.instance_risk_enabled = False
         self.instance_assignments = {}
@@ -145,6 +146,9 @@ class LocalService:
             if pending:raise ProtocolError('Instance event during travel')
             from session_rpc import handle
             return handle(self,account,procedure,body,context)
+        if procedure == 10903:
+            from gameplay_actions import handle
+            return handle(self, account, procedure, body, None if pending else context)
         if procedure in (3303,10800,11326):
             if pending:raise ProtocolError('Container event during travel')
             from gameplay_actions import handle
@@ -480,6 +484,7 @@ class LocalService:
                     request_started = time.perf_counter()
                     notifications=[]
                     notices_before_reply=False
+                    axium_claim_world = None
                     request_id, procedure, body = read_rpc(payload)
                     self.event(service, 'request', request_id=request_id, procedure=procedure,
                                body_bytes=len(payload)-body.pos,frame_mode=hex(mode),
@@ -745,7 +750,8 @@ class LocalService:
                         # Match the exact native 1400 callback without changing wire time.
                         self.world_contexts[writer]['native_loot_entry']=f'{request_id}:{snapshot["ServerTimeSync"]}'
                         self.event(service,'private_world_account',character_count=len(snapshot['Account']['Inventory']['Characters']),
-                                   map_template_id=private_world['MapTemplateId'],
+                                   map_template_id=private_world['MapTemplateId'],map_sub_data=private_world['MapSubData'],
+                                   account_entry_zone=snapshot['Account']['LastBattleZoneId'],
                                    mastery_level=snapshot['Account']['MasteryLevel'],
                                    mastery_exp=snapshot['Account']['MasteryExp'])
                     elif service == 'ClientService' and procedure == 1401:
@@ -790,6 +796,9 @@ class LocalService:
                             continue
                         notifications=getattr(result,'notices',())
                         notices_before_reply=getattr(result,'notices_before_reply',False)
+                        if (nested == 160 and shared is None and not private_world_pending
+                                and getattr(result, 'axium_drop_zone_c_claimed', False)):
+                            axium_claim_world = self.world_contexts.get(writer)
                         # A matching success reserves a destination only. The
                         # client's native join controller must send 1110 before
                         # 1120 can be delivered and the old world suspended.
@@ -828,6 +837,19 @@ class LocalService:
                         writer.write(frame(rpc(-1,20000,signed(notice_proc,16)+notice_body),M1_XOR_KEY if mode==XOR else None))
                         self.event('GameService','notification',procedure=notice_proc)
                     await writer.drain()
+                    if (axium_claim_world is not None and self.on_axium_drop_zone_c_claimed is not None
+                            and self.world_contexts.get(writer) is axium_claim_world
+                            and self.game_channels.get(writer) == (account['AccountUid'], mode)
+                            and not writer.is_closing()):
+                        try:
+                            self.on_axium_drop_zone_c_claimed(account['AccountUid'], axium_claim_world, request_id)
+                        except Exception as exc:
+                            # The optional client cleanup must not change the
+                            # committed claim or the original connection.
+                            try:
+                                self.event('GameService', 'native_axium_drop_zone_c_cleanup_unavailable', reason=str(exc))
+                            except Exception:
+                                pass
                     self.event(service, 'response', request_id=request_id, procedure=procedure,
                                duration_ms=round((time.perf_counter()-request_started)*1000,3))
             if framer.pending: self.event(service, 'truncated_frame_at_eof')

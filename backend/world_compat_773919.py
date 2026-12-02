@@ -209,7 +209,15 @@ class FreshWorldProfile773919:
             if not isinstance(row, dict) or set(row) not in (ROW_KEYS, ROW_KEYS | {'Native18Groups'}):
                 raise ProtocolError('Unknown vehicle parts structure in fresh profile')
             if 'Native18Groups' not in row:
-                row['Native18Groups'] = []  # Explicit new, unconfigured native tail.
+                # 773919 restores the M1VehicleLoadoutInfo groups by loadout index.
+                # Project the saved slots into that view, preserving the legacy Infos.
+                groups = {}
+                for part in row['Infos']:
+                    index = part['LoadoutIndex']
+                    group = groups.setdefault(index, dict(
+                        Native00=index, Native08=part['LoadoutName'], Native18Parts=[]))
+                    group['Native18Parts'].append(part.copy())
+                row['Native18Groups'] = list(groups.values())
         from wire_schemas import encode
         encode(self.schema, projected)  # Strict supplied tails and every old field.
         restored = deepcopy(projected)

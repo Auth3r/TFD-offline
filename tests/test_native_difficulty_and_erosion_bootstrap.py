@@ -115,6 +115,10 @@ class NativeDifficultyAndErosionBootstrapTests(unittest.TestCase):
                          dict(service=2, instance=1, field=2, Gmap=2))
         self.assertTrue(report['contracts'][0]['satisfied'])
 
+    def test_waypoint_keeps_entered_map_and_difficulty_distinct_from_stale_values(self):
+        report = self.run_js('candidate', ROOT / 'backend/tools', 'waypoint')
+        self.assertEqual(len(report['tests']), 14)
+
     def test_current_cold_erosion_queries_and_cache_lifecycle_without_menu_click(self):
         report = self.run_js('candidate', ROOT / 'backend/tools', 'erosion')
         self.assertEqual(report['contracts'][0]['actual'], [1, 2])

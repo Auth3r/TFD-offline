@@ -89,7 +89,143 @@
    if(!entry.committed)schedule(entry,entry.lastAttempt+Math.min(1000,entry.retry?retryDelay(entry):1000));
    send({event:'native_mission_settlement_waiting',mission_id:entry.request.mission_id,reason:p.reason});}
  }catch(e){send({event:'native_mission_settlement_error',phase:'response',error:String(e)});}finally{receive();}});}receive();
+
+ function installAxiumDropZoneC(){
+  if(LAUNCH.multiplayer)return null;
+  const missionId=621500115,rewardTid=1000001,hooks=[];
+  const activeClaims=new Map(),sending=new Map();
+  let enabled=false,worldEntry=null;
+  const report=(event,values={})=>{try{send({event,mission_id:missionId,...values});}catch(_){}};
+  try{
+   for(const [offset,expected] of [
+    [0x44f3ca0,'4c894424185541564881eca800000048'],[0x370372a,'ff90f8020000488b5c2450488b6c2458'],
+    [0x3533330,'4c8bdc4883ec78488b0522f877084885'],[0x357e540,'4c8bdc4883ec78488b05027573084885'],
+    [0x3385c10,'4c8bdc4883ec78488b05baa093084885'],[0x42b3720,'48895c24084889742410574883ec2048'],
+    [0x455cea0,'48895c2408574883ec20488bd9e8be19'],[0x44c0f20,'48895c2408574883ec20448b812c0200'],
+    [0x52d3380,'40534883ec203b1508e05c067d1e0fb7'],[0x4015600,'4c8bdc5556498d6ba14881ecf8000000'],
+    [0x4eb6ad0,'405355565741564883ec70488b412849'],[0x4eb3513,'418bd6498bcfe8b2e3e2fc488b472048']
+   ]){
+    const actual=Array.from(new Uint8Array(image.add(offset).readByteArray(16)),b=>b.toString(16).padStart(2,'0')).join('');
+    if(actual!==expected)throw Error('Unexpected Axium instruction at '+image.add(offset));
+   }
+   const serviceVtable=image.add(0x9b71a60);
+   if(!serviceVtable.add(0x2f8).readPointer().equals(image.add(0x44f3ca0)))
+    throw Error('Unexpected Axium reward dispatch');
+   const fn=(r,result,args)=>new NativeFunction(image.add(r),result,args);
+   const providerClass=fn(0x3533330,'pointer',[]),missionClass=fn(0x357e540,'pointer',[]),
+         playerClass=fn(0x3385c10,'pointer',[]),playerOf=fn(0x455cea0,'pointer',['pointer']),
+         accountOf=fn(0x44c0f20,'pointer',['pointer']),missionTid=fn(0x42b3720,'pointer',['pointer','pointer']),
+         serialFor=fn(0x52d3380,'uint',['pointer','int']),scheduleDespawn=fn(0x4015600,'void',['pointer']);
+   const live=object=>!object.isNull()&&!(object.add(8).readU32()&0x60000030);
+   function isA(object,klass){
+    if(!live(object)||klass.isNull())return false;
+    const type=object.add(0x10).readPointer(),depth=klass.add(0x38).readS32();
+    if(type.isNull()||depth<0||type.add(0x38).readS32()<depth)return false;
+    const ancestry=type.add(0x30).readPointer();
+    return !ancestry.isNull()&&ancestry.add(depth*8).readPointer().equals(klass.add(0x30));
+   }
+   function bind(object){
+    const index=object.add(12).readS32();
+    if(index<0||index>=image.add(0xb8a1394).readS32())return null;
+    const serial=serialFor(ptr(0),index);
+    return actor(index,serial)?.equals(object)?{index,serial}:null;
+   }
+   const resolve=ref=>actor(ref.index,ref.serial);
+   function localWorld(pc){
+    if(!isA(pc,playerClass())||pc.add(0x108).readU8()!==3||netMode(pc)!==0)return null;
+    const component=pc.add(0x830).readPointer();if(!live(component))return null;
+    const account=accountOf(component);if(!live(account)||account.add(0x28).readS64().toString()!==LAUNCH.account_uid)return null;
+    const world=worldOf(pc);
+    return live(world)?world:null;
+   }
+   function matches(provider,world){
+    if(!isA(provider,providerClass())||provider.add(0x108).readU8()!==3||
+       provider.add(0x2a0).readU8()!==2||provider.add(0x2d0).readS32()!==rewardTid||
+       !worldOf(provider).equals(world))return false;
+    const owner=provider.add(0xf8).readPointer();
+    if(!isA(owner,missionClass())||!worldOf(owner).equals(world))return false;
+    const data=owner.add(0x298).readPointer();if(!live(data))return false;
+    const tid=Memory.alloc(4);
+    return missionTid(data,tid).equals(tid)&&tid.readS32()===missionId;
+   }
+   hooks.push(Interceptor.attach(image.add(0x44f3ca0),{
+    onEnter(args){try{
+     if(!enabled||!worldEntry||!this.returnAddress.equals(image.add(0x3703730)))return;
+     const service=args[0],provider=args[1],group=args[2];
+     if(!live(service)||!service.readPointer().equals(serviceVtable)||group.isNull()||group.readS32()!==rewardTid)return;
+     const pc=playerOf(service),world=localWorld(pc);
+     if(!world||!matches(provider,world))return;
+     const providerRef=bind(provider),pcRef=bind(pc),worldRef=bind(world);
+     if(!providerRef||!pcRef||!worldRef)return;
+     this.scoped=true;this.previous=sending.get(this.threadId);
+     sending.set(this.threadId,{providerRef,pcRef,worldRef,entry:worldEntry,thread:this.threadId,until:Date.now()+10000});
+    }catch(error){report('native_axium_drop_zone_c_cleanup_unavailable',{phase:'interaction',reason:String(error)});}},
+    onLeave(){if(this.scoped){if(this.previous)sending.set(this.threadId,this.previous);else sending.delete(this.threadId);}}
+   }));
+   // The original broker returns the exact request id stored in its pending table.
+   hooks.push(Interceptor.attach(image.add(0x4eb6ad0),{
+    onEnter(args){if(enabled&&(args[1].toUInt32()&65535)===160)this.claim=sending.get(this.threadId);},
+    onLeave(result){
+     const claim=this.claim,id=result.toUInt32();
+     if(claim&&id<=0x7fffffff&&claim.entry===worldEntry&&activeClaims.size<16&&!activeClaims.has(id))activeClaims.set(id,claim);
+    }
+   }));
+   // This instruction follows the native request/procedure match, immediately
+   // before dispatch. It does not change the native response or its callback.
+   hooks.push(Interceptor.attach(image.add(0x4eb3513),function(){try{
+    if(!enabled)return;
+    const c=this.context;
+    if(c.rdi.isNull()||c.r15.isNull()||c.r12.isNull())return;
+    const procedure=c.rdi.add(8).readU32()&65535;
+    if(procedure!==1400&&procedure!==1401&&(procedure!==20000||!activeClaims.size))return;
+    const vtable=c.r15.add(-0x38).readPointer();
+    if(vtable.isNull()||!vtable.add(0x10).readPointer().equals(image.add(0x4eb1210)))return;
+    const id=c.r14.toUInt32();if(id>0x7fffffff)return;
+    if(procedure===20000){
+     const attempt=activeClaims.get(id);
+     if(attempt&&attempt.entry===worldEntry)attempt.received=true;
+     return;
+    }
+    worldEntry=null;activeClaims.clear();
+    if(procedure===1400&&c.r12.readU8()===1&&c.r12.add(0x38).readS64().toString()===LAUNCH.account_uid)
+     worldEntry=id+':'+c.r12.add(0x28).readS64().toString();
+   }catch(error){report('native_axium_drop_zone_c_cleanup_unavailable',{phase:'response',reason:String(error)});}}));
+   function receiveClaim(){recv('axium-drop-zone-c-claimed',message=>{
+    try{
+     const info=message.payload,claim=activeClaims.get(info.request_id);
+     if(claim&&enabled&&info.run_id===LAUNCH.run_id&&info.account_uid===LAUNCH.account_uid&&
+        info.entry===worldEntry&&info.entry===claim.entry)claim.committed=true;
+    }catch(error){report('native_axium_drop_zone_c_cleanup_unavailable',{phase:'claim',reason:String(error)});}
+    finally{receiveClaim();}
+   });}receiveClaim();
+   enabled=true;
+   return thread=>{
+    if(!activeClaims.size)return;
+    const now=Date.now();
+    for(const [id,claim] of activeClaims){
+     if(claim.until<now||claim.entry!==worldEntry){activeClaims.delete(id);continue;}
+     if(!claim.committed||!claim.received||thread!==claim.thread)continue;
+     activeClaims.delete(id);
+     try{
+      const provider=resolve(claim.providerRef),pc=resolve(claim.pcRef),world=resolve(claim.worldRef);
+      if(!provider||!pc||!world||!localWorld(pc)?.equals(world)||!matches(provider,world)||
+         provider.add(0x298).readU64().toString()!=='0')continue;
+      // The normal provider-expiry function uses the actor's configured delay
+      // and native transition. Never replace the mesh or reward result.
+      scheduleDespawn(provider);
+      report('native_axium_drop_zone_c_cleanup_scheduled',{request_id:id});
+     }catch(error){report('native_axium_drop_zone_c_cleanup_unavailable',{phase:'despawn',reason:String(error)});}
+    }
+   };
+  }catch(error){
+   for(const hook of hooks)try{hook.detach();}catch(_){}
+   report('native_axium_drop_zone_c_cleanup_unavailable',{phase:'install',reason:String(error)});
+   return null;
+  }
+ }
+ const retireAxiumReward=installAxiumDropZoneC();
  const tick={onLeave(){
+  if(retireAxiumReward)retireAxiumReward(this.threadId);
   if(!readyHead&&!scheduled.length)return;
   const now=Date.now(),deadline=now+2;
   for(let checked=0;checked<64&&(checked===0||Date.now()<deadline);checked++){

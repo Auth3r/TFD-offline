@@ -143,6 +143,21 @@ def validate_components():
     validate_inputs(load_config(ROOT/'config/python-backend.local.xml'))
 
 
+def waypoint_diagnostic_output(directory, run):
+    # This diagnostic build only records a manually selected, verified test copy.
+    test_profile = ROOT/'data/test-launcher'
+    if directory != test_profile:
+        return None
+    from python_desktop_adapter import AdapterError
+    try:
+        test_profile = local_path(test_profile)
+        from test_profile_copy import _marker
+        _marker(test_profile, local_path)
+        return str(run/'waypoint-diagnostic.jsonl')
+    except (OSError, ValueError, AdapterError):
+        return None
+
+
 def launch_config():
     prefs=preferences();profile=inspect_profile(prefs['save'])
     exe=prefs['game']
@@ -248,6 +263,9 @@ def main(action,run_directory,directory=''):
                     emit(run,kind,message=text,gamePid=values.get('pid',0))
                 runtime.emit=event
                 configure_echo(prefs['echo'])
+                diagnostic_output = waypoint_diagnostic_output(prefs['save'], run)
+                if diagnostic_output:
+                    config['waypoint_diagnostic_output'] = diagnostic_output
                 try:asyncio.run(runtime.run(config,stop))
                 finally:stop.set()
                 result['success']=True

@@ -72,5 +72,21 @@ def build_world_snapshot(store, account, map_template_id, *, entered=False, map_
         progress_tx.flush(notify=False)
     if entered:
         store.mark_field_entered(uid, map_template_id, map_sub_data=map_sub_data)
-    snapshot['Account']['UnlockedFields']=store.load_unlocked_fields(account['AccountUid'])['Value']['UnlockedFields']
+    unlocked_fields = store.load_unlocked_fields(uid)['Value']['UnlockedFields']
+    snapshot['Account']['UnlockedFields'] = unlocked_fields
+    if entered:
+        from world_catalog import catalog
+        if catalog()[0].get(map_template_id, {}).get('Type') == 1:
+            from field_location import valid
+            sub = map_sub_data or {}
+            zone = sub.get('BattleZoneId', 0)
+            admitted_zones = next((field['BattleZoneId'] for field in unlocked_fields
+                                   if field['MapTemplateId'] == map_template_id), ())
+            # Keep the accepted entry zone separate from stored travel history.
+            snapshot['Account']['LastBattleZoneId'] = (
+                zone if sub.get('Type') == 0 and sub.get('Id') == 0
+                and sub.get('FieldDifficulty') in (0, 1, 2)
+                and valid(map_template_id, zone) and any(item['Id'] == zone for item in admitted_zones)
+                else 0
+            )
     return snapshot

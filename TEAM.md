@@ -1,6 +1,6 @@
 # 成员准备与维护
 
-当前稳定版为 0.5.0 / Build 20261202.21 / stable，整合 0.4.1-preview.1 至 preview.8 的最终修复。当前原生范围为 30 模块、287 项代码签名。修复与实际玩法验收范围见 CHANGELOG.md。
+当前稳定版为 0.5.1 / Build 20261203.8 / stable，沿用 preview.7 的后台和客户端桥接文件。保留 30 个原生模块和 287 项代码签名。修复与验收范围见 CHANGELOG.md。
 
 本主线使用 Python 后台、WinForms/.NET Framework 4.8 桌面界面与独立更新器，版本唯一源为 `updates/ReleaseIdentity.cs`。不再把旧 Rust 核、旧账号路径或旧 CMD 回归当成本版本入口。
 

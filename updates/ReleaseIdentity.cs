@@ -2,10 +2,10 @@ namespace Gpw.Updates
 {
     internal static class ReleaseIdentity
     {
-        internal const string Version = "0.5.0";
-        internal const string Build = "20261202.21";
-        internal const string AssemblyVersion = "0.5.0.0";
-        internal const string FileVersion = "0.5.0.0";
+        internal const string Version = "0.5.1";
+        internal const string Build = "20261203.8";
+        internal const string AssemblyVersion = "0.5.1.8";
+        internal const string FileVersion = "0.5.1.8";
         internal const string UpdaterVersion = "0.3.0.0";
         internal const string Channel = "stable";
         internal const string ClientRevision = "1.4.10.773919";

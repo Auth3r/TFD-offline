@@ -185,6 +185,9 @@ def handle(service, account, body, context, *, receipt):
 
     reply = GameReply(encode(RESPONSE, value), notices)
     reply.notices_before_reply = True
+    # The launcher uses this only after the original reply reaches the socket.
+    # A replay has the same wire body but does not start a local actor action.
+    reply.axium_drop_zone_c_claimed = mission_id == 621500115 and not replayed
     # Replayed notifications are deliberately not resent: they contain absolute
     # inventory revisions. A reconnect already receives the committed snapshot.
     service.event('GameService', 'global_event_reward_committed', procedure=PROCEDURE,

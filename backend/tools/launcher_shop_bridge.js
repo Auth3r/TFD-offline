@@ -19,8 +19,9 @@
  const paintPreviewLookupVerified=cosmeticLookupVerified&&LauncherEntrySignatures.paintPreviewLookupVerified===true;
  const cosmeticScopes=[0x4896ac0,0x4896f70,0x487b1d0],lookupFrames=new Map(),itemLookupFrames=new Map();
  if(paintPreviewLookupVerified)cosmeticScopes.push(0x487a640);
- const cosmeticLookupReturns=new Map([[0x4896ac0,0x4896bd6],[0x4896f70,0x4897035],[0x487b1d0,0x487b290]]);
- if(paintPreviewLookupVerified)cosmeticLookupReturns.set(0x487a640,0x487a70a);
+ const outfitClickEntry=0x4891a40;
+ const cosmeticLookupReturns=new Map([[0x4896ac0,[0x4896bd6]],[0x4896f70,[0x4897035]],[0x487b1d0,[0x487b290]]]);
+ if(paintPreviewLookupVerified)cosmeticLookupReturns.set(0x487a640,[0x487a70a]);
  const windows=new Map(),pairs=new Map(),recharge=tid=>tid>=103400001&&tid<=103400006;
  try {
   if(!Array.isArray(cfg.pairs)||cfg.pairs.length<1||cfg.pairs.length>10000||typeof cfg.catalog_sha256!=='string'||!/^[0-9a-f]{64}$/.test(cfg.catalog_sha256))throw Error('catalog_count_or_digest');
@@ -176,25 +177,85 @@
   }catch(error){emit('native_shop_exact_frame_unavailable',{reason:String(error)});return paths;}
   // The outfit click calls the helper directly. Both paint wrappers have a
   // saved, unhooked return slot, but their exact return addresses differ.
-  for(const [helperReturn,uiReturns,direct,body,bodyBytes,call,callBytes] of [
-   [0x4896bd6,[0x4896bd6],true,0x4896ad0,'4883ec504c8bea488bf1e8f171fefe4d',0x4896bd1,'e8ba9f89ff8b5dd8eb0c8bdf48897dd0'],
-   [0x3da4267,[0x4897035],false,0x3da4230,'44884c2420534883ec308bdae84fbf38',0x3da4262,'e829c93800837c242800488d4c24207e'],
-   [0x3da437e,[0x487b290,0x487a70a],false,0x3da4340,'48895c240844884c2420574883ec308b',0x3da4379,'e812c83800488b442428488b5c242085']
+  for(const [helperReturn,uiReturns,stackDelta,body,bodyBytes,call,callBytes] of [
+   [0x4896bd6,[0x4896bd6],0x70,0x4896ad0,'4883ec504c8bea488bf1e8f171fefe4d',0x4896bd1,'e8ba9f89ff8b5dd8eb0c8bdf48897dd0'],
+   [0x3da4267,[0x4897035],0,0x3da4230,'44884c2420534883ec308bdae84fbf38',0x3da4262,'e829c93800837c242800488d4c24207e'],
+   [0x3da437e,[0x487b290,0x487a70a],0,0x3da4340,'48895c240844884c2420574883ec308b',0x3da4379,'e812c83800488b442428488b5c242085']
   ]){
    try{
     matchCode(body,bodyBytes);matchCode(call,callBytes);
-    paths.set(b.add(helperReturn).toString(),{direct,uiReturns:uiReturns.map(rva=>b.add(rva))});
+    paths.set(b.add(helperReturn).toString(),{direct:stackDelta!==0,stackDelta,uiReturns:uiReturns.map(rva=>b.add(rva))});
    }catch(error){emit('native_shop_exact_frame_unavailable',{reason:String(error)});}
   }
   return paths;
  })();
+ const directOutfitShopVerified=(()=>{
+  if(!exactProductFrames.has(b.add(0x4896bd6).toString()))return false;
+  try{
+   matchCode(0x4130204,'e8170d39004885c07416f7400800000060750d488b80680400004883c4205bc3');
+   return true;
+  }catch(_){return false;}
+ })();
+ if(directOutfitShopVerified)try{
+  // OnEventItemClicked first checks availability, then retrieves the options
+  // for its existing purchase dialog. This is separate from the details view.
+  if(!b.add(0x9d9b130).readPointer().equals(b.add(0x9da01c0))||
+     !b.add(0x9d9b138).readPointer().equals(b.add(0x3880240)))throw Error('outfit_click_reflection');
+  for(const [rva,bytes] of [[0x3880312,'e829170101488b5c2430488b742440'],
+   [outfitClickEntry,'4055534156488d6c24f04881ec10010000'],
+   [0x4891b5a,'e831e689ff4885c0742c4c8d4c2420'],
+   [0x4891b80,'e80bf089ff8b442438488b5c2430'],
+   [0x4891c92,'e8f9e489ff4885c0742c4c8d4c2420'],
+   [0x4891cb8,'e8d3ee89ff8b5c24584c8b642450']])matchCode(rva,bytes);
+  const returns=[0x4891b85,0x4891cbd];
+  cosmeticScopes.push(outfitClickEntry);cosmeticLookupReturns.set(outfitClickEntry,returns);
+  for(const rva of returns)exactProductFrames.set(b.add(rva).toString(),{direct:true,stackDelta:0x130,uiReturns:[b.add(rva)]});
+ }catch(error){emit('native_shop_outfit_click_unavailable',{reason:String(error)});}
+ const relatedProductsEntry=0x4d2f290,relatedProductsReturn=0x4d2f551;
+ const relatedProducts=(()=>{
+  if(!directOutfitShopVerified)return null;
+  try{
+   // The multiple-product path binds the clicked data to the native popup.
+   // Its OnSetData callback queries again to populate the visible shop rows.
+   for(const [rva,bytes] of [[0x4891ff1,'e85a1c51ff48837da000488bd8741548'],
+    [0x3da3d10,'e8dbfdd200498b06488944243048c744'],[0x4ad3b9c,'488b07488bd3488bcfff905005000048'],
+    [relatedProductsEntry,'48895c24185556574154415541564157488dac2410feffff4881ecf0020000'],
+    [0x38aeb70,'4c8bdc4883ec78488b05321442084885'],[0x4d2f4ca,'488b47384885c074058b5848eb03418b'],
+    [0x4d2f528,'e8630c40ff4885c07428664489642458'],[0x4d2f532,'664489642458448864245b4c8d4c2458'],
+    [0x4d2f54c,'e83f1640ff8b4590488b7d88eb11498b']])matchCode(rva,bytes);
+   const vtable=b.add(0x9d216e0);
+   if(!vtable.add(0x550).readPointer().equals(b.add(relatedProductsEntry)))throw Error('related_products_popup_slot');
+   const customizingClass=new NativeFunction(b.add(0x38aeb70),'pointer',[]);
+   const bindReturn=b.add(0x4ad3bab),lookupReturn=b.add(relatedProductsReturn);
+   cosmeticScopes.push(relatedProductsEntry);
+   cosmeticLookupReturns.set(relatedProductsEntry,[relatedProductsReturn]);
+   exactProductFrames.set(lookupReturn.toString(),{direct:true,stackDelta:0x330,uiReturns:[lookupReturn]});
+   return {itemTid(ui,data,caller){
+    if(!caller.equals(bindReturn)||ui.isNull()||data.isNull()||
+       !ui.readPointer().equals(vtable)||!ui.add(0x3c0).readPointer().equals(data)||
+       (data.add(8).readU32()&0x60000030))return 0;
+    const expected=customizingClass(),actual=data.add(0x10).readPointer();
+    if(expected.isNull()||actual.isNull())return 0;
+    const depth=expected.add(0x38).readS32(),lineage=actual.add(0x30).readPointer();
+    if(depth<0||depth>=128||actual.add(0x38).readS32()<depth||lineage.isNull()||
+       !lineage.add(8*depth).readPointer().equals(expected.add(0x30)))return 0;
+    const item=data.add(0x38).readPointer();
+    return item.isNull()?0:item.add(0x48).readS32();
+   },matches(args,tid){
+    const options=args[3];
+    return args[2].toInt32()===tid&&!options.isNull()&&
+     !options.readU8()&&!options.add(1).readU8()&&!options.add(3).readU8();
+   }};
+  }catch(error){emit('native_shop_related_products_unavailable',{reason:String(error)});return null;}
+ })();
  function exactLookupPath(scope,stack,caller){
   const path=exactProductFrames.get(caller?.toString());
-  if(!path||!path.uiReturns.some(address=>address.equals(scope.lookupReturn)))return null;
+  const lookupReturn=scope.lookupReturns.find(candidate=>path?.uiReturns.some(address=>address.equals(candidate)));
+  if(!path||!lookupReturn)return null;
   try{
-   if(path.direct)return stack.add(0x70).equals(scope.stack)?path:null;
+   if(path.direct)return stack.add(path.stackDelta).equals(scope.stack)?path:null;
    const wrapperReturn=stack.add(0x40);
-   return wrapperReturn.compare(scope.stack)<0&&wrapperReturn.readPointer().equals(scope.lookupReturn)?path:null;
+   return wrapperReturn.compare(scope.stack)<0&&wrapperReturn.readPointer().equals(lookupReturn)?path:null;
   }catch(_){return null;}
  }
  function hasNativeProductFrame(helper,product,cpu){
@@ -222,6 +283,8 @@
   return !account.isNull()&&account.add(0x28).readS64().toString()===LAUNCH.account_uid?account:null;
  }
  const localOwner=context=>localAccount(context)!==null;
+ const ownsShopSystem=(account,system)=>!system.isNull()&&
+  !(system.add(8).readU32()&0x60000030)&&account.add(0x468).readPointer().equals(system);
  function trimFrames(frames,thread,stackPointer){
   const stack=frames.get(thread)||[];
   // Windows x64 stacks grow down. An equal/higher SP cannot still be inside
@@ -240,18 +303,26 @@
   if(!frame||!frame.account||!frame.stack||!frame.caller)return null;
   // A deeper stack alone does not prove this UI call is active. Unknown
   // layouts keep the original full unwind and exact return-address checks.
-  if(!exactLookupPath(frame,cpu.rsp,helperCaller)){
+  const path=exactLookupPath(frame,cpu.rsp,helperCaller);
+  if(!path){
    counts.cosmetic_unwind_calls++;
    const trace=Thread.backtrace(cpu,Backtracer.ACCURATE);
-   if(!trace.some(address=>address.equals(frame.caller))||!trace.some(address=>address.equals(frame.lookupReturn)))return null;
+   if(!trace.some(address=>address.equals(frame.caller))||
+      !trace.some(address=>frame.lookupReturns.some(candidate=>candidate.equals(address))))return null;
   }
-  const uiAccount=localAccount(frame.ui),productAccount=localAccount(context);
-  return uiAccount&&productAccount&&uiAccount.equals(frame.account)&&productAccount.equals(frame.account)?frame:null;
+  const uiAccount=localAccount(frame.ui);
+  if(!uiAccount||!uiAccount.equals(frame.account))return null;
+  // The direct click obtains this exact ShopSystem from its UI account.
+  // Unlike the UI and each product, that system need not resolve a world.
+  if(path?.direct&&directOutfitShopVerified)return ownsShopSystem(uiAccount,context)?frame:null;
+  if(frame.entry===outfitClickEntry||frame.entry===relatedProductsEntry)return null;
+  return localAccount(context)?.equals(frame.account)?frame:null;
  }
  function currentItemLookup(thread,cpu){
   if(!cpu||!cpu.rsp)return null;
   const stack=trimFrames(itemLookupFrames,thread,cpu.rsp),helper=stack[stack.length-1];
   if(!helper||!helper.valid)return null;
+  if(helper.shopSystem&&!ownsShopSystem(helper.account,helper.shopSystem))return null;
   const scopes=trimFrames(lookupFrames,thread,cpu.rsp);
   return scopes[scopes.length-1]===helper.lookupFrame?helper:null;
  }
@@ -277,7 +348,7 @@
   target_period_exclusions:0,target_visibility_exclusions:0,cosmetic_exact_return_frames:0,
   target_period_skips:0,target_visibility_skips:0,target_item_tid_resolves:0,target_item_tid_cache_hits:0};
  const paintLookups={detail:0,inventory:0,preview_list:0};
- let outfitLookupReports=0;
+ const outfitLookupReports={details:0,click:0,related_products:0};
  const changed=(kind,original,fields)=>{counts[kind+'_overrides']++;if(counts[kind+'_overrides']<=12)emit('native_shop_visibility_override',{kind,original_int32:original,original_low8:original&255,replacement:0,...fields});};
 
  function skipUnrelatedProduct(call,object,row,kind){
@@ -336,7 +407,7 @@
       if(this.exactProductFrame&&hasNativeProductFrame(this.lookupHelper,this.product,this.context)){
        counts.cosmetic_exact_return_frames++;
        if(itemLookupOwner(this.product,this.threadId,this.context)!==this.lookupHelper)return;
-      }else if(cosmeticOwner(this.product,this.threadId,this.context)!==this.lookupFrame)return;
+      }else if(this.registerSnapshot||cosmeticOwner(this.product,this.threadId,this.context)!==this.lookupFrame)return;
       if(this.product.add(0x84).readS32()!==this.shop)return;
       const row=this.product.add(0x28).readPointer();
       if(row.isNull()||row.add(8).readS32()!==this.tid)return;
@@ -345,7 +416,8 @@
     result.replace(0);changed('visibility',original,{shop_tid:this.shop,product_tid:this.tid,caller_rva:this.caller});
    }
   };
- let scopedVisibility=false,visibilityHandle=null,visibilityRoutingReady=false,routingErrors=0;
+ let scopedVisibility=false,nativeVisibility=false,visibilityHandle=null,fallbackVisibilityHandle=null,
+  visibilityRoutingReady=false,routingErrors=0;
  const categoryFrames=new Map();
  function routingError(phase,error){
   counts.read_errors++;if(routingErrors++<3)try{emit('native_shop_visibility_routing_error',{phase,error:String(error),
@@ -354,12 +426,38 @@
  function keepGlobalVisibility(reason){
   scopedVisibility=false;
   try{
+   if(fallbackVisibilityHandle){fallbackVisibilityHandle.detach();fallbackVisibilityHandle=null;}
+   if(nativeVisibility&&visibilityHandle){visibilityHandle.detach();visibilityHandle=null;nativeVisibility=false;}
    if(!visibilityHandle)visibilityHandle=Interceptor.attach(b.add(0x46394f0),visibilityHandlers);
    Interceptor.flush();visibilityRoutingReady=true;
    emit('native_shop_visibility_routing_fallback',{reason,mode:'original_full_JS_checks'});
   }catch(error){visibilityRoutingReady=false;routingError('global_visibility_attach',error);}
  }
  function syncVisibilityHook(){
+  if(nativeVisibility){
+   // Some accepted lookups are proved by an accurate unwind instead of the
+   // pinned frame shape. Only their fallback needs a real Frida CpuContext.
+   const needed=[...itemLookupFrames.values()].some(frames=>frames.some(frame=>frame.visibilityFallback));
+   if(needed&&!fallbackVisibilityHandle)try{
+    fallbackVisibilityHandle=Interceptor.attach(b.add(0x46394f0),{
+     onEnter(args){
+      try{
+       if(this.returnAddress.equals(b.add(0x4131072))&&
+          currentItemLookup(this.threadId,this.context)?.visibilityFallback){
+        this.fallbackLookup=true;
+        visibilityHandlers.onEnter.call(this,args);
+       }
+      }catch(_){counts.read_errors++;}
+     },
+     onLeave(result){if(this.fallbackLookup)visibilityHandlers.onLeave.call(this,result);}
+    });
+    Interceptor.flush();
+   }catch(error){routingError('unwind_visibility_attach',error);keepGlobalVisibility('unwind_visibility_unavailable');}
+   else if(!needed&&fallbackVisibilityHandle)try{
+    fallbackVisibilityHandle.detach();fallbackVisibilityHandle=null;Interceptor.flush();
+   }catch(error){routingError('unwind_visibility_detach',error);keepGlobalVisibility('unwind_visibility_detach_unconfirmed');}
+   return;
+  }
   if(!scopedVisibility)return;
   const needed=lookupFrames.size>0||categoryFrames.size>0;
   if(needed&&!visibilityHandle)try{
@@ -373,6 +471,20 @@
  }
  function installVisibilityRouting(){
   const scopeHandles=[];
+  try{
+   if(periodRouter){
+    visibilityHandle=periodRouter.attachVisibility(b.add(0x46394f0));
+    Interceptor.flush();visibilityRoutingReady=true;
+    emit('native_shop_visibility_filtered_ready',{ordinary_callers:callerNames,cosmetic_caller:'0x4131072'});
+    nativeVisibility=true;
+    return;
+   }
+  }catch(error){
+   if(visibilityHandle)try{visibilityHandle.detach();visibilityHandle=null;}catch(_){
+    routingError('native_visibility_detach_unconfirmed',error);return;
+   }
+   routingError('native_visibility_install',error);
+  }
   try{
    // Also pin the containing function entries before using them to scope the
    // existing exact category callers. Unknown entries retain the old route.
@@ -424,16 +536,49 @@
 
  function installPeriodRouter(address){
   if(!targetProductLayout||!exactProductFrames.size||typeof CModule==='undefined')return null;
-  let replaced=false;
+  let listener=null;
   try{
-   // Reuse the pinned reverse lookup. The blocked branch leads directly to
-   // its next candidate, before content construction or purchase eligibility.
+   // Leave the native invocation on its own call stack. The reverse lookup
+   // can still skip later content work when this exact row lacks the item.
    const catalog=Array.from(windows.keys()).sort((a,b)=>a-b);
-   const tids=Memory.alloc(catalog.length*4),slots=Memory.alloc(64*64),stats=Memory.alloc(16);
+   const slotSize=80,tids=Memory.alloc(catalog.length*4),slots=Memory.alloc(64*slotSize),stats=Memory.alloc(24);
+   const shopCallers=Memory.alloc(24);
+   callers.forEach((caller,index)=>shopCallers.add(index*8).writePointer(b.add(caller)));
    for(let i=0;i<catalog.length;i++)tids.add(i*4).writeS32(catalog[i]);
    const readSelf=Module.getExportByName('kernel32.dll','ReadProcessMemory');
-   const getLastError=Module.getExportByName('kernel32.dll','GetLastError');
-   const setLastError=Module.getExportByName('kernel32.dll','SetLastError');
+   const visibilityCalls=new Map();
+   function trimVisibilityCalls(thread,stack){
+    const calls=visibilityCalls.get(thread)||[];
+    while(calls.length&&calls[calls.length-1].call.context.rsp.compare(stack)<=0)calls.pop();
+    if(!calls.length)visibilityCalls.delete(thread);
+    return calls;
+   }
+   const visibilityEnter=new NativeCallback((token,product,caller,thread,rsp,rbp,rsi)=>{
+    const key=token.toString();
+    const calls=trimVisibilityCalls(thread,rsp);
+    try{
+     const call={threadId:thread,returnAddress:caller,context:{rsp,rbp,rsi},registerSnapshot:true};
+     if(fallbackVisibilityHandle&&caller.equals(b.add(0x4131072))&&
+        currentItemLookup(thread,call.context)?.visibilityFallback)return;
+     visibilityHandlers.onEnter.call(call,[product]);
+     calls.push({key,call});visibilityCalls.set(thread,calls);
+    }catch(_){counts.read_errors++;}
+   },'void',['pointer','pointer','pointer','uint','pointer','pointer','pointer']);
+   const visibilityLeave=new NativeCallback((token,raw,thread)=>{
+    const key=token.toString(),calls=visibilityCalls.get(thread);
+    if(!calls)return raw;
+    let index=calls.length-1;
+    while(index>=0&&calls[index].key!==key)index--;
+    if(index<0)return raw;
+    const {call}=calls[index];
+    calls.splice(index);
+    if(!calls.length)visibilityCalls.delete(thread);
+    try{
+     let value=raw;
+     visibilityHandlers.onLeave.call(call,{toInt32:()=>value,replace:next=>{value=next;}});
+     return value;
+    }catch(_){counts.read_errors++;return raw;}
+   },'int',['pointer','int','uint']);
    const checkBlocked=new NativeCallback((object,row,raw,caller,thread,rsp,rbp,rsi)=>{
     try{
      const call={threadId:thread,returnAddress:caller,context:{rsp,rbp,rsi}};
@@ -450,19 +595,21 @@
     '#include <glib.h>\n'+
     '#include <gum/guminterceptor.h>\n'+
     'typedef guint64 Word;\n'+
-    'typedef struct { Word sp, ui_sp, ui_return, helper_slot, helper_return; guint tid, thread; } Scope;\n'+
+    'typedef struct { Word sp, ui_sp, ui_return, helper_slot, helper_return; guint tid, thread; Word account, shop_system, uid; } Scope;\n'+
     'typedef struct { volatile gint lock, disabled; Scope scope; } Slot;\n'+
+    'typedef struct { guint8 *product, *row; Word rsp, rbp, rsi, rdi; guint thread, visibility_route; } Frame;\n'+
     'extern Slot lookup_slots[];\n'+
     'extern gint counters[];\n'+
     'extern const gint catalog_tids[];\n'+
     'extern guint8 raw_items;\n'+
     'extern guint8 period_return;\n'+
+    'extern guint8 visibility_return;\n'+
+    'extern gpointer shop_callers[];\n'+
     'extern guint8 *read_registry(void);\n'+
     'extern gint read_self(gpointer, const void *, void *, Word, Word *);\n'+
-    'extern guint get_last_error(void);\n'+
-    'extern void set_last_error(guint);\n'+
-    'extern gint stock_period(guint8 *, guint8 *);\n'+
     'extern gint check_blocked(guint8 *, guint8 *, gint, gpointer, guint, Word, Word, Word);\n'+
+    'extern void visibility_enter(gpointer, guint8 *, gpointer, guint, Word, Word, Word);\n'+
+    'extern gint visibility_leave(gpointer, gint, guint);\n'+
     'static gboolean lock_slot(Slot *slot) {\n'+
     ' if (g_atomic_int_add(&slot->lock, 1) == 0) return TRUE;\n'+
     ' g_atomic_int_add(&slot->lock, -1); return FALSE;\n'+
@@ -483,6 +630,12 @@
     ' g_atomic_int_add(&slot->lock, -1);\n'+
     ' return g_atomic_int_add(&slot->disabled, 0) == 0 && scope->thread == thread && scope->tid > 0;\n'+
     '}\n'+
+    'static gboolean visibility_active(const Frame *frame) {\n'+
+    ' Slot *slot = lookup_slots + (frame->thread & 63u); Scope scope;\n'+
+    ' if (!lock_slot(slot)) return TRUE;\n'+
+    ' scope = slot->scope; g_atomic_int_add(&slot->lock, -1);\n'+
+    ' return g_atomic_int_add(&slot->disabled, 0) != 0 || (scope.thread == frame->thread && scope.sp > frame->rsp);\n'+
+    '}\n'+
     'static gboolean in_catalog(gint tid) {\n'+
     ' guint lo = 0, hi = '+catalog.length+'u;\n'+
     ' while (lo < hi) { guint mid = lo + (hi - lo) / 2u;\n'+
@@ -493,17 +646,23 @@
     'static gboolean safe_read(const void *source, void *dest, Word size) {\n'+
     ' return read_self((gpointer) ~(Word) 0, source, dest, size, 0) != 0;\n'+
     '}\n'+
-    'static gboolean unrelated(GumCpuContext *cpu, guint thread, guint8 *product, guint8 *row) {\n'+
+    'static gboolean unrelated(const Frame *frame, gboolean direct_preview) {\n'+
     ' Scope scope; guint8 *vtable, *getter, *items, *registry; guint version, after; gint count, i;\n'+
     ' guint8 content[16 * 0x98];\n'+
-    ' if (!product || !row || cpu->rsi != (Word) product || !read_scope(thread, &scope) ||\n'+
-    '     cpu->rsp + 0x150 != scope.sp || cpu->rbp + 0x48 != scope.sp || (guint) cpu->rdi != scope.tid ||\n'+
+    ' guint8 *product = frame->product, *row = frame->row;\n'+
+    ' Word account_uid, shop_system; guint flags;\n'+
+    ' if (!product || !row || frame->rsi != (Word) product || !read_scope(frame->thread, &scope) ||\n'+
+    '     frame->rsp + 0x150 != scope.sp || frame->rbp + 0x48 != scope.sp || (guint) frame->rdi != scope.tid ||\n'+
     '     scope.ui_sp <= scope.sp || scope.ui_sp - scope.sp > 0x100000 ||\n'+
-    '     (!scope.helper_slot && scope.sp + 0x70 != scope.ui_sp) ||\n'+
+    '     (!scope.helper_slot && scope.sp + 0x70 != scope.ui_sp && scope.sp + 0x130 != scope.ui_sp && scope.sp + 0x330 != scope.ui_sp) ||\n'+
     '     (scope.helper_slot && *(Word *) scope.helper_slot != scope.helper_return) ||\n'+
     '     *(Word *) scope.ui_sp != scope.ui_return ||\n'+
     '     (*(guint *) (product + 8) & 0x60000030u) || *(guint8 **) (product + 0x28) != row ||\n'+
     '     !in_catalog(*(gint *) (row + 8))) return FALSE;\n'+
+    ' if (direct_preview && (!scope.account || !scope.shop_system ||\n'+
+    '     !safe_read((void *) (scope.account + 0x28), &account_uid, sizeof(account_uid)) || account_uid != scope.uid ||\n'+
+    '     !safe_read((void *) (scope.account + 0x468), &shop_system, sizeof(shop_system)) || shop_system != scope.shop_system ||\n'+
+    '     !safe_read((void *) (shop_system + 8), &flags, sizeof(flags)) || (flags & 0x60000030u))) return FALSE;\n'+
     ' vtable = *(guint8 **) product;\n'+
     ' if (!vtable || !safe_read(vtable + 0x2d0, &getter, sizeof(getter)) || getter != &raw_items) return FALSE;\n'+
     ' count = *(gint *) (row + 0x50);\n'+
@@ -523,58 +682,117 @@
     ' }\n'+
     ' return read_registry() == registry && safe_read(registry + 0x30, &after, sizeof(after)) && after == version;\n'+
     '}\n'+
-    'gint route_period(guint8 *product, guint8 *row) {\n'+
-    ' GumInvocationContext *ic = gum_interceptor_get_current_invocation();\n'+
-    ' gpointer caller; GumCpuContext *cpu; guint thread, error; gint result;\n'+
+    'static void capture_frame(GumInvocationContext *ic, Frame *frame) {\n'+
+    ' GumCpuContext *cpu = ic->cpu_context;\n'+
+    ' frame->product = gum_invocation_context_get_nth_argument(ic, 0);\n'+
+    ' frame->row = gum_invocation_context_get_nth_argument(ic, 1);\n'+
+    ' frame->thread = gum_invocation_context_get_thread_id(ic);\n'+
+    ' frame->rsp = cpu->rsp; frame->rbp = cpu->rbp; frame->rsi = cpu->rsi; frame->rdi = cpu->rdi;\n'+
+    '}\n'+
+    'void period_enter(GumInvocationContext *ic) {\n'+
+    ' Frame *frame = gum_invocation_context_get_listener_invocation_data(ic, sizeof(Frame));\n'+
     ' g_atomic_int_add(counters, 1);\n'+
-    ' if (!ic || !ic->cpu_context) return stock_period(product, row);\n'+
-    ' cpu = ic->cpu_context; caller = gum_invocation_context_get_return_address(ic);\n'+
-    ' thread = gum_invocation_context_get_thread_id(ic);\n'+
+    ' capture_frame(ic, frame);\n'+
+    '}\n'+
+    'void period_leave(GumInvocationContext *ic) {\n'+
+    ' Frame *frame = gum_invocation_context_get_listener_invocation_data(ic, sizeof(Frame));\n'+
+    ' gpointer caller = gum_invocation_context_get_return_address(ic);\n'+
+    ' gint result = (gint) (Word) gum_invocation_context_get_return_value(ic);\n'+
+    ' gint override, error = ic->system_error; gboolean skip;\n'+
     ' if (caller == &period_return) {\n'+
-    '  gboolean skip;\n'+
-    '  error = get_last_error(); skip = unrelated(cpu, thread, product, row); set_last_error(error);\n'+
-    '  if (skip) { g_atomic_int_add(counters + 1, 1); return 1; }\n'+
+    '  skip = unrelated(frame, FALSE); ic->system_error = error;\n'+
+    '  if (skip) {\n'+
+    '   if ((result & 255) == 0) gum_invocation_context_replace_return_value(ic, GINT_TO_POINTER(1));\n'+
+    '   g_atomic_int_add(counters + 1, 1); return;\n'+
+    '  }\n'+
     ' }\n'+
-    ' result = stock_period(product, row);\n'+
-    ' if ((result & 255) == 0) { g_atomic_int_add(counters + 2, 1); return result; }\n'+
+    ' if ((result & 255) == 0) { g_atomic_int_add(counters + 2, 1); return; }\n'+
     ' g_atomic_int_add(counters + 3, 1);\n'+
-    ' error = get_last_error();\n'+
-    ' result = check_blocked(product, row, result, caller, thread, cpu->rsp, cpu->rbp, cpu->rsi);\n'+
-    ' set_last_error(error); return result;\n'+
+    ' override = check_blocked(frame->product, frame->row, result, caller,\n'+
+    '                          frame->thread, frame->rsp, frame->rbp, frame->rsi);\n'+
+    ' ic->system_error = error;\n'+
+    ' if (override != result) gum_invocation_context_replace_return_value(ic, GINT_TO_POINTER(override));\n'+
+    '}\n'+
+    'void visible_enter(GumInvocationContext *ic) {\n'+
+    ' Frame *frame = gum_invocation_context_get_listener_invocation_data(ic, sizeof(Frame));\n'+
+    ' gpointer caller = gum_invocation_context_get_return_address(ic);\n'+
+    ' gint error = ic->system_error; gboolean skip = FALSE;\n'+
+    ' frame->visibility_route = 0;\n'+
+    ' if (caller != &visibility_return && caller != shop_callers[0] &&\n'+
+    '     caller != shop_callers[1] && caller != shop_callers[2]) return;\n'+
+    ' capture_frame(ic, frame);\n'+
+    ' if (caller == &visibility_return && !visibility_active(frame)) return;\n'+
+    ' if (caller == &visibility_return && frame->product &&\n'+
+    '     safe_read(frame->product + 0x28, &frame->row, sizeof(frame->row)))\n'+
+    '  skip = unrelated(frame, TRUE);\n'+
+    ' if (skip) frame->visibility_route = 2;\n'+
+    ' else {\n'+
+    '  frame->visibility_route = 1;\n'+
+    '  visibility_enter(frame, frame->product, caller, frame->thread, frame->rsp, frame->rbp, frame->rsi);\n'+
+    ' }\n'+
+    ' ic->system_error = error;\n'+
+    '}\n'+
+    'void visible_leave(GumInvocationContext *ic) {\n'+
+    ' Frame *frame = gum_invocation_context_get_listener_invocation_data(ic, sizeof(Frame));\n'+
+    ' gint result = (gint) (Word) gum_invocation_context_get_return_value(ic);\n'+
+    ' gint error = ic->system_error, override = result;\n'+
+    ' if (frame->visibility_route == 1) override = visibility_leave(frame, result, frame->thread);\n'+
+    ' else if (frame->visibility_route == 2) {\n'+
+    '  g_atomic_int_add(counters + 4, 1);\n'+
+    '  if ((result & 255) == 0 && unrelated(frame, TRUE)) {\n'+
+    '   override = 1; g_atomic_int_add(counters + 5, 1);\n'+
+    '  }\n'+
+    ' }\n'+
+    ' ic->system_error = error;\n'+
+    ' if (override != result) gum_invocation_context_replace_return_value(ic, GINT_TO_POINTER(override));\n'+
     '}\n',
     {lookup_slots:slots,counters:stats,catalog_tids:tids,raw_items:targetProductLayout.rawItems,
-     period_return:targetProductLayout.periodReturn,read_registry:b.add(0x12d76f0),read_self:readSelf,
-     get_last_error:getLastError,set_last_error:setLastError,
-     stock_period:address,check_blocked:checkBlocked});
+     period_return:targetProductLayout.periodReturn,visibility_return:b.add(0x4131072),shop_callers:shopCallers,
+     read_registry:b.add(0x12d76f0),read_self:readSelf,check_blocked:checkBlocked,
+     visibility_enter:visibilityEnter,visibility_leave:visibilityLeave});
    const selectScope=new NativeFunction(native.select_scope,'void',['uint','pointer']);
-   Interceptor.replace(address,native.route_period);replaced=true;Interceptor.flush();
-   emit('native_shop_period_router_ready',{active:true,cosmetic_caller:'0x4131062',native_blocked_only:true});
+   listener=Interceptor.attach(address,{onEnter:native.period_enter,onLeave:native.period_leave});
+   Interceptor.flush();
+   emit('native_shop_period_router_ready',{active:true,cosmetic_caller:'0x4131062',native_blocked_only:true,original_invocation:true});
    return {
-    native,checkBlocked,tids,slots,stats,
+    native,checkBlocked,visibilityEnter,visibilityLeave,tids,slots,stats,slotSize,shopCallers,trimVisibilityCalls,
+    attachVisibility(address){
+     return Interceptor.attach(address,{onEnter:native.visible_enter,onLeave:native.visible_leave});
+    },
     select(thread,scope){selectScope(thread,scope||ptr(0));},
     scope(frame,path,thread){
-     if(!path||frame.itemTid<=0||!frame.uiReturn||frame.uiReturn.isNull())return null;
-     const slot=path.direct?ptr(0):frame.stack.add(0x40);
-     const original=path.direct?ptr(0):slot.readPointer();
-     if(!path.direct&&original.isNull())return null;
-     const data=Memory.alloc(48);
+     if(!frame.stack)return null;
+     const data=Memory.alloc(72);
+     data.writeByteArray(new Uint8Array(72));
      data.writePointer(frame.stack);
-     data.add(8).writePointer(frame.lookupFrame.stack);
-     data.add(16).writePointer(frame.uiReturn);
-     data.add(24).writePointer(slot);
-     data.add(32).writePointer(original);
-     data.add(40).writeU32(frame.itemTid);
      data.add(44).writeU32(thread);
+     if(path&&frame.itemTid>0&&frame.uiReturn&&!frame.uiReturn.isNull()){
+      const slot=path.direct?ptr(0):frame.stack.add(0x40);
+      const original=path.direct?ptr(0):slot.readPointer();
+      if(path.direct||!original.isNull()){
+       data.add(8).writePointer(frame.lookupFrame.stack);
+       data.add(16).writePointer(frame.uiReturn);
+       data.add(24).writePointer(slot);
+       data.add(32).writePointer(original);
+       data.add(40).writeU32(frame.itemTid);
+      }
+     }
+     if(frame.shopSystem){
+      data.add(48).writePointer(frame.account);
+      data.add(56).writePointer(frame.shopSystem);
+      data.add(64).writeS64(frame.account.add(0x28).readS64());
+     }
      return data;
     },
-    detach(){Interceptor.revert(address);Interceptor.flush();},
+    detach(){listener.detach();Interceptor.flush();},
     report(){
      return {period_calls:stats.readU32(),native_period_skips:stats.add(4).readU32(),
-      native_period_stock_passes:stats.add(8).readU32(),native_period_js_decisions:stats.add(12).readU32()};
+      native_period_stock_passes:stats.add(8).readU32(),native_period_js_decisions:stats.add(12).readU32(),
+      native_visibility_filtered:stats.add(16).readU32(),native_visibility_skips:stats.add(20).readU32()};
     }
    };
   }catch(error){
-   if(replaced)try{Interceptor.revert(address);Interceptor.flush();}catch(_){}
+   if(listener)try{listener.detach();Interceptor.flush();}catch(_){}
    try{emit('native_shop_period_router_unavailable',{reason:String(error)});}catch(_){}
    return null;
   }
@@ -588,18 +806,25 @@
     if(entry===cosmeticScopes[2])paintLookups.inventory++;
     if(entry===0x487a640)paintLookups.preview_list++;
     // Even an invalid nested UI invocation is a barrier to an outer scope.
-    const frame={ui:args[0],account:null,stack:null,caller:null,lookupReturn:b.add(cosmeticLookupReturns.get(entry))};this.cosmeticFrame=frame;
+    const frame={entry,ui:args[0],account:null,stack:null,caller:null,
+     lookupReturns:cosmeticLookupReturns.get(entry).map(rva=>b.add(rva))};this.cosmeticFrame=frame;
     let stack=lookupFrames.get(this.threadId)||[];
     try{
      frame.stack=this.context.rsp;frame.caller=this.returnAddress;
      if(!frame.stack||frame.stack.isNull()||!frame.caller||frame.caller.isNull())throw Error('missing_ui_call_context');
      stack=trimFrames(lookupFrames,this.threadId,frame.stack);
      trimFrames(categoryFrames,this.threadId,frame.stack);
-     frame.account=localAccount(frame.ui);
+     if(entry===relatedProductsEntry)frame.itemTid=relatedProducts.itemTid(frame.ui,args[1],frame.caller);
+     if((entry!==outfitClickEntry||frame.caller.equals(b.add(0x3880317)))&&
+        (entry!==relatedProductsEntry||frame.itemTid>0))frame.account=localAccount(frame.ui);
     }catch(_){counts.read_errors++;}
     stack.push(frame);lookupFrames.set(this.threadId,stack);syncVisibilityHook();
    },onLeave(){
     const frame=this.cosmeticFrame,stack=lookupFrames.get(this.threadId);if(!frame||!stack)return;
+    if(frame.stack){
+     trimFrames(itemLookupFrames,this.threadId,frame.stack);
+     if(periodRouter)periodRouter.trimVisibilityCalls(this.threadId,frame.stack);
+    }
     const at=stack.lastIndexOf(frame);if(at>=0)stack.splice(at,1);if(!stack.length)lookupFrames.delete(this.threadId);syncVisibilityHook();
    }
   }));
@@ -618,29 +843,42 @@
     if(periodRouter)periodRouter.select(this.threadId,null);
     try{
      const scope=cosmeticOwner(args[0],this.threadId,this.context,frame.caller);
-     if(scope){
+     if(scope&&(scope.entry!==relatedProductsEntry||relatedProducts.matches(args,scope.itemTid))){
       frame.lookupFrame=scope;frame.account=scope.account;frame.valid=true;frame.itemTid=args[2]?.toInt32()||0;
       const path=exactLookupPath(scope,frame.stack,frame.caller);
+      frame.visibilityFallback=true;
       if(path){
        frame.uiReturn=scope.stack.readPointer();
-       if(path.direct)frame.outfitResults=args[1];
-       if(periodRouter)frame.periodScope=periodRouter.scope(frame,path,this.threadId);
+       frame.visibilityFallback=frame.uiReturn.isNull();
+       if(path.direct){
+        frame.outfitResults=args[1];
+       }
+      try{if(ownsShopSystem(frame.account,args[0]))frame.shopSystem=args[0];}catch(_){counts.read_errors++;}
       }
+      if(periodRouter&&!frame.visibilityFallback)frame.periodScope=periodRouter.scope(frame,path,this.threadId);
      }
     }catch(_){counts.read_errors++;}
     if(periodRouter&&frame.periodScope)periodRouter.select(this.threadId,frame.periodScope);
     syncVisibilityHook();
    },onLeave(){
     const frame=this.itemLookupFrame,stack=itemLookupFrames.get(this.threadId);if(!frame||!stack)return;
-    if(outfitLookupReports<8&&frame.outfitResults&&!frame.outfitResults.isNull())try{
+    const entry=frame.lookupFrame?.entry;
+    const source=entry===relatedProductsEntry?'related_products':entry===outfitClickEntry?'click':'details';
+    if(outfitLookupReports[source]<8&&frame.outfitResults&&!frame.outfitResults.isNull())try{
      const scope=frame.lookupFrame;
-     if(scope.stack.readPointer().equals(frame.uiReturn)&&localAccount(scope.ui)?.equals(frame.account)){
+     if(scope.stack.readPointer().equals(frame.uiReturn)&&localAccount(scope.ui)?.equals(frame.account)&&
+        (!frame.shopSystem||ownsShopSystem(frame.account,frame.shopSystem))){
       const productCount=frame.outfitResults.add(8).readS32();
-      if(productCount>=0){outfitLookupReports++;emit('native_outfit_purchase_lookup',{item_tid:frame.itemTid,product_count:productCount});}
+      if(productCount>=0){outfitLookupReports[source]++;emit('native_outfit_purchase_lookup',{
+       source,caller:frame.caller.toString(),item_tid:frame.itemTid,product_count:productCount});}
      }
     }catch(_){counts.read_errors++;}
     const at=stack.lastIndexOf(frame);if(at>=0)stack.splice(at,1);if(!stack.length)itemLookupFrames.delete(this.threadId);
-    if(periodRouter)periodRouter.select(this.threadId,stack[stack.length-1]?.periodScope);
+    if(periodRouter){
+     if(frame.stack)periodRouter.trimVisibilityCalls(this.threadId,frame.stack);
+     periodRouter.select(this.threadId,stack[stack.length-1]?.periodScope);
+    }
+    syncVisibilityHook();
    }
   }));
   const periodAddress=b.add(0x3da44e0);
@@ -745,6 +983,6 @@
   country_code:cfg.country_code,policy_source:cfg.policy_source,category_caller_rvas:callerNames,utc_sale_window:true,recharge_type_unchanged:true});
  else emit('native_shop_visibility_unavailable',{active:false,reason:'All visibility routes failed',period_hook_retained:true,game_lifetime_action:false});
  setInterval(()=>emit('native_shop_visibility_counts',{...counts,...(periodRouter?periodRouter.report():{}),
-  visibility_count_scope:scopedVisibility?'active_compatibility_scopes':'global_handler',
+  visibility_count_scope:nativeVisibility?'native_selected_callers':scopedVisibility?'active_compatibility_scopes':'global_handler',
   visibility_interceptor_armed:visibilityHandle!==null,paint_lookup_entries:{...paintLookups}}),15000);
 })();

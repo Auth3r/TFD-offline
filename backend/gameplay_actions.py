@@ -97,7 +97,7 @@ def handle(service,account,proc,body,context=None):
                 result=apply(tx,proc,req);notices=[]
             elif proc==10903:
                 from field_location import save
-                result=save(tx,req);notices=[]
+                result=save(tx,req,context);notices=[]
             elif proc==10800:
                 from stage_rewards import apply
                 result,notices,character_changes=apply(tx,req,context,service.progress_bridge_ready and service.on_character_progress is not None)

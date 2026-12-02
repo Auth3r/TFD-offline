@@ -1,6 +1,6 @@
 # 本地签名发布工具
 
-当前稳定版本为 0.5.0 / Build 20261202.21 / stable，整合 0.4.1-preview.1 至 preview.8 的最终修复。完整的 301 项后台成员、30 个原生模块和 287 项代码签名一起冻结。版本、改动和验收范围见根 CHANGELOG.md。
+当前正式版编号为 `0.5.1`，Build `20261203.8`，版本渠道为 `stable`。版本身份由 `updates/ReleaseIdentity.cs` 统一提供。
 
 本工具从明确审过的完整程序候选生成更新包和签名索引，不上传、不替换现用程序或创建个人档。使用 `./build.ps1` 构建；`-Fixtures` 同时构建合成验证入口。发布器、启动器、更新器共用 `updates/ReleaseIdentity.cs` 和 `updates/*.cs`。
 

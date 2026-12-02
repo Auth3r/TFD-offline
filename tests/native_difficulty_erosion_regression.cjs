@@ -8,7 +8,7 @@ const base=0x140000000,results=[],contracts=[];
 const hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
 function test(name,run){if(only&&!name.includes(only))return;try{run();results.push({name,passed:true});}catch(error){results.push({name,passed:false,error:String(error.stack||error)});}}
 function machine(file){
- const regions=[],hooks=new Map(),listeners=new Map(),events=[],bindings=new Map();let next=0x100000,now=1800000000000,constructors=0;
+ const regions=[],hooks=new Map(),listeners=new Map(),events=[],bindings=new Map(),code=new Map();let next=0x100000,now=1800000000000,constructors=0;
  class P{
   constructor(n){this.n=Number(n);}add(n){return new P(this.n+Number(n));}isNull(){return this.n===0;}equals(p){return p instanceof P&&this.n===p.n;}compare(p){return Math.sign(this.n-p.n);}toString(){return '0x'+this.n.toString(16);}toInt32(){return this.n|0;}
   at(size){const row=regions.find(r=>this.n>=r.start&&this.n+size<=r.start+r.data.length);assert(row,'unmapped synthetic read '+this);return row.data.subarray(this.n-row.start,this.n-row.start+size);}
@@ -17,6 +17,7 @@ function machine(file){
   readS32(){return this.at(4).readInt32LE();}writeS32(n){this.at(4).writeInt32LE(n);return this;}
   readU32(){return this.at(4).readUInt32LE();}writeU32(n){this.at(4).writeUInt32LE(n);return this;}
   readS64(){return this.at(8).readBigInt64LE();}writeS64(n){this.at(8).writeBigInt64LE(BigInt(n));return this;}
+  readByteArray(size){const bytes=code.get(this.n-base);assert(bytes&&bytes.length===size,'undeclared native code '+this);return bytes;}
  }
  const p=n=>new P(n),alloc=(size=0x1000)=>{const q=p(next);regions.push({start:next,data:Buffer.alloc(size)});next+=size+0x100;return q;};
  const flags={fieldDifficultyBridgeVerified:true,erosionDifficultyIsolationVerified:true,sessionBridgeVerified:true,activityQueriesVerified:true,vesselBridgeVerified:true,erosionBridgeVerified:true,erosionBootstrapVerified:true};
@@ -35,7 +36,7 @@ function machine(file){
   }},
   Memory:{alloc},ptr:p,Date:clock,send:event=>events.push(event)};
  const hit=(rva,state,args)=>{const hook=hooks.get(rva);if(typeof hook==='function')hook.call(state,args);else if(hook&&hook.onEnter)hook.onEnter.call(state,args);};
- return {P,p,alloc,hooks,listeners,hit,events,bindings,flags,context,get now(){return now;},advance(ms){now+=ms;},get constructors(){return constructors;},
+ return {P,p,alloc,hooks,listeners,hit,events,bindings,code,flags,context,get now(){return now;},advance(ms){now+=ms;},get constructors(){return constructors;},
   load(){vm.runInNewContext(fs.readFileSync(file,'utf8'),context,{filename:file});},
   before(rva,args,caller=0,registers={}){const state={threadId:7,returnAddress:p(base+caller),context:{rsp:p(0x70000000),...registers}};hit(rva,state,args);return state;},
   after(rva,state){const hook=hooks.get(rva);if(hook&&hook.onLeave)hook.onLeave.call(state,p(0));}};
@@ -61,10 +62,18 @@ function difficulty(){
   f.account.add(special[kind]||0x3a0).writeS32(accepted);
   if(options.inside)options.inside();if(!options.unwind)f.after(0x422b250,state);return {instanceArgument:accepted,instanceCache:model.add(0x60).readS32(),serviceArg,field:f.account.add(0x3a0).readS32()};
  };
- f.get=(model,force=false,caller=0)=>{
+ f.get=(model,force=false,caller=0,missionActive=false)=>{
   const out=f.alloc(4),state=f.before(0x4229b70,[model,out,f.p(force?1:0)],caller);
-  const value=!force&&model.add(0x68).readU8()?model.add(0x64).readS32():f.account.add(0x370).readS32();
-  out.writeS32(value);f.after(0x4229b70,state);return out.readS32();
+  const current=model.add(0x54).readU8()?model.add(0x50).readS32():f.account.add(0x370).readS32();
+  // Stock 0x4229bb7 checks the active-mission predicate before checking +68.
+  const selected=!force&&!missionActive&&model.add(0x68).readU8();
+  if(!selected){
+   f.hit(0x4229c7c,{threadId:state.threadId,context:{
+    rsp:state.context.rsp.add(-0x28),rbx:model,rdi:out,
+   }},[]);
+  }
+  out.writeS32(selected?model.add(0x64).readS32():current);
+  f.after(0x4229b70,state);return out.readS32();
  };
  f.select=(model,value,caller)=>{const args=[model,f.p(value)],state=f.before(0x422b140,args,caller),chosen=args[1].toInt32();model.add(0x64).writeS32(chosen);model.add(0x68).writeU8(1);f.broadcasts.push({chosen,caller});f.after(0x422b140,state);return model.add(0x64).readS32();};
  f.Gmap=model=>{f.hit(0x4e1de98,{threadId:7,context:{rbx:model}},[]);if(!model.add(0x68).readU8())f.select(model,f.get(model,true,0x4e1deae),0x4e1deb8);return f.get(model);};
@@ -107,6 +116,125 @@ if(['all','difficulty'].includes(part)){
   test('omitted onLeave then same-stack call never reuses unwound snapshot after manual/new owner',()=>{for(const replaceOwner of [false,true]){const f=difficulty();f.account.add(0x3a0).writeS32(2);f.load();f.history(f.model(6),1,{unwind:true});if(replaceOwner){f.account=f.alloc();f.world=f.alloc();f.account.add(0x28).writeS64(1);f.account.add(0x360).writeS32(610001001);}f.account.add(0x3a0).writeS32(1);f.history(f.model(0),1);const value=f.history(f.model(6),2);assert.equal(value.serviceArg,1);assert.equal(value.field,1);assert.equal(value.instanceArgument,2);}});
   test('logging failure does not cancel native history isolation or G-map recovery',()=>{const f=difficulty();f.account.add(0x3a0).writeS32(2);f.account.add(0x370).writeS32(1);f.load();f.context.send=()=>{throw Error('simulated observation failure');};const value=f.history(f.model(6),1);assert.equal(value.serviceArg,2);assert.equal(value.field,2);assert.equal(value.instanceCache,1);assert.equal(f.Gmap(f.model(0)),2);});
  }
+}
+
+function fieldWaypoint(field=610002005,entered=2,zone=301){
+ const f=difficulty(),view=f.model(0),model=f.model(0),owner=f.pc,cached=3-entered;
+ // Image prefixes checked against the exact target in the waypoint evidence.
+ for(const [rva,hex] of [
+  [0x4e02a40,'40574883ec20488bf9e8d2efccff4885'],[0x4e02b10,'48895c2408574883ec30488bf9e8feee'],
+  [0x4e03af6,'e845efffff84c00f847205000048899c'],[0x4e03b77,'e894efffff84c00f84e1040000498bce'],
+  [0x4dff6fc,'e83f33000084c00f84db030000488bcf'],[0x4dff70c,'e8ff33000084c00f84cb030000488bcf'],
+  [0x4e03c3e,'398a600300000f851b040000488bcee8'],[0x4dffa26,'3999600300000f85bc000000488b5d30'],
+  [0x422b451,'e81ae7ffff8b08e82369b1ff33f64885'],[0x422b47d,'e8eee6ffff8b08e8f768b1ff4885c074'],
+  [0x4229bbc,'84c0751d38436874188b43648907488b'],[0x4229c7c,'890f488bc7488b5c2438488b74244048'],
+  [0x424cd00,'48895c2408574883ec20c70100000000'],[0x38da3f0,'4c8bdc4883ec78488b05ca7c3f084885'],
+  [0x4ad1a20,'48895c2408574883ec20488b01488bd9'],[0x3c26bb0,'48895c24084889742410574883ec2048'],
+  [0x6ea33b0,'4883ec288b41084c8bc1c1e804a80175'],
+ ])f.code.set(rva,Buffer.from(hex,'hex'));
+ f.context.LAUNCH.field_map_ids=[field];
+ // The reported Kingston join leaves LastBattleZoneId and join metadata at
+ // zero even when the accepted private world reservation has a positive zone.
+ f.entry={map:field,zone,component:f.component};
+ f.context.LauncherFieldLoot={currentWaypointEntry:()=>f.entry};
+ f.account.add(0x360).writeS32(0);f.account.add(0x370).writeS32(entered);
+ f.pc.add(0x298).writePointer(f.alloc());
+ model.add(0x50).writeS32(cached);model.add(0x54).writeU8(1);
+ const join=f.alloc(),widget=f.alloc(),type=f.alloc(),supers=f.alloc();
+ const info=f.alloc(),definition=f.alloc(),row=f.alloc();
+ view.add(0x3c0).writePointer(widget);
+ widget.add(0x10).writePointer(type);type.add(0x30).writePointer(supers);supers.writePointer(type.add(0x30));
+ widget.add(0x38).writePointer(info);info.add(0x28).writePointer(definition);
+ definition.add(0x28).writePointer(row);row.add(8).writeS32(field);
+ f.bindings.set(0x38da3f0,()=>type);f.bindings.set(0x4ad1a20,()=>owner);
+ f.bindings.set(0x6ea33b0,player=>{assert(player.equals(owner));return f.world;});
+ f.bindings.set(0x3c26bb0,()=>join);
+ // 773919 writes to the provided slot. In Frida's QuickJS the borrowed
+ // return pointer cannot keep a temporary caller allocation alive.
+ f.bindings.set(0x424cd00,(out,player)=>{
+  assert(player.equals(owner));
+  out.writeS32(field);
+  return {readS32:()=>0};
+ });
+ f.load();
+ function operands(caller,missionActive=false,afterScopeEnter){
+  const compare=0x4e02b10;
+  assert(f.hooks.has(compare),'Field waypoint hook did not install');
+  const state=f.before(compare,[view],caller);
+  afterScopeEnter?.();
+  const values=[f.get(model,false,0x422b456,missionActive),f.get(model,true,0x422b482)];
+  f.after(compare,state);
+  return values;
+ }
+ function targetMatches(origin,target){
+  const hint=origin==='hint',targetReg=hint?'rcx':'rbx';
+  const context={[hint?'rsi':'rdi']:view,[hint?'rdx':'rcx']:f.account,[targetReg]:f.p(target)};
+  f.hit(hint?0x4e03c3e:0x4dffa26,{threadId:7,context},[]);
+  return context[targetReg].toInt32()===f.account.add(0x360).readS32();
+ }
+ return {model,operands,targetMatches,account:f.account,join,listeners:f.listeners,
+  setEntry(entry){f.entry=entry&&{component:f.component,...entry};},
+  replaceFirstPlayer(){
+   const other=f.alloc();
+   other.add(0x108).writeU8(3);
+   other.add(0x830).writePointer(f.alloc());
+   f.pc=other;
+  }};
+}
+
+if(part==='waypoint')for(const [origin,caller] of [['hint',0x4e03b7c],['action',0x4dff711]]){
+ test('Fortress '+origin+': an unset difficulty selection uses the entered difficulty for both operands',()=>{
+  const f=fieldWaypoint();
+  assert.deepEqual(f.operands(caller),[2,2]);
+  assert.equal(f.model.add(0x68).readU8(),0);
+  assert.equal(f.model.add(0x50).readS32(),1);
+ });
+ test('Fortress '+origin+': an explicit Normal selection still differs from the entered Hard field',()=>{
+  const f=fieldWaypoint();
+  f.model.add(0x64).writeS32(1);f.model.add(0x68).writeU8(1);
+  assert.deepEqual(f.operands(caller),[1,2]);
+  assert.equal(f.model.add(0x64).readS32(),1);
+  assert.equal(f.model.add(0x68).readU8(),1);
+ });
+ for(const entered of [1,2])test('Kingston '+origin+': difficulty '+entered+' uses the native mission fallback with a populated selection',()=>{
+  const f=fieldWaypoint(610002002,entered),cached=3-entered;
+  f.model.add(0x64).writeS32(cached);f.model.add(0x68).writeU8(1);
+  assert.deepEqual(f.operands(caller,true),[entered,entered]);
+  assert.deepEqual(f.operands(caller),[cached,entered],'Native selected branch must keep its value');
+  assert.equal(f.model.add(0x50).readS32(),cached);
+  assert.equal(f.model.add(0x64).readS32(),cached);
+  assert.equal(f.model.add(0x68).readU8(),1);
+  assert.deepEqual(f.listeners.get(0x4229c7c),{callback_kind:'probe-function',native_on_leave:false});
+ });
+ for(const entered of [1,2])test('Kingston '+origin+': difficulty '+entered+' keeps map and battle zone distinct',()=>{
+  const field=610002002,zone=301,f=fieldWaypoint(field,entered,zone);
+  assert.equal(f.targetMatches(origin,zone),true);
+  assert.equal(f.targetMatches(origin,field),false,'A map ID does not identify the target battle zone');
+  assert.equal(f.targetMatches(origin,303),false,'Another zone in Kingston remains denied');
+  assert.deepEqual(f.operands(caller),[entered,entered]);
+  assert.equal(f.account.add(0x360).readS32(),0,'LastBattleZoneId stays native');
+  assert.equal(f.account.add(0x374).readS32(),0,'Account join metadata stays native');
+  assert.equal(f.join.add(0x74).readS32(),0,'Join controller metadata stays native');
+  f.account.add(0x360).writeS32(303);
+  assert.equal(f.targetMatches(origin,zone),false,'A stock positive mismatch remains denied');
+  assert.equal(f.targetMatches(origin,303),true,'A stock positive match remains available');
+  f.account.add(0x360).writeS32(0);
+  f.setEntry({map:610002005,zone});
+  assert.equal(f.targetMatches(origin,zone),false,'An accepted zone on a different map remains denied');
+  f.setEntry(null);
+  assert.equal(f.targetMatches(origin,zone),false,'Invalidated entry cannot open waypoints');
+  f.setEntry({map:field,zone});
+  if(entered===2){
+   f.replaceFirstPlayer();
+   assert.equal(f.targetMatches(origin,zone),true,'The local map owner can mark its zone when the first world player differs');
+  }
+  f.join.add(0x150).writeU8(1);
+  assert.equal(f.targetMatches(origin,zone),false,'A pending join remains denied');
+ });
+ test('Kingston '+origin+': entry replacement invalidates a pending difficulty comparison',()=>{
+  const field=610002002,zone=301,f=fieldWaypoint(field,2,zone);
+  assert.deepEqual(f.operands(caller,false,()=>f.setEntry({map:field,zone})),[1,1]);
+ });
 }
 
 const midpointApi=[];

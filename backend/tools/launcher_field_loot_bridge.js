@@ -1,6 +1,6 @@
 // 773919 / 59784: preserve the original monster/field-object spawn and pickup chain.
 // Keep native rule selection, spawning, collision, pickup and UI effects.
-(() => {
+const LauncherFieldLoot = (() => {
  'use strict';
  if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.fieldLootBridgeVerified!==true)
    throw Error('773919 field-loot signatures were not verified before hooks');
@@ -46,22 +46,79 @@
    e.retry&&!e.applied?Math.min(now+1000,e.last+retryDelay(e)):now+1000);}
  const report=(event,fields={})=>send({event,...fields});
  // An accepted ClientService 1400 callback identifies a private-world entry.
- // At 144eb0d6d the request has matched its procedure and left the pending map;
+ // At 144eb353d the request has matched its procedure and left the pending map;
  // rdi is its callback, r15=receiver+0x38, r14d=request id, rdx=decoded payload.
  // Keep the int64 server ticks as text, never as a lossy JavaScript Number.
- let localNativeEntry=null;
+ let localNativeEntry=null,waypointEntry=null;
  const currentEntry=e=>!!e.room||e.entry===localNativeEntry;
  // This is an instruction probe, not a function-entry/return listener.
  Interceptor.attach(b.add(0x4eb353d),function(){try{
-  const c=this.context;if(c.rdi.isNull()||c.r15.isNull()||c.rdx.isNull()||
-     (c.rdi.add(8).readU32()&65535)!==1400)return;
+  const c=this.context;if(c.rdi.isNull()||c.r15.isNull()||c.rdx.isNull())return;
+  const procedure=c.rdi.add(8).readU32()&65535;
+  if(procedure!==1400)return;
   const receiver=c.r15.add(-0x38),vtable=receiver.readPointer(),payload=c.rdx;
-  if(vtable.isNull()||!vtable.add(0x10).readPointer().equals(b.add(0x4eb1210))||
-     payload.readU8()!==1||payload.add(0x38).readS64().toString()!==LAUNCH.account_uid)return;
+  if(vtable.isNull()||!vtable.add(0x10).readPointer().equals(b.add(0x4eb1210)))return;
+  if(payload.readU8()!==1||payload.add(0x38).readS64().toString()!==LAUNCH.account_uid)return;
   const rid=c.r14.toUInt32(),ticks=payload.add(0x28).readS64().toString();
-  if(rid>2147483647||! /^(0|[1-9][0-9]{0,18})$/.test(ticks))return;
-  localNativeEntry=rid+':'+ticks;
+  if(rid<=2147483647&&/^(0|[1-9][0-9]{0,18})$/.test(ticks))localNativeEntry=rid+':'+ticks;
  }catch(e){report('native_field_loot_error',{phase:'entry',reason:String(e)});}});
+
+ function observeWaypointEntry(){
+  if(LAUNCH.multiplayer)return;
+  const hooks=[],seen=new Set();
+  const fields=new Set(LAUNCH.field_map_ids||[]);
+  const entryApplied=b.add(0x449b3f0),entryReturns=[b.add(0x449ac91),b.add(0x449b233)];
+  function observe(stage,details={}){
+   if(!LAUNCH.waypoint_diagnostic||seen.size>=12)return;
+   const key=JSON.stringify({stage,...details});if(seen.has(key))return;
+   seen.add(key);
+   report('native_waypoint_gate_observation',{stage,...details});
+  }
+  try{
+   const pins=[
+    [0x449b3f0,'4c8bdc49894b0855574156498dab58fc'],
+    [0x449ac83,'488b4e08488d542450e85f070000488d'],
+    [0x449b226,'40382f740d488bd7e8bd010000e97b01'],
+    [0x4eb3377,'e8a4c2e7fc4885db742ebfffffffff8b'],
+   ];
+   for(const [rva,hex] of pins){
+    const actual=Array.from(new Uint8Array(b.add(rva).readByteArray(16)),v=>v.toString(16).padStart(2,'0')).join('');
+    if(actual!==hex)throw Error('Unreviewed waypoint entry instruction');
+   }
+   // Observe the authenticated account response where the client applies it
+   // to this world, after it resolves the owning AccountSystem.
+   hooks.push(Interceptor.attach(entryApplied,{
+    onEnter(args){try{
+     if(!entryReturns.some(address=>this.returnAddress.equals(address)))return;
+     const component=args[0],payload=args[1];
+     if(component.isNull()||payload.isNull()||payload.readU8()!==1||payload.add(0x38).readS64().toString()!==LAUNCH.account_uid)return;
+     const owner=component.add(0x98).readPointer();
+     if(owner.isNull()||owner.add(0x108).readU8()!==3||netMode(owner)!==0||!owner.add(0x830).readPointer().equals(component))return;
+     const map=payload.add(0x250).readS32(),zone=payload.add(0x254).readS32();
+     this.waypointEntry={map,zone,component};
+    }catch(_){observe('native_entry_read_failed');}},
+    onLeave(){
+     const entry=this.waypointEntry;if(!entry)return;
+     waypointEntry=fields.has(entry.map)&&entry.zone>0?entry:null;
+     observe('native_entry_applied',{map:entry.map,zone:entry.zone,field:waypointEntry!==null});
+    },
+   }));
+   // Procedure 1401's bool response uses a separate callback dispatcher.
+   hooks.push(Interceptor.attach(b.add(0x4eb3377),function(){try{
+    const c=this.context;if(c.rdi.isNull()||c.r14.isNull()||c.rdx.isNull())return;
+    if((c.rdi.add(8).readU32()&65535)!==1401||c.rdx.readU8()!==1)return;
+    const vtable=c.r14.add(-0x38).readPointer();
+    if(vtable.isNull()||!vtable.add(0x10).readPointer().equals(b.add(0x4eb1210)))return;
+    waypointEntry=null;
+    observe('native_entry_cleared');
+   }catch(_){observe('native_leave_read_failed');}}));
+   observe('native_entry_observer_ready');
+  }catch(_){
+   for(const hook of hooks)try{hook.detach();}catch(_){}
+   observe('native_entry_observer_unavailable');
+  }
+ }
+ observeWaypointEntry();
  function isA(object,klass){
   if(object.isNull()||klass.isNull())return false;
   const type=object.add(0x10).readPointer(),depth=klass.add(0x38).readS32();
@@ -515,4 +572,5 @@
  }};
  Interceptor.attach(b.add(0x449e690),tick);
  report('native_field_loot_bridge_ready',{box_templates:boxes.size});
+ return {currentWaypointEntry:()=>waypointEntry};
 })();
