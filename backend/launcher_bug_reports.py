@@ -40,6 +40,8 @@ FEATURE_EVENTS = {'native_rune_recommendation_requested','native_rune_recommenda
 # records previously disappeared from the authorization database allowlist.
 GAMEPLAY_FAILURE_EVENTS = {
     'native_core_page_error',
+    'native_field_vault_bridge_unavailable',
+    'native_waypoint_context_unavailable',
     'global_event_reward_rejected','field_loot_delivery_failed','native_vessel_completion_error','vessel_offer_failed',
     'native_mission_settlement_rejected','time_trial_rejected','native_instance_preset_error','native_instance_query_error','native_period_reward_binding_error'}
 GAMEPLAY_CONTEXT_EVENTS = {
@@ -48,12 +50,16 @@ GAMEPLAY_CONTEXT_EVENTS = {
     'global_event_reward_committed','native_field_drop_requested','native_monster_drop_requested','native_field_pickup_requested',
     'native_field_drop_spawn_requested','native_field_pickup_applied','native_field_loot_waiting',
     'native_field_loot_bridge_ready','field_pickup_committed','boss_loot_issued','field_box_opened',
+    'native_field_vault_bridge_ready','native_field_vault_stage','field_vault_decoder_consumed',
+    'native_field_vault_drop_requested','field_vault_opened',
     'monster_experience_delivery_pending','native_vessel_completion_requested',
     'native_vessel_completion_applied','vessel_offer_committed','vessel_offer_waiting',
     'native_mission_settlement_requested','native_mission_settlement_waiting',
     'native_mission_settlement_stale','native_mission_settlement_applied','mission_rpc_committed',
     'native_mission_phase','native_mission_submit_returned','native_mission_backend_request',
-    'time_trial_handled','native_instance_risk_applied','native_instance_preset_applied','native_instance_query_delivered',
+    'time_trial_handled','native_time_trial_bridge_ready','native_time_trial_state_applied',
+    'native_waypoint_context_corrected',
+    'native_instance_risk_applied','native_instance_preset_applied','native_instance_query_delivered',
     'native_field_difficulty_restored','native_field_difficulty_history_guarded','native_monet_missing_toast_resolved','native_period_reward_binding_ready'}
 GAMEPLAY_EVENTS = GAMEPLAY_FAILURE_EVENTS | GAMEPLAY_CONTEXT_EVENTS
 ERROR_EVENTS |= GAMEPLAY_FAILURE_EVENTS
@@ -97,11 +103,13 @@ COMPAT_EVENTS = FEATURE_EVENTS | GAMEPLAY_EVENTS | {'native_rune_recommendation_
 def feature_group(event):
     name=event.get('event','');procedure=event.get('procedure')
     if name in {'native_cinematic_phase','native_cinematic_diagnostic_error'}:return 'cinematic'
-    if name.startswith(('native_field_drop','native_monster_drop','native_field_pickup','native_field_loot')) or name in {
+    if name.startswith(('native_field_drop','native_monster_drop','native_field_pickup','native_field_loot',
+                         'native_field_vault','field_vault_')) or name in {
         'field_loot_delivery_failed','field_pickup_committed','boss_loot_issued','field_box_opened','monster_experience_delivery_pending'}:return 'loot'
     if name.startswith(('native_vessel_completion','vessel_offer')):return 'vessel'
     if name.startswith(('native_mission_settlement','global_event_reward_')) or name in {'mission_rpc_committed','native_mission_phase','native_mission_submit_returned','native_mission_backend_request'}:return 'mission'
-    if name.startswith('time_trial_'):return 'time_trial'
+    if name.startswith(('time_trial_', 'native_time_trial_')):return 'time_trial'
+    if name.startswith('native_waypoint_context_'):return 'waypoint'
     if name in {'native_field_difficulty_restored','native_field_difficulty_history_guarded','native_monet_missing_toast_resolved','native_period_reward_binding_ready','native_period_reward_binding_error'}:return 'content'
     if name in {'native_instance_risk_applied','native_instance_preset_applied','native_instance_preset_error','native_instance_query_error','native_instance_query_delivered'}:return 'entry'
     if 'recommendation' in name:return 'recommendation'
@@ -185,7 +193,8 @@ def event_summary(event):
         # Numeric templates/counters only. Do not copy request bodies, members,
         # account identities, native pointers, tickets or world identifiers.
         metrics={}
-        for key in ('field_tid','monster_tid','monster_level','spawn_tid','complete_count',
+        for key in ('field_tid','minigame_tid','key_tid','has_payment','matching_result',
+                    'monster_tid','monster_level','spawn_tid','complete_count',
                     'remain_seconds','box_templates','weapons','reactors','external_components',
                     'replayed','experience_pending','risk_initialization','preset','from','to','pool_id','content_tid',
                     'ended','override_state','override_set','score','initial_score','finish_state','submitted',
@@ -197,7 +206,8 @@ def event_summary(event):
             if isinstance(value,list):metrics[key]=[n for n in value[:16] if type(n) is int]
         request=event.get('request')
         if isinstance(request,dict):
-            for key in ('mission_id','field_tid','monster_tid','monster_level','spawn_tid','clear_time_ms'):
+            for key in ('mission_id','field_tid','monster_tid','monster_level','spawn_tid','clear_time_ms',
+                        'minigame_tid','difficulty','payment_request_id'):
                 if type(request.get(key)) is int:metrics[key]=request[key]
             if type(request.get('mission_id')) is int:result['mission_id']=request['mission_id']
         receipt=event.get('receipt',event.get('oid'))

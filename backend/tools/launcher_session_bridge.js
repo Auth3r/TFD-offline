@@ -35,6 +35,70 @@
   if(errors++<8)send({event:'native_session_bridge_error',phase,procedure,error:String(error)});
  }
  function live(p){return !p.isNull()&&!(p.add(8).readU32()&0x60000030);}
+ function installTimeTrialLifecycle(){
+  if(LAUNCH.multiplayer)return;
+  const hooks=[],frames=new Map();let ready=false;
+  const phases=[[0x4666bf0,'4055574883ec38488b81b8000000488b','start'],
+   [0x4666de0,'40534883ec20488bd9448bc2488bd348','success'],
+   [0x46672e0,'48896c2420564883ec20488b81b80000','fail']];
+  const onRep=0x4666e60,refresh=0x465b120;
+  try{
+   for(const [offset,expected] of [...phases,[onRep,'48895c24184889742420574883ec4048'],
+    [refresh,'40554883ec30488be9e8a23e860283f8']]){
+    const actual=Array.from(new Uint8Array(base.add(offset).readByteArray(16)),x=>x.toString(16).padStart(2,'0')).join('');
+    if(actual!==expected)throw Error('Unexpected time trial instruction at '+base.add(offset));
+   }
+   const publish=new NativeFunction(base.add(onRep),'void',['pointer']);
+   const refreshPoints=new NativeFunction(base.add(refresh),'void',['pointer']);
+   const firstPlayer=new NativeFunction(base.add(0x7a1a800),'pointer',['pointer']);
+   const worldOf=new NativeFunction(base.add(0x6ea33b0),'pointer',['pointer']);
+   function localWorld(control){
+    if(!live(control))return null;
+    const pc=control.add(0xb8).readPointer();
+    if(!live(pc)||!pc.add(0xed8).readPointer().equals(control)||pc.add(0x108).readU8()!==3||
+       netMode(pc)!==0||!live(pc.add(0x298).readPointer()))return null;
+    const world=worldOf(pc);if(world.isNull()||!firstPlayer(world).equals(pc))return null;
+    const component=pc.add(0x830).readPointer();if(!live(component))return null;
+    const account=accountOf(component);
+    return live(account)&&account.add(0x28).readS64().toString()===LAUNCH.account_uid?world:null;
+   }
+   hooks.push(Interceptor.attach(base.add(onRep),{onEnter(a){
+    const frame=ready&&frames.get(this.threadId);
+    if(frame&&frame.control.equals(a[0]))frame.published=true;
+   }}));
+   // Standalone changes the replicated fields without publishing their local
+   // OnRep. Call only after the game's own lifecycle action changed the actor.
+   for(const [address,,phase] of phases)hooks.push(Interceptor.attach(base.add(address),{
+    onEnter(a){try{
+     if(!ready||!localWorld(a[0]))return;
+     this.trialFrame={control:a[0],before:a[0].add(0xc0).readPointer(),published:false};
+     this.previousTrialFrame=frames.get(this.threadId);frames.set(this.threadId,this.trialFrame);
+    }catch(error){fail('time_trial_capture',error);}},
+    onLeave(){
+     const frame=this.trialFrame;if(!frame)return;
+     if(this.previousTrialFrame)frames.set(this.threadId,this.previousTrialFrame);else frames.delete(this.threadId);
+     try{
+      const control=frame.control,world=localWorld(control);if(!world||frame.published)return;
+      const actor=control.add(0xc0).readPointer();
+      if(phase==='start'){
+       if(!frame.before.isNull()||!live(actor)||control.add(0xcc).readU8()!==0||
+          actor.add(0x280).readPointer().isNull()||!worldOf(actor).equals(world))return;
+       publish(control);
+       if(control.add(0xc0).readPointer().equals(actor))refreshPoints(actor);
+      }else{
+       if(frame.before.isNull()||!actor.isNull())return;
+       publish(control);
+      }
+      send({event:'native_time_trial_state_applied',phase});
+     }catch(error){fail('time_trial_publish',error);}
+    }
+   }));
+   ready=true;send({event:'native_time_trial_bridge_ready'});
+  }catch(error){
+   ready=false;for(const hook of hooks)try{hook.detach();}catch(_){}
+   fail('time_trial_install',error);
+  }
+ }
  function local(self,expected){
   if(!live(self)||!self.readPointer().equals(expected))return false;
   const component=componentOf(self);if(!live(component))return false;
@@ -251,5 +315,6 @@
   for(const listener of listeners)try{listener.detach();}catch(_){}
   throw error;
  }
+ installTimeTrialLifecycle();
  send({event:'native_session_bridge_ready',scope:'instance-completion-activity-vessel-erosion',procedures:[...new Set(specs.map(s=>s.procedure))]});
 })();

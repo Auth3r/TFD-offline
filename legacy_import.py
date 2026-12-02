@@ -120,6 +120,26 @@ def rows(path):
 def selection_fingerprint(files):
     return hashlib.sha256(json.dumps(files,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
+def verify_world_copy(staging,save,uid,name):
+    """Run mutating runtime preparation only on a disposable compatibility copy."""
+    from storage import Store
+    from world_snapshot import build_world_snapshot
+    from world_compat_773919 import FreshWorldProfile773919,CLIENT_SHA256
+    with tempfile.TemporaryDirectory(prefix='import-check-',dir=staging.parent) as directory:
+        probe=Path(directory)
+        probe_save=probe/save.relative_to(staging)
+        probe_save.parent.mkdir(parents=True)
+        with closing(sqlite3.connect(save.as_uri()+'?mode=ro',uri=True)) as src,closing(sqlite3.connect(probe_save)) as dst:
+            src.backup(dst)
+        # Both records bind relative paths. Preserve their bytes and evidence;
+        # the regular profile validator must still accept the independent copy.
+        for filename in ('migration-receipt.json','world-profile-773919.json'):
+            shutil.copyfile(staging/filename,probe/filename)
+        store=Store(probe_save)
+        profile=FreshWorldProfile773919(store,probe/'world-profile-773919.json',verified_game_sha256=CLIENT_SHA256)
+        snapshot=build_world_snapshot(store,{'AccountUid':uid,'Name':name},610000001,entered=False)
+        profile.project(snapshot,{'AccountUid':uid,'Name':name})
+
 def read_progress(path):
     with closing(sqlite3.connect(path.as_uri()+'?mode=ro',uri=True)) as db:
         if db.execute('PRAGMA quick_check').fetchone()[0]!='ok' or db.execute('PRAGMA user_version').fetchone()[0]!=23:
@@ -146,9 +166,7 @@ def candidates(value):
 def migrate(value,expected_game_name='',source_fingerprint=''):
     from offline_entry import preferences,verified_game,inspect_profile,save_launcher_settings
     from local_licensing import LocalLicenseClient
-    from storage import Store
-    from world_snapshot import build_world_snapshot
-    from world_compat_773919 import FreshWorldProfile773919,CLIENT_SHA256
+    from world_compat_773919 import CLIENT_SHA256
     source=source_file(value)
     if source.is_relative_to(ROOT/'data'):
         raise ValueError('请选择本包存档目录以外的角色文件；原档不会被移动或覆盖。')
@@ -198,10 +216,7 @@ def migrate(value,expected_game_name='',source_fingerprint=''):
     try:
         client.restore();client.validate_local()
         if client.account.account_id!=aid:raise ValueError('导入副本的本地账号不一致，已停止切换。')
-        store=Store(save)
-        profile=FreshWorldProfile773919(store,manifest,verified_game_sha256=CLIENT_SHA256)
-        snapshot=build_world_snapshot(store,{'AccountUid':uid,'Name':name},610000001,entered=False)
-        profile.project(snapshot,{'AccountUid':uid,'Name':name})
+        verify_world_copy(staging,save,uid,name)
         if before!=rows(save):raise ValueError('兼容检查改动了原角色进度，已停止切换。')
         profile_info=inspect_profile(staging)
         save_launcher_settings(profile_info,prefs['game'])

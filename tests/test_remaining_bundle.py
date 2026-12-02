@@ -30,8 +30,9 @@ class RemainingNativeBundle(unittest.TestCase):
         first=next(i for i,n in enumerate(body) if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='source' for t in n.targets))
         last=next(i for i,n in enumerate(body) if isinstance(n,ast.AugAssign) and isinstance(n.target,ast.Name) and n.target.id=='source' and 'native_bridge_bundle_ready' in ast.unparse(n))
         context.update(resource_text=read,ticket='synthetic',has_character=has_character,service=types.SimpleNamespace(account_uid=1),run_id='source-assembly-only',
-                       field_map_ids=[],weapon_paint_defaults={},multiplayer_config=None,multiplayer=None,rotation_catalog={},shop_visibility={},
-                       weekly_binding=None,recommendation_rules={},infiltration_presets=lambda:[],field_boxes=[],out=Path('synthetic-run'),observer=None)
+                       field_map_ids=[],weapon_paint_defaults={},multiplayer_config=None,multiplayer=None,
+                       solo_recruitment=None,rotation_catalog={},shop_visibility={},
+                       weekly_binding=None,recommendation_rules={},infiltration_presets=lambda:[],field_boxes=[],field_vaults=[],out=Path('synthetic-run'),observer=None)
         exec(compile(ast.Module(body=body[first:last+1],type_ignores=[]),'<actual-runtime-source-assembly>','exec'),context)
         return context['source'],scope,read
 

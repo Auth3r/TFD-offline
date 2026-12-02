@@ -144,4 +144,80 @@ class StandaloneFileSelection(unittest.TestCase):
             self.assertEqual(result,importer.candidates(path))
 
 
+@unittest.skipUnless((ROOT/'backend/evidence/client-update-20261117/content-catalog.sqlite3').is_file(),
+                     'Reviewed external content required; real world-copy checks not executed.')
+class WorldCopyValidationTests(unittest.TestCase):
+    def setUp(self):
+        import legacy_import
+        from storage import Store
+        self.importer=legacy_import
+        parent=ROOT/'.repo-review/temp';parent.mkdir(parents=True,exist_ok=True)
+        temp=tempfile.TemporaryDirectory(prefix='world-copy-',dir=parent);self.addCleanup(temp.cleanup)
+        self.root=Path(temp.name);self.stage=self.root/'pending';self.aid='d'*32
+        self.save=self.stage/'saves'/self.aid/'characters.sqlite3'
+        store=Store(self.save);account=store.create_account('LegacyWorldQA')
+        self.uid=account['AccountUid'];self.name=account['Name']
+        store.create_default_player_set(self.uid,106100003)
+        with store.connection() as db:
+            created=db.execute('SELECT created_at FROM accounts WHERE uid=?',(self.uid,)).fetchone()[0]
+            # A valid older save predates the lazily added feature table and
+            # grappling collection; runtime preparation supplies both normally.
+            db.execute('DROP TABLE IF EXISTS local_feature_state')
+            db.execute("DELETE FROM account_collections WHERE collection_key='grappling_hook'")
+        receipt=dict(schema='tfd.single-file-import-receipt.v3',password_verified=False,password_recorded=False,
+            selection_confirmed=True,selection_method='explicit-character-file',selected_account_id=self.aid,
+            source_game_sha256=hashlib.sha256(self.save.read_bytes()).hexdigest(),original_rows_preserved=True,
+            account_id=self.aid,game_uid=self.uid,initial_character_count=1,confirmed_game_name=self.name,
+            source_launcher_account_imported=False,local_launcher_account_created=True)
+        raw=json.dumps(receipt).encode();(self.stage/'migration-receipt.json').write_bytes(raw)
+        record=dict(schema='tfd.imported-world-profile773919.v1',purpose='v71-single-file-import',
+            path_format='relative-to-manifest-parent-v1',data_root='.',protocol_revision=773919,
+            client_sha256=CLIENT_SHA256,prepared_by='V71.single-file-selection/sqlite-backup',
+            account_id=self.aid,username='ImportedSynthetic',game_username=self.name,game_uid=self.uid,
+            account_created_at=created,store_path='saves/'+self.aid+'/characters.sqlite3',
+            initial_character_count=1,initial_schema_user_version=23,original_account_imported=True,
+            password_or_ticket_recorded=False,migration_receipt_sha256=hashlib.sha256(raw).hexdigest())
+        (self.stage/'world-profile-773919.json').write_text(json.dumps(record),encoding='utf8')
+
+    def state(self):
+        return (self.importer.rows(self.save),
+                {name:(self.stage/name).read_bytes() for name in ('migration-receipt.json','world-profile-773919.json')})
+
+    def test_lazy_world_preparation_preserves_promoted_rows_and_evidence(self):
+        before=self.state();siblings=set(self.root.iterdir())
+        self.assertNotIn('local_feature_state',before[0])
+        self.importer.verify_world_copy(self.stage,self.save,self.uid,self.name)
+        self.assertEqual(before,self.state());self.assertEqual(siblings,set(self.root.iterdir()))
+        # Prove this fixture exposes the old implementation: running the same
+        # real Store/snapshot/project chain on the promoted save changes rows.
+        from storage import Store
+        from world_snapshot import build_world_snapshot
+        store=Store(self.save)
+        profile=FreshWorldProfile773919(store,self.stage/'world-profile-773919.json',verified_game_sha256=CLIENT_SHA256)
+        snapshot=build_world_snapshot(store,{'AccountUid':self.uid,'Name':self.name},610000001,entered=False)
+        profile.project(snapshot,{'AccountUid':self.uid,'Name':self.name})
+        after=self.importer.rows(self.save)
+        self.assertNotEqual(before[0],after)
+        self.assertIn('local_feature_state',after)
+        self.assertTrue(any(row[1]=='grappling_hook' for row in after['account_collections']))
+
+    def test_wrong_uid_is_rejected_without_changing_stage_or_leaking_copy(self):
+        path=self.stage/'world-profile-773919.json';record=json.loads(path.read_bytes())
+        receipt_path=self.stage/'migration-receipt.json';receipt=json.loads(receipt_path.read_bytes())
+        record['game_uid']=receipt['game_uid']=self.uid+1
+        raw=json.dumps(receipt).encode();receipt_path.write_bytes(raw)
+        record['migration_receipt_sha256']=hashlib.sha256(raw).hexdigest();path.write_text(json.dumps(record),encoding='utf8')
+        before=self.state();siblings=set(self.root.iterdir())
+        with self.assertRaisesRegex(ProtocolError,'identity or schema changed'):
+            self.importer.verify_world_copy(self.stage,self.save,self.uid,self.name)
+        self.assertEqual(before,self.state());self.assertEqual(siblings,set(self.root.iterdir()))
+
+    def test_changed_receipt_is_rejected_without_changing_stage_or_leaking_copy(self):
+        path=self.stage/'migration-receipt.json';path.write_bytes(path.read_bytes()+b' ')
+        before=self.state();siblings=set(self.root.iterdir())
+        with self.assertRaisesRegex(ProtocolError,'matching migration receipt'):
+            self.importer.verify_world_copy(self.stage,self.save,self.uid,self.name)
+        self.assertEqual(before,self.state());self.assertEqual(siblings,set(self.root.iterdir()))
+
+
 if __name__=='__main__':unittest.main()

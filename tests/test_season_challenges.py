@@ -89,6 +89,39 @@ class Challenges(unittest.TestCase):
             with patch.object(cp,'ticks',return_value=639385307990000001):
                 self.assertFalse(cp.allowed(db,self.uid,tid,{}))
 
+    def test_saved_social_tag_and_native_weekly_delta(self):
+        from account_feedback_actions import load_recruitment_option, save_recruitment_option
+        weekly = 630701298
+        catalog = by_id('M1SocialTagData')
+        valid_tag = next(tid for tid, row in catalog.items() if not row['Unused'])
+        retired_tag = next(tid for tid, row in catalog.items() if row['Unused'])
+        option = dict(tags=[valid_tag], mastery=1, characters=[], all_language=True,
+                      all_region=True, all_latency=False)
+        self.assertIn(str(weekly), self.refresh()['bindings'])
+        self.assertIsNone(load_recruitment_option(self.store, self.uid))
+        other = self.store.create_account('AnotherSeasonQA')['AccountUid']
+        for bad in (dict(option, tags=[retired_tag]), dict(option, tags=[valid_tag, valid_tag]),
+                    dict(option, mastery=41), dict(option, all_latency=1), dict(option, account_uid=other)):
+            with self.assertRaises(ValueError):
+                save_recruitment_option(self.store, self.uid, bad)
+        self.assertIsNone(load_recruitment_option(self.store, self.uid))
+        save_recruitment_option(self.store, self.uid, option)
+        save_recruitment_option(self.store, self.uid, option)
+        cold = Store(self.path)
+        self.assertEqual(option, load_recruitment_option(cold, self.uid))
+        self.assertIsNone(load_recruitment_option(cold, other))
+        with cold.connection() as db:
+            tx = InventoryTransaction(db, self.uid)
+            objective = next(q for group in tx.read('quest_info')['QuestGroups']
+                             for q in group['QuestInfos'] if q['QuestId'] == weekly)
+            self.assertEqual(0, objective['QuestParams'][0]['Count'])
+        delta = [dict(questTid=weekly, paramIndex=0, incCount=1)]
+        self.assertEqual(1, cold.advance_quests(self.uid, delta, rewards_enabled=True)['Responses'][0]['reason'])
+        self.assertEqual(3, cold.advance_quests(self.uid, delta, rewards_enabled=True)['Responses'][0]['reason'])
+        with cold.connection() as db:
+            self.assertEqual(1, db.execute("SELECT count(*) FROM local_feature_state "
+                "WHERE account_uid=? AND item_tid=? AND feature='challenge-reward-v1'", (self.uid, weekly)).fetchone()[0])
+
     def test_full_objective_and_monotonic_targets(self):
         defs=[copy.deepcopy(by_id('M1QuestData')[tid]) for tid in IDS]
         self.assertTrue(cp.cumulative_tiers(defs))

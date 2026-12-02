@@ -21,6 +21,68 @@
  const netMode=new NativeFunction(image.add(0x6ebefd0),'int',['pointer']);
  const joinControllerOf=new NativeFunction(image.add(0x3c26bb0),'pointer',['pointer']);
  const requestJoin=new NativeFunction(image.add(0x44f8a50),'void',['pointer','pointer']);
+ function installWhiteNightReturnPoint(){
+  const report=value=>{try{send(value);}catch(_){}};
+  try{
+   // Pin the original automatic ReturnMap call and its city preference reader.
+   const signatures=[[0x44c2cca,'488b4c2440488d5580e8785d0300488b'],
+                     [0x3d42230,'48895c24184889742420574883ec6048']];
+   for(const [offset,expected] of signatures){
+    const actual=Array.from(new Uint8Array(image.add(offset).readByteArray(16)))
+      .map(value=>value.toString(16).padStart(2,'0')).join('');
+    if(actual!==expected)throw Error('White Night auto-return signature mismatch');
+   }
+   const fromReturn=image.add(0x44c2cd8),joinVtable=image.add(0x9b6fdf0);
+   const defaultCityCamp=new NativeFunction(image.add(0x3d42230),'pointer',['pointer','pointer']);
+   const live=p=>!p.isNull()&&!(p.add(8).readU32()&0x60000030);
+   const destination=610001001,mission=620810122,fallback='City_Start1';
+   Interceptor.attach(image.add(0x44f8a50),{
+    onEnter(args){
+     if(!this.returnAddress.equals(fromReturn))return;
+     try{
+      const controller=args[0],request=args[1];
+      if(!live(controller)||!controller.readPointer().equals(joinVtable)||request.isNull()||
+         controller.add(0x150).readU8()||controller.add(0x170).readU8())return;
+      const entry=request.add(0x40);
+      if(request.readU8()!==0||request.add(4).readS32()!==destination||request.add(8).readS32()||
+         request.add(0x0c).readU8()||request.add(0x10).readS32()||request.add(0x14).readS32()||
+         !entry.readPointer().isNull()||entry.add(8).readS32()||entry.add(12).readS32())return;
+      const component=componentOf(controller);
+      if(!live(component))return;
+      const player=component.add(0x98).readPointer();
+      if(!live(player)||player.add(0x108).readU8()!==3||netMode(player)!==0)return;
+      const account=accountOf(component);
+      // The previous accepted join stored its MapSubData here. The source
+      // template, category and difficulty identify the normal Bio Lab entry.
+      if(!live(account)||account.add(0x28).readS64().toString()!==LAUNCH.account_uid||
+         account.add(0x368).readS32()!==mission||account.add(0x36c).readU8()!==3||
+         account.add(0x370).readS32()!==1||account.add(0x374).readS32())return;
+      const preference=Memory.alloc(16);
+      preference.writeByteArray(new Uint8Array(16));
+      try{
+       if(!defaultCityCamp(preference,controller).equals(preference))return;
+       const count=preference.add(8).readS32();
+       // Leave the original city preference path in charge when it has a value.
+       if(count<0||count>1)return;
+      }finally{freeArray(preference);}
+      // RequestJoin borrows its input, then deep-copies owned strings into its
+      // controller. Only the clone carries our entry until that call returns.
+      this.whiteNightJoin=Memory.alloc(0xf0);
+      Memory.copy(this.whiteNightJoin,request,0xf0);
+      this.whiteNightEntry=Memory.allocUtf16String(fallback);
+      this.whiteNightJoin.add(0x40).writePointer(this.whiteNightEntry);
+      this.whiteNightJoin.add(0x48).writeS32(fallback.length+1);
+      this.whiteNightJoin.add(0x4c).writeS32(fallback.length+1);
+      args[1]=this.whiteNightJoin;
+      report({event:'native_white_night_return_entry_selected',map_template_id:destination,
+            instance_id:mission,entry_point_id:fallback});
+     }catch(error){report({event:'native_white_night_return_entry_unavailable',reason:String(error)});}
+    },
+    onLeave(){this.whiteNightJoin=null;this.whiteNightEntry=null;}
+   });
+  }catch(error){report({event:'native_white_night_return_entry_unavailable',reason:String(error)});}
+ }
+ installWhiteNightReturnPoint();
  function owner(self){
     if(!self.readPointer().equals(image.add(0x9b7d6c8)))return;
     const component=componentOf(self);if(component.isNull())return;

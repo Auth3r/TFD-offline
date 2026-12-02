@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -258,6 +259,45 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
     from background_settlements import BackgroundSettlements
     loot_delivery = None
     vessel_delivery = None
+    recruitment_lock = asyncio.Lock()
+    last_recruitment_token = 0
+
+    async def save_recruitment(event):
+        nonlocal last_recruitment_token
+        from account_feedback_actions import save_recruitment_option
+        if multiplayer is not None or event.get('run_id') != run_id:
+            return
+        token = event.get('token')
+        if (type(token) is not int or not 0 < token < 2**53
+                or event.get('account_uid') != str(service.account_uid)):
+            return
+
+        async with recruitment_lock:
+            uid = service.account_uid
+            matches = [(writer, context) for writer, context in service.world_contexts.items()
+                       if (context.get('account_uid') == uid and not writer.is_closing()
+                           and service.game_channels.get(writer, (None,))[0] == uid)]
+            if len(matches) != 1 or not settlements.accepting or token <= last_recruitment_token:
+                return
+            writer, world = matches[0]
+            committed = False
+            try:
+                authorization.validate_local()
+                last_recruitment_token = token
+                await asyncio.to_thread(save_recruitment_option, store, uid, event.get('option'))
+                committed = True
+            except Exception:
+                record(dict(event='recruitment_option_rejected'))
+            if committed:
+                record(dict(event='recruitment_option_committed'))
+            if (settlements.accepting and script is not None and not writer.is_closing()
+                    and service.world_contexts.get(writer) is world
+                    and service.game_channels.get(writer, (None,))[0] == uid):
+                try:
+                    script.post({'type': 'solo-recruitment-save',
+                                 'payload': dict(run_id=run_id, account_uid=str(uid), token=token, ok=committed)})
+                except Exception:
+                    record(dict(event='recruitment_option_reply_unavailable'))
 
     async def settle_mission(event):
         from mission_settlement import settle,UnsupportedMission
@@ -312,7 +352,11 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
                     record(dict(event='mission_settlement_reply_unavailable',reason=str(post_error)))
 
     async def settle_gameplay(event):
-        if event['event']=='native_mission_settlement_requested':await settle_mission(event)
+        if event['event']=='native_solo_recruitment_save_requested':await save_recruitment(event)
+        elif event['event']=='native_mission_settlement_requested':await settle_mission(event)
+        elif event['event']=='native_field_vault_drop_requested':
+            if multiplayer is None and service.field_vault_bridge_ready and loot_delivery is not None:
+                await loot_delivery.handle(event)
         elif event['event']=='native_vessel_completion_requested':
             if event.get('room') is not None:
                 if multiplayer is None or multiplayer.game is None:raise ValueError('Vessel callback has no active room')
@@ -356,7 +400,7 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
             if event.get('event') in ('native_character_progress_ready','native_character_progress_applied') and type(event.get('tid')) is int:
                 report['diagnostic_context']['character_tid']=event['tid']
             event_file.write(json.dumps(event, ensure_ascii=False) + '\n')
-        if event.get('event') in ('native_mission_settlement_requested','native_vessel_completion_requested','native_field_drop_requested','native_monster_drop_requested','native_field_pickup_requested'):
+        if event.get('event') in ('native_mission_settlement_requested','native_vessel_completion_requested','native_field_drop_requested','native_field_vault_drop_requested','native_monster_drop_requested','native_field_pickup_requested'):
             settlements.submit(event)
         elif event.get('event')=='native_instance_bridge_ready':
             service.instance_entry_enabled=True
@@ -368,6 +412,8 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
         elif event.get('event')=='native_instance_bridge_error':
             service.instance_entry_enabled=False
             service.instance_risk_enabled=False
+        elif event.get('event') in ('native_field_vault_bridge_ready','native_field_vault_bridge_unavailable'):
+            service.field_vault_bridge_ready = event['event']=='native_field_vault_bridge_ready' and multiplayer is None
         if event.get('event') == 'native_equipment_selection_ready':
             send_equipment_selection(service.account_uid,event.get('sync_token'))
         if event.get('event') == 'native_character_progress_ready':
@@ -438,6 +484,10 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
             payload = message['payload']
             if isinstance(payload, dict) and payload.get('event') == 'native_bridge_bundle_ready':
                 bridge_initialized.set()
+            if isinstance(payload, dict) and payload.get('event') == 'native_solo_recruitment_save_requested':
+                # Recruitment choices are personal options. Only the save outcome is logged.
+                settlements.submit(payload)
+                return
             if isinstance(payload, dict) and str(payload.get('event', '')).startswith('native_multiplayer_'):
                 # Chat text and party targets stay out of diagnostic logs.
                 if multiplayer is not None and not runtime_loop.is_closed():
@@ -472,7 +522,7 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
         context_reader=CharacterContextCache(store)
         report['diagnostic_context'].update(context_reader.read(service.account_uid))
         record(dict(report['diagnostic_context']))
-        from field_loot import box_catalog
+        from field_loot import box_catalog, field_vault_templates
         from infiltration_operations import presets as infiltration_presets
         from field_loot_delivery import FieldLootDelivery
         service.on_character_progress=send_character_progress
@@ -494,6 +544,7 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
         record({'event':'target_native_scope', **entry_scope})
         record({'event':'startup_content_begin'})
         field_boxes = await asyncio.to_thread(lambda: sorted(box_catalog()))
+        field_vaults = await asyncio.to_thread(field_vault_templates) if multiplayer is None else []
         record({'event':'startup_content_ready','field_boxes':len(field_boxes)})
         # Do not hook the table-manager getter during asynchronous asset loading.
         # The experimental calendar bridge caused startup stalls; it is excluded
@@ -511,8 +562,15 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
         from runtime_content import rows as content_rows
         field_map_ids=await asyncio.to_thread(lambda: sorted({r['TemplateId']
             for r in content_rows('M1MapData') if r.get('Type')==1}))
+        solo_recruitment = None
+        if multiplayer is None:
+            from account_feedback_actions import load_recruitment_option
+            try:
+                solo_recruitment = {'option': await asyncio.to_thread(load_recruitment_option, store, service.account_uid)}
+            except (ValueError, OSError, sqlite3.DatabaseError):
+                record(dict(event='recruitment_option_read_unavailable'))
         source = 'const LAUNCH = ' + json.dumps({'ticket': ticket, 'existing_character': has_character, 'account_uid': str(service.account_uid),'run_id':run_id,
-            'field_map_ids':field_map_ids,'default_weapon_skins':weapon_paint_defaults,'multiplayer':multiplayer_config,'rotation_shop':rotation_catalog,'shop_visibility':shop_visibility,'period_reward_binding':weekly_binding,'recommendation_rules':recommendation_rules,'infiltration_presets':infiltration_presets(),'field_boxes':field_boxes,'crash_log':str(out/'native-crash.bin')}) + ';\n'
+            'field_map_ids':field_map_ids,'default_weapon_skins':weapon_paint_defaults,'multiplayer':multiplayer_config,'solo_recruitment':solo_recruitment,'rotation_shop':rotation_catalog,'shop_visibility':shop_visibility,'period_reward_binding':weekly_binding,'recommendation_rules':recommendation_rules,'infiltration_presets':infiltration_presets(),'field_boxes':field_boxes,'field_vaults':field_vaults,'crash_log':str(out/'native-crash.bin')}) + ';\n'
         source += resource_text('tools/launcher_exception_observer.js')
         source += '\n' + resource_text('tools/launcher_event_router.js')
         # The central code/slot gate must exist before name-display native use.

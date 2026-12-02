@@ -8,6 +8,41 @@ from session_state import read,write
 from quest_catalog import completed_quest, completed_quest_ids, saved_quest_rows
 
 
+_RECRUITMENT_FEATURE = 'solo-recruitment-option-v1'
+
+
+def load_recruitment_option(store, uid):
+    with store.connection() as db:
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='local_feature_state'").fetchone():
+            return None
+        return read(db, uid, _RECRUITMENT_FEATURE, 0, None)
+
+
+def save_recruitment_option(store, uid, option):
+    """Commit only the local account's native recruitment preferences."""
+    preferences = ('all_language', 'all_region', 'all_latency')
+    if type(option) is not dict or set(option) != {'tags', 'mastery', 'characters', *preferences}:
+        raise ValueError('Unexpected recruitment option fields')
+    tags, characters, mastery = option['tags'], option['characters'], option['mastery']
+    limits, = rows('M1SocialTagMiscData', False)
+    if type(mastery) is not int or not 0 <= mastery <= limits['MaxMasteryRank']:
+        raise ValueError('Invalid recruitment mastery requirement')
+    if any(type(option[name]) is not bool for name in preferences):
+        raise ValueError('Invalid recruitment preference')
+    for values, limit, catalog in ((tags, limits['MaxSocialTagCount'], by_id('M1SocialTagData')),
+                                   (characters, limits['MaxRecruitCharacterCount'], by_id('M1PlayerData'))):
+        if (type(values) is not list or len(values) > limit
+                or any(type(tid) is not int or tid not in catalog or catalog[tid].get('Unused') for tid in values)
+                or len(set(values)) != len(values)):
+            raise ValueError('Invalid recruitment selection')
+    with store.connection() as db:
+        db.execute('BEGIN IMMEDIATE')
+        if not db.execute('SELECT 1 FROM accounts WHERE uid=?', (uid,)).fetchone():
+            raise ValueError('Recruitment option account missing')
+        if read(db, uid, _RECRUITMENT_FEATURE, 0, None) != option:
+            write(db, uid, _RECRUITMENT_FEATURE, 0, option)
+
+
 def favorites(tx,req):
     row=tx.db.execute('SELECT state_json FROM characters WHERE account_uid=? AND uid=?',(tx.uid,req['CharacterUid'])).fetchone()
     if row is None:raise Reject(3,'Favorite character is not owned')

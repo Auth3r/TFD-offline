@@ -38,7 +38,7 @@
   const map=account.add(0x360).readS32(),subtype=account.add(0x36c).readU8();
   // IDs come from the current native M1MapData table, not an independent list.
   const field=fieldMaps.size&&map>0?fieldMaps.has(map)&&subtype===0:null;
-  return {account,saved,field,world};
+  return {account,saved,field,world,pc,map,component};
  }
  function recover(c){
   return valid(lastFieldDifficulty)?lastFieldDifficulty:(valid(c.saved)?c.saved:1);
@@ -46,6 +46,101 @@
  function emit(value){try{send(value);}catch(_){}}
  function report(event,from,to){if(reports++<16)emit({event,account_uid:LAUNCH.account_uid,from,to});}
  function failure(e){if(errors++<3)emit({event:'native_field_difficulty_error',error:String(e)});}
+
+ function installWaypointContext(){
+  if(LAUNCH.multiplayer)return null;
+  const hooks=[], scopes=new Map(), currentReturn=base.add(0x422b482);
+  let installed=false, observations=0;
+  try{
+   const pins=[[0x4e02a40,'40574883ec20488bf9e8d2efccff4885'],[0x4e02b10,'48895c2408574883ec30488bf9e8feee'],
+    [0x4e03af6,'e845efffff84c00f847205000048899c'],[0x4e03b77,'e894efffff84c00f84e1040000498bce'],
+    [0x4dff6fc,'e83f33000084c00f84db030000488bcf'],[0x4dff70c,'e8ff33000084c00f84cb030000488bcf'],
+    [0x422b47d,'e8eee6ffff8b08e8f768b1ff4885c074'],[0x424cd00,'48895c2408574883ec20c70100000000'],
+    [0x38da3f0,'4c8bdc4883ec78488b05ca7c3f084885'],[0x4ad1a20,'48895c2408574883ec20488b01488bd9'],
+    [0x3c26bb0,'48895c24084889742410574883ec2048']];
+   for(const [offset,expected] of pins){
+    const actual=Array.from(new Uint8Array(base.add(offset).readByteArray(16)),n=>n.toString(16).padStart(2,'0')).join('');
+    if(actual!==expected)throw Error('Unexpected waypoint instruction at '+offset.toString(16));
+   }
+   const mapWidgetClass=new NativeFunction(base.add(0x38da3f0),'pointer',[]);
+   const mapOf=new NativeFunction(base.add(0x424cd00),'pointer',['pointer','pointer']);
+   const mapOwner=new NativeFunction(base.add(0x4ad1a20),'pointer',['pointer']);
+   const joinControllerOf=new NativeFunction(base.add(0x3c26bb0),'pointer',['pointer']),joinVtable=base.add(0x9b6fdf0);
+   const mapHint=base.add(0x4e03afb),mapAction=base.add(0x4dff701);
+   const difficultyHint=base.add(0x4e03b7c),difficultyAction=base.add(0x4dff711);
+
+   function settled(c){
+    if(c.account.add(0x368).readS32()||c.pc.add(0x298).readPointer().isNull())return false;
+    const join=joinControllerOf(c.component);
+    return !join.isNull()&&join.readPointer().equals(joinVtable)&&!(join.add(8).readU32()&0x60000030)&&
+     !join.add(0x150).readU8()&&!join.add(0x170).readU8();
+   }
+
+   // Use the map row and type check the original tooltip uses, then match it
+   // to the actual GameState and authenticated Account state of the player.
+   function sameField(view){
+    const c=context(view);
+    if(!c||c.field!==true||!mapOwner(view).equals(c.pc)||!settled(c))return null;
+    const widget=view.add(0x3c0).readPointer(),klass=mapWidgetClass();
+    if(widget.isNull()||klass.isNull())return null;
+    const type=widget.add(0x10).readPointer(),depth=klass.add(0x38).readS32();
+    if(type.isNull()||depth<0||depth>=128||type.add(0x38).readS32()<depth)return null;
+    const supers=type.add(0x30).readPointer();
+    if(supers.isNull()||!supers.add(depth*8).readPointer().equals(klass.add(0x30)))return null;
+    const info=widget.add(0x38).readPointer();if(info.isNull())return null;
+    const definition=info.add(0x28).readPointer();if(definition.isNull())return null;
+    const row=definition.add(0x28).readPointer();if(row.isNull()||row.add(8).readS32()!==c.map)return null;
+    return mapOf(Memory.alloc(4),c.pc).readS32()===c.map?c:null;
+   }
+   function observed(phase,map,values={}){
+    if(observations++<12)emit({event:'native_waypoint_context_corrected',phase,map_template_id:map,...values});
+   }
+   hooks.push(Interceptor.attach(base.add(0x4e02a40),{
+    onEnter(args){
+     if(installed&&(this.returnAddress.equals(mapHint)||this.returnAddress.equals(mapAction)))this.waypointView=args[0];
+    },
+    onLeave(result){
+     if(!this.waypointView||(result.toInt32()&255))return;
+     try{
+      const c=sameField(this.waypointView);if(!c)return;
+      result.replace(1);observed('current_map',c.map);
+     }catch(e){failure(e);}
+    }
+   }));
+   hooks.push(Interceptor.attach(base.add(0x4e02b10),{
+    onEnter(args){
+     if(!installed)return;
+     this.previousWaypointScope=scopes.get(this.threadId);
+     this.waypointScopeEntered=true;scopes.delete(this.threadId);
+     try{
+      if(this.returnAddress.equals(difficultyHint)||this.returnAddress.equals(difficultyAction)){
+       const c=sameField(args[0]);if(c)scopes.set(this.threadId,c);
+      }
+     }catch(e){failure(e);}
+    },
+    onLeave(){
+     if(!this.waypointScopeEntered)return;
+     if(this.previousWaypointScope)scopes.set(this.threadId,this.previousWaypointScope);
+     else scopes.delete(this.threadId);
+    }
+   }));
+   installed=true;
+   return {
+    scope(call){return call.returnAddress.equals(currentReturn)?scopes.get(call.threadId):null;},
+    refresh(scope,model,output){
+     const c=context(model);
+     if(!c||c.field!==true||c.map!==scope.map||!c.account.equals(scope.account)||!c.world.equals(scope.world)||!settled(c))return;
+     const current=c.account.add(0x370).readS32(),cached=output.readS32();
+     if(!valid(current)||cached===current)return;
+     output.writeS32(current);observed('current_difficulty',c.map,{from:cached,to:current});
+    }
+   };
+  }catch(e){
+   installed=false;for(const hook of hooks)try{hook.detach();}catch(_){}
+   emit({event:'native_waypoint_context_unavailable',reason:String(e)});return null;
+  }
+ }
+ const waypoint=installWaypointContext();
  function trimHistories(thread,stackPointer){
   const stack=erosionHistories.get(thread)||[];
   // A native exception may unwind without onLeave. An old equal/higher frame
@@ -156,8 +251,14 @@
   onEnter(args){
    this.model=args[0];this.output=args[1];this.forceCurrent=!!(args[2].toInt32()&255);
    this.mapInitialRead=this.returnAddress.equals(mapInitialRead);
+   if(this.forceCurrent)this.waypointScope=waypoint?.scope(this);
   },
   onLeave(){try{
+   if(this.waypointScope){
+    if(!this.model.isNull()&&!this.output.isNull()&&this.model.add(0x58).readU8()===0)
+     waypoint.refresh(this.waypointScope,this.model,this.output);
+    return;
+   }
    // Only the world-map bootstrap at 144e1dea9 feeds a forced current value
    // straight into the field selection setter. Other forced-current calls stay native.
    if(this.forceCurrent&&!this.mapInitialRead)return;

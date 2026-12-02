@@ -4,10 +4,10 @@
   "platform": "Windows x64",
   "framework": ".NET Framework 4.8",
   "release": {
-    "Version": "0.4.0",
-    "Build": "20261202.12",
-    "AssemblyVersion": "0.4.0.0",
-    "FileVersion": "0.4.0.0",
+    "Version": "0.5.0",
+    "Build": "20261202.21",
+    "AssemblyVersion": "0.5.0.0",
+    "FileVersion": "0.5.0.0",
     "UpdaterVersion": "0.3.0.0",
     "Channel": "stable",
     "ClientRevision": "1.4.10.773919",
@@ -17,17 +17,17 @@
   "desktop": {
     "path": "app/bin/GPW.Client.exe",
     "bytes": 278016,
-    "sha256": "32161af6142b74b94069e12ced90d0c181ab4e8ac69e28878e2fab64a0962bb6",
+    "sha256": "7c37fec1dc3af12567bef5f5bae80b4fd9110d5247a0835102b0ac6360a86a29",
     "managedTargetFramework": ".NETFramework,Version=v4.8"
   },
   "updater": {
     "path": "updater/TFD.Updater.exe",
     "bytes": 83968,
-    "sha256": "a388492d5c2c1c56e293ac3865260607396f4a68fbd6686021c1412936a24027",
+    "sha256": "1d6e4c15261b0475399b19bad055fc33101d12841de49f0cb02b814841d68c7f",
     "managedTargetFramework": ".NETFramework,Version=v4.8"
   },
   "backend": {
-    "sourceIdentity": "7be7ae668d478b29c8e83959f2ff7ff80e2066ceefc9865c20aa145063b311c7",
+    "sourceIdentity": "40911c294759c0724c301883ca1979c640843da5dcdc6db432ade0c8dc82c1fe",
     "sourceManifest": "backend/source-manifest.json",
     "sourceRosterCount": 301,
     "gitCodeAndContractCount": 280,
@@ -72,8 +72,8 @@
   },
   "legacyImporter": {
     "path": "legacy_import.py",
-    "bytes": 13476,
-    "sha256": "d9c27b15af2519973aa38520d4deaf5371dcae183e566faa0a25d81b7f59c595"
+    "bytes": 14411,
+    "sha256": "ba8afa8f66b885d115787a0f19f7dc0a9f8e44c57303a04773609fa946f99d43"
   },
   "offlineEntry": {
     "path": "offline_entry.py",
@@ -85,7 +85,7 @@
     "bytes": 8259,
     "sha256": "439b8bb2607a47c80a1fb218ed20f8f0d586c6fc6a0495e9d576dc42b6c3d47d"
   },
-  "sourceBuildIdentity": "2db1a7f8326cbf22558c3d5ab4eb6b7f30e9ba989e9a92c2f30d00905ca7ce71",
+  "sourceBuildIdentity": "61eabfb7aa908fd02d7680b894e6b7f30f2e540a55fcac991288b7b98a08189d",
   "python": {
     "version": "3.14.2",
     "architecture": "x64",

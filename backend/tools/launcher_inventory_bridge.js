@@ -144,3 +144,161 @@
  });
  send({event:'native_inventory_bridge_ready'});
 })();
+
+// Standalone has no DedicatedServerService for the personal recruitment
+// option. Restore the original local callbacks after the bound save commits.
+(() => {
+ 'use strict';
+ if(!LAUNCH.solo_recruitment||LAUNCH.multiplayer||LauncherEntrySignatures.inventoryBridgeVerified!==true)return;
+ const base=Process.mainModule.base,partyVtable=base.add(0x9b7a420);
+ const signatures=[
+  [0x451fb70,'44884c2420554154415541564157488d'],
+  [0x4520050,'4055415441564881ec900000004c8be2'],
+  [0x4520490,'4885c90f84ce0100005341574883ec68'],
+  [0x451fe20,'4883ec38448b51044c8bda4c8bc94585'],
+  [0x455cda0,'48895c2408574883ec20488bd9e8be1a'],
+  [0x44c0da0,'48895c2408574883ec20488bf9e81ede'],
+  [0x44c0f20,'48895c2408574883ec20448b812c0200'],
+  [0x6ebefd0,'48895c2408574883ec20488bd9e8ce43'],
+  [0x52d3380,'40534883ec203b1508e05c067d1e0fb7']
+ ];
+ const live=p=>!p.isNull()&&!(p.add(8).readU32()&0x60000030);
+ const report=phase=>{try{send({event:'native_solo_recruitment_unavailable',phase});}catch(_){}};
+ const handles=[],awaiting=new Map();
+ let active=false,pending=null,serial=0,committedToken=0,committed=LAUNCH.solo_recruitment.option||null;
+ try{
+  for(const [rva,expected] of signatures){
+   const bytes=new Uint8Array(base.add(rva).readByteArray(expected.length/2));
+   if(Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')!==expected)
+    throw Error('Recruitment option signature mismatch');
+  }
+  const native=(r,t,args)=>new NativeFunction(base.add(r),t,args);
+  const componentOf=native(0x455cda0,'pointer',['pointer']);
+  const accountOf=native(0x44c0f20,'pointer',['pointer']);
+  const onlineSystemOf=native(0x44c0da0,'pointer',['pointer']);
+  const netMode=native(0x6ebefd0,'int',['pointer']);
+  const allocateSerial=native(0x52d3380,'uint32',['pointer','int']);
+  const loadOriginal=native(0x4520490,'void',['pointer','pointer']);
+  const saveOriginal=native(0x451fe20,'void',['pointer','pointer']);
+  const accountMatches=value=>uint64(value.toString()).toString()===LAUNCH.account_uid;
+  function component(party){
+   if(!live(party)||!party.readPointer().equals(partyVtable))return null;
+   const state=componentOf(party);if(!live(state))return null;
+   const pc=state.add(0x98).readPointer();
+   if(!live(pc)||pc.add(0x108).readU8()!==3||netMode(pc)!==0)return null;
+   const account=accountOf(state);
+   if(!live(account)||account.add(0x28).readS64().toString()!==LAUNCH.account_uid)return null;
+   const online=onlineSystemOf(state);
+   // Leave the original service in charge if its own transport exists.
+   return live(online)&&online.add(0x40).readPointer().isNull()?state:null;
+  }
+  function objectEntry(index){
+   if(index<0||index>=base.add(0xb8a1394).readS32())return null;
+   const chunks=base.add(0xb8a1380).readPointer();if(chunks.isNull())return null;
+   const chunk=chunks.add((index>>>16)*8).readPointer();if(chunk.isNull())return null;
+   const entry=chunk.add((index&65535)*24);
+   return entry.add(8).readU32()&0x30200000?null:entry;
+  }
+  function array(p,max){
+   const count=p.add(8).readS32(),data=p.readPointer();
+   if(count<0||count>max||count>p.add(12).readS32()||(count&&data.isNull()))throw Error('Invalid recruitment array');
+   return Array.from({length:count},(_,i)=>data.add(i*4).readS32());
+  }
+  function optionAt(p){
+   return {tags:array(p,1),mastery:p.add(0x10).readS32(),characters:array(p.add(0x18),4),
+    all_language:p.add(0x28).readU8()===1,all_region:p.add(0x29).readU8()===1,all_latency:p.add(0x2a).readU8()===1};
+  }
+  function pack(p,option){
+   const buffers=[];
+   function writeArray(out,items,limit){
+    if(!Array.isArray(items)||items.length>limit||items.some(t=>!Number.isInteger(t)||t<=0||t>2147483647))
+     throw Error('Invalid stored recruitment ids');
+    if(!items.length)return;
+    const data=Memory.alloc(items.length*4);buffers.push(data);
+    items.forEach((item,i)=>data.add(i*4).writeS32(item));
+    out.writePointer(data);out.add(8).writeS32(items.length);out.add(12).writeS32(items.length);
+   }
+   if(!Number.isInteger(option.mastery)||option.mastery<0||option.mastery>40||
+      [option.all_language,option.all_region,option.all_latency].some(v=>typeof v!=='boolean'))
+    throw Error('Invalid stored recruitment option');
+   writeArray(p,option.tags,1);writeArray(p.add(0x18),option.characters,4);
+   p.add(0x10).writeS32(option.mastery);
+   [option.all_language,option.all_region,option.all_latency].forEach((v,i)=>p.add(0x28+i).writeU8(v?1:0));
+   return buffers;
+  }
+  handles.push(Interceptor.attach(base.add(0x4520050),{
+   onEnter(args){this.party=null;
+    try{if(active&&committed&&accountMatches(args[1])&&component(args[0]))this.party=args[0];}
+    catch(_){report('load_scope');}
+   },
+   onLeave(){
+    if(!this.party||pending)return;
+    try{
+     if(!component(this.party))return;
+     const memory=Memory.alloc(0x30);memory.writeByteArray(new Uint8Array(0x30));
+     const buffers=pack(memory,committed);
+     try{loadOriginal(this.party,memory);}finally{buffers.length=0;}
+    }catch(_){report('load_callback');}
+   }
+  }));
+  handles.push(Interceptor.attach(base.add(0x451fb70),{onEnter(args){
+   if(!active)return;
+   try{
+    const party=args[0],reason=args[3].toInt32()&255;
+    if(!accountMatches(args[1])||!component(party))return;
+    // The native pending option has already changed. Only its latest save may
+    // broadcast an ACK, including when a different native action supersedes it.
+    pending=null;
+    if(reason!==1||args[2].isNull())return;
+    const index=party.add(0xc).readS32(),entry=objectEntry(index);
+    if(!entry||!entry.readPointer().equals(party))return;
+    const generation=entry.add(0x10).readU32()||allocateSerial(ptr(0),index);
+    if(!generation||entry.add(0x10).readU32()!==generation)return;
+    const option=optionAt(args[2]),token=++serial,now=Date.now();
+    for(const [old,request] of awaiting)if(request.expires<now)awaiting.delete(old);
+    pending={index,generation,token,option,reason,thread:this.threadId,expires:now+10000};
+    awaiting.set(token,pending);
+    send({event:'native_solo_recruitment_save_requested',run_id:LAUNCH.run_id,
+     account_uid:LAUNCH.account_uid,token,option});
+   }catch(_){report('save_capture');}
+  }}));
+  handles.push(Interceptor.attach(base.add(0x449e690),{
+   onEnter(args){this.component=args[0];},
+   onLeave(){
+    const request=pending;
+    if(!request)return;
+    if(Date.now()>request.expires){pending=null;report('save_timeout');return;}
+    if(request.ok===undefined||request.thread!==this.threadId)return;
+    try{
+     const entry=objectEntry(request.index);
+     if(!entry||entry.add(0x10).readU32()!==request.generation){pending=null;return;}
+     const party=entry.readPointer(),current=component(party);
+     if(!current||!current.equals(this.component))return;
+     pending=null;
+     const closure=Memory.alloc(0x48),ack=Memory.alloc(1);
+     closure.writeByteArray(new Uint8Array(0x48));ack.writeU8(request.ok?1:0);
+     closure.writeS32(request.index);closure.add(4).writeU32(request.generation);
+     closure.add(8).writeS64(int64(LAUNCH.account_uid));closure.add(0x40).writeU8(request.reason);
+     const buffers=pack(closure.add(0x10),request.option);
+     try{saveOriginal(closure,ack);}finally{buffers.length=0;}
+    }catch(_){pending=null;report('save_callback');}
+   }
+  }));
+  function receive(){recv('solo-recruitment-save',message=>{
+   const reply=message.payload;
+   if(reply&&reply.run_id===LAUNCH.run_id&&reply.account_uid===LAUNCH.account_uid&&typeof reply.ok==='boolean'){
+    const request=awaiting.get(reply.token);
+    if(request){
+     awaiting.delete(reply.token);
+     if(request===pending)pending.ok=reply.ok;
+     if(reply.ok&&reply.token>committedToken){committedToken=reply.token;committed=request.option;}
+    }
+   }
+   receive();
+  });}
+  receive();active=true;
+ }catch(_){
+  for(const handle of handles)try{handle.detach();}catch(_){}
+  report('install');
+ }
+})();

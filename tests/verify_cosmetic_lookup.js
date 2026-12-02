@@ -29,7 +29,7 @@ function fixture(o={}){
  LauncherEntrySignatures:{shopVisibilityVerified:true,cosmeticShopLookupVerified:!o.noNewGate,shopSlotPurchaseVerified:false},
  Process:{mainModule:{name:'M1-Win64-Shipping.exe',base},arch:'x64',pointerSize:8},send:e=>events.push(e),setInterval(){},Date:{now:()=>now},
  Backtracer:{ACCURATE:'accurate',FUZZY:'fuzzy'},Thread:{backtrace(context,kind){traceCalls++;assert.equal(kind,'accurate','unwind proof must not use guessed return addresses');assert(context.rsp instanceof P);if(o.badTrace)throw Error('accurate unwind unavailable');return traceOverride??(o.missingTrace?[]:(nativeScopes.length?[nativeScopes[nativeScopes.length-1].lookupReturn,...nativeScopes].reverse().map(s=>s.caller??s):[]));}},
- Interceptor:{attach(p,h){assert(!hooks.has(p.n),'duplicate attach');hooks.set(p.n,h);return {detach(){hooks.delete(p.n);}};}},
+ Interceptor:{flush(){},attach(p,h){assert(!hooks.has(p.n),'duplicate attach');hooks.set(p.n,h);return {detach(){hooks.delete(p.n);}};}},
  NativeFunction:function(p){return(...a)=>{switch(p.n-base.n){case 0x72cd890:return a[0].equals(nested)?ptr(0):o.noPlayer?ptr(0):pc;case 0x44c0f20:return o.otherAccountPointer?other:account;case 0x6ebefd0:return o.mode??0;default:throw Error('unreviewed native '+p);}};}};
  vm.runInNewContext(source,ctx,{timeout:1000});
  function currentSP(){return ptr(forcedSP??(nativeScopes.length?nativeScopes[nativeScopes.length-1].stack.n-0x100:0x910000));}
@@ -37,9 +37,18 @@ function fixture(o={}){
   const h=hooks.get(base.n+entry);if(!h)return null;
   const stack=ptr((forcedSP??(nativeScopes.length?nativeScopes[nativeScopes.length-1].stack.n:0x900000))-0x1000);
   const caller=ptr(0x150000000+entry+nativeScopes.length*0x10),f={threadId:thread,context:{rsp:stack},returnAddress:caller};
-  const scope={h,f,stack,caller,lookupReturn:base.add(({[0x4896ac0]:0x4896bd6,[0x4896f70]:0x4897035,[0x487b1d0]:0x487b290})[entry])};nativeScopes.push(scope);h.onEnter.call(f,[object]);return scope;
+  const scope={h,f,stack,caller,lookupReturn:base.add(({[0x4896ac0]:0x4896bd6,[0x4896f70]:0x4897035,[0x487b1d0]:0x487b290})[entry])};
+  nativeScopes.push(scope);h.onEnter.call(f,[object]);
+  scope.helper=hooks.get(base.n+0x4130b90);
+  if(scope.helper){
+   scope.lookup={threadId:thread,context:{rsp:stack.add(-0x70)},returnAddress:entry===0x4896ac0?scope.lookupReturn:base.add(entry===0x4896f70?0x3da4267:0x3da437e)};
+   scope.helper.onEnter.call(scope.lookup,[object]);
+  }
+  return scope;
  }
- function leave(frame){if(frame){const at=nativeScopes.indexOf(frame);if(at>=0)nativeScopes.splice(at,1);frame.f.context={rsp:frame.stack.add(8)};frame.h.onLeave.call(frame.f);}}
+ function leave(frame){if(frame){const at=nativeScopes.indexOf(frame);if(at>=0)nativeScopes.splice(at,1);
+  if(frame.helper)frame.helper.onLeave.call(frame.lookup);
+  frame.f.context={rsp:frame.stack.add(8)};frame.h.onLeave.call(frame.f);}}
  function unwind(frame,nextSP=null){const at=nativeScopes.indexOf(frame);if(at>=0)nativeScopes.splice(at);forcedSP=nextSP;}
  function visibility(caller=0x4131072,thread=7,between=null){
   const h=hooks.get(base.n+0x46394f0);if(!h)return null;

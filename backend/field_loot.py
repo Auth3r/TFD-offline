@@ -15,7 +15,7 @@ import threading
 from boost_effects import BASE_DROP_FACTOR, T4_DROP_GROUP, boosted_ratio, roll_drop
 from inventory_transactions import InventoryTransaction
 from protocol import utc_ticks
-from runtime_content import by_id, transient_by_id
+from runtime_content import by_id, by_name, transient_by_id
 
 
 @lru_cache(maxsize=1)
@@ -58,6 +58,67 @@ def box_catalog():
     return result
 
 
+@lru_cache(maxsize=1)
+def _vault_reward_rules():
+    minigames = by_name('M1MiniGameData')
+    analyzers = by_id('M1ConsumableItemData')
+    rules = {}
+    for field_tid, field in by_id('M1FieldObjectData').items():
+        if field['ObjectType'] != 1 or field['ActivateType'] != 3:
+            continue
+        conditions = field['ActivateConditions']
+        if len(conditions) != 1 or conditions[0]['Type'] != 1:
+            continue
+        keys = {}
+        for rule in conditions[0]['ParamsByDifficulty']:
+            difficulty = rule['DifficultyId']
+            params = rule['Params']
+            if difficulty['lookup_verified'] and len(params) == 1 and params[0].isdecimal():
+                keys[difficulty['TemplateId']] = int(params[0])
+        # The basic test rows also refer to timing rings, but their targets
+        # are absent from the reviewed client catalog.
+        for name in field['ActivateParams']:
+            game = minigames.get(name)
+            if game is None or game['Type'] != 1 or game['SaveScope'] != 0:
+                continue
+            for detail in game['DetailDataList']:
+                difficulty = detail['FieldDifficulty']
+                difficulty_tid = difficulty['TemplateId']
+                analyzer_tid = keys.get(difficulty_tid)
+                reward = detail['Reward']['Reference']
+                if (difficulty['lookup_verified'] and analyzer_tid in analyzers and reward
+                        and reward['lookup_verified'] and reward['ClassName'] == 'M1DropItem'):
+                    identity = field_tid, game['TemplateId'], difficulty_tid
+                    if identity in rules:
+                        raise ValueError('Duplicate field vault reward rule')
+                    rules[identity] = reward['TemplateId'], analyzer_tid
+    return rules
+
+
+def vault_reward_rule(field_tid, minigame_tid, difficulty):
+    """Return the verified drop and analyzer IDs for a native timing ring."""
+    identity = field_tid, minigame_tid, difficulty
+    if any(type(tid) is not int or tid <= 0 for tid in identity):
+        raise ValueError('Invalid field vault identity')
+    rule = _vault_reward_rules().get(identity)
+    if rule is None:
+        raise ValueError('Unsupported field vault, minigame or difficulty')
+    return rule
+
+
+def field_vault_templates():
+    return sorted({field for field, _, _ in _vault_reward_rules()})
+
+
+def field_vault_decoder_keys(map_id, difficulty):
+    """Return matching decoder templates for a native outdoor world."""
+    if type(map_id) is not int or type(difficulty) is not int or difficulty not in (1, 2):
+        return frozenset()
+    if by_id('M1MapData').get(map_id, {}).get('Type') != 1:
+        return frozenset()
+    return frozenset(key for (_, _, mode), (_, key) in _vault_reward_rules().items() if mode == difficulty)
+
+
 def drop_oid(receipt, index):
     digest = hashlib.sha256(f'{receipt}:{index}'.encode()).digest()
     return str((int.from_bytes(digest[:8], 'big') & ((1 << 62) - 1)) | (1 << 62))
@@ -96,6 +157,17 @@ class FieldLoot:
         config=variants.get(difficulty,variants.get(0))
         if config is None:raise ValueError('Unsupported field box or difficulty')
         return self._issue(receipt,('box',field_tid,difficulty,world),config,world)
+
+    def issue_vault(self, receipt, field_tid, minigame_tid, difficulty, world):
+        from monster_loot import configs
+
+        if not isinstance(receipt, str) or not receipt.startswith(self.run_id + ':') or not re.fullmatch(r'[A-Za-z0-9:._-]{1,200}', receipt):
+            raise ValueError('Vault receipt is from another launch')
+        if not isinstance(world, str) or not world:
+            raise ValueError('Missing vault world')
+        drop_tid, _ = vault_reward_rule(field_tid, minigame_tid, difficulty)
+        identity = ('field_vault', field_tid, minigame_tid, difficulty, world)
+        return self._issue(receipt, identity, configs([drop_tid]), world)
 
     def open_box(self,receipt,field_tid,difficulty,world):
         # Issuance and a key debit share a durable receipt. Picking up each

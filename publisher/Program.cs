@@ -15,7 +15,7 @@ namespace Gpw.Publishing
 {
     internal static class Publisher
     {
-        internal const string LegacyImportSha = "d9c27b15af2519973aa38520d4deaf5371dcae183e566faa0a25d81b7f59c595";
+        internal const string LegacyImportSha = "ba8afa8f66b885d115787a0f19f7dc0a9f8e44c57303a04773609fa946f99d43";
         internal const string ActivityQueryProfileError = "每日玩法原生查询签名缺失、重复或不匹配。";
         internal const string ActivityServiceProfileError = "每日玩法原生服务槽缺失、重复或不匹配。";
         internal static readonly Dictionary<long, string> ActivityQuerySignatures = new Dictionary<long, string>

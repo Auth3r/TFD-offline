@@ -62,7 +62,7 @@
       "before_sha256": "18d62b42859dae1a6b7a5de30c4fdc8901779bd2ae083501eef74c327482dd9e",
       "role": "authenticated-native-three-chain-test-candidate",
       "changed": true,
-      "sha256": "9bb96927ca23c0cc80b8f9a361fe27d02b7bf5f033315755ec98363b958775fc"
+      "sha256": "0aaf529eeea93de80bba471b28b7d1ee49ee481e0038e6ed969e95e4521c1613"
     },
     {
       "relative": "tools/launcher_wheel_bridge.js",
@@ -122,7 +122,7 @@
     },
     {
       "relative": "tools/launcher_field_loot_bridge.js",
-      "sha256": "4293f442f0f5063c4501d013a49273878610a6fe5a5ac78cd7e431985dd0628a",
+      "sha256": "5dd2b63de3129889574449cb666f2a2b8219c396af757409c3d8064d4630eae5",
       "before_sha256": "b97a49f9ccd0ce0b8be94dfb5dfba23a654cf1d9092cf8b3bcf64b8b2a53ca0d",
       "changed": true,
       "role": "authenticated-monster-and-field-loot"
@@ -138,7 +138,7 @@
       "relative": "tools/launcher_instance_bridge.js",
       "before_sha256": "386a76979d2eafe8cc61198b2852c9322a688c0a364aad98df18125367433375",
       "role": "local-instance-matching",
-      "sha256": "1e76496abef8ed9c39588b5e455134ab31d674626652814c5e2bc12363b74d77",
+      "sha256": "975e12bbd8e9f86b3f8f85c2fb141907781df1fa03ded1c030a727648882d1f2",
       "changed": true
     },
     {
@@ -152,7 +152,7 @@
       "relative": "tools/launcher_session_bridge.js",
       "before_sha256": "13e923d246a50e072aa5ee47b1bf3b1f7df0ab1274eae9abfc7e44263cbde098",
       "role": "local-instance-matching",
-      "sha256": "6cd5ac36200c67144360e4fadfe3ea67142b37eb75d156f9b1c0fbdcedc8d283",
+      "sha256": "e5730f691b1e38db36faf50256b1ddb17b983b31f712c0c50f7e74d76140c569",
       "changed": true,
       "previous_stable_0_3_0_sha256": "0414fce04944fe24b3021b6da5c2b0df529514bf04d6e89563dad5b08efa0beb",
       "previous_stable_0_3_2_sha256": "a60d9e511f3170e717d5d7fe2e92777ac5466af5330422505b0298c963cd9fa8"
@@ -169,7 +169,7 @@
       "before_sha256": "63b5d846975acd8dffdbb4e31cdd85c5e19793b28704e27b144177cd1f76b731",
       "changed": true,
       "role": "reviewed-owned-endgame-native",
-      "sha256": "9eafb9baa735d1c395acc58e23ddd53d7dc24b2a4d7d118d806675f8c122724d",
+      "sha256": "b6d0c4f66d74ebc3066d6c033a1ef6d50652796c1af41c7ec8e8412dfdb7eac8",
       "previous_stable_0_3_2_sha256": "6e253c2ae95132e88128819442f1e02018bbd33d5c9afde035f77e201bb6d699"
     },
     {
@@ -202,7 +202,7 @@
     },
     {
       "relative": "tools/launcher_shop_bridge.js",
-      "sha256": "f517c0f680de9c5b7c4933e89b42aaf04a9a7edcdb0e2a4803b2d999f18cfed2",
+      "sha256": "9fb3c0ff1cf76c8414ab1ccba0a662ca01cc60f4587ab958c15b92a3ab5ca9b6",
       "before_sha256": "c2c103450d3bbd122d2eef4dfb6fe42a6c2d5f51f0b7427397db1bdc6535638e",
       "changed": true,
       "role": "ordinary-catalog-category-visibility"

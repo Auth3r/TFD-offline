@@ -115,9 +115,179 @@
  function request(action,receipt,e){
   e.last=Date.now();e.attempts++;e.queueId=action+':'+receipt;
   schedule(e,Math.min(e.last+1000,e.last+retryDelay(e)));
-  report(action==='drop'?(e.source==='monster'?'native_monster_drop_requested':'native_field_drop_requested'):'native_field_pickup_requested',{
-   receipt,request:{account_uid:e.account,world:key(e.world),...(e.room?{room:e.room}:e.entry?{entry:e.entry}:{}),...(action==='drop'?(e.source==='monster'?e.monster:{field_tid:e.tid}):{})}});
+  const dropEvent=e.source==='monster'?'native_monster_drop_requested':e.vault?'native_field_vault_drop_requested':'native_field_drop_requested';
+  report(action==='drop'?dropEvent:'native_field_pickup_requested',{
+   receipt,request:{account_uid:e.account,world:key(e.world),...(e.room?{room:e.room}:e.entry?{entry:e.entry}:{}),...(action==='drop'?(e.source==='monster'?e.monster:e.vault||{field_tid:e.tid}):{})}});
  }
+ function installVault(){
+  if(LAUNCH.multiplayer){report('native_field_vault_bridge_unavailable',{reason:'Multiplayer launch'});return null;}
+  const hooks=[], vaults=new Set(LAUNCH.field_vaults||[]);
+  let ready=false;
+  function attach(rva,callback){
+   const guarded=typeof callback==='function'?function(){if(ready)callback.call(this);}:{
+    onEnter(args){if(ready)callback.onEnter.call(this,args);},
+    onLeave(result){if(ready)callback.onLeave.call(this,result);}
+   };
+   hooks.push(Interceptor.attach(b.add(rva),guarded));
+  }
+  try{
+   const entries=[[0x3385c10,'4c8bdc4883ec78488b05baa093084885'],[0x34dd4d0,'4c8bdc4883ec78488b0582397d084885'],
+    [0x357c700,'4c8bdc4883ec78488b05b29473084885'],[0x40541d0,'48896c24104889742418574883ec2033'],
+    [0x40542da,'ff90c0020000488b9e800400004863be'],[0x403c2dd,'4d897e504c8b7c2460488b9c24a00000'],
+    [0x4056a10,'40564883ec60488b050bbf60074833c4'],[0x4054309,'4883c310483bdf75ee488b5c2430488b'],
+    [0x4eb6b04,'89442428e8e34c0000488d4c24304889'],[0x71b0521,'ff908807000088034883c4205bc3cc40'],
+    [0x409b9d0,'4889742418574883ec20807a0802488b'],[0x409bb8d,'e81e87d7ff488bcbe8b6652dfd488bf0'],
+    [0x409c100,'40574883ec504c8bd1488bfa488b8980'],[0x409c21e,'f30f115f08488b742468488bc74883c4'],
+    [0x1352550,'448b492c4585c974458b412885c0783e'],
+    [0x3e2c340,'48895c2408488974241048897c241855'],[0x3e2c409,'488d4424400f10000f1145b7f20f1048']];
+   for(const [offset,expected] of entries){
+    const actual=Array.from(new Uint8Array(b.add(offset).readByteArray(16)),x=>x.toString(16).padStart(2,'0')).join('');
+    if(actual!==expected)throw Error('Unexpected field vault instruction at '+b.add(offset));
+   }
+   for(const [slot,target] of [[0x98902d8,0x403bda0],[0xa207cd8,0x4056a10],[0x9962e38,0x409ba70],[0x9962e40,0x409b960]])
+    if(!b.add(slot).readPointer().equals(b.add(target)))throw Error('Unexpected field vault dispatch at '+b.add(slot));
+   const fieldClass=fn(0x34dd4d0,'pointer',[]),minigameClass=fn(0x357c700,'pointer',[]),pcClass=fn(0x3385c10,'pointer',[]);
+   const spawnNative=fn(0x3e2c340,'void',['pointer','pointer','pointer']);
+   const activation=new Map(),payment=new Map(),completion=new Map(),spawn=new Map();
+   let activeVault=null;
+   function scope(frames,call,frame){
+    call.frames=frames;call.previous=frames.get(call.threadId);frames.set(call.threadId,frame);
+   }
+   function closeScope(call){
+    if(!call.frames)return;
+    if(call.previous===undefined)call.frames.delete(call.threadId);
+    else call.frames.set(call.threadId,call.previous);
+   }
+   const weakAt=p=>({index:p.readS32(),serial:p.add(4).readU32()});
+   function localMember(pc){
+    if(!isA(pc,pcClass()))return null;
+    const m=member(pc);if(!m||m.room||!m.entry)return null;
+    const localController=pc.readPointer().add(0x788).readPointer();
+    return new NativeFunction(localController,'uint8',['pointer'])(pc)?m:null;
+   }
+   const vaultError=(phase,error)=>report('native_field_loot_error',{phase,reason:String(error)});
+   function vaultStage(phase,attempt,fields={}){
+    report('native_field_vault_stage',{phase,...(attempt?{field_tid:attempt.fieldTid,minigame_tid:attempt.minigameTid,difficulty:attempt.difficulty}:{}),...fields});
+   }
+
+   // One native activation starts the minigame and then invokes its Type 1
+   // condition. Both operations must belong to the same field actor and owner.
+   attach(0x40541d0,{onEnter(a){try{
+    scope(activation,this,null);
+    const field=a[0],pc=a[1];if(!isA(field,fieldClass())||field.add(0x108).readU8()!==3)return;
+    const fieldTid=field.add(0x458).readS32();if(!vaults.has(fieldTid))return;
+    const m=localMember(pc);if(!m||!worldOf(field).equals(m.world)){vaultStage('activation_owner_missing');return;}
+    this.vaultActivation={field,fieldTid,pc,m,attempt:null};activation.set(this.threadId,this.vaultActivation);
+   }catch(error){vaultError('vault_activate',error);}},onLeave(){
+    closeScope(this);
+    const f=this.vaultActivation;if(!f)return;
+    if(!f.attempt){vaultStage('minigame_not_captured');return;}
+    activeVault=f.attempt;
+    const hasPayment=Number.isInteger(f.attempt.paymentId);
+    vaultStage('minigame_started',f.attempt,{has_payment:hasPayment,...(hasPayment?{request_id:f.attempt.paymentId}:{})});
+   }});
+   attach(0x403c2dd,function(){try{
+    const f=activation.get(this.threadId),c=this.context;if(!f)return;
+    const behavior=c.r14,actor=c.r15;
+    if(!f.field.add(0x478).readPointer().equals(behavior)||!resolve(weakAt(behavior.add(0x28)))?.equals(f.field)||
+       !resolve(weakAt(behavior.add(0x30)))?.equals(f.pc)||!isA(actor,minigameClass())||
+       !actor.add(0xf8).readPointer().equals(f.pc)||actor.add(0x108).readU8()!==3||!worldOf(actor).equals(f.m.world))return;
+    const minigameTid=actor.add(0x258).readS32(),difficulty=actor.add(0x25c).readS32();
+    if(minigameTid<=0||difficulty<=0)return;
+    activeVault=null;
+    f.attempt={actor:weak(actor),field:weak(f.field),fieldTid:f.fieldTid,world:weak(f.m.world),pc:weak(f.pc),m:f.m,minigameTid,difficulty,paymentId:null};
+   }catch(error){vaultError('vault_start',error);}});
+   attach(0x4056a10,{onEnter(a){try{
+    scope(payment,this,null);
+    const f=activation.get(this.threadId),condition=a[0];
+    if(!f?.attempt||!this.returnAddress.equals(b.add(0x4054309))||!condition.readPointer().equals(b.add(0xa207cb8))||
+       condition.add(0x18).readS32()!==1||!resolve(weakAt(condition.add(8)))?.equals(f.field))return;
+    payment.set(this.threadId,f.attempt);
+   }catch(error){vaultError('vault_payment',error);}},onLeave(){closeScope(this);}});
+   attach(0x4eb6b04,function(){try{
+    const f=payment.get(this.threadId),c=this.context;if(!f||c.rsp.add(0x20).readU16()!==111)return;
+    const id=c.rax.toUInt32();
+    f.paymentId=f.paymentId===null&&id<=0x7fffffff?id:false;
+   }catch(error){vaultError('vault_payment_header',error);}});
+
+   // The success handler dispatches ServerDropItems before the original
+   // result delegate destroys the minigame actor. Take its already-calculated
+   // position and bounds, and keep the native weak source identity.
+   attach(0x409b9d0,{onEnter(a){try{
+    scope(completion,this,null);
+    const f=activeVault,actor=a[0],result=a[1];
+    if(!f||!resolve(f.actor)?.equals(actor))return;
+    activeVault=null;
+    if(result.isNull())return;
+    const outcome=result.add(8).readU8(),matches=result.readS32()===f.minigameTid&&result.add(4).readS32()===f.difficulty;
+    const hasPayment=Number.isInteger(f.paymentId);
+    vaultStage('minigame_result',f,{result:outcome,matching_result:matches,has_payment:hasPayment});
+    if(!hasPayment||outcome!==2||!matches)return;
+    this.vaultCompletion=f;completion.set(this.threadId,f);
+   }catch(error){vaultError('vault_result',error);}},onLeave(){try{
+    closeScope(this);
+    const f=this.vaultCompletion;if(!f)return;
+    const e=f.drop;if(!e){vaultStage('reward_context_not_captured',f);return;}
+    const receipt=receiptFor(this.vaultCompletion.m,['vault',key(e.world),key(this.vaultCompletion.actor)]);
+    if(!currentEntry(e)||pending.has('drop:'+receipt)||seenDrops.has(receipt))return;
+    pending.set('drop:'+receipt,e);request('drop',receipt,e);
+   }catch(error){vaultError('vault_request',error);}}});
+   // The native fallback can use the owner's capsule when the minigame's
+   // shape is missing. Record the exact output after the fallback has
+   // reached its final write, since the early return leaves it untouched.
+   attach(0x409c21e,function(){
+    const f=completion.get(this.threadId),c=this.context;
+    if(f&&c.rsp.add(0x58).readPointer().equals(b.add(0x409bacb)))f.capsuleBounds=c.rdi;
+   });
+   attach(0x409bb8d,function(){try{
+    const f=completion.get(this.threadId),c=this.context;if(!f||f.drop)return;
+    const actor=c.rdi,pc=c.r14,field=resolve(f.field);
+    if(!resolve(f.actor)?.equals(actor)||!resolve(f.pc)?.equals(pc)||
+       !actor.add(0xf8).readPointer().equals(pc)||!field||field.add(0x458).readS32()!==f.fieldTid)return;
+    const m=localMember(pc);if(!m||!resolve(f.world)?.equals(m.world)||m.entry!==f.m.entry||!worldOf(actor).equals(m.world))return;
+    const state=gameState(actor);if(!isA(state,stateClass()))return;
+    const manager=state.add(0x3b8).readPointer();if(manager.isNull()||pc.add(0x298).readPointer().isNull())return;
+    const location=c.rsp.add(0x20),bounds=c.rsp.add(0x38);
+    const capsuleBounds=!!f.capsuleBounds?.equals(bounds);
+    const anchor=actor.add(0x280).readPointer();
+    if((!capsuleBounds&&(anchor.isNull()||!resolve(weakAt(anchor.add(0x28)))))||bounds.add(24).readU8()!==1){
+     vaultStage('reward_bounds_missing',f);return;
+    }
+    for(let i=0;i<3;i++){
+     const lo=bounds.add(i*4).readFloat(),hi=bounds.add(12+i*4).readFloat();
+     if(!Number.isFinite(lo)||!Number.isFinite(hi)||hi<lo||!Number.isFinite(location.add(i*4).readFloat()))return;
+    }
+    const context=Memory.alloc(56),account=Memory.alloc(8),savedBounds=Memory.alloc(28);
+    context.writeByteArray(new Uint8Array(56));account.writeS64(int64(m.uid));
+    context.writePointer(account);context.add(8).writeS32(1);context.add(12).writeS32(1);
+    context.add(16).writeS32(f.minigameTid);context.add(24).writeS64(f.actor.index);
+    context.add(32).writeS32(f.actor.index);context.add(36).writeU32(f.actor.serial);
+    Memory.copy(context.add(40),location,12);Memory.copy(savedBounds,bounds,28);
+    f.drop={account:m.uid,room:null,entry:m.entry,action:'drop',world:f.world,pc:f.pc,manager:weak(manager),context,
+     bounds:savedBounds,keep:[account],attempts:0,retry:true,
+     vault:{field_tid:f.fieldTid,minigame_tid:f.minigameTid,difficulty:f.difficulty,payment_request_id:f.paymentId}};
+   }catch(error){vaultError('vault_drop_context',error);}});
+   // Replace only the uninitialized fallback read inside this bridge's own
+   // synchronous spawn. Original and unrelated native calls keep their RAX.
+   attach(0x3e2c40e,function(){
+    const f=spawn.get(this.threadId),c=this.context;
+    if(f&&c.rsi.equals(f.context)&&c.rdi.equals(f.manager)&&c.rax.equals(c.rsp.add(0x40)))c.rax=f.bounds;
+   });
+   ready=true;report('native_field_vault_bridge_ready');
+   return (manager,e,array)=>{
+    const thread=Process.getCurrentThreadId(),previous=spawn.get(thread);
+    spawn.set(thread,{manager,context:e.context,bounds:e.bounds});
+    try{spawnNative(manager,e.context,array);}
+    finally{if(previous===undefined)spawn.delete(thread);else spawn.set(thread,previous);}
+   };
+  }catch(error){
+   ready=false;
+   for(const hook of hooks)try{hook.detach();}catch(_){}
+   report('native_field_vault_bridge_unavailable',{reason:String(error)});
+   return null;
+  }
+ }
+ const spawnVault=installVault();
  // Capture after native activation has accepted the object and assembled
  // its account list, including the keyed vessel vaults (ObjectType 3).
  Interceptor.attach(b.add(0x3e2ad50),{onEnter(a){try{
@@ -294,11 +464,12 @@
        !Number.isInteger(r.tid)||r.tid<=0||!Number.isInteger(r.count)||r.count<=0||r.count>2147483647)throw Error('Invalid native drop row');
       const p=items.add(i*56);p.add(8).writePointer(pawn);p.add(20).writeS32(r.count);
       p.add(24).writeU8(r.kind);p.add(28).writeS32(r.tid);p.add(32).writeS64(int64(r.oid));
-      p.add(40).writeS64(e.context.add(e.source==='monster'?40:72).readS64());p.add(48).writeU8(r.lucky?1:0);
+      p.add(40).writeS64(e.context.add(e.source==='monster'?40:e.vault?24:72).readS64());p.add(48).writeU8(r.lucky?1:0);
      }
      for(const r of rows)issued.set(r.oid,{account:e.account,room:e.room,entry:e.entry,world:e.world,pc:e.pc,committed:false,applied:false});
      array.writePointer(items);array.add(8).writeS32(rows.length);array.add(12).writeS32(rows.length);
-     (e.source==='monster'?spawnMonster:spawn)(manager,e.context,array);e.spawned=true;
+     if(e.vault)spawnVault(manager,e,array);else (e.source==='monster'?spawnMonster:spawn)(manager,e.context,array);
+     e.spawned=true;
      seenDrops.set(e.response.receipt,e.world);
      e.context=null;e.keep=null;report('native_field_drop_spawn_requested',{receipt:e.response.receipt,count:rows.length});
      }

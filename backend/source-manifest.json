@@ -1,9 +1,9 @@
 {
-  "final_source_identity_sha256": "7be7ae668d478b29c8e83959f2ff7ff80e2066ceefc9865c20aa145063b311c7",
+  "final_source_identity_sha256": "40911c294759c0724c301883ca1979c640843da5dcdc6db432ade0c8dc82c1fe",
   "files": [
     {
       "relative": "account_feedback_actions.py",
-      "sha256": "304d4067d3301779ee2e36d9fbb4b840686496f0806cdcf278d10746d1e1cc5b"
+      "sha256": "88178081d605761a5c00a204af18f5a7508dfe93c2ebe1c157d34f0355f729e2"
     },
     {
       "relative": "achievement_rewards.py",
@@ -83,7 +83,7 @@
     },
     {
       "relative": "assets/native-entry-manifest.json",
-      "sha256": "a7beb8388487a06481447a24f6bc0265ea33d53f71734147ed1a6d3bef9668af"
+      "sha256": "3668a6abb7515f9065a6f1006c3bfa233ddb8c531fe6a15b753be88cb168c937"
     },
     {
       "relative": "assets/network-expansion.json",
@@ -319,11 +319,11 @@
     },
     {
       "relative": "field_loot.py",
-      "sha256": "46d924fddd5de63dab7d1f6cb21ce6e9a0928e1d3ab39015cb50f8dd753149a0"
+      "sha256": "17921fa4db3508ba2a5552d9c8c19943dab3f60ee1c42b3f41692851744c0e98"
     },
     {
       "relative": "field_loot_delivery.py",
-      "sha256": "d04588aadc57ac5552f1391adaaddf40e161b9b173b7a0beadf2f4c0c5e4d497"
+      "sha256": "25d9600c938844915b71056737f6508dd55175f0628d5defbc213e769cd557a4"
     },
     {
       "relative": "focus_rewards.py",
@@ -343,7 +343,7 @@
     },
     {
       "relative": "gameplay_actions.py",
-      "sha256": "2780c2f4209d9808ba64abc9b1c96c3f91a5f48d60fc0e1b3a62df30d63fafb6"
+      "sha256": "7aa496923febf97b1956384b09a8dc180eb8a1d6b1a3e2d1ddafd41249a0973a"
     },
     {
       "relative": "gameplay_catalog.py",
@@ -527,7 +527,7 @@
     },
     {
       "relative": "launcher_bug_reports.py",
-      "sha256": "1b3b9a1ac190e3f86b9b1b1e822a4c62ebd8d5762f052c8a89efed1130a4a989"
+      "sha256": "1df7aa457b3e3d49b2caf63de90d1b32a3b65b8a4f23fb3d33434ec12c4c0e57"
     },
     {
       "relative": "launcher_diagnostics.py",
@@ -539,7 +539,7 @@
     },
     {
       "relative": "launcher_runtime.py",
-      "sha256": "39c5647088d511a9f1d0ddba3e855b9f4bd7f24c6a3042f85b5f9b1aa046db7c"
+      "sha256": "bee24e412cd78beecbd0e191152893ab15fdab7953da3bc6ae2fef93a1db052f"
     },
     {
       "relative": "launcher_ui.py",
@@ -571,7 +571,7 @@
     },
     {
       "relative": "login_server.py",
-      "sha256": "bdbb025654140204e2d017c80fa6098163a98719541c9f57faec298beeaec32c"
+      "sha256": "8bd8aa5e06d4b6565d2985f410b1a25ae8c70736cdb719b3c981160ab147a1ff"
     },
     {
       "relative": "mailbox_actions.py",
@@ -779,11 +779,11 @@
     },
     {
       "relative": "network_expansion.py",
-      "sha256": "a63346db9abaf855c358cef227aa62ebfd487cf566580bcd71ee6301c902e0ec"
+      "sha256": "e53137bdfe89e9ada30b611b29ac8017b062873d79113cc51072e42d1efec286"
     },
     {
       "relative": "network_expansion_schemas.py",
-      "sha256": "62d8426986e140588ac70210c551412e61f6f965938e2c8e27da92c9ddf2795f"
+      "sha256": "bc0eadc5839d978e0417a11cfb2b10aaebf1ea7576bf527aac1e34ad9253f1ae"
     },
     {
       "relative": "observed_rpc.py",
@@ -999,7 +999,7 @@
     },
     {
       "relative": "tools/launcher_difficulty_bridge.js",
-      "sha256": "9eafb9baa735d1c395acc58e23ddd53d7dc24b2a4d7d118d806675f8c122724d"
+      "sha256": "b6d0c4f66d74ebc3066d6c033a1ef6d50652796c1af41c7ec8e8412dfdb7eac8"
     },
     {
       "relative": "tools/launcher_event_router.js",
@@ -1015,7 +1015,7 @@
     },
     {
       "relative": "tools/launcher_field_loot_bridge.js",
-      "sha256": "4293f442f0f5063c4501d013a49273878610a6fe5a5ac78cd7e431985dd0628a"
+      "sha256": "5dd2b63de3129889574449cb666f2a2b8219c396af757409c3d8064d4630eae5"
     },
     {
       "relative": "tools/launcher_fortress_bridge.js",
@@ -1035,7 +1035,7 @@
     },
     {
       "relative": "tools/launcher_instance_bridge.js",
-      "sha256": "1e76496abef8ed9c39588b5e455134ab31d674626652814c5e2bc12363b74d77"
+      "sha256": "975e12bbd8e9f86b3f8f85c2fb141907781df1fa03ded1c030a727648882d1f2"
     },
     {
       "relative": "tools/launcher_instance_query_bridge.js",
@@ -1043,7 +1043,7 @@
     },
     {
       "relative": "tools/launcher_inventory_bridge.js",
-      "sha256": "9bb96927ca23c0cc80b8f9a361fe27d02b7bf5f033315755ec98363b958775fc"
+      "sha256": "0aaf529eeea93de80bba471b28b7d1ee49ee481e0038e6ed969e95e4521c1613"
     },
     {
       "relative": "tools/launcher_luna_bridge.js",
@@ -1103,11 +1103,11 @@
     },
     {
       "relative": "tools/launcher_session_bridge.js",
-      "sha256": "6cd5ac36200c67144360e4fadfe3ea67142b37eb75d156f9b1c0fbdcedc8d283"
+      "sha256": "e5730f691b1e38db36faf50256b1ddb17b983b31f712c0c50f7e74d76140c569"
     },
     {
       "relative": "tools/launcher_shop_bridge.js",
-      "sha256": "f517c0f680de9c5b7c4933e89b42aaf04a9a7edcdb0e2a4803b2d999f18cfed2"
+      "sha256": "9fb3c0ff1cf76c8414ab1ccba0a662ca01cc60f4587ab958c15b92a3ab5ca9b6"
     },
     {
       "relative": "tools/launcher_title_creation_bridge.js",

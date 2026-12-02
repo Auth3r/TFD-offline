@@ -1,7 +1,7 @@
 """Bind local box/pickup callbacks to the authenticated private-world socket."""
 import asyncio
 
-from field_loot import FieldLoot
+from field_loot import FieldLoot, vault_reward_rule
 from runtime_content import by_id
 
 
@@ -14,6 +14,7 @@ class FieldLootDelivery:
         self.service=service;self.post=post;self.record=record
         self.loot=FieldLoot(store,service.account_uid,run_id)
         self.lock=asyncio.Lock();self.worlds={};self.delivered=set();self.experience_delivered=set()
+        self.vault_payments={}
 
     def current_context(self):
         contexts=[self.service.world_contexts[w] for w,(uid,_) in self.service.game_channels.items()
@@ -44,8 +45,46 @@ class FieldLootDelivery:
         if not delivered:
             raise DeliveryPending('Private-world connection is not ready')
 
+    async def issue_vault(self, receipt, request, context, world, entry):
+        from gameplay_actions import field_vault_debit
+
+        sub = context['map_sub_data']
+        if (entry is None or request.get('room') is not None or sub['Type'] != 0 or sub['Id'] != 0
+                or by_id('M1MapData').get(context['map_template_id'], {}).get('Type') != 1):
+            raise ValueError('Vault reward requires the current local field')
+        difficulty = request.get('difficulty')
+        if type(difficulty) is not int or difficulty != sub['FieldDifficulty'] or difficulty not in (1, 2):
+            raise ValueError('Vault difficulty does not match the current field')
+        minigame_tid = request.get('minigame_tid')
+        # Persistent map and coded-vault spawn group indices are different.
+        # The bridge binds the exact field actor to the current native entry.
+        field_tid = request.get('field_tid')
+        _, expected_key = vault_reward_rule(field_tid, minigame_tid, difficulty)
+
+        payment_id = request.get('payment_request_id')
+        if type(payment_id) is not int or not 0 <= payment_id <= 2147483647:
+            raise ValueError('Missing original vault key request')
+        world_id = context['world_id']
+        payment = (world_id, payment_id)
+        if self.vault_payments.get(payment, receipt) != receipt:
+            raise ValueError('Vault key request already claimed by another result')
+        key_tid = await asyncio.to_thread(field_vault_debit, self.loot.store, self.loot.uid, world_id, payment_id)
+        self.check_context(context, entry, 'World changed during vault payment check')
+        if key_tid is None:
+            raise DeliveryPending('Vault key debit has not been confirmed')
+        if key_tid != expected_key:
+            raise ValueError('Vault key does not match the successful minigame')
+
+        rows = await asyncio.to_thread(self.loot.issue_vault, receipt, field_tid, minigame_tid, difficulty, world)
+        self.vault_payments[payment] = receipt
+        self.check_context(context, entry, 'World changed during vault reward')
+        self.record(dict(event='field_vault_opened',field_tid=field_tid,difficulty=difficulty,
+                         count=len(rows),reward_tids=[r['tid'] for r in rows]))
+        return rows
+
     async def handle(self,event):
-        action='drop' if event['event'] in ('native_field_drop_requested','native_monster_drop_requested') else 'pickup'
+        kind = event['event']
+        action='drop' if kind in ('native_field_drop_requested','native_field_vault_drop_requested','native_monster_drop_requested') else 'pickup'
         receipt=event['receipt'];request=event['request']
         reply=dict(action=action,receipt=receipt,account_uid=str(self.loot.uid),ok=False)
         entry=request.get('entry')
@@ -63,7 +102,9 @@ class FieldLootDelivery:
                 if action=='drop':
                     bound=self.worlds.setdefault(world,context)
                     if bound is not context:raise ValueError('Stale native world callback')
-                    if event['event']=='native_monster_drop_requested':
+                    if kind=='native_field_vault_drop_requested':
+                        rows=await self.issue_vault(receipt,request,context,world,entry)
+                    elif kind=='native_monster_drop_requested':
                         rows=await asyncio.to_thread(self.loot.issue_monster,receipt,request,world,context=context)
                         if request.get('kill_event') is True and receipt not in self.experience_delivered:
                             from monster_experience import settle as settle_experience

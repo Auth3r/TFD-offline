@@ -50,6 +50,7 @@ class LocalService:
         self.dormant_sessions = {}
         self.world_contexts = {}
         self.progress_bridge_ready = False
+        self.field_vault_bridge_ready = False
         self.on_character_progress = None
         self.on_equipment_selection = None
         self.instance_entry_enabled = False
@@ -770,6 +771,10 @@ class LocalService:
                         receipt=f'mission-rpc:{mission_session}:{account["AccountUid"]}:{request_id}'
                         if shared is not None:
                             result=await self.multiplayer_game.route(account,nested,body,request_id=request_id,receipt=receipt)
+                        elif nested == 111:
+                            from gameplay_actions import handle_field_vault_debit
+                            context = None if private_world_pending else self.world_contexts.get(writer)
+                            result = handle_field_vault_debit(self, account, body, context, request_id)
                         else:
                             result = await self.dispatch_world_request(account,nested,body,
                                 self.world_contexts.get(writer), pending=private_world_pending,

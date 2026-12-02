@@ -193,6 +193,50 @@ def period_active(ref,now):
     row=by_id('M1PeriodAdminData').get(ref['TemplateId'])
     return bool(row and int(row['StartTime'])<=now<int(row['EndTime']))
 
+CODEX_TRACKING_TABLES = {1:'M1ResearchData', 2:'M1ConsumableItemData', 3:'M1RuneData',
+                         4:'M1EquipmentData', 5:'M1FellowData'}
+
+
+def update_codex_tracking(tx, proc, request):
+    slot = request['Info']['SlotIndex'] if proc == 2502 else request['SlotIndex']
+    mastery = tx.db.execute('SELECT level FROM account_mastery WHERE account_uid=?', (tx.uid,)).fetchone()
+    limits = by_id('M1MasteryLevelData').get(mastery['level'], {}) if mastery is not None else {}
+    if not 0 <= slot < limits.get('CodexTargetSlot', 0):
+        return False
+
+    trackings = tx.read('codex_tracking')['Trackings']
+    if proc == 2503:
+        trackings[:] = [entry for entry in trackings if entry['SlotIndex'] != slot]
+        return True
+
+    info = request['Info']
+    tracking_type = info['TrackingType']
+    table = CODEX_TRACKING_TABLES.get(tracking_type)
+    if table is None:
+        return False
+    target = by_id(table).get(info['TrackingTid']['Id'])
+    if target is None or not target.get('bShowInCodex', True):
+        return False
+    material = info['ResearchMaterial']['Id']
+    if material:
+        if tracking_type != 1:
+            return False
+        resources = (ingredient['ItemId'] or {} for ingredient in target['ResearchResourceItems'])
+        if not any(ref.get('lookup_verified') and ref['TemplateId'] == material for ref in resources):
+            return False
+
+    # The native U handler chooses an empty slot. A stale request for a
+    # different target must never overwrite the entry now occupying it.
+    for entry in trackings:
+        if entry['SlotIndex'] == slot:
+            return entry == info
+        if all(entry[key] == info[key] for key in ('TrackingType','TrackingTid','ResearchMaterial')):
+            return False
+    trackings.append(info)
+    trackings.sort(key=lambda entry: entry['SlotIndex'])
+    return True
+
+
 def handle(service,account,proc,body):
     if proc == 1311:
         from instance_matching import handle as handle_matching
@@ -250,6 +294,7 @@ def handle(service,account,proc,body):
             from event_promotions import infos
             response['Notification']=dict(Infos=infos(tx))
         elif proc==2501:response['Notification']=codex(tx)
+        elif proc in (2502,2503):response['Notification']=update_codex_tracking(tx,proc,request)
         elif proc in QUERY_KEYS:
             if proc==2800:
                 from interaction_presets import repair_support_entries
