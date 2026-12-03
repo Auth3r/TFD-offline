@@ -10,6 +10,7 @@
     "CHANGELOG.md",
     "NOTICE.md",
     "README.md",
+    "README.en.md",
     "TEAM.md",
     "adapter/python_desktop_adapter.py",
     "app/GPW.Client.csproj",
