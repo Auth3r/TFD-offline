@@ -22,11 +22,17 @@ namespace Gpw.Client
         private Timer runtimeTimer;
         private readonly ToolTip optionHelp = new ToolTip { AutoPopDelay = 15000 };
         private string currentPage = "home";
+        private ComboBox interfaceStyleSelector;
+        private Button maintenanceClean;
+        private Label maintenanceStatus;
+        private bool projectingInterfaceStyle;
         internal string CurrentPageForCheck { get { return currentPage; } }
 
         public MainWindow(ClientApplication application)
         {
             app = application;
+            Theme.Apply(app.Themes.Resolve(app.Settings.ThemeId));
+            SetProductIcon();
             SuspendLayout();
             Text = ProductInfo.Name;
             Name = "mainWindow";
@@ -105,6 +111,8 @@ namespace Gpw.Client
                 if (app.LocalRuntime.PythonBackendSelected) RenderRuntime();
                 else if (!RuntimePaths.Unified || RuntimePaths.HasLocalConfiguration) await InspectRuntime();
             };
+            Theme.Changed += ModernAppearanceChanged;
+            FormClosed += delegate { Theme.Changed -= ModernAppearanceChanged; };
             UpdateDirectoryState(); Navigate(false);
             if (!String.IsNullOrEmpty(app.StartupWarning)) footer.Text = app.StartupWarning;
             RenderRuntime();
@@ -132,6 +140,8 @@ namespace Gpw.Client
             }
             pageTitle.Text = navigation[key].Text;
             pageHeader.Visible = key != "versions";
+            if (key == "saves" && !ModernVisible) RequestNicknameLoad(true);
+            OnManagementPageChanged();
         }
         private static void HelpLabel(Control parent, string text, string name, int x, int y, int width, int height)
         {
@@ -188,20 +198,21 @@ namespace Gpw.Client
             open.Click += delegate { OpenFolder(app.LocalRuntime.SelectedSave, "存档目录尚未准备。"); };
             Button select = Theme.Button(savesPage, "选择存档目录", "manageSaveDirectory", 168, 115, 156, false);
             select.Click += delegate { NavigatePage("settings"); chooseSaveDirectory.Focus(); };
-            HelpLabel(savesPage, "角色创建与选择沿用游戏内流程。", "characterSelectionNotice", 0, 173, 796, 30);
-            Section(savesPage, "独立测试存档", "testSaveSectionTitle", 225, 800);
-            HelpLabel(savesPage, "从自己的存档建立一致性副本，测试进度单独保存。", "testSaveNotice", 0, 264, 796, 30);
-            createTestSave = Theme.Button(savesPage, "建立测试副本", "createTestSave", 0, 308, 156, false);
-            useTestSave = Theme.Button(savesPage, "使用已有测试档", "useTestSave", 168, 308, 176, false);
+            HelpLabel(savesPage, "角色创建与选择沿用游戏内流程。", "characterSelectionNotice", 0, 323, 796, 30);
+            Section(savesPage, "独立测试存档", "testSaveSectionTitle", 375, 800);
+            HelpLabel(savesPage, "从自己的存档建立一致性副本，测试进度单独保存。", "testSaveNotice", 0, 414, 796, 30);
+            createTestSave = Theme.Button(savesPage, "建立测试副本", "createTestSave", 0, 458, 156, false);
+            useTestSave = Theme.Button(savesPage, "使用已有测试档", "useTestSave", 168, 458, 176, false);
             createTestSave.Click += async delegate { await ChangeTestProfile(true); };
             useTestSave.Click += async delegate { await ChangeTestProfile(false); };
-            testProfileStatus = Theme.Label(savesPage, "尚未建立测试副本", "testProfileStatus", 0, 363, 796, 36, 10, false);
+            testProfileStatus = Theme.Label(savesPage, "尚未建立测试副本", "testProfileStatus", 0, 513, 796, 36, 10, false);
             testProfileStatus.ForeColor = Theme.Muted; testProfileStatus.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            Section(savesPage, "旧版进度", "legacySectionTitle", 425, 800);
-            legacyButton = Theme.Button(savesPage, app.LocalRuntime.PythonBackendSelected ? "导入旧存档" : "旧档转换", "legacyConversionNavigation", 0, 467, 156, false);
+            Section(savesPage, "旧版进度", "legacySectionTitle", 575, 800);
+            legacyButton = Theme.Button(savesPage, app.LocalRuntime.PythonBackendSelected ? "导入旧存档" : "旧档转换", "legacyConversionNavigation", 0, 617, 156, false);
             legacyButton.Click += async delegate { await OpenLegacyImport(); };
-            HelpLabel(savesPage, "只选 characters.sqlite3，自动处理账号；原档保留。", "legacyImportNotice", 174, 476, 610, 46);
-            savesPage.AutoScrollMinSize = new Size(0, 540);
+            HelpLabel(savesPage, "只选 characters.sqlite3，自动处理账号；原档保留。", "legacyImportNotice", 174, 626, 610, 46);
+            InstallRenameControls();
+            savesPage.AutoScrollMinSize = new Size(0, 690);
         }
         private void BuildLogsPage()
         {
@@ -266,7 +277,36 @@ namespace Gpw.Client
             worldVariant.Items.AddRange(new object[] { "默认", "历史回退" }); worldVariant.SelectedIndex = 0; advancedSettings.Controls.Add(worldVariant);
             HelpLabel(advancedSettings, "历史回退仅供对照，不能通用修复。", "worldVersionNotice", 0, 336, 770, 30);
             optionHelp.SetToolTip(worldVariant, "默认 = 1400-b；历史回退 = 1400-a。只调整已有世界资料布局。");
-            settingsPage.AutoScrollMinSize = new Size(0, 454);
+            foreach (Control control in settingsPage.Controls) control.Top += 330;
+            Section(settingsPage, "界面", "interfaceSectionTitle", 0, 800);
+            Theme.Label(settingsPage, "界面样式", "interfaceStyleLabel", 0, 50, 140, 30, 10, false);
+            interfaceStyleSelector = new ComboBox { Name = "interfaceStyleSelector", AccessibleName = "界面样式", DropDownStyle = ComboBoxStyle.DropDownList,
+                Location = new Point(150, 46), Size = new Size(220, 32), Font = Theme.Font(10, false), BackColor = Theme.Surface, ForeColor = Theme.Text };
+            interfaceStyleSelector.Items.AddRange(new object[] { "新版", "经典" });
+            settingsPage.Controls.Add(interfaceStyleSelector);
+            RefreshInterfaceStyleSelector();
+            interfaceStyleSelector.SelectedIndexChanged += async delegate
+            {
+                if (!projectingInterfaceStyle) await SwitchInterfaceStyle(interfaceStyleSelector.SelectedIndex == 0 ? "modern" : "classic");
+            };
+            HelpLabel(settingsPage, "切换新版或经典，保留当前页面与本局状态。", "interfaceStyleNotice", 0, 94, 796, 30);
+            Panel maintenance = new RoundedPanel { Name = "maintenanceSettings", Location = new Point(0, 140), Size = new Size(800, 166), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
+            settingsPage.Controls.Add(maintenance);
+            Theme.Label(maintenance, "空间清理", "maintenanceTitle", 20, 15, 760, 28, 12, true);
+            HelpLabel(maintenance, "清理启动器临时文件、历史日志和过期更新缓存。账号、存档、配置及回退备份保留。", "maintenanceNotice", 20, 49, 760, 46);
+            maintenanceClean = Theme.Button(maintenance, "一键清理", "maintenanceClean", 20, 108, 156, false);
+            maintenanceClean.Click += async delegate { await CleanMaintenance(); };
+            maintenanceStatus = Theme.Label(maintenance, "", "maintenanceStatus", 188, 108, 592, 46, 10, false);
+            maintenanceStatus.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            RefreshMaintenanceControls();
+            settingsPage.AutoScrollMinSize = new Size(0, 784);
+        }
+        private void RefreshInterfaceStyleSelector()
+        {
+            if (interfaceStyleSelector == null) return;
+            projectingInterfaceStyle = true;
+            try { interfaceStyleSelector.SelectedIndex = app.Settings.InterfaceStyle == "classic" ? 1 : 0; }
+            finally { projectingInterfaceStyle = false; }
         }
         private void BuildAboutPage()
         {
@@ -286,8 +326,16 @@ namespace Gpw.Client
             Theme.Label(about, ProductInfo.CommunityNotice, "aboutCommunity", 0, 718, 780, 42, 10, false);
             Section(about, "许可证与第三方组件", "licenseTitle", 786, 790);
             Theme.Label(about, ProductInfo.License, "licenseText", 0, 829, 780, 98, 10, false).ForeColor = Theme.Muted;
+            foreach (Control child in about.Controls) if (child.Top >= 612) child.Top += 38;
+            LinkLabel project = Theme.Link(about, ProductInfo.GitHubUrl, "aboutGitHubLink", 0, 603, 780);
+            project.LinkClicked += delegate { OpenProjectPage(); };
             foreach (Control control in about.Controls) control.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            about.AutoScrollMinSize = new Size(0, 945);
+            about.AutoScrollMinSize = new Size(0, 983);
+        }
+        private void OpenProjectPage()
+        {
+            try { app.OpenProjectPage(); footer.Text = "已请求默认浏览器打开 GitHub 项目地址。"; }
+            catch (Exception ex) { app.Log.Write("project-page-error", ex); footer.Text = "无法打开项目地址：" + ex.Message; }
         }
         private void ToggleAdvanced()
         {

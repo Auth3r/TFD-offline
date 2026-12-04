@@ -27,6 +27,34 @@ WEEK=604800000
 OPEN=259200000
 FRIDAY=EPOCH+(ANCHOR+16*WEEK)*10000
 
+# Fixed reference rows transcribed from the supplied official-server screenshots:
+# kind, native item id, grant amount, voucher price, weekly limit.
+# These are independent purchase expectations, not generated from eta.OFFERS.
+REFERENCE_OFFERS=(
+    ((3,264015020,1,60,1),(3,261511013,40,15,7),
+     (3,261521205,200,6,5),(3,262020204,12,4,5),
+     (3,262020203,12,4,5),(3,262020202,36,4,5),
+     (3,262020201,72,4,5),(3,261021176,13000,4,5),
+     (3,261021175,10000,4,5),(3,262020002,1,3,10),
+     (3,262060001,8,3,5),(3,262060003,80,3,5)),
+    ((3,264015020,1,60,1),(3,264015002,1,60,1),
+     (3,261511013,40,15,5),(3,261521205,200,6,5),
+     (3,262020204,12,4,5),(3,262020203,12,4,5),
+     (3,262020202,36,4,5),(3,262020201,72,4,5),
+     (3,261021176,13000,4,5),(3,261021175,10000,4,5),
+     (3,262060001,8,3,5),(3,262060003,80,3,5)),
+    ((1,1,300000,2,300),(1,4,30000,2,300),
+     (3,261521205,200,6,300),(3,261511012,250,6,300),
+     (3,261021176,13000,4,300),(3,261021175,10000,4,300),
+     (3,263503006,20,3,90),(3,262060001,8,3,300),
+     (3,262060003,80,3,300),(3,263060050,1,150,5),
+     (3,263080002,10,10,300)),
+)
+# Ordinary material offers avoid relying on slot-expansion presentation callbacks.
+PURCHASE_CASES={0:(193810002,261511013,40,15),
+                1:(193811003,261511013,40,15),
+                2:(193812003,261521205,200,6)}
+
 def bind_test_content(assets):
     """Bind the same reviewed read-only catalog/assets used by existing QA."""
     from content_database import ContentDatabase
@@ -66,12 +94,12 @@ class RotationShopSqlTests(unittest.TestCase):
     def snapshot(self):
         with self.store.connection() as db:return '\n'.join(db.iterdump())
 
-    def item(self,category=1,week=16,count=1,*,shop=None,product=None):
+    def item(self,category=1,count=1,*,shop=None,product=None):
         bundle_schema=dict(request_schema(602))['Bundle']
         item_schema=dict(bundle_schema)['DataList'][1]
         row=defaults(item_schema)
-        row['ShopTemplateId']['Id']=193790010+(week%8)*3+category if shop is None else shop
-        row['ProductTid']['Id']=(193800001+(week%8)*4 if category==0 else 193800001+category*1000) if product is None else product
+        row['ShopTemplateId']['Id']=193791010+category if shop is None else shop
+        row['ProductTid']['Id']=PURCHASE_CASES[category][0] if product is None else product
         row['Count']=count
         return row
 
@@ -98,7 +126,7 @@ class RotationShopSqlTests(unittest.TestCase):
         now=ticks();week,opened=eta.period(now);ms=(now-EPOCH)//10000
         weekday=datetime.fromtimestamp(ms/1000,tz=timezone.utc).weekday()
         self.assertEqual(opened,weekday in (4,5,6))
-        before=self.snapshot();result=self.call(self.request(self.item(1,week)),stamp=None)
+        before=self.snapshot();result=self.call(self.request(self.item(1)),stamp=None)
         self.assertEqual(result[0]['Result'],1 if opened else 17)
         if not opened:self.assertEqual(before,self.snapshot())
         self.observations.append(dict(case='actual_current_utc',utc_ms=ms,opened=opened,result=result[0]['Result'],clock_patched=False))
@@ -109,24 +137,25 @@ class RotationShopSqlTests(unittest.TestCase):
             with self.subTest(stamp=stamp):
                 if opened:self.assertEqual(1,self.call(self.request(self.item()),stamp)[0]['Result'])
                 else:self.reject_unchanged(self.request(self.item()),17,stamp)
-        self.assertEqual(self.count(263040002),800)
+        self.assertEqual(self.count(263040002),970)
 
-    def test_adjacent_wrong_rotation_membership_and_eight_week_cycle(self):
-        for week in (15,17):self.reject_unchanged(self.request(self.item(1,week)),17)
-        self.reject_unchanged(self.request(self.item(0,16,product=193801001)),3)
-        self.reject_unchanged(self.request(self.item(1,16,product=99999999)),3)
-        self.assertEqual(1,self.call(self.request(self.item(1,24)),FRIDAY+8*WEEK*10000)[0]['Result'])
+    def test_fixed_reference_is_reused_and_retired_product_history_is_not_reused(self):
+        self.reject_unchanged(self.request(self.item(1,shop=193790011,product=193801001)),3)
+        self.reject_unchanged(self.request(self.item(0,product=193811003)),3)
+        self.reject_unchanged(self.request(self.item(1,product=99999999)),3)
+        self.assertEqual(1,self.call(self.request(self.item(1)),FRIDAY+8*WEEK*10000)[0]['Result'])
 
     def test_all_three_categories_debit_only_their_actual_tokens(self):
-        products=eta.catalog()[0]
-        for category,coin,cost in [(0,263040001,30),(1,263040002,100),(2,263040003,100)]:
+        for category,case in PURCHASE_CASES.items():
             with self.subTest(category=category):
-                item=self.item(category);tid=item['ProductTid']['Id'];reward=products[tid]['Items'][0]['Item']['Reference']['TemplateId']
-                balances={t:self.count(t) for t in (263040001,263040002,263040003)};before=self.count(reward)
+                product,reward,amount,cost=case;coin=263040001+category
+                item=self.item(category);self.assertEqual(product,item['ProductTid']['Id'])
+                balances={tid:self.count(tid) for tid in (263040001,263040002,263040003)}
+                before=self.count(reward)
                 result=self.call(self.request(item));self.assertEqual(1,result[0]['Result'])
-                self.assertEqual(before+1,self.count(reward))
+                self.assertEqual(before+amount,self.count(reward))
                 for token,count in balances.items():self.assertEqual(count-(cost if token==coin else 0),self.count(token))
-                self.assertEqual([dict(ItemTid=dict(Type=3,TemplateId=reward),Count=1)],result[0]['AcquireList'])
+                self.assertEqual([dict(ItemTid=dict(Type=3,TemplateId=reward),Count=amount)],result[0]['AcquireList'])
                 self.assertTrue(self.reply.notices_before_reply)
 
     def test_other_token_or_public_currency_cannot_pay_for_the_product(self):
@@ -140,16 +169,16 @@ class RotationShopSqlTests(unittest.TestCase):
     def test_five_per_week_survives_reopen_rejects_replay_and_resets_friday(self):
         req=self.request(self.item(1,count=5));self.assertEqual(1,self.call(req)[0]['Result'])
         self.store=Store(self.path);self.service.store=self.store
-        self.assertEqual(500,self.count(263040002));self.reject_unchanged(self.request(self.item()),17)
+        self.assertEqual(925,self.count(263040002));self.reject_unchanged(self.request(self.item()),17)
         next_friday=FRIDAY+WEEK*10000
-        self.assertEqual(1,self.call(self.request(self.item(1,17,count=5)),next_friday)[0]['Result'])
-        self.assertEqual(0,self.count(263040002))
-        self.reject_unchanged(self.request(self.item(1,17)),17,next_friday)
+        self.assertEqual(1,self.call(self.request(self.item(1,count=5)),next_friday)[0]['Result'])
+        self.assertEqual(850,self.count(263040002))
+        self.reject_unchanged(self.request(self.item(1)),17,next_friday)
 
-    def test_blueprint_quota_is_two_not_the_five_item_category_limit(self):
-        self.assertEqual(1,self.call(self.request(self.item(0,count=2)))[0]['Result'])
+    def test_invasion_offer_uses_its_seven_per_week_limit(self):
+        self.assertEqual(1,self.call(self.request(self.item(0,count=7)))[0]['Result'])
         self.store=Store(self.path);self.service.store=self.store
-        self.assertEqual(940,self.count(263040001));self.reject_unchanged(self.request(self.item(0)),17)
+        self.assertEqual(895,self.count(263040001));self.reject_unchanged(self.request(self.item(0)),17)
 
     def test_later_invalid_product_rolls_back_earlier_debit_item_and_history(self):
         self.reject_unchanged(self.request(self.item(1),self.item(2,product=99999999)),3)
@@ -169,14 +198,21 @@ class RotationShopSqlTests(unittest.TestCase):
     def test_explicit_offline_catalog_preserves_source_and_fixed_utc_policy(self):
         original=copy.deepcopy(by_id('M1ProductData')[185000042]);catalog=eta.bridge_catalog()
         self.assertEqual((catalog['anchor_ms'],catalog['week_ms'],catalog['open_seconds']),(ANCHOR,WEEK,259200))
-        self.assertEqual((len(catalog['rotations']),len(catalog['shops']),len(catalog['products'])),(8,24,38))
+        self.assertEqual((len(catalog['rotations']),len(catalog['shops']),len(catalog['products'])),(1,3,35))
         self.assertEqual(original,by_id('M1ProductData')[185000042])
-        for p in catalog['products']:
-            category=(p['TemplateId']-193800001)//1000
-            self.assertEqual(p['PriceType']['Reference']['TemplateId'],263040001+category)
-            self.assertEqual(p['Items'][0]['PriceAmount'],30 if category==0 else 100)
-            self.assertEqual(p['BuyableCount'],2 if category==0 else 5)
-            self.assertEqual((p['ResetType'],p['ResetDayOfWeek'],p['ResetHour']),(2,5,0))
+        products={p['TemplateId']:p for p in catalog['products']}
+        shops={s['TemplateId']:s for s in catalog['shops']}
+        self.assertEqual(catalog['rotations'],[[193791010,193791011,193791012]])
+        for category,offers in enumerate(REFERENCE_OFFERS):
+            expected_ids=[193810001+category*1000+i for i in range(len(offers))]
+            self.assertEqual([r['TemplateId'] for r in shops[193791010+category]['Items']],expected_ids)
+            for tid,(kind,item,amount,price,limit) in zip(expected_ids,offers):
+                p=products[tid];part=p['Items'][0]
+                self.assertEqual((part['Item']['Type'],part['Item']['Reference']['TemplateId'],part['Amount'],part['PriceAmount'],p['BuyableCount']),
+                                 (kind,item,amount,price,limit))
+                self.assertEqual(p['PriceType']['Reference']['TemplateId'],263040001+category)
+                self.assertEqual((p['ResetType'],p['ResetDayOfWeek'],p['ResetHour']),(2,5,0))
+
 
 def emit_catalog(path):
     now=ticks();value=dict(catalog=eta.bridge_catalog(),actual_utc_ms=(now-EPOCH)//10000,

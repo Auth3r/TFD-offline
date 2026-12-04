@@ -88,6 +88,10 @@ namespace Gpw.Client
                 runtimeStage.ForeColor = runtimeError != "" ? Theme.Warning : launchGame.Enabled || active ? Theme.Accent : Theme.Muted;
             }
             RenderSummary();
+            RefreshInterfaceStyleSelector();
+            RefreshMaintenanceControls();
+            RefreshRenameControls();
+            PushModernState();
         }
         internal async Task SelectOfflineSaveDirectory(string folder)
         {

@@ -22,7 +22,13 @@ public const string Version=Gpw.Updates.ReleaseIdentity.Version, BuildNumber=Gpw
   <ItemGroup>
     <AppSources Include="src\*.cs;..\updates\*.cs" />
     <LibrarySources Include="src\*.cs;..\updates\*.cs" Exclude="src\Program.cs" />
-    <References Include="$(Framework)\System.dll;$(Framework)\System.Core.dll;$(Framework)\System.Drawing.dll;$(Framework)\System.Windows.Forms.dll;$(Framework)\System.Xml.dll;$(Framework)\System.Web.Extensions.dll;$(Framework)\System.IO.Compression.dll;$(Framework)\System.IO.Compression.FileSystem.dll;$(Framework)\System.Net.Http.dll;$(Framework)\System.Security.dll" />
+    <References Include="$(Framework)\System.dll;$(Framework)\System.Core.dll;$(Framework)\System.Drawing.dll;$(Framework)\System.Windows.Forms.dll;$(Framework)\System.Xml.dll;$(Framework)\System.Web.Extensions.dll;$(Framework)\System.IO.Compression.dll;$(Framework)\System.IO.Compression.FileSystem.dll;$(Framework)\System.Net.Http.dll;$(Framework)\System.Security.dll;$(Root)\vendor\webview2\Microsoft.Web.WebView2.Core.dll;$(Root)\vendor\webview2\Microsoft.Web.WebView2.WinForms.dll" />
+    <ModernAssets Include="$(Root)\ui\modern\index.html;$(Root)\ui\modern\styles.css;$(Root)\ui\modern\launcher.js;$(Root)\ui\modern\assets\game-icon.png;$(Root)\ui\modern\assets\app.ico;$(Root)\ui\modern\assets\launcher-poster.jpg">
+      <LogicalName>TFD.Modern.%(Filename)%(Extension)</LogicalName>
+    </ModernAssets>
+    <WebViewAssets Include="$(Root)\vendor\webview2\Microsoft.Web.WebView2.Core.dll;$(Root)\vendor\webview2\Microsoft.Web.WebView2.WinForms.dll;$(Root)\vendor\webview2\WebView2Loader.dll">
+      <LogicalName>TFD.WebView2.%(Filename)%(Extension)</LogicalName>
+    </WebViewAssets>
   </ItemGroup>
   <Target Name="ComputeRunArguments">
     <PropertyGroup>
@@ -39,10 +45,21 @@ public const string Version=Gpw.Updates.ReleaseIdentity.Version, BuildNumber=Gpw
     <Error Condition="$([System.String]::Copy('$(Out)').StartsWith('$(Root)\')) != 'True'" Text="This isolated desktop copy only builds inside its own app directory." />
     <MakeDir Directories="$(Out);$(Root)\build;$(Out)\temp" />
     <WriteLinesToFile File="$(Root)\build\Version.g.cs" Lines="$(Identity)" Overwrite="true" Encoding="UTF-8" />
-    <Csc ToolPath="$(Framework)" ToolExe="csc.exe" Sources="@(AppSources);$(Root)\build\Version.g.cs" References="@(References)" OutputAssembly="$(Out)\GPW.Client.exe" TargetType="WinExe" Platform="x64" Optimize="true" TreatWarningsAsErrors="true" CodePage="65001" Win32Manifest="src\app.manifest" />
+    <Csc ToolPath="$(Framework)" ToolExe="csc.exe" Sources="@(AppSources);$(Root)\build\Version.g.cs" References="@(References)" Resources="@(ModernAssets);@(WebViewAssets)" OutputAssembly="$(Out)\GPW.Client.exe" TargetType="WinExe" Platform="x64" Optimize="true" TreatWarningsAsErrors="true" CodePage="65001" Win32Manifest="src\app.manifest" Win32Icon="ui\modern\assets\app.ico" />
     <Copy SourceFiles="src\GPW.Client.exe.config" DestinationFolder="$(Out)" />
   </Target>
   <Target Name="Test">
     <Exec Command="python -B -X utf8 -m unittest discover -s &quot;$(Root)\..\tests&quot;" />
+  </Target>
+  <Target Name="UiTest" DependsOnTargets="Build">
+    <PropertyGroup>
+      <UiTestLayout>$(Root)\evidence\modern-integration-$(BuildNumber)</UiTestLayout>
+    </PropertyGroup>
+    <Error Condition="Exists('$(UiTestLayout)')" Text="UI integration tests require a new owned layout." />
+    <MakeDir Directories="$(UiTestLayout)\app\bin;$(UiTestLayout)\config" />
+    <WriteLinesToFile File="$(UiTestLayout)\.isolated-ui-tests" Lines="Owned synthetic desktop layout; no original account, game or service." Overwrite="false" />
+    <Csc ToolPath="$(Framework)" ToolExe="csc.exe" Sources="@(LibrarySources);$(Root)\build\Version.g.cs;tests\ModernIntegrationTests.cs" References="@(References)" Resources="@(ModernAssets);@(WebViewAssets)" OutputAssembly="$(UiTestLayout)\app\bin\GPW.UiTests.exe" TargetType="Exe" Platform="x64" TreatWarningsAsErrors="true" CodePage="65001" Win32Manifest="src\app.manifest" />
+    <Exec Command="&quot;$(UiTestLayout)\app\bin\GPW.UiTests.exe&quot;" />
+    <Exec Command="&quot;$(UiTestLayout)\app\bin\GPW.UiTests.exe&quot; --webview-missing" />
   </Target>
 </Project>

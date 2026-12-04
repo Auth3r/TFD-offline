@@ -384,7 +384,10 @@ def set_rune_positions(db, uid, inv, loadouts, owner, slot, positions):
             if definition['Class']!=weapon.get('RuneClassType'):raise Rejected(35,'Wrong weapon module class')
             if definition['LimitedClass'] and definition['LimitedClass']!=weapon.get('WeaponClassType'):raise Rejected(35,'Wrong weapon class')
         level=next(v for v in definition['Levels'] if v['Level']==item['Enchant'])
-        if level['Mastery']>mastery:raise Rejected(8,'Insufficient mastery')
+        # Detail.RequiredMasteryLevel gates enhancement; ownership can come from
+        # a quest or GM grant above that rank. Equipment uses the item threshold.
+        from runtime_content import by_id
+        if by_id('M1RuneData')[module_tid]['MasteryLevel']>mastery:raise Rejected(8,'Insufficient mastery')
         if definition['Kind']=='ancestor':
             ancestors+=1
             if ancestors>1:raise Rejected(58,'Too many ancestor modules')

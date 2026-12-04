@@ -1,5 +1,5 @@
 {
-  "final_source_identity_sha256": "eb1685d88c16268574df706f573231bfa5e62929f0ad0f1b86ebc070738f513b",
+  "final_source_identity_sha256": "60d48cf47875e05298c0b89dd3a0d664e56443f65b3a52cd38348d3106cf71b4",
   "files": [
     {
       "relative": "account_feedback_actions.py",
@@ -83,7 +83,7 @@
     },
     {
       "relative": "assets/native-entry-manifest.json",
-      "sha256": "777f5d72ec475cd2fe835a872cf09997c5678febec43c1a6710421b98af59325"
+      "sha256": "0a48b227f5e93adafa005638da5f2c54a684c19c750f728eb934eb4f75764fab"
     },
     {
       "relative": "assets/network-expansion.json",
@@ -147,7 +147,7 @@
     },
     {
       "relative": "challenge_progress.py",
-      "sha256": "69b2a5f5fdf0d9740ddc0e2baf714446afca59238227172c8d61d88c9d5e07ba"
+      "sha256": "db9227a0e50ce2db49792f270f6004c578b526299c98dc6be9a413d9a80cf102"
     },
     {
       "relative": "character_creation.py",
@@ -179,7 +179,7 @@
     },
     {
       "relative": "client_state_migration.py",
-      "sha256": "997b0da8eeb5b3b373fe57548c38635ea54ff7704f1ea156348dbb655061dabf"
+      "sha256": "647c851501ab193b1119dea81f65cc8fbf409a84835de8c8071a5384818164b3"
     },
     {
       "relative": "collection_schemas.py",
@@ -571,7 +571,7 @@
     },
     {
       "relative": "login_server.py",
-      "sha256": "888e255f8ea3b3b3c628b187bfba549b15a26b5f021e4b4990a786beddd480b9"
+      "sha256": "950491a05f6f6fd8aa8af842a6afc8a9dac2f3c3547ab6d8fe295458cc0d7573"
     },
     {
       "relative": "mailbox_actions.py",
@@ -679,7 +679,7 @@
     },
     {
       "relative": "mission_settlement.py",
-      "sha256": "3aa61794515a90039dadcf29f0cf96cba07e0b04d2c415454c7299b6ed2914a7"
+      "sha256": "f124ce04f79486741eaea3cb6d633241b5e73d7fbd1c349aa41700304160cd4d"
     },
     {
       "relative": "mission_wave_actions.py",
@@ -687,7 +687,7 @@
     },
     {
       "relative": "monster_experience.py",
-      "sha256": "4293f82fc3a3fe6078310b848be23e8c269ca751cf3f6fbffc76942a8a322b10"
+      "sha256": "da5b25fdacc11c2c63d35a6b9fb2d35bcfe7485dd30e6958522105c0d0c3e8eb"
     },
     {
       "relative": "monster_loot.py",
@@ -827,11 +827,11 @@
     },
     {
       "relative": "quest_action_schemas.py",
-      "sha256": "59c0ae199fd1136db11271ed437abb4809f9d7835943f7493ae74ffe6bf3200a"
+      "sha256": "7c838671ffe94cbf188c00dc5d53298b7329aaa25bfa90abf5a506c9a22a2daf"
     },
     {
       "relative": "quest_actions.py",
-      "sha256": "8f2863a4c8be878237fe959d48d35470c3dc9e0ad2af5878675161c50db1dc01"
+      "sha256": "a81d73bb78a073037670d5352668f364eba9573fef3ab51a4b5916c1ba342eaa"
     },
     {
       "relative": "quest_advanced_rewards.py",
@@ -879,7 +879,7 @@
     },
     {
       "relative": "rotation_shop.py",
-      "sha256": "00df52fb7b5acd208c74a3d6c193ffb65f171e22c2517f520cb1226ecdb86ed2"
+      "sha256": "c6c994ffc340f350ed4f113752d04b31f97b7b9cd66fa2bbc75362d3e19e39ec"
     },
     {
       "relative": "rune_recommendation.py",
@@ -963,7 +963,7 @@
     },
     {
       "relative": "support_items.py",
-      "sha256": "f23d1f0afb9442673d34acdc60306af9ce858fef3a24037fbc475c225b0969dc"
+      "sha256": "d718f8b6fec46a36f4f19d4576d0f2b401ce3e05a1e0bd3ade7eb4c42c4e8952"
     },
     {
       "relative": "support_schemas.py",
@@ -987,7 +987,7 @@
     },
     {
       "relative": "tools/launcher_bridge.js",
-      "sha256": "c0d12a390fbe19773b67567277ceed2eea7856aab70593f4dfe1e255361058e2"
+      "sha256": "2165e19964f9d99af772dbff501a41d394e66e892df3167cde8b69b57263660b"
     },
     {
       "relative": "tools/launcher_content_calendar_bridge.js",
@@ -1043,7 +1043,7 @@
     },
     {
       "relative": "tools/launcher_inventory_bridge.js",
-      "sha256": "0aaf529eeea93de80bba471b28b7d1ee49ee481e0038e6ed969e95e4521c1613"
+      "sha256": "cee086ff270b8e3a13571daf0126de4a3c778ad5be3cd2643c85eb7f8cc2bff6"
     },
     {
       "relative": "tools/launcher_luna_bridge.js",
@@ -1083,7 +1083,7 @@
     },
     {
       "relative": "tools/launcher_outpost_marker_bridge.js",
-      "sha256": "05c8efbb5dfe33f1d8398970ac4ccf553fd73f9546f95a5696b71569d5e53363"
+      "sha256": "2b5bc5c75c031be942cef2a7d9acd0f467a3619c19a030fd7be0d44824b01545"
     },
     {
       "relative": "tools/launcher_period_rewards_bridge.js",
@@ -1091,11 +1091,11 @@
     },
     {
       "relative": "tools/launcher_progress_bridge.js",
-      "sha256": "1b16fad0b1d4d7d4047f3270af022d9e23273e6c027f3fff21273cfd1a4e17e8"
+      "sha256": "f5c93d201d11b92114a934ee71cb5504ee386c165b9bb30be46e2218d92300fe"
     },
     {
       "relative": "tools/launcher_rotation_shop_bridge.js",
-      "sha256": "643017c14875b24b237d91f0ca6014ae359d4150756b4546b83308d1ca2a1307"
+      "sha256": "5e609b9a1aba8ea853984bba22282e25fcc2376357de284e8b2ad192f59bc856"
     },
     {
       "relative": "tools/launcher_selection_bridge.js",
@@ -1107,7 +1107,7 @@
     },
     {
       "relative": "tools/launcher_shop_bridge.js",
-      "sha256": "92154258d34d32936a70a7bde24646eead8cba3dc1b9a577c5750c02211cc496"
+      "sha256": "4f07664741a20e546bd61c714bbb213b9de00c1d9764d0efbca2a00f9902f9f0"
     },
     {
       "relative": "tools/launcher_title_creation_bridge.js",
@@ -1195,11 +1195,11 @@
     },
     {
       "relative": "world_progress.py",
-      "sha256": "ad97f8208a85b4a69fde23d8a671206f8db95158f6f1a3da2a164a8c572d417f"
+      "sha256": "672791e5834d7896c4444bf6fe4eb03586291b930c3f8f722350cee2abd3f6e9"
     },
     {
       "relative": "world_progress_schemas.py",
-      "sha256": "140d757da0af663d1328538368e1ad05a78f862d37afcde3cfb52a7f2f4c44a7"
+      "sha256": "8ca6f13a22730a0f25bd11dc72fd9f89f74eb8b0ce80b74ac9d80e76c0fffe70"
     },
     {
       "relative": "world_snapshot.py",
@@ -1210,6 +1210,7 @@
   "target_client_sha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896",
   "catalog_source_sha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
   "scope": "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin-candidate",
-  "previous_source_identity_sha256": "36c257e8000231129a87d5efec201d78905417915d2434f9eb37af7b27f43a1c",
-  "native_gameplay_verified": false
+  "previous_source_identity_sha256": "e1f91333ead91c3bc140111b5ecdacc1e2ae22cc4c10519d4459dbaa570a124e",
+  "native_gameplay_verified": false,
+  "candidate_status": "P8 independent: 35 screenshot-resolved ETA offers and typed cached marker localization; actual shop and task UI unverified; skin bundle and cropped products incomplete"
 }

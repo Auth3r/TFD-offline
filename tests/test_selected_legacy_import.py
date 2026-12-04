@@ -1,5 +1,6 @@
 """Explicit selection receipts stay distinct from password-verified imports."""
 from contextlib import closing
+from collections import Counter
 import hashlib
 import json
 import os
@@ -9,6 +10,7 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'backend'))
@@ -142,6 +144,104 @@ class StandaloneFileSelection(unittest.TestCase):
             self.assertEqual({'characters.sqlite3'},{p.name for p in source.iterdir()})
             self.assertEqual(original,(path.read_bytes(),path.stat().st_mtime_ns))
             self.assertEqual(result,importer.candidates(path))
+
+
+class PreviousSchemaImportTests(unittest.TestCase):
+    """Upgrade only the selected copy; retain every old business row verbatim."""
+    def setUp(self):
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('previous_schema_import',ROOT/'legacy_import.py')
+        self.importer=importlib.util.module_from_spec(spec);spec.loader.exec_module(self.importer)
+        parent=ROOT/'.repo-review/temp';parent.mkdir(parents=True,exist_ok=True)
+        temp=tempfile.TemporaryDirectory(prefix='previous-schema-',dir=parent);self.addCleanup(temp.cleanup)
+        self.base=Path(temp.name);self.source=self.base/'旧档 中文';self.source.mkdir()
+        self.path=self.source/'characters.sqlite3';self.importer.ROOT=self.base/'installation'
+        # Reconstruct the actual previous collection schema from its checked-in
+        # migration, rather than pretending the current schema has version 22.
+        old=(ROOT/'backend/migration_022.sql').read_text(encoding='utf8')
+        create='CREATE TABLE account_collections ('+old.split('CREATE TABLE account_collections (',1)[1].split('INSERT INTO account_collections SELECT',1)[0]
+        quest=dict(QuestGroups=[dict(QuestType=7,QuestInfos=[dict(
+            QuestId=639900022,CompleteState=0,QuestParams=[dict(Count=1,Complete=False)])])])
+        with closing(sqlite3.connect(self.path)) as db:
+            db.executescript((ROOT/'backend/schema.sql').read_text(encoding='utf8'))
+            db.execute('DROP TABLE account_collections');db.executescript(create)
+            db.execute("INSERT INTO accounts(uid,name,created_at) VALUES(17,'V15改过名 !','original-created')")
+            db.execute('INSERT INTO characters(uid,account_uid,template_id,level,exp,max_level) VALUES(23,17,106100003,37,1234,40)')
+            db.execute('INSERT INTO account_character_selection VALUES(17,23)')
+            db.execute('INSERT INTO account_currencies VALUES(17,1,98765)')
+            db.execute('INSERT INTO account_collections VALUES(?,?,?,?,?)',
+                       (17,'quest_info',json.dumps(quest,ensure_ascii=False),7,'old-quest-time'))
+            db.execute('INSERT INTO account_collections VALUES(?,?,?,?,?)',
+                       (17,'customize_inventory','{"GainItems":[]}',4,'old-customize-time'))
+            db.execute('INSERT INTO account_world_state VALUES(?,?,?,?)',(17,'{"map":610000001}',3,'old-world-time'))
+            # Duplicate rows make preservation include multiplicity, not a set.
+            db.execute('CREATE TABLE retained_history(message TEXT,payload BLOB)')
+            db.executemany('INSERT INTO retained_history VALUES(?,?)',[('same',b'\x00\xff'),('same',b'\x00\xff')])
+            db.execute('PRAGMA user_version=22');db.commit()
+
+    def state(self):
+        with closing(sqlite3.connect(self.path)) as db:
+            tables=[name for name, in db.execute("SELECT name FROM sqlite_master WHERE type='table'")]
+            rows={name:Counter(db.execute('SELECT * FROM "'+name.replace('"','""')+'"').fetchall()) for name in tables}
+            schema=db.execute("SELECT type,name,tbl_name,sql FROM sqlite_master ORDER BY type,name").fetchall()
+            version=db.execute('PRAGMA user_version').fetchone()[0]
+        return version,rows,schema
+
+    @unittest.skipUnless(os.name=='nt','Source-file protection uses Windows sharing semantics.')
+    def test_schema22_single_file_preview_preserves_source_bytes_mtime_and_rows(self):
+        before=self.state();original=(self.path.read_bytes(),self.path.stat().st_mtime_ns)
+        selected=self.importer.candidates(self.path)
+        self.assertEqual(1,len(selected))
+        self.assertEqual(('V15改过名 !',1,37,98765),
+                         tuple(selected[0][key] for key in ('game_name','character_count','selected_level','gold')))
+        self.assertEqual(selected,self.importer.candidates(self.path))
+        self.assertEqual(before,self.state())
+        self.assertEqual(original,(self.path.read_bytes(),self.path.stat().st_mtime_ns))
+        self.assertEqual({'characters.sqlite3'},{path.name for path in self.source.iterdir()})
+
+    def test_schema22_upgrade_retains_every_row_without_runtime_preparation(self):
+        before=self.state()
+        self.assertEqual(22,self.importer.prepare_progress_copy(self.path))
+        after=self.state();self.assertEqual(23,after[0]);self.assertEqual(before[1],after[1])
+        self.assertNotEqual(before[2],after[2])
+        with closing(sqlite3.connect(self.path)) as db:
+            self.assertEqual(('ok',),db.execute('PRAGMA quick_check').fetchone())
+            self.assertIsNone(db.execute('PRAGMA foreign_key_check').fetchone())
+            self.assertIsNone(db.execute("SELECT 1 FROM account_collections WHERE collection_key='grappling_hook'").fetchone())
+            self.assertIsNone(db.execute("SELECT 1 FROM sqlite_master WHERE name='local_feature_state'").fetchone())
+        self.assertEqual(23,self.importer.prepare_progress_copy(self.path))
+        self.assertEqual(after,self.state())
+
+    def test_unsupported_schema_reports_actual_version_without_claiming_corruption(self):
+        for version in (21,24):
+            with self.subTest(version=version):
+                with closing(sqlite3.connect(self.path)) as db:db.execute('PRAGMA user_version='+str(version))
+                before=self.state()
+                with self.assertRaises(ValueError) as raised:self.importer.prepare_progress_copy(self.path)
+                message=str(raised.exception)
+                self.assertIn(str(version),message)
+                self.assertNotIn('损坏',message);self.assertNotIn('完整性',message)
+                self.assertEqual(before,self.state())
+
+    def test_falsely_labelled_schema22_rejects_and_rolls_back(self):
+        with closing(sqlite3.connect(self.path)) as db:
+            db.execute('ALTER TABLE account_collections RENAME COLUMN value_json TO unknown_value');db.commit()
+        before=self.state()
+        with self.assertRaises((ValueError,sqlite3.DatabaseError)):
+            self.importer.prepare_progress_copy(self.path)
+        self.assertEqual(before,self.state())
+
+    def test_migration_that_changes_business_rows_rejects_and_rolls_back(self):
+        import app_paths
+        original=app_paths.resource_text
+        def changing_sql(relative):
+            sql=original(relative)
+            if relative=='migration_023.sql':sql+='\nUPDATE account_currencies SET amount=amount+1;\n'
+            return sql
+        before=self.state()
+        with patch.object(app_paths,'resource_text',side_effect=changing_sql):
+            with self.assertRaises(ValueError):self.importer.prepare_progress_copy(self.path)
+        self.assertEqual(before,self.state())
 
 
 @unittest.skipUnless((ROOT/'backend/evidence/client-update-20261117/content-catalog.sqlite3').is_file(),

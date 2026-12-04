@@ -1,6 +1,6 @@
 // Pinned client 773919 / 59784c80. Populate ETA's ordinary native schedule and product
 // cache with the same offline catalog used by session_inventory.purchases.
-// Run at the service's game-thread request points, never a per-frame scan.
+// Run at native requests and local schedule consumers; never scan world objects.
 (()=>{'use strict';
  const base=Process.mainModule.base,cfg=LAUNCH.rotation_shop;
  if(!cfg)return;
@@ -20,7 +20,8 @@
  const destroyData=nf(0x1282410,'void',['pointer']);
  const setSchedule=nf(0x4634ff0,'void',['pointer','int','int']);
  const registerShops=nf(0x4636a90,'void',['pointer']);
- let source=null,arena=[],lastError=0;
+ let source=null,arena=[],lastError=0,installing=false,bootstrapSamples=0;
+ const bootstrapStages=new Map();
  function notify(event){try{send(event);}catch(_){}}
  function alloc(n){const p=Memory.alloc(n);p.writeByteArray(new Uint8Array(n));arena.push(p);return p;}
  function name(p,text){const s=Memory.allocUtf16String(text||'None');arena.push(s);makeName(p,s,1);}
@@ -65,6 +66,13 @@
   return !comp.isNull()&&comp.readPointer().equals(base.add(0x9bdc618))?comp:ptr(0);
  }
  function install(comp){
+  // setSchedule -> 4635b10 -> IsOpen is synchronous. A nested native query
+  // must read the valid published cache, never start another installation.
+  if(installing)return;
+  installing=true;
+  try{return installData(comp);}finally{installing=false;}
+ }
+ function installData(comp){
   const data=comp.add(0x1b8);let cacheChanged=false;
   if(comp.add(0x1e8).readU8()===0||data.add(32).readPointer().isNull()||data.add(40).readS32()!==1||data.add(32).readPointer().readS32()!==cfg.schedule_id){
    if(!source)source=build();
@@ -110,6 +118,21 @@
   if(cacheChanged)notify({event:'eta_catalog_ready',products:cfg.products.length,shops:cfg.shops.length});
  }
  function failure(error){const now=Date.now();if(now-lastError>30000){lastError=now;notify({event:'eta_catalog_error',error:String(error)});}}
+ function bootstrapStage(phase){
+  const count=bootstrapStages.get(phase)||0;if(count>=2)return;
+  bootstrapStages.set(phase,count+1);notify({event:'eta_schedule_bootstrap',phase});
+ }
+ function bootstrapState(comp,result){
+  if(bootstrapSamples>=2)return;
+  try{
+   const current=localComponent(comp);if(current.isNull()||!current.equals(comp))return;
+   const world=worldOf(comp),mode=world.add(0x158).readPointer(),state=mode.add(0x2b8).readPointer();
+   const serverTime=state.add(0x3e0).readS64().toString();bootstrapSamples++;
+   notify({event:'eta_schedule_bootstrap_state',opened:(result.toInt32()&255)!==0,
+    cache_ready:comp.add(0x1e8).readU8()!==0,schedule_id:comp.add(0xf8).readS32(),rotation_index:comp.add(0xfc).readS32(),
+    system_utc_ms:Date.now(),server_time_ticks:serverTime,time_source:BigInt(serverTime)>0n?'native_server_time':'system_utc'});
+  }catch(error){failure(error);}
+ }
  // These two private-world requests normally require the absent live catalog
  // service. Preserve other contexts and use native owned copies in local play.
  for(const rva of [0x4567a20,0x4567590]){
@@ -123,4 +146,18 @@
  // Original schedule refresh first clears the selection. Restore it after
  // that native request, including opening/closing boundaries and map reloads.
  Interceptor.attach(base.add(0x4637520),{onEnter(a){this.etaComponent=a[0];},onLeave(){try{const comp=localComponent(this.etaComponent);if(!comp.isNull())install(comp);}catch(error){failure(error);}}});
+ // NPC service42 and native shop/map UI can ask IsOpen before any live-service
+ // request occurs. This exact consumer only initializes its own current,
+ // authenticated component. Attach preserves the original query on every path.
+ if(LauncherEntrySignatures.etaScheduleBootstrapVerified===true)try{
+  Interceptor.attach(base.add(0x4635630),{onEnter(a){
+   if(installing)return;
+   bootstrapStage('entered');
+   try{
+    const comp=localComponent(a[0]);
+    if(comp.isNull()||!comp.equals(a[0])){bootstrapStage('unavailable');return;}
+    this.etaBootstrapComponent=comp;install(comp);bootstrapStage('ready');
+   }catch(error){failure(error);bootstrapStage('unavailable');}
+  },onLeave(result){if(this.etaBootstrapComponent)bootstrapState(this.etaBootstrapComponent,result);}});
+ }catch(error){failure(error);bootstrapStage('unavailable');}
 })();

@@ -358,7 +358,15 @@ REMAINING_OFFLINE_SLOTS = {
     (0xa0f6c40, 1360, 0x4819e80),
 }
 PRIVATE_DIRS = {"data", "logs", "cache", "saves", "accounts", "licensing", "profile", "runtime", "artifacts", "outputs", "__pycache__", ".git", ".repo-review"}
-DENIED = {".sqlite", ".sqlite3", ".db", ".sav", ".zip", ".7z", ".gz", ".i64", ".id0", ".id1", ".dll", ".pyd", ".pyc", ".pfx", ".pem", ".log", ".jsonl", ".png", ".jpg", ".bmp"}
+DENIED = {".sqlite", ".sqlite3", ".db", ".sav", ".zip", ".7z", ".gz", ".i64", ".id0", ".id1", ".dll", ".pyd", ".pyc", ".pfx", ".pem", ".log", ".jsonl", ".png", ".jpg", ".bmp", ".ico"}
+MODERN_STATIC_ASSETS = {
+    "app/ui/modern/assets/game-icon.png": (53321, "807ff7ae239f98c9ce7a6dcdf3cda1511299d15a9f5c3548ef38f2d03dac0f83"),
+    "app/ui/modern/assets/app.ico": (71726, "f423390820aff86e9681d98f4dedcd41eefba2fab8f7b2e17a67187e28868b24"),
+    "app/ui/modern/assets/launcher-poster.jpg": (173638, "718c1803ce7c356e8c9c7fa1802eb70de70e12089c6d23b23aae72f3808db14c"),
+    "app/vendor/webview2/Microsoft.Web.WebView2.Core.dll": (703328, "43319abb99f77a74cc7e05c987e8e3dc9029bfd95bb2bbb9eef61c4976998313"),
+    "app/vendor/webview2/Microsoft.Web.WebView2.WinForms.dll": (38752, "ad7fa76950f997368c17e8cc83cbaa2e75f8f9b4e66ad793ced7db82cb66caec"),
+    "app/vendor/webview2/WebView2Loader.dll": (195424, "37996d81f0f3a13e93549f74f722fce25d70b00e93e4a470c34b75d7231bfd1d"),
+}
 
 
 def git(*args, input=None):
@@ -374,6 +382,7 @@ def allowed(name, policy):
     if not safe_name(name) or name not in policy["files"]: return False
     path = PurePosixPath(name)
     if any(part.casefold() in PRIVATE_DIRS for part in path.parts): return False
+    if name in MODERN_STATIC_ASSETS: return True
     if path.suffix.lower() in DENIED or name.lower().endswith(("-wal", "-shm", ".local.xml", ".local.cmd", ".local.ps1")): return False
     return path.suffix.lower() != ".exe" or name in EXES
 
@@ -389,6 +398,9 @@ def ignore_text(policy):
 
 def privacy(name, data):
     errors = []
+    if name in MODERN_STATIC_ASSETS:
+        size, sha = MODERN_STATIC_ASSETS[name]
+        return [] if len(data) == size and hashlib.sha256(data).hexdigest() == sha else [name + ": reviewed UI asset bytes differ"]
     if data.startswith((b"SQLite format 3\0", b"GVAS")): errors.append("database or personal save bytes")
     if name not in EXES:
         text = data.decode("utf-8-sig", errors="replace")
@@ -401,6 +413,39 @@ def privacy(name, data):
 def decode(blobs, name):
     if name not in blobs: raise ValueError("Required metadata missing: " + name)
     return json.loads(blobs[name].decode("utf-8-sig"))
+
+
+FOUR_UI_CENTRAL_GATE_SHA256 = '0d9aad67a773097f3c84c9e142a2dc97cb785620e72c11ee3885a5c32b9b9395'
+FOUR_UI_PROFILES = {'weapon_paint_preview_lookup': {'codes': [(76182512, '405553564156488d6c24c14881ec8800'), (76182773, 'e846ce4fff4c8bf84885c074294863f7')], 'slots': None, 'gate': 'weaponPaintPreviewLookupVerified'}, 'vault_exit': {'codes': [(81654448, '48895c2408574883ec20488b99c00300'), (81654640, '48896c2410488974241848897c242041'), (78453280, '48895c2408574883ec20488b01488bd9'), (72093472, '48895c2408574883ec20448b812c0200'), (116125648, '48895c2408574883ec20488bd9e8ce43'), (68144512, '48895c24084889742410574883ec308b'), (75664672, '40574883ec204883b95807000000488b')], 'slots': [[169101392, 1360, 81647824], [165765152, 0, 59608368]], 'gate': 'vaultExitVerified'}, 'weapon_experience': {'codes': [(72752272, '40534883ec40488b8188010000488bda'), (72102656, '405641564883ec684c8bf2488bf1e80d'), (72102640, 'e90b000000cccccccccccccccccccccc')], 'slots': [[162892296, 1576, 72102640]], 'gate': 'weaponExperienceVerified'}, 'daily_challenge': {'codes': [(71907408, '405541544881ec980000004c8be2488b'), (71908416, '48895c242041564883ec304c8bf2488b'), (72513824, '40535641574881ecd0000000410fb6d8'), (63963312, '48895c24084889742410574883ec2048'), (72732064, '48895c2408574883ec20488bd9e8be1a'), (72732320, '48895c2408574883ec20488bd9e8be19')], 'slots': [[162845888, 760, 71907408], [162845888, 752, 71908368], [163070432, 1016, 72513824]], 'gate': 'dailyChallengeRefreshVerified'}, 'weapon_f_preview_purchase': {'codes': [(76184656, '48895c2418488974242055574156488d'), (76184843, 'e830c64fff4885c07434488b8e780700')], 'slots': None, 'gate': 'weaponFPreviewPurchaseVerified'}, 'vault_additional': {'codes': [(78461680, '48895c24184889742420574883ec2048')], 'slots': None, 'gate': 'vaultAdditionalVerified'}, 'daily_challenge_ui': {'codes': [(72520752, '488954241048894c2408555356415548'), (72523920, '488d91d000000048634a08488b0248c1'), (64632272, '48895c241848896c2420574883ec2048'), (78453280, '48895c2408574883ec20488b01488bd9'), (76260032, '48895c2410574883ec20488bd94885c9'), (78395696, '40534883ec20488b018bdaff50104885'), (75664672, '40574883ec204883b95807000000488b'), (72518592, '4055535641564157488dac24e0feffff'), (72523664, '48895c2408574883ec20488bf9e8ce48'), (74622832, '40555357488bec4881ec80000000488b'), (74624336, '48895c2410574881ec80000000488b05'), (68323760, '40574883ec20488d7978448bc285d27f'), (68323936, '48895c2408574883ec308bda488bf9e8'), (68324304, '8b81e00000004c8bd13b810c01000074'), (68324416, '48895c24084889742410574883ec308b'), (68324848, '48895c2408574883ec208b81e0000000')], 'slots': [[164600496, 0, 58901792], [164600496, 392, 112317264], [164600496, 616, 86747952], [165360864, 0, 59327312], [165360864, 392, 86361840], [165360864, 616, 86747952], [163070432, 0, 57791536], [163070432, 392, 86361840], [163070432, 616, 86747952], [163070432, 992, 72523920]], 'gate': 'dailyChallengeUiVerified'}, 'outpost_explosion_marker': {'codes': [(56398464, '4c8bdc4883ec78488b0582f26e084885'), (56609296, '4c8bdc4883ec78488b057ad36b084885'), (56510144, '4c8bdc4883ec78488b05ba496d084885'), (71196832, '4885d20f84c901000056574883ec3848'), (71196896, '4839380f84f10000004883c008483bc2'), (71197097, '8b86900100008987b804000048636b08'), (71197146, '488bd6488d8f68040000e8b78ad5fc48'), (70695532, 'c783b8040000ffffffff4088b3d80400'), (70702604, '448b8eb80400004c8d050649be0441ff'), (70983718, '488bb1f80900004885f60f84ab000000'), (71149802, '488b9998000000488bf94885db0f84a8')], 'slots': None, 'gate': 'outpostExplosionMarkerVerified'}, 'eta_schedule_bootstrap': {'codes': [(73618992, '40534883ec60488b05ebd202074833c4')], 'slots': None, 'gate': 'etaScheduleBootstrapVerified'}, 'vault_initial_result': {'codes': [(57652832, '4c8bdc534883ec4033c049896b084989'), (72244352, '44884c2420448844241848894c240855'), (76763008, '4c8944241848894c2408535556574154'), (76765648, '4885c90f841503000048895424105641'), (72732320, '48895c2408574883ec20488bd9e8be19'), (67167200, '48895c24084889742410574883ec2048'), (116011952, '4883ec288b41084c8bc1c1e804a80175')], 'slots': None, 'gate': 'vaultInitialResultVerified'}, 'outpost_cached_marker': {'codes': [(78812256, '4885d20f846f03000048895c24185648'), (60217152, '4c8bdc4883ec78488b0582ac36084885'), (57192864, '4c8bdc4883ec78488b0562d463084885'), (63311424, '40534883ec20e8b50aceff488bd84883'), (83358272, '4c8bdc498953104d8943184d894b2053'), (81278640, '48895c240848896c2410488974241857')], 'slots': None, 'gate': 'outpostCachedMarkerVerified'}}
+
+
+def four_ui_contract_errors(contract, bridge):
+    errors = []
+    for name, profile in FOUR_UI_PROFILES.items():
+        rows = contract.get(name + "_entry_signatures")
+        expected = profile["codes"]
+        if (type(contract.get("required_" + name + "_code_entries")) is not int
+                or contract.get("required_" + name + "_code_entries") != len(expected)
+                or not isinstance(rows, list)
+                or any(not isinstance(row, dict) or type(row.get("rva")) is not int for row in rows)
+                or [(row.get("rva"), row.get("prefix16")) for row in rows] != expected):
+            errors.append("Native four UI repair code profile differs: " + name)
+        slots = profile["slots"]
+        if slots is None:
+            invalid = name + "_vtable_slots" in contract or "required_" + name + "_vtable_slots" in contract
+        else:
+            actual = contract.get(name + "_vtable_slots")
+            invalid = (type(contract.get("required_" + name + "_vtable_slots")) is not int
+                       or contract.get("required_" + name + "_vtable_slots") != len(slots)
+                       or not isinstance(actual, list)
+                       or any(not isinstance(row, list) or len(row) != 3 or any(type(v) is not int for v in row) for row in actual)
+                       or actual != slots)
+        if invalid:
+            errors.append("Native four UI repair vtable profile differs: " + name)
+    gate, separator, _ = bridge.replace("\r\n", "\n").replace("\r", "\n").partition("})();")
+    if not separator or hashlib.sha256((gate + separator).encode("utf8")).hexdigest() != FOUR_UI_CENTRAL_GATE_SHA256:
+        errors.append("Native four UI repair central checked gate differs")
+    return errors
 
 
 def cosmetic_shop_contract_errors(contract, bridge):
@@ -465,7 +510,7 @@ def cosmetic_shop_contract_errors(contract, bridge):
                 or returns[0].start() < checked_end or gate[returns[0].end():].strip()
                 or len(re.findall(r"\bcosmeticShopLookupVerified\s*:\s*true\b", returns[0][1])) != 1
                 or len(re.findall(r"\bpaintPreviewLookupVerified\s*:\s*true\b", returns[0][1])) != 1
-                or not re.search(r"\brequired_code_entries\s*:\s*287\b", gate)):
+                or not re.search(r"\brequired_code_entries\s*:\s*341\b", gate)):
             raise ValueError("flag not returned after checks")
     except (ValueError, TypeError, IndexError, SyntaxError):
         errors.append("Native cosmetic shop central checked gate differs")
@@ -530,8 +575,9 @@ def validate(blobs, policy):
         if native["target_client_sha256"] != values["ClientSha256"] or native["scope"] != NATIVE_SCOPE or native["scope"] != components["backend"]["nativeScope"] or native["offset_overrides_allowed"] is not False: errors.append("Native target/scope/override gate differs")
         signature_contract = native["signature_contract"]
         signature_count = components["backend"]["textSignatureCount"]
-        if type(signature_count) is not int or signature_count != 287 or signature_count != signature_contract["required_code_entries"]: errors.append("Native code-signature count differs")
+        if type(signature_count) is not int or signature_count != 341 or signature_count != signature_contract["required_code_entries"]: errors.append("Native code-signature count differs")
         errors.extend(cosmetic_shop_contract_errors(signature_contract, blobs.get("backend/tools/launcher_bridge.js", b"").decode("utf-8-sig")))
+        errors.extend(four_ui_contract_errors(signature_contract, blobs.get("backend/tools/launcher_bridge.js", b"").decode("utf-8-sig")))
         if any(signature_contract.get(name) != count for name, count in {
             "required_field_boss_scheduler_vtable_slots": 4, "required_shop_caller_entries": 3, "required_shop_predicates": 2}.items()): errors.append("Native field/shop signature profile differs")
         mode_entries = signature_contract.get("wallcrasher_mode_entry_signatures", [])

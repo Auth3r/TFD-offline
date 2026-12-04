@@ -14,7 +14,7 @@ namespace Gpw.Client
     {
         private void OpenUpdateSettingsDialog()
         {
-            if(updateBusy)return;
+            if(updateBusy||maintenanceBusy)return;
             using(var dialog=new UpdateSettingsDialog {Text="更新源设置",Name="updateSettingsWindow",ClientSize=new Size(650,580),MinimumSize=new Size(670,620),MaximizeBox=false})
             {
                 Theme.Label(dialog,"在线更新源","updateSettingsHeading",24,18,600,34,18,true);
@@ -33,15 +33,10 @@ namespace Gpw.Client
                 var feedback=Theme.Label(dialog,"内置本项目发布公钥；其它公钥须来自你信任的发布者。","updateSettingsFeedback",24,428,600,54,10,false);feedback.ForeColor=Theme.Muted;
                 add.Click+=delegate {
                     try {
-                        string id=keyId.Text.Trim();
-                        if(!System.Text.RegularExpressions.Regex.IsMatch(id,@"^[A-Za-z0-9_.-]{1,80}$"))throw new InvalidDataException("请先填写发布者提供的公钥编号。");
+                        string id=keyId.Text.Trim();ValidatePublisherKeyId(id);
                         using(var picker=new OpenFileDialog {Title="选择可信发布公钥",Filter="RSA 公钥 (*.xml)|*.xml",CheckFileExists=true}) {
                             if(picker.ShowDialog(dialog)!=DialogResult.OK)return;
-                            if(new FileInfo(picker.FileName).Length>32768)throw new InvalidDataException("公钥文件过大。");
-                            string xml=File.ReadAllText(picker.FileName,Encoding.UTF8);var doc=new XmlDocument {XmlResolver=null};
-                            using(var reader=XmlReader.Create(new StringReader(xml),new XmlReaderSettings {DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null}))doc.Load(reader);
-                            if(doc.DocumentElement==null||doc.DocumentElement.Name!="RSAKeyValue"||doc.SelectSingleNode("//D|//DP|//DQ|//InverseQ|//P|//Q")!=null)throw new InvalidDataException("请选择 RSA 公钥文件，不能导入私钥。");
-                            using(var rsa=new RSACryptoServiceProvider()) {rsa.PersistKeyInCsp=false;rsa.FromXmlString(xml);if(rsa.KeySize<2048)throw new InvalidDataException("公钥长度须至少为 2048 位。");keys[id]=rsa.ToXmlString(false);}
+                            AddPublisherPublicKey(keys,id,picker.FileName);
                             keyStatus.Text="可信发布公钥："+keys.Count+" 个";feedback.Text="已读取公钥，点击保存后生效。";
                         }
                     } catch(Exception error) {feedback.Text=error.Message;}
@@ -55,7 +50,7 @@ namespace Gpw.Client
                     } catch(Exception error) {feedback.Text="设置未保存："+error.Message;}
                 };
                 dialog.AcceptButton=save;dialog.CancelButton=cancel;dialog.ApplyScale();
-                if(dialog.ShowDialog(this)==DialogResult.OK){offeredUpdate=null;preparedUpdate=null;LoadUpdateSettings();updateTarget.Text="尚未选择更新版本";updateNotes.Text="更新源已变更，请重新检查或导入更新包。";updateStatus.Text="更新源设置已保存，未安装或切换程序。";}
+                if(dialog.ShowDialog(this)==DialogResult.OK)UpdateSourceConfigurationSaved();
             }
         }
         private static TextBox UpdateSourceInput(Control parent,string name,string accessible,string value,int x,int y,int width)
@@ -65,6 +60,40 @@ namespace Gpw.Client
         private sealed class UpdateSettingsDialog : DarkWindow
         {
             internal void ApplyScale() { CompleteLayout(); }
+        }
+        private void UpdateSourceConfigurationSaved()
+        {
+            offeredUpdate=null;preparedUpdate=null;LoadUpdateSettings();
+            updateTarget.Text="尚未选择更新版本";
+            updateNotes.Text="更新源已变更，请重新检查或导入更新包。";
+            updateStatus.Text="更新源设置已保存，未安装或切换程序。";
+            RefreshUpdateButtons();
+        }
+        private static void ValidatePublisherKeyId(string id)
+        {
+            if(id==null||!System.Text.RegularExpressions.Regex.IsMatch(id.Trim(),@"^[A-Za-z0-9_.-]{1,80}$"))
+                throw new InvalidDataException("请先填写发布者提供的公钥编号。");
+        }
+        private static void AddPublisherPublicKey(Dictionary<string,string> keys,string id,string path)
+        {
+            ValidatePublisherKeyId(id);id=id.Trim();
+            if(new FileInfo(path).Length>32768)throw new InvalidDataException("公钥文件过大。");
+            string xml=File.ReadAllText(path,Encoding.UTF8);var doc=new XmlDocument {XmlResolver=null};
+            using(var reader=XmlReader.Create(new StringReader(xml),new XmlReaderSettings {DtdProcessing=DtdProcessing.Prohibit,XmlResolver=null}))doc.Load(reader);
+            if(doc.DocumentElement==null||doc.DocumentElement.Name!="RSAKeyValue"||doc.SelectSingleNode("//D|//DP|//DQ|//InverseQ|//P|//Q")!=null)
+                throw new InvalidDataException("请选择 RSA 公钥文件，不能导入私钥。");
+            string canonical;
+            using(var rsa=new RSACryptoServiceProvider())
+            {
+                rsa.PersistKeyInCsp=false;rsa.FromXmlString(xml);
+                if(!rsa.PublicOnly)throw new InvalidDataException("请选择 RSA 公钥文件，不能导入私钥。");
+                if(rsa.KeySize<2048)throw new InvalidDataException("公钥长度须至少为 2048 位。");
+                canonical=rsa.ToXmlString(false);
+            }
+            string pinned;
+            if(new UpdateSettings().TrustedKeys.TryGetValue(id,out pinned)&&pinned!=canonical)
+                throw new InvalidDataException("不能替换内置发布公钥。");
+            keys[id]=canonical;
         }
         private static void SaveUpdateSourceConfiguration(string root,UpdateSettings current,string repository,string stable,string test,Dictionary<string,string> keys)
         {

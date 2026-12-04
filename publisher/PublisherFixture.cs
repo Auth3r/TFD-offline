@@ -83,7 +83,7 @@ namespace Gpw.Publishing
         {
             string suffix=privateEntry?"private":"clean",basePath=Path.Combine(Run,"synthetic-base-"+suffix+".zip"),root="issued-clean/";
             metadata=Path.Combine(Run,"metadata-"+suffix);Directory.CreateDirectory(metadata);
-            string[] physical={"app/bin/GPW.Client.exe","app/bin/GPW.Client.exe.config","updater/TFD.Updater.exe","offline_entry.py","legacy_import.py","client_state.py","test_profile_copy.py","adapter/python_desktop_adapter.py","backend/source-manifest.json","backend/assets/native-entry-manifest.json"};
+            string[] physical={"app/bin/GPW.Client.exe","app/bin/GPW.Client.exe.config","updater/TFD.Updater.exe","offline_entry.py","legacy_import.py","client_state.py","test_profile_copy.py","adapter/python_desktop_adapter.py","backend/source-manifest.json","backend/assets/native-entry-manifest.json","backend/tools/launcher_bridge.js"};
             foreach(string relative in physical){string to=UpdatePaths.Child(metadata,relative);Directory.CreateDirectory(Path.GetDirectoryName(to));File.Copy(UpdatePaths.Child(Candidate,relative),to);}
             var members=new List<object>();byte[] manifest;
             using(var zip=ZipFile.Open(basePath,ZipArchiveMode.Create))
@@ -116,6 +116,7 @@ namespace Gpw.Publishing
             for(int i=0;i<Publisher.ReviewedNativeModules.Length;i++)
             {
                 string relative=Publisher.ReviewedNativeModules[i];FileText(Candidate,"backend/"+relative,"// synthetic bytes, never native execution\n"+i);
+                if(relative=="tools/launcher_bridge.js")File.Copy(UpdatePaths.Child(work,"backend/"+relative),UpdatePaths.Child(Candidate,"backend/"+relative),true);
                 string sha=Hash(UpdatePaths.Child(Candidate,"backend/"+relative));roster.Add(new KeyValuePair<string,string>(relative,sha));nativeRows.Add(new {relative=relative,sha256=sha});
             }
             foreach(string relative in new[]{"assets/gm-images.zip","assets/launcher-poster.jpg","assets/logo_v2.png"})
@@ -153,6 +154,19 @@ namespace Gpw.Publishing
                     required_wallcrasher_mode_code_entries=2,wallcrasher_mode_entry_signatures=new[]{
                         new{rva="0x44fc046",prefix16="488d55c0488bcee87edaffff41c68588"},
                         new{rva="0x79b9680",prefix16="48894c24085355565741574883ec3048"}}}});
+            var fourUiNative=UpdateTrust.Object(UpdateTrust.Json.DeserializeObject(File.ReadAllText(nativePath)));
+            var fourUiContract=UpdateTrust.Object(fourUiNative["signature_contract"]);
+            foreach(var profile in Publisher.FourUiProfiles)
+            {
+                fourUiContract["required_"+profile.Name+"_code_entries"]=profile.Codes.Length;
+                fourUiContract[profile.Name+"_entry_signatures"]=profile.Codes.Select(x=>new {rva=x.Item1,prefix16=x.Item2}).ToArray();
+                if(profile.Slots!=null)
+                {
+                    fourUiContract["required_"+profile.Name+"_vtable_slots"]=profile.Slots.Length;
+                    fourUiContract[profile.Name+"_vtable_slots"]=profile.Slots.Select(x=>new object[]{x.Item1,x.Item2,x.Item3}).ToArray();
+                }
+            }
+            Write(nativePath,fourUiNative);
             roster.Add(new KeyValuePair<string,string>("assets/native-entry-manifest.json",Hash(nativePath)));
             for(int i=0;i<267;i++)
             { string relative=i==266?"tools/synthetic_spare_disabled_mode.js":"synthetic_"+i.ToString("D3")+".py";FileText(Candidate,"backend/"+relative,"# synthetic program bytes\n"+i);roster.Add(new KeyValuePair<string,string>(relative,Hash(UpdatePaths.Child(Candidate,"backend/"+relative)))); }
@@ -365,6 +379,100 @@ namespace Gpw.Publishing
                 RejectResealedNative("cosmetic-shop-gate-wrong",native=>UpdateTrust.Object(native["cosmetic_shop_candidate"])["gate"]="shopVisibilityVerified",Publisher.CosmeticShopProfileError);
             });
         }
+        static void RejectResealedBridge(string name,Func<string,string> mutate)
+        {
+            string[] names={"backend/tools/launcher_bridge.js","backend/assets/native-entry-manifest.json","backend/source-manifest.json","adapter/python_desktop_adapter.py"};
+            var old=names.Select(x=>File.ReadAllBytes(UpdatePaths.Child(Candidate,x))).ToArray();
+            try
+            {
+                string text=Encoding.UTF8.GetString(old[0]),changed=mutate(text);
+                if(text==changed)throw new Exception("central-gate negative did not change bytes");
+                FileText(Candidate,names[0],changed);
+                var native=UpdateTrust.Object(UpdateTrust.Json.DeserializeObject(Encoding.UTF8.GetString(old[1])));
+                foreach(var row in UpdateTrust.Array(native,"enabled_modules").Select(UpdateTrust.Object))
+                    if((string)row["relative"]=="tools/launcher_bridge.js")row["sha256"]=Hash(UpdatePaths.Child(Candidate,names[0]));
+                Write(UpdatePaths.Child(Candidate,names[1]),native);var plan=Clone();RefreshRow(plan,names[0]);ResealSyntheticCohort(plan);
+                string input=WriteInput(plan,name),output=Path.Combine(Run,"reject-"+name);bool rejected=false;
+                try{Publisher.Generate(Candidate,input,Key,output);}
+                catch(InvalidDataException error){if(error.Message!=Publisher.FourUiGateError)throw new Exception("central gate bypass stopped at a different gate",error);rejected=true;}
+                if(!rejected||Directory.Exists(output))throw new Exception("resealed wrong central gate was signed or created output");
+            }
+            finally{for(int i=0;i<names.Length;i++)File.WriteAllBytes(UpdatePaths.Child(Candidate,names[i]),old[i]);}
+        }
+        static void FourUiChecks()
+        {
+            Check("four_ui_each_code_and_profile_defect_rejected_after_coherent_reseal",()=>{
+                foreach(var profile in Publisher.FourUiProfiles)
+                {
+                    string name=profile.Name;
+                    for(int index=0;index<profile.Codes.Length;index++)
+                    {
+                        int selected=index;
+                        RejectResealedNative("four-ui-missing-code-"+name+"-"+index,native=>{
+                            var c=UpdateTrust.Object(native["signature_contract"]);c[name+"_entry_signatures"]=UpdateTrust.Array(c,name+"_entry_signatures").Where((x,i)=>i!=selected).ToArray();
+                        },Publisher.FourUiProfileError);
+                    }
+                    foreach(string defect in new[]{"missing count","wrong count","boolean count","missing group","changed rva","changed bytes","duplicate","reordered","adjusted short list"})
+                    {
+                        if(profile.Codes.Length<2&&(defect=="duplicate"||defect=="reordered"))continue;
+                        string selected=defect;
+                        RejectResealedNative("four-ui-code-"+name+"-"+defect.Replace(' ','-'),native=>{
+                            var c=UpdateTrust.Object(native["signature_contract"]);var rows=UpdateTrust.Array(c,name+"_entry_signatures");
+                            if(selected=="missing count")c.Remove("required_"+name+"_code_entries");
+                            else if(selected=="wrong count")c["required_"+name+"_code_entries"]=999;
+                            else if(selected=="boolean count")c["required_"+name+"_code_entries"]=true;
+                            else if(selected=="missing group")c.Remove(name+"_entry_signatures");
+                            else if(selected=="changed rva")UpdateTrust.Object(rows[0])["rva"]=profile.Codes[0].Item1+1;
+                            else if(selected=="changed bytes")UpdateTrust.Object(rows[0])["prefix16"]=new string('0',32);
+                            else if(selected=="duplicate")rows[rows.Length-1]=rows[0];
+                            else if(selected=="reordered")c[name+"_entry_signatures"]=rows.Reverse().ToArray();
+                            else{c[name+"_entry_signatures"]=rows.Skip(1).ToArray();c["required_"+name+"_code_entries"]=rows.Length-1;}
+                        },Publisher.FourUiProfileError);
+                    }
+                }
+            });
+            Check("four_ui_each_slot_and_profile_defect_rejected_after_coherent_reseal",()=>{
+                foreach(var profile in Publisher.FourUiProfiles)
+                {
+                    string name=profile.Name;
+                    if(profile.Slots==null)
+                    {
+                        RejectResealedNative("four-ui-unreviewed-slots-"+name,native=>UpdateTrust.Object(native["signature_contract"])[name+"_vtable_slots"]=new object[0],Publisher.FourUiProfileError);continue;
+                    }
+                    foreach(string defect in new[]{"missing group","missing count","missing slot","changed target","duplicate","reordered","fake count","boolean count","bad row","adjusted short list"})
+                    {
+                        string selected=defect;
+                        RejectResealedNative("four-ui-slots-"+name+"-"+defect.Replace(' ','-'),native=>{
+                            var c=UpdateTrust.Object(native["signature_contract"]);var rows=UpdateTrust.Array(c,name+"_vtable_slots");
+                            if(selected=="missing group")c.Remove(name+"_vtable_slots");
+                            else if(selected=="missing count")c.Remove("required_"+name+"_vtable_slots");
+                            else if(selected=="missing slot")c[name+"_vtable_slots"]=rows.Skip(1).ToArray();
+                            else if(selected=="changed target")((object[])rows[0])[2]=profile.Slots[0].Item3+1;
+                            else if(selected=="duplicate")c[name+"_vtable_slots"]=rows.Concat(new[]{rows[0]}).ToArray();
+                            else if(selected=="reordered"){if(rows.Length>1)c[name+"_vtable_slots"]=rows.Reverse().ToArray();else ((object[])rows[0])[1]=profile.Slots[0].Item2+8;}
+                            else if(selected=="fake count")c["required_"+name+"_vtable_slots"]=999;
+                            else if(selected=="boolean count")c["required_"+name+"_vtable_slots"]=true;
+                            else if(selected=="bad row")rows[0]=new Dictionary<string,object>();
+                            else{c[name+"_vtable_slots"]=rows.Skip(1).ToArray();c["required_"+name+"_vtable_slots"]=rows.Length-1;}
+                        },Publisher.FourUiProfileError);
+                    }
+                }
+            });
+            Check("four_ui_old287_and_resealed_central_bypass_rejected",()=>{
+                foreach(int oldTotal in new[]{287,301,313,318,329,330,335})
+                { int selected=oldTotal;RejectResealedNative("four-ui-old-total-"+oldTotal,native=>UpdateTrust.Object(native["signature_contract"])["required_code_entries"]=selected,Publisher.NativeScopeError); }
+                RejectResealedBridge("four-ui-conditional-check",text=>text.Replace("if(actual!==expected)throw Error(","if(false)throw Error("));
+                RejectResealedBridge("four-ui-missing-flag",text=>text.Replace("weaponExperienceVerified:true,",""));
+                RejectResealedBridge("outpost-explosion-missing-flag",text=>text.Replace("outpostExplosionMarkerVerified:true,",""));
+                RejectResealedBridge("outpost-cached-marker-missing-flag",text=>text.Replace("outpostCachedMarkerVerified:true,",""));
+                RejectResealedBridge("outpost-cached-marker-conditional-check",text=>text.Replace(" check([[78812256,\"4885d20f846f03000048895c24185648\"],[60217152,\"4c8bdc4883ec78488b0582ac36084885\"],[57192864,\"4c8bdc4883ec78488b0562d463084885\"],[63311424,\"40534883ec20e8b50aceff488bd84883\"],[83358272,\"4c8bdc498953104d8943184d894b2053\"],[81278640,\"48895c240848896c2410488974241857\"]]);"," if(false) check([[78812256,\"4885d20f846f03000048895c24185648\"],[60217152,\"4c8bdc4883ec78488b0582ac36084885\"],[57192864,\"4c8bdc4883ec78488b0562d463084885\"],[63311424,\"40534883ec20e8b50aceff488bd84883\"],[83358272,\"4c8bdc498953104d8943184d894b2053\"],[81278640,\"48895c240848896c2410488974241857\"]]);"));
+                RejectResealedBridge("vault-initial-result-missing-flag",text=>text.Replace("vaultInitialResultVerified:true,",""));
+                RejectResealedBridge("vault-initial-result-conditional-check",text=>text.Replace(" check([[57652832,\"4c8bdc534883ec4033c049896b084989\"],[72244352,\"44884c2420448844241848894c240855\"],[76763008,\"4c8944241848894c2408535556574154\"],[76765648,\"4885c90f841503000048895424105641\"],[67167200,\"48895c24084889742410574883ec2048\"]]);"," if(false) check([[57652832,\"4c8bdc534883ec4033c049896b084989\"],[72244352,\"44884c2420448844241848894c240855\"],[76763008,\"4c8944241848894c2408535556574154\"],[76765648,\"4885c90f841503000048895424105641\"],[67167200,\"48895c24084889742410574883ec2048\"]]);"));
+                RejectResealedBridge("eta-schedule-bootstrap-missing-flag",text=>text.Replace("etaScheduleBootstrapVerified:true,",""));
+                RejectResealedBridge("eta-schedule-bootstrap-conditional-check",text=>text.Replace(" check([[73618992,\"40534883ec60488b05ebd202074833c4\"]]);"," if(false) check([[73618992,\"40534883ec60488b05ebd202074833c4\"]]);"));
+                RejectResealedBridge("four-ui-missing-slot-loop",text=>text.Replace("for(const [table,offset,target] of dailyChallengeVtableSlots)","if(false)for(const [table,offset,target] of dailyChallengeVtableSlots)"));
+            });
+        }
         static void PaintPreviewLookupChecks()
         {
             Check("both_paint_preview_entries_reject_missing_changed_rva_or_prefix_after_consistent301_reseal",()=>{
@@ -422,7 +530,15 @@ namespace Gpw.Publishing
         {
             try
             {
-                if(args.Length<1 || args.Length>2 || (args.Length==2 && args[1]!="--shop-slot-only"))throw new ArgumentException("provide ui-update-work absolute path [--shop-slot-only]");Setup(args[0]);
+                if(args.Length<1 || args.Length>2 || (args.Length==2 && args[1]!="--shop-slot-only" && args[1]!="--four-ui-only"))throw new ArgumentException("provide ui-update-work absolute path [--shop-slot-only|--four-ui-only]");Setup(args[0]);
+                if(args.Length==2 && args[1]=="--four-ui-only")
+                {
+                    Check("reviewed341_prefix203_slot_cohort_signs_and_reads_back",()=>Publisher.Generate(Candidate,Input,Key,GoodOutput));
+                    FourUiChecks();
+                    Write(Path.Combine(Run,"results.json"),new {synthetic_only=true,incremental_four_ui_only=true,actual_backend_301_not_packaged=true,
+                        game_started=false,frida_used=false,uploaded=false,passed=Results.Count,failed=0,checks=Results});
+                    Console.WriteLine(Path.Combine(Run,"results.json"));return 0;
+                }
                 if(args.Length==2)
                 {
                     ShopSlotChecks(true);
@@ -820,6 +936,7 @@ namespace Gpw.Publishing
                 RemainingOfflineChecks();
                 CosmeticShopChecks();
                 PaintPreviewLookupChecks();
+                FourUiChecks();
                 Write(Path.Combine(Run,"results.json"),new {synthetic_only=true,actual_backend_301_not_packaged=true,small_existing_control_binaries_copied_not_executed=true,game_started=false,frida_used=false,uploaded=false,passed=Results.Count,failed=0,checks=Results});
                 Console.WriteLine(Path.Combine(Run,"results.json"));return 0;
             }

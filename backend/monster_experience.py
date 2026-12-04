@@ -81,7 +81,7 @@ def settle(store,uid,receipt,request,world,*,drops=(),death=None):
             bonus = death_bonus(tx, receipt, death, has_currency=has_currency)
             rates = combined_rates(tx, dict(bonus['bonuses']) if bonus else {})
             changes,mastery=award_character(db,uid,earned(tx,reward[0],1,rates=rates))
-            mastery+=award_proficiency(tx,earned(tx,reward[1],2,rates=rates))
+            mastery+=award_proficiency(tx,earned(tx,reward[1],2,rates=rates),notice_type=0)
             tx.progress_capacity_dirty=bool(changes)
             if mastery:
                 tx.effect_notices.append(award_mastery(db, uid, mastery))
@@ -98,5 +98,7 @@ def settle(store,uid,receipt,request,world,*,drops=(),death=None):
                 result['event_bonus'] = bonus
             db.execute('INSERT INTO local_monster_exp_receipts VALUES(?,?,?,?)',(uid,receipt,raw,json.dumps(result,separators=(',',':'))))
         result.pop('event_bonus', None)
-        result['notices']=[(p,bytes.fromhex(b)) for p,b in result['notices']]
+        from mission_settlement import PROFICIENCY_EXP_PROCEDURE
+        result['notices']=[(p,bytes.fromhex(b)) for p,b in result['notices']
+                           if not result['replayed'] or p != PROFICIENCY_EXP_PROCEDURE]
         return result

@@ -16,6 +16,7 @@ namespace Gpw.Client
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            WebViewRuntime.Register();
             if (PythonBackendSettings.OfflineCandidate && args.Length == 2 && Array.IndexOf(new string[] { "--paths-check", "--screenshot", "--self-test", "--desktop-self-test", "--integration-check" }, args[0]) >= 0)
             {
                 try { SafePath.Data(Path.GetFullPath(args[1])); }
@@ -81,7 +82,7 @@ namespace Gpw.Client
                         if (app.NeedsNotice)
                             using (NoticeWindow notice = new NoticeWindow(app))
                                 if (notice.ShowDialog() != DialogResult.OK) return 0;
-                        using (MainWindow window = new MainWindow(app)) Application.Run(window);
+                        using (MainWindow window = new MainWindow(app, true)) Application.Run(window);
                     }
                     finally { mutex.ReleaseMutex(); }
                 }

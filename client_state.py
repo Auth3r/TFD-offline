@@ -68,3 +68,126 @@ def prepare_client_state(root,profile):
 
 def environment(state):
     return {'USERPROFILE':state['profile'],'APPDATA':state['roaming'],'LOCALAPPDATA':state['local'],'TEMP':state['temp'],'TMP':state['temp']}
+
+
+from contextlib import ExitStack, contextmanager
+from types import SimpleNamespace
+
+
+def _nickname_existing_store(path):
+    from storage import Store
+
+    class ExistingStore(Store):
+        def __init__(self, path):
+            # The caller admitted this existing schema-23 file. The normal Store
+            # constructor repairs gameplay state and is intentionally not used.
+            self.path = path
+
+        @contextmanager
+        def connection(self):
+            with closing(sqlite3.connect(self.path.as_uri()+'?mode=rw', uri=True, timeout=10)) as db:
+                db.row_factory = sqlite3.Row
+                db.execute('PRAGMA foreign_keys=ON')
+                db.execute('PRAGMA busy_timeout=10000')
+                with db:
+                    yield db
+
+    return ExistingStore(path)
+
+
+def rename_profile(root, request, *, local_path, inspect_profile):
+    """Use the existing nickname rule and local identity; never rename a login."""
+    if (not isinstance(request, dict)
+            or set(request) != {'directory', 'expected_uid', 'expected_name', 'new_name'}
+            or type(request['expected_uid']) is not int or request['expected_uid'] <= 0
+            or not isinstance(request['directory'], str)
+            or not isinstance(request['expected_name'], str) or not request['expected_name']
+            or not isinstance(request['new_name'], str)):
+        raise ValueError('改名请求无效，请重新读取所选存档。')
+    directory = local_path(request['directory'])
+    if not directory.is_dir():
+        raise ValueError('所选存档目录不存在；不会创建替代进度。')
+
+    from launcher_accounts import InstanceLock, LoginError
+    from local_licensing import LocalLicenseClient
+    from world_compat_773919 import FreshWorldProfile773919, CLIENT_SHA256
+    from gm_bulk import rename
+    from gm_safety import backup, validate_login
+    from runtime_content import bind_authorized, unbind
+    from protocol import Reader, string
+
+    with ExitStack() as stack:
+        def lock(folder):
+            try:
+                held = InstanceLock(folder)
+            except LoginError as exc:
+                raise ValueError('当前存档正在使用，请停止游戏和其他存档操作后再改名。') from exc
+            stack.callback(held.close)
+
+        lock(directory)
+        profile = inspect_profile(directory)
+        save = local_path(profile['save'])
+        lock(save.parent)  # The same per-save lock held by launcher_runtime.run.
+        uid = request['expected_uid']
+        if profile['uid'] != uid:
+            raise ValueError('所选存档的账号已变化，请重新读取后再改名。')
+
+        store = _nickname_existing_store(save)
+        protected = {path: path.read_bytes() for path in (
+            directory/'world-profile-773919.json', directory/'migration-receipt.json',
+            directory/'licensing/local-session.json', directory/'licensing/local-device.json')
+            if path.is_file()}
+        client = LocalLicenseClient(Path(root)/'backend', directory)
+        stack.callback(client.close)
+        if not client.restore():
+            raise ValueError('当前存档的本地登录记录已失效，请重新选择存档。')
+        account = client.account
+        if (account is None or account.account_id != profile['account_id']
+                or account.username != profile['username']
+                or local_path(client.accounts.save_path(account)) != save):
+            raise ValueError('本地登录与所选存档不一致，未改名。')
+        client.validate_local()
+        bind_authorized(client)
+        stack.callback(unbind)
+
+        def guard():
+            client.validate_local()
+            current = inspect_profile(directory)
+            if any(current[key] != profile[key] for key in ('directory', 'account_id', 'username', 'save', 'uid')):
+                raise ValueError('所选存档的归属已变化，未改名。')
+            if any(not path.is_file() or path.read_bytes() != raw for path, raw in protected.items()):
+                raise ValueError('存档归属或导入记录已变化，未改名。')
+            FreshWorldProfile773919(store, directory/'world-profile-773919.json',
+                                   verified_game_sha256=CLIENT_SHA256)
+
+        guard()
+        with store.connection() as db:
+            row = db.execute('SELECT uid,name,created_at FROM accounts').fetchone()
+            identity = tuple(row)
+            if row['uid'] != uid or row['name'] != request['expected_name']:
+                raise ValueError('昵称已变化，请重新读取当前昵称后再改名。')
+        backup_path = backup(store, {'backup_before_edit': True})
+        with store.connection() as db:
+            db.execute('BEGIN IMMEDIATE')
+            guard()
+            row = db.execute('SELECT uid,name,created_at FROM accounts').fetchone()
+            if tuple(row) != identity:
+                raise ValueError('存档在改名前发生变化，请重新读取。')
+            result = rename(SimpleNamespace(db=db, uid=uid), request['new_name'])
+            name = result['游戏昵称']
+            if Reader(string(name)).string() != name:
+                raise ValueError('昵称无法按客户端文字格式保存，未改名。')
+            # Snapshot validation may lazily add compatibility state. Keep its real
+            # wire checks, but discard those side effects so this action edits only name.
+            db.execute('SAVEPOINT nickname_projection')
+            try:
+                validate_login(store, db, uid)
+            finally:
+                db.execute('ROLLBACK TO nickname_projection')
+                db.execute('RELEASE nickname_projection')
+            guard()
+            row = db.execute('SELECT uid,name,created_at FROM accounts').fetchone()
+            if (row['uid'], row['created_at']) != (identity[0], identity[2]) or row['name'] != name:
+                raise ValueError('改名后的账号校验未通过，未保存。')
+        return dict(profile, old_game_name=result['原游戏昵称'], game_name=name,
+                    changed=name != result['原游戏昵称'], backup=backup_path)

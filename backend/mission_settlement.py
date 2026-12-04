@@ -19,11 +19,22 @@ class UnsupportedMission(ValueError):
     pass
 
 
-def award_proficiency(tx, amount):
+PROFICIENCY_EXP_PROCEDURE = 1102
+# 773919: 144edc3a4 dispatches 1102 -> 144ee2b30 -> 144f19f90.
+# Enum/level/count are signed varints; EquipmentId is a fixed template ID.
+PROFICIENCY_EXP_RESULT = [('EquipmentId','raw32'),('OriginExp','i64'),('BoostedExp','i64'),
+    ('BoostExpDatas',('array',[('Type','u8'),('Exp','i64')])),('Level','i32'),('Exp','i64')]
+PROFICIENCY_EXP_NOTICE = [('NotiType','i32'),('AccountUid','i64'),
+    ('ResultList',('array',PROFICIENCY_EXP_RESULT))]
+
+
+def award_proficiency(tx, amount, *, notice_type=1):
     """Apply the mission award to equipped, distinct weapon templates."""
+    if type(amount) is not int or not 0 <= amount <= MAX_I64 or notice_type not in (0,1):
+        raise ValueError('Invalid weapon proficiency award')
     inv=tx.read('equipment_inventory');items={r['Uid']:r for r in inv['Equipments']}
     equipped={items[w['EquipmentUid']]['Tid'] for w in inv['WearingList'] if w['SocketIndex'] in (0,1,2)}
-    levels=by_id('M1ProficiencyData');mastery=0;changed=[]
+    levels=by_id('M1ProficiencyData');mastery=0;changed=[];earned=[]
     for row in inv['WeaponProficiencies']:
         if row['Tid'] not in equipped:continue
         original=deepcopy(row);level=row['Level'];exp=row['Exp']
@@ -34,11 +45,24 @@ def award_proficiency(tx, amount):
             exp-=levels[level]['RequiredProficiency'];level+=1
             if not row['IsReset']:mastery+=levels[level]['RewardMasteryExp']
         row.update(Level=level,Exp=0 if level==max(levels) else exp)
-        if row!=original:changed.append(row)
+        if row!=original:
+            changed.append(row)
+            accepted = row['Exp'] - original['Exp'] + sum(
+                int(levels[n]['RequiredProficiency']) for n in range(original['Level'],level))
+            if accepted > 0:
+                earned.append(dict(EquipmentId=row['Tid'],OriginExp=accepted,BoostedExp=accepted,
+                    BoostExpDatas=[],Level=level,Exp=row['Exp']))
     if changed:
         updated = {row['Tid']: row for row in tx.extra.get('WeaponProficiencies', [])}
         updated.update((row['Tid'], row) for row in changed)
         tx.extra['WeaponProficiencies'] = list(updated.values())
+    if earned:
+        from wire_schemas import encode
+        # The existing callers supply effective (already boosted) EXP. Forward
+        # that actual accepted credit once; the inventory delta alone does not
+        # emit the native experience event used by condition 168.
+        tx.effect_notices.append((PROFICIENCY_EXP_PROCEDURE,encode(PROFICIENCY_EXP_NOTICE,
+            dict(NotiType=notice_type,AccountUid=tx.uid,ResultList=earned))))
     return mastery
 
 
@@ -96,6 +120,10 @@ def settle(store,uid,receipt,request,*,progress_ready,map_id=None,redeliver=Fals
             result=json.loads(old['result_json']);result['Replayed']=True
             notices = []
             for procedure, payload in result['Notices']:
+                if procedure == PROFICIENCY_EXP_PROCEDURE:
+                    # An EXP event is a delta, unlike an inventory snapshot.
+                    # Retrying a durable settlement must not emit it again.
+                    continue
                 if redeliver and procedure == 711:
                     # The player can claim, cancel or start jobs between delivery attempts.
                     from interaction_research import refresh, status_notice

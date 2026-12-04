@@ -23,6 +23,24 @@ class RepositoryChecks(unittest.TestCase):
         blobs = dict(self.blobs); blobs["member-components.json"] = json.dumps(components).encode()
         self.assertTrue(any("Native code-signature count differs" in item for item in CHECK.validate(blobs, self.policy)))
 
+    def test_only_reviewed_ui_asset_bytes_are_admitted(self):
+        for name in CHECK.MODERN_STATIC_ASSETS:
+            data = self.blobs[name]
+            with self.subTest(asset=name):
+                self.assertTrue(CHECK.allowed(name, self.policy))
+                self.assertEqual(CHECK.privacy(name, data), [])
+                altered = data[:-1] + bytes([data[-1] ^ 1])
+                for bad in (altered, data[:-1], b'SQLite format 3\0' + data[16:]):
+                    self.assertTrue(CHECK.privacy(name, bad))
+
+    def test_extra_dll_images_and_icons_remain_rejected_even_when_listed(self):
+        for name in ('app/vendor/webview2/unknown.dll', 'app/ui/modern/assets/unknown.png',
+                     'app/ui/modern/assets/unknown.jpg', 'app/ui/modern/assets/extra.ico',
+                     'app/vendor/webview2/CoreAlias.dll'):
+            policy = dict(self.policy, files=self.policy['files'] + [name])
+            with self.subTest(asset=name):
+                self.assertFalse(CHECK.allowed(name, policy))
+
     def test_each_paint_preview_prefix_is_required_after_coherent_reseal(self):
         for index in range(2):
             with self.subTest(missing_prefix=index):
@@ -45,12 +63,24 @@ class RepositoryChecks(unittest.TestCase):
                 self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy),
                                  ['Native paint preview lookup entry signature profile differs'])
 
-    def test_old285_total_cannot_replace_current287_after_coherent_reseal(self):
+    def test_old285_total_cannot_replace_current301_after_coherent_reseal(self):
         def mutate(native, components):
             native['signature_contract']['required_code_entries'] = 285
             components['backend']['textSignatureCount'] = 285
         self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy),
                          ['Native code-signature count differs'])
+
+    def test_old287_total_and_four_ui_groups_are_rejected_after_coherent_reseal(self):
+        for name in CHECK.FOUR_UI_PROFILES:
+            with self.subTest(group=name):
+                def mutate(native,components):native['signature_contract'].pop(name+'_entry_signatures')
+                self.assertIn('Native four UI repair code profile differs: '+name,CHECK.validate(self.coherent_native_change(mutate),self.policy))
+        for total in (287,301,313):
+            def old(native,components):
+                native['signature_contract']['required_code_entries']=total
+                components['backend']['textSignatureCount']=total
+            with self.subTest(old_total=total):
+                self.assertEqual(CHECK.validate(self.coherent_native_change(old),self.policy),['Native code-signature count differs'])
 
     def test_database_bytes_cannot_hide_as_code(self):
         blobs = dict(self.blobs); blobs["backend/protocol.py"] = b"SQLite format 3\0synthetic only"

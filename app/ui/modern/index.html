@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>TFD Offline</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg class="icon-sprite" aria-hidden="true"><defs>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 4v5h6V4M8 20v-6h8v6"/></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 4h14v16H5zM8 9h8M8 13h5M8 17h3"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="m9 3-1 3-3 1-2 4 2 2v4l4 3 3-1 3 1 4-3v-4l2-2-2-4-3-1-1-3Z"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.4"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h6a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-12a2 2 0 0 1-2-2Z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6a2 2 0 0 0-2 2v7.5A2.5 2.5 0 0 0 6.5 15"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 19 6v6c0 4.2-2.9 7.2-7 8.5-4.1-1.3-7-4.3-7-8.5V6Z"/><path d="m9 12 2 2 4-4.2"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="11" rx="2"/><path d="M9 19.5h6M12 15.5v4"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
+</defs></svg>
+<div class="app">
+  <div class="backdrop" aria-hidden="true"><div class="grid"></div></div>
+  <aside class="rail">
+    <div class="brand"><div class="brand-mark"><img src="assets/game-icon.png" alt="TFD Offline"></div><div class="brand-text"><b>OFFLINE</b><span>LAUNCHER <span data-bind="version">—</span></span></div></div>
+    <div class="rail-label">导航</div>
+    <nav class="nav" aria-label="主导航">
+      <button class="nav-item" data-page="home" aria-current="page"><svg><use href="#i-play"/></svg><span>开始游戏</span></button>
+      <button class="nav-item" data-page="saves"><svg><use href="#i-save"/></svg><span>存档管理</span></button>
+      <button class="nav-item" data-page="versions"><svg><use href="#i-info"/></svg><span>版本管理</span></button>
+      <button class="nav-item" data-page="logs"><svg><use href="#i-log"/></svg><span>运行日志</span></button>
+      <button class="nav-item" data-page="settings"><svg><use href="#i-gear"/></svg><span>设置</span></button>
+      <button class="nav-item" data-page="about"><svg><use href="#i-info"/></svg><span>关于</span></button>
+    </nav>
+    <div class="rail-foot"><span class="ver">v<span data-bind="version">—</span> · 本地版</span><span class="who">原始源码作者 呵<br>维护者 狗屁王<br>贡献者 星⭐空、~</span><span class="tiny muted">免费分享</span></div>
+  </aside>
+  <div class="main">
+    <header class="topbar"><span class="crumb">TFD / OFFLINE</span><h2 id="page-title">开始游戏</h2><span class="chip off" id="session-chip"><span class="dot idle"></span><span id="session-status">待检测</span></span><div class="spacer"></div></header>
+    <main class="view" id="view">
+      <section class="page" id="page-home" aria-label="开始游戏">
+        <div class="hero">
+          <div class="hero-art" aria-hidden="true"></div>
+          <div class="hero-body"><div class="hero-caption"><span class="eyebrow">The First Descendant · Local Offline</span><button class="btn ghost sm" data-action="choose-background" disabled>更换背景</button></div><h1>TFD <span class="thin">/</span> <span class="grad">OFFLINE</span></h1><p>选择自己的离线存档，检查本机环境，继续你的旅程。</p><div class="chips"><span class="chip off">环境 <b id="hero-config">待检测</b></span><span class="chip off">账号库 <b id="hero-account">待检测</b></span></div></div>
+          <div class="hero-dock"><button class="btn primary xl block" id="btn-launch" data-action="launch" disabled><svg><use href="#i-play"/></svg>启动游戏</button><div class="row"><button class="btn ghost" id="btn-precheck" data-action="preflight" disabled><svg><use href="#i-shield"/></svg>运行前检查</button><button class="btn ghost" id="btn-stop" data-action="stop" disabled><svg><use href="#i-stop"/></svg>停止本局</button></div><div class="dock-note"><span class="dot idle"></span><span id="launch-hint">正在读取启动器状态…</span></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="stack">
+            <div class="card">
+              <div class="card-head"><span class="icon"><svg><use href="#i-shield"/></svg></span><h3>运行状态</h3><div class="spacer"></div><button class="btn ghost sm" data-action="inspect" disabled>游戏文件校验</button></div>
+              <div class="status-list">
+                <div class="status-row idle client-row"><span class="mark"><span class="dot idle"></span></span><div><div class="label">游戏本体程序 <span class="tiny muted" id="client-selection-status">未选择</span></div><div class="sub mono path" id="client-path">未选择</div><code class="client-guide path">游戏安装目录\M1\Binaries\Win64\M1-Win64-Shipping.exe</code><p class="client-hint tiny muted">请选择上面路径中的 M1 程序，请勿选择游戏根目录的启动器。</p></div><button class="btn ghost sm" id="btn-choose-client" data-action="choose-client" disabled>选择游戏程序</button></div>
+                <div class="status-row idle"><span class="mark"><span class="dot idle"></span></span><div><div class="label">离线账号进度库</div><div class="sub mono path" data-bind="accountDatabase">待检测</div></div><span class="tag muted" id="account-status">待检测</span></div>
+                <div class="status-row idle"><span class="mark"><span class="dot idle"></span></span><div><div class="label">本局状态</div><div class="sub stage" data-bind="stage">待检测</div></div><span class="tag muted" id="runtime-status">待检测</span></div>
+              </div>
+              <p class="tiny muted">文件校验检查客户端指纹与必需组件；运行前检查不代表已进入可操作世界。</p>
+            </div>
+            <div class="card"><div class="card-head"><span class="icon"><svg><use href="#i-save"/></svg></span><h3>存档与工具</h3></div><div class="tiles"><button class="tile" data-page="saves"><svg><use href="#i-save"/></svg><b>存档管理</b><span>查看当前存档与切换目录</span></button><button class="tile" data-action="legacy" disabled><svg><use href="#i-folder"/></svg><b>导入旧存档</b><span>读取自己的旧档，结果独立保存</span></button><button class="tile" data-page="logs"><svg><use href="#i-log"/></svg><b>运行日志</b><span>查看本局启动记录与错误</span></button></div></div>
+          </div>
+          <div class="stack">
+            <div class="card" id="hardware-card">
+              <div class="card-head"><span class="icon"><svg><use href="#i-monitor"/></svg></span><h3>硬件实时状态</h3><div class="spacer"></div><span class="hint" id="telemetry-stamp">等待采样</span></div>
+              <div class="metrics" id="metrics">
+                <div class="metric unavailable" id="metric-cpu" data-metric="cpu"><div class="top"><span class="name">CPU 占用</span><span class="val"><span class="metric-value">—</span><small>%</small></span></div><svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none" aria-label="CPU 最近约一分钟占用趋势" data-sample-count="0"></svg><div class="meter"><i></i></div><span class="metric-note">等待两次采样</span></div>
+                <div class="metric unavailable" id="metric-memory" data-metric="memory"><div class="top"><span class="name">内存占用</span><span class="val"><span class="metric-value">—</span><small>%</small></span></div><svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none" aria-label="内存最近约一分钟占用趋势" data-sample-count="0"></svg><div class="meter indigo"><i></i></div><span class="metric-note">等待采样</span></div>
+                <div class="metric unavailable" id="metric-gpu" data-metric="gpu"><div class="top"><span class="name">GPU 温度</span><span class="val"><span class="metric-value">—</span><small>℃</small></span></div><svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none" aria-label="GPU 最近约一分钟温度趋势" data-sample-count="0"></svg><div class="meter amber"><i></i></div><span class="metric-note">传感器未提供</span></div>
+                <div class="metric unavailable" id="metric-disk" data-metric="disk"><div class="top"><span class="name">磁盘空间占用</span><span class="val"><span class="metric-value">—</span><small>%</small></span></div><svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none" aria-label="磁盘最近约一分钟空间占用趋势" data-sample-count="0"></svg><div class="meter violet"><i></i></div><span class="metric-note">等待采样</span></div>
+              </div>
+              <p class="tiny muted" id="hardware-notice">每 2 秒采样 · 曲线显示最近约 1 分钟</p>
+            </div>
+            <div class="card"><div class="card-head"><span class="icon"><svg><use href="#i-monitor"/></svg></span><h3>本机环境</h3><div class="spacer"></div><button class="btn ghost sm" data-action="copy-environment" disabled><svg><use href="#i-copy"/></svg>复制</button></div><dl class="env"><div class="env-row"><dt>系统</dt><dd data-bind="os">—</dd></div><div class="env-row"><dt>CPU</dt><dd data-bind="cpu">—</dd></div><div class="env-row"><dt>内存</dt><dd data-bind="memory">—</dd></div><div class="env-row"><dt>总内存</dt><dd data-bind="totalMemory">—</dd></div></dl></div>
+            <div class="card"><div class="card-head"><span class="icon"><svg><use href="#i-gear"/></svg></span><h3>换个心情</h3></div><p class="dim">深色与浅色，即点即换。</p><div class="segmented theme-picker" aria-label="界面主题"><button data-action="theme" data-value="dark" aria-pressed="true" disabled>深色</button><button data-action="theme" data-value="light" aria-pressed="false" disabled>浅色</button></div><button class="btn ghost" data-action="appearance" disabled>外观与主题包</button></div>
+          </div>
+        </div>
+      </section>
+      <section class="page" id="page-saves" aria-label="存档管理" hidden>
+        <div class="card nickname-editor">
+          <label for="account-nickname">游戏昵称</label>
+          <div class="nickname-row"><input id="account-nickname" type="text" maxlength="256" autocomplete="off" aria-describedby="account-nickname-status" placeholder="读取当前存档后显示昵称" disabled><button id="account-nickname-save" class="btn primary" data-action="nickname-save" disabled>保存昵称</button><button id="account-nickname-reload" class="btn ghost" data-action="nickname-reload" hidden disabled>重新读取当前存档</button></div>
+          <p id="account-nickname-status" class="tiny muted" role="status" aria-live="polite">选择存档后可直接修改游戏昵称。</p>
+        </div>
+        <div class="card"><div class="card-head"><span class="icon"><svg><use href="#i-save"/></svg></span><h3>当前存档</h3></div>
+          <p id="save-summary" class="dim">正在读取当前存档状态…</p><p id="save-directory" class="path mono" data-bind="selectedSave">待检测</p>
+          <div class="flex wrap"><button id="choose-save" class="btn primary" data-action="choose-save" disabled>选择存档目录</button><button id="open-save" class="btn ghost" data-action="open-save" disabled>打开存档位置</button><button class="btn ghost" data-action="legacy" disabled>导入旧存档</button></div>
+          <p id="save-action-status" class="tiny muted" role="status"></p><p class="tiny muted">只切换到自己选择的存档；旧档导入和目录准备沿用现有流程。本局运行或正在确认退出时暂停修改。</p>
+        </div>
+        <div class="card"><div class="card-head"><span class="icon"><svg><use href="#i-shield"/></svg></span><h3>独立测试存档</h3></div>
+          <p class="dim">从自己的存档建立一致性副本，测试进度单独保存。</p>
+          <div class="flex wrap"><button id="create-test-save" class="btn ghost" data-action="create-test" disabled>建立测试副本</button><button id="use-test-save" class="btn ghost" data-action="use-test" disabled>使用已有测试档</button></div>
+          <p id="test-save-status" class="tiny muted" role="status">正在读取测试副本状态…</p>
+        </div>
+      </section>
+      <section class="page" id="page-logs" aria-label="运行日志" hidden>
+        <div class="console"><div class="console-bar"><span class="dot idle"></span><b>本局运行日志</b><div class="spacer"></div><button class="btn ghost sm" data-action="copy-log" disabled><svg><use href="#i-copy"/></svg>复制</button></div><pre class="console-body native-log" id="runtime-log">暂无本局运行日志。</pre></div><p class="tiny muted">这里显示启动器收到的实际输出。观察中断、连接断开与游戏退出分别由运行记录说明。</p>
+      </section>
+      <section class="page" id="page-settings" aria-label="设置" hidden>
+        <div class="card"><div class="card-head"><span class="icon"><svg><use href="#i-folder"/></svg></span><h3>游戏本体程序</h3><div class="spacer"></div><button class="btn ghost" id="btn-choose-client-settings" data-action="choose-client" disabled>选择游戏程序</button></div><p class="mono path" id="client-path-settings">未选择</p><code class="client-guide path">游戏安装目录\M1\Binaries\Win64\M1-Win64-Shipping.exe</code><p class="client-hint tiny muted">请选择上面路径中的 M1 程序，请勿选择游戏根目录的启动器。</p></div>
+        <div class="grid-2b">
+          <div class="card"><div class="card-head"><span class="icon"><svg><use href="#i-monitor"/></svg></span><h3>界面</h3></div><div class="rows"><div class="row-item"><div><label class="t" for="interface-style">界面样式</label><div class="d">新版或经典，保留当前页面与本局状态</div></div><select id="interface-style" class="management-select" aria-label="界面样式" disabled><option value="modern">新版</option><option value="classic">经典</option></select></div><div class="row-item"><div><div class="t">主题</div><div class="d">切换深色或浅色</div></div><div class="segmented theme-picker" aria-label="界面主题"><button data-action="theme" data-value="dark" aria-pressed="true" disabled>深色</button><button data-action="theme" data-value="light" aria-pressed="false" disabled>浅色</button></div></div><div class="row-item"><div><div class="t">界面缩放</div><div class="d">调整新界面的文字与控件大小</div></div><div class="segmented zoom-picker" aria-label="界面缩放"><button data-action="zoom" data-value="0.85" aria-pressed="false" disabled>85%</button><button data-action="zoom" data-value="1" aria-pressed="true" disabled>100%</button><button data-action="zoom" data-value="1.15" aria-pressed="false" disabled>115%</button><button data-action="zoom" data-value="1.25" aria-pressed="false" disabled>125%</button></div></div></div><div class="row-item"><div><div class="t">背景图</div><div class="d" id="background-status">原版海报</div></div><div class="flex wrap"><button class="btn ghost" data-action="choose-background" disabled>选择图片…</button><button class="btn ghost" data-action="clear-background" disabled>恢复原版海报</button></div></div><div class="flex wrap"><button class="btn ghost" data-action="appearance" disabled>外观与主题包</button></div></div>
+          <details class="card management-details" id="advanced-settings"><summary>高级与测试选项</summary>
+            <label class="management-check" for="echo-compatibility"><input id="echo-compatibility" type="checkbox" disabled><span>Echo 兼容模式（测试用）</span></label>
+            <p class="tiny muted">默认关闭，仅供连接兼容测试；不代表尚未接入的功能已恢复。本局运行时暂停修改。</p>
+            <div id="legacy-advanced-options" class="legacy-advanced-options" hidden>
+              <label class="management-check" for="capture-frames"><input id="capture-frames" type="checkbox" disabled><span>定时截图</span></label><p class="tiny muted">每10秒保存图片，不操作游戏。</p>
+              <label class="management-check" for="observe-minimal"><input id="observe-minimal" type="checkbox" disabled><span>基础连接兼容（临时应答）</span></label><p class="tiny muted">仅提供临时观察应答，不代表对应功能已恢复。</p>
+              <label class="management-check" for="observe-164"><input id="observe-164" type="checkbox" disabled><span>交互连接兼容（临时应答）</span></label>
+              <label class="management-field" for="world-variant"><span>世界资料版本</span><select id="world-variant" class="management-select" disabled><option value="default">默认</option><option value="legacy">历史回退</option></select></label><p class="tiny muted">历史回退仅供对照，不能通用修复。</p>
+            </div>
+            <p id="advanced-status" class="tiny muted" role="status"></p>
+          </details>
+        </div>
+        <div class="card" id="maintenance-card"><div class="card-head"><h3>空间清理</h3></div><p class="tiny muted">清理启动器临时文件、历史日志和过期更新缓存。账号、存档、配置及回退备份保留。</p><div class="flex wrap"><button class="btn ghost" id="maintenance-clean" data-action="maintenance-clean" disabled>一键清理</button></div><p class="tiny muted" id="maintenance-status" role="status"></p></div>
+      </section>
+      <section class="page" id="page-about" aria-label="关于" hidden>
+        <div class="card"><div class="flex about-brand"><div class="brand-mark"><img src="assets/game-icon.png" alt="TFD Offline"></div><div class="stack"><h3>TFD Offline</h3><p class="dim">第一后裔本地离线客户端。免费分享。</p><div class="chips"><span class="chip">启动器 <b data-bind="version">—</b></span><span class="chip">Build <b data-bind="build">—</b></span></div></div></div><hr class="hr"><dl class="env"><div class="env-row"><dt>原始源码作者</dt><dd>呵</dd></div><div class="env-row"><dt>维护者</dt><dd>狗屁王</dd></div><div class="env-row"><dt>贡献者</dt><dd>星⭐空、~</dd></div></dl><p class="tiny muted">本项目与游戏权利方无隶属或授权关系。原有署名与许可声明保持有效。</p><div class="flex wrap"><span class="tiny muted">GitHub 项目地址</span><button class="btn ghost sm" id="about-github" data-action="github" data-bind="githubUrl" aria-label="打开 GitHub 项目地址" disabled>正在读取项目地址…</button></div><div class="flex wrap"><button class="btn ghost" data-action="official" disabled>维护者 Bilibili 主页</button><button class="btn ghost" data-page="versions">版本管理</button></div></div>
+      </section>
+      <section class="page" id="page-versions" aria-label="版本管理" hidden>
+        <div class="card">
+          <p class="dim">当前版本 <b data-bind="version">—</b> · Build <span data-bind="build">—</span></p>
+          <div class="flex wrap"><span class="tiny muted">GitHub 项目地址</span><button class="btn ghost sm" id="versions-github" data-action="github" data-bind="githubUrl" aria-label="打开 GitHub 项目地址" disabled>正在读取项目地址…</button></div>
+          <div class="management-toolbar"><label class="management-field" for="update-channel"><span>更新渠道</span><select id="update-channel" class="management-select" disabled><option value="stable">稳定版</option><option value="test">测试版</option></select></label><label class="management-check" for="update-auto-check"><input id="update-auto-check" type="checkbox" disabled><span>启动时检查更新</span></label></div>
+          <p id="update-source-summary" class="tiny muted">正在读取更新源…</p>
+          <div class="flex wrap"><button id="update-check" class="btn primary" data-action="update-check" disabled>检查更新</button><button id="update-import" class="btn ghost" data-action="update-import" disabled>导入本地更新包</button><button id="update-download" class="btn ghost" data-action="update-download" disabled>下载更新包</button><button id="update-cancel" class="btn ghost" data-action="update-cancel" disabled>取消</button></div>
+          <div id="update-progress-container" class="update-progress-container" hidden><progress id="update-progress" max="100" aria-label="更新进度"></progress><span id="update-progress-label" class="tiny muted"></span></div>
+          <p id="update-status" class="tiny muted" role="status" aria-live="polite">正在读取更新状态…</p>
+        </div>
+        <div class="card"><h3 id="update-target">尚未选择更新版本</h3><p id="update-compatibility" class="tiny muted"></p><pre id="update-notes" class="release-notes">检查更新，或导入已经下载的程序更新包。</pre>
+          <div class="flex wrap"><button id="update-install" class="btn primary" data-action="update-install" disabled>安装并重开启动器</button><button id="update-rollback" class="btn ghost" data-action="update-rollback" disabled>切回上一版程序</button><button class="btn ghost" data-page="saves">管理测试存档</button></div>
+          <p class="tiny muted">安装只处理程序文件。请先正常结束本局操作；更新不会关闭游戏，切回程序版本不回滚存档。</p>
+        </div>
+        <details class="card management-details" id="update-source-panel"><summary>更新源设置</summary>
+          <div class="management-fields"><label class="management-field" for="update-repository"><span>GitHub 仓库（owner/repository）</span><input id="update-repository" type="text" maxlength="160" autocomplete="off" spellcheck="false" disabled></label><label class="management-field" for="update-stable-url"><span>稳定版清单地址（留空使用 GitHub）</span><input id="update-stable-url" type="url" maxlength="2048" autocomplete="off" spellcheck="false" disabled></label><label class="management-field" for="update-test-url"><span>测试版清单地址（留空使用 GitHub）</span><input id="update-test-url" type="url" maxlength="2048" autocomplete="off" spellcheck="false" disabled></label></div>
+          <div class="flex wrap"><button id="update-source-save" class="btn primary" data-action="update-source-save" disabled>保存更新源</button><span id="update-key-count" class="tiny muted">可信发布公钥：—</span></div>
+          <p id="update-source-status" class="tiny muted" role="status"></p><div class="management-toolbar"><label class="management-field" for="update-key-id"><span>公钥编号</span><input id="update-key-id" type="text" maxlength="80" autocomplete="off" spellcheck="false" disabled></label><button id="update-key-import" class="btn ghost" data-action="update-key-import" disabled>导入发布公钥…</button></div>
+          <p class="tiny muted">内置发布公钥继续有效；其它公钥须来自你信任的发布者。保存更新源只修改查询设置，不安装程序。</p>
+        </details>
+      </section>
+    </main>
+    <footer class="statusbar"><span class="dot idle"></span><span id="footer-status">待检测</span><span class="mono ellipsis" data-bind="accountDatabase">—</span><div class="spacer"></div><span class="mono">TFD Offline <span data-bind="version">—</span></span></footer>
+  </div>
+</div>
+<script src="launcher.js"></script>
+</body>
+</html>

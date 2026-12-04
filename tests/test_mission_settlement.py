@@ -11,7 +11,7 @@ if not (BACKEND/'evidence/client-update-20261117/content-catalog.sqlite3').is_fi
     raise unittest.SkipTest('Reviewed external content required; real mission SQLite checks not executed')
 sys.path.insert(0,str(BACKEND))
 from storage import Store
-from mission_settlement import settle,UnsupportedMission,reward_rows
+from mission_settlement import settle,UnsupportedMission,reward_rows,PROFICIENCY_EXP_NOTICE
 from gameplay_catalog import quests
 
 # Existing test_experience_rewards.deltas fixture, kept local to avoid importing unrelated test suites.
@@ -41,9 +41,26 @@ class MissionSettlementTests(unittest.TestCase):
         self.assertTrue(first['First']);self.assertEqual(first['CompleteCnt'],1)
         self.assertEqual(self.store.read(self.char)['Exp'],1000)
         self.assertIn(251001002,{r['Tid'] for r in first['Granted']})
-        self.assertEqual(self.finish()['Notices'],first['Notices']);self.assertEqual(before,self.snapshot())
+        from protocol import Reader
+        from wire_schemas import decode
+        experience=[payload for procedure,payload in first['Notices'] if procedure==1102]
+        self.assertEqual(len(experience),1)
+        reader=Reader(experience[0]);notice=decode(PROFICIENCY_EXP_NOTICE,reader);reader.finish()
+        self.assertEqual((notice['NotiType'],notice['AccountUid']),(1,self.uid))
+        self.assertTrue(notice['ResultList'])
+        for earned in notice['ResultList']:
+            self.assertGreater(earned['OriginExp'],0)
+            self.assertGreater(earned['BoostedExp'],0)
+        expected_notices=[(procedure,payload) for procedure,payload in first['Notices'] if procedure!=1102]
+        replay=self.finish()
+        self.assertTrue(replay['Replayed']);self.assertEqual(replay['Notices'],expected_notices)
+        self.assertNotIn(1102,[procedure for procedure,_ in replay['Notices']])
+        self.assertEqual(before,self.snapshot())
         self.store=Store(self.store.path)
-        self.assertTrue(self.finish()['Replayed']);self.assertEqual(before,self.snapshot())
+        cold_replay=self.finish()
+        self.assertTrue(cold_replay['Replayed']);self.assertEqual(cold_replay['Notices'],expected_notices)
+        self.assertNotIn(1102,[procedure for procedure,_ in cold_replay['Notices']])
+        self.assertEqual(before,self.snapshot())
 
     def test_repeated_clear_only_grants_mastery_on_first_clear(self):
         self.finish();m=self.store.load_mastery(self.uid)['Exp']

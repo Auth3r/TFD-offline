@@ -94,7 +94,8 @@ def inspect_profile(directory):
     from world_compat_773919 import FreshWorldProfile773919
     try:FreshWorldProfile773919(SimpleNamespace(path=save),manifest,verified_game_sha256=TARGET_SHA)
     except Exception as exc:raise ValueError('新版存档归属或格式校验未通过；没有改建或覆盖。') from exc
-    return dict(directory=str(directory),account_id=aid,username=name,save=str(save),uid=game_accounts[0][0],characters=chars)
+    return dict(directory=str(directory),account_id=aid,username=name,save=str(save),uid=game_accounts[0][0],
+                game_name=game_accounts[0][1],characters=chars)
 
 
 def prepare_profile(directory):
@@ -222,6 +223,8 @@ def main(action,run_directory,directory=''):
         if action=='prepare-profile':
             result['requested_directory']=str(directory)
             result.update(profile=prepare_profile(directory),success=True)
+        elif action=='account-info':
+            result.update(profile=inspect_profile(directory),success=True)
         elif action in ('prepare-test-profile','use-test-profile'):
             from test_profile_copy import prepare_test_profile, use_test_profile
             operation=prepare_test_profile if action=='prepare-test-profile' else use_test_profile
@@ -234,6 +237,11 @@ def main(action,run_directory,directory=''):
         elif action=='inspect-legacy':
             from legacy_import import candidates
             result.update(profile={'candidates_json':json.dumps(candidates(directory),ensure_ascii=False)},success=True)
+        elif action=='rename-profile':
+            from client_state import rename_profile
+            if len(directory)>32768:raise ValueError('改名请求过长。')
+            result.update(profile=rename_profile(ROOT,json.loads(directory),local_path=local_path,
+                                                inspect_profile=inspect_profile),success=True)
         elif action in ('launch','launch-plan'):
             config,prefs,profile=launch_config()
             result['profile']=dict(directory=profile['directory'],save=profile['save'],characters=profile['characters'])

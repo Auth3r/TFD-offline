@@ -41,6 +41,30 @@ def migrate(key,value,*,db=None,uid=None):
                 for v in obj:visit(v)
         visit(out)
     elif key=='season_info':
+        legacy=set(out)=={'Level','Exp'}
+        if legacy:
+            if any(type(out[name]) is not int or out[name]<0 for name in ('Level','Exp')):
+                raise ValueError('Invalid legacy season progress')
+            if db is not None:
+                from session_state import read,write
+                if read(db,uid,'legacy-season-before-20261117',0,None) is None:
+                    write(db,uid,'legacy-season-before-20261117',0,value)
+            out.update(SeasonId=0,SeasonReinforceLoadoutBaseInfos=[])
+        elif set(out)!={'SeasonId','Level','Exp','SeasonReinforceLoadoutBaseInfos'}:
+            raise ValueError('Invalid season info layout')
+        unassigned=legacy
+        if not unassigned and db is not None and out['SeasonId']==0 and out['SeasonReinforceLoadoutBaseInfos']==[]:
+            from session_state import read
+            archived=read(db,uid,'legacy-season-before-20261117',0,None)
+            unassigned=isinstance(archived,dict) and set(archived)=={'Level','Exp'}
+        if unassigned:
+            # The old singleton meant implicit current-season progress. Bind it
+            # once without interpreting a missing ID as an expired season.
+            # The archive also identifies a deferred binding after no active season.
+            from instance_completion import season_at
+            from network_expansion import ticks
+            season=season_at(ticks())
+            if season is not None:out['SeasonId']=season['TemplateId']
         old_layout=any('UnlockedSeasonReinforceList' in v or 'EquippedSeasonReinforceList' in v
             for b in out['SeasonReinforceLoadoutBaseInfos'] for v in b['SeasonReinforceLoadoutInfos'])
         if old_layout and db is not None:

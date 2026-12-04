@@ -16,6 +16,7 @@ namespace Gpw.Client
         public const string Maintainer = "狗屁王";
         public const string Contributors = "星*空、~";
         public const string OfficialUrl = "https://space.bilibili.com/56553122";
+        public const string GitHubUrl = "https://github.com/" + Gpw.Updates.UpdateDefaults.GitHubRepository;
         public const int NoticeRevision = 2;
         public const string Credits = "原始代码作者：" + OriginalAuthor + "\r\n项目维护者：" + Maintainer + "\r\n项目贡献者：" + Contributors;
         public const string ProjectDescription = "本项目基于原有代码开展后续维护、功能修复与版本适配，致力于游戏保存与游戏体验的延续。\r\n\r\n我们尊重每一位开发者的劳动成果，并保留真实、完整的项目贡献记录。";

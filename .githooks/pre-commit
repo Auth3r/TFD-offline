@@ -5,4 +5,9 @@ runtime="${GPW_PYTHON_PATH:-$(git config --local --get tfd.python || true)}"
 if [ -z "$runtime" ]; then runtime=python; fi
 if command -v cygpath >/dev/null 2>&1 && [ "$runtime" != python ]; then runtime="$(cygpath -u "$runtime")"; fi
 "$runtime" -B -X utf8 tools/check-repository.py --staged
-exec "$runtime" -B -X utf8 -m unittest discover -s tests
+# Entry guards install irreversible process-wide audit hooks. Each test module
+# runs in its own Python process so those guards remain real and cannot leak
+# into another module's fixture imports. Every discovered module still runs.
+for test in tests/test_*.py; do
+    "$runtime" -B -X utf8 -m unittest discover -s tests -p "${test##*/}"
+done

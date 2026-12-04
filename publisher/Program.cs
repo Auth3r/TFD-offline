@@ -15,7 +15,7 @@ namespace Gpw.Publishing
 {
     internal static class Publisher
     {
-        internal const string LegacyImportSha = "ba8afa8f66b885d115787a0f19f7dc0a9f8e44c57303a04773609fa946f99d43";
+        internal const string LegacyImportSha = "f07330fa040b5c653d8f58c25f9655897e2d19be79758aecf08850003b8134d6";
         internal const string ActivityQueryProfileError = "每日玩法原生查询签名缺失、重复或不匹配。";
         internal const string ActivityServiceProfileError = "每日玩法原生服务槽缺失、重复或不匹配。";
         internal static readonly Dictionary<long, string> ActivityQuerySignatures = new Dictionary<long, string>
@@ -113,7 +113,7 @@ namespace Gpw.Publishing
             Tuple.Create(0x9b90cb0L, 800L, 0x4553560L),
         };
         internal const string NativeScope = "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin-missions-inventory-fortress-offline-extras";
-        internal const string NativeScopeError = "原生组件清单与已审30模块、287签名及完整离线修复范围不一致。";
+        internal const string NativeScopeError = "原生组件清单与已审30模块、341签名及完整离线修复范围不一致。";
         internal const string NativeModuleProfileError = "原生启用组件必须按已审顺序精确匹配30项组件。";
         internal const string ThreeChainProfileError = "任务、背包与要塞原生签名缺失、重复、顺序错误或不匹配。";
         internal const string ThreeChainSlotError = "任务、背包与要塞原生槽缺失、重复、顺序错误或不匹配。";
@@ -396,7 +396,123 @@ namespace Gpw.Publishing
             "tools/launcher_rotation_shop_bridge.js",
             "tools/launcher_gameplay_observer.js",
         };
-        internal const int RequiredCodeEntries = 287;
+        internal const int RequiredCodeEntries = 341;
+        internal const string FourUiProfileError = "四项界面修复原生码槽合同缺失、重复、顺序错误或不匹配。";
+        internal const string FourUiGateError = "四项界面修复中央原生签名门与已审341前缀、203槽不一致。";
+        internal const string FourUiCentralGateSha256 = "0d9aad67a773097f3c84c9e142a2dc97cb785620e72c11ee3885a5c32b9b9395";
+        internal sealed class FourUiProfile
+        {
+            internal readonly string Name; internal readonly Tuple<long,string>[] Codes; internal readonly Tuple<long,long,long>[] Slots;
+            internal FourUiProfile(string name,Tuple<long,string>[] codes,Tuple<long,long,long>[] slots){Name=name;Codes=codes;Slots=slots;}
+        }
+        internal static readonly FourUiProfile[] FourUiProfiles =
+        {
+            new FourUiProfile("weapon_paint_preview_lookup",new Tuple<long,string>[] {
+                Tuple.Create(0x48a73f0L,"405553564156488d6c24c14881ec8800"),
+                Tuple.Create(0x48a74f5L,"e846ce4fff4c8bf84885c074294863f7"),
+            },null),
+            new FourUiProfile("vault_exit",new Tuple<long,string>[] {
+                Tuple.Create(0x4ddf2b0L,"48895c2408574883ec20488b99c00300"),
+                Tuple.Create(0x4ddf370L,"48896c2410488974241848897c242041"),
+                Tuple.Create(0x4ad1a20L,"48895c2408574883ec20488b01488bd9"),
+                Tuple.Create(0x44c0f20L,"48895c2408574883ec20448b812c0200"),
+                Tuple.Create(0x6ebefd0L,"48895c2408574883ec20488bd9e8ce43"),
+                Tuple.Create(0x40fcd80L,"48895c24084889742410574883ec308b"),
+                Tuple.Create(0x4828d20L,"40574883ec204883b95807000000488b"),
+            },new Tuple<long,long,long>[] {
+                Tuple.Create(0xa144850L,1360L,0x4ddd8d0L),
+                Tuple.Create(0x9e16020L,0L,0x38d8d30L),
+            }),
+            new FourUiProfile("weapon_experience",new Tuple<long,string>[] {
+                Tuple.Create(0x4561c90L,"40534883ec40488b8188010000488bda"),
+                Tuple.Create(0x44c3300L,"405641564883ec684c8bf2488bf1e80d"),
+                Tuple.Create(0x44c32f0L,"e90b000000cccccccccccccccccccccc"),
+            },new Tuple<long,long,long>[] {
+                Tuple.Create(0x9b58a08L,1576L,0x44c32f0L),
+            }),
+            new FourUiProfile("daily_challenge",new Tuple<long,string>[] {
+                Tuple.Create(0x4493850L,"405541544881ec980000004c8be2488b"),
+                Tuple.Create(0x4493c40L,"48895c242041564883ec304c8bf2488b"),
+                Tuple.Create(0x4527920L,"40535641574881ecd0000000410fb6d8"),
+                Tuple.Create(0x3d000b0L,"48895c24084889742410574883ec2048"),
+                Tuple.Create(0x455cda0L,"48895c2408574883ec20488bd9e8be1a"),
+                Tuple.Create(0x455cea0L,"48895c2408574883ec20488bd9e8be19"),
+            },new Tuple<long,long,long>[] {
+                Tuple.Create(0x9b4d4c0L,760L,0x4493850L),
+                Tuple.Create(0x9b4d4c0L,752L,0x4493c10L),
+                Tuple.Create(0x9b841e0L,1016L,0x4527920L),
+            }),
+            new FourUiProfile("weapon_f_preview_purchase",new Tuple<long,string>[] {
+                Tuple.Create(0x48a7c50L,"48895c2418488974242055574156488d"),
+                Tuple.Create(0x48a7d0bL,"e830c64fff4885c07434488b8e780700"),
+            },null),
+            new FourUiProfile("vault_additional",new Tuple<long,string>[] {
+                Tuple.Create(0x4ad3af0L,"48895c24184889742420574883ec2048"),
+            },null),
+            new FourUiProfile("daily_challenge_ui",new Tuple<long,string>[] {
+                Tuple.Create(0x4529430L,"488954241048894c2408555356415548"),
+                Tuple.Create(0x452a090L,"488d91d000000048634a08488b0248c1"),
+                Tuple.Create(0x3da35d0L,"48895c241848896c2420574883ec2048"),
+                Tuple.Create(0x4ad1a20L,"48895c2408574883ec20488b01488bd9"),
+                Tuple.Create(0x48ba2c0L,"48895c2410574883ec20488bd94885c9"),
+                Tuple.Create(0x4ac3930L,"40534883ec20488b018bdaff50104885"),
+                Tuple.Create(0x4828d20L,"40574883ec204883b95807000000488b"),
+                Tuple.Create(0x4528bc0L,"4055535641564157488dac24e0feffff"),
+                Tuple.Create(0x4529f90L,"48895c2408574883ec20488bf9e8ce48"),
+                Tuple.Create(0x472a770L,"40555357488bec4881ec80000000488b"),
+                Tuple.Create(0x472ad50L,"48895c2410574881ec80000000488b05"),
+                Tuple.Create(0x41289b0L,"40574883ec20488d7978448bc285d27f"),
+                Tuple.Create(0x4128a60L,"48895c2408574883ec308bda488bf9e8"),
+                Tuple.Create(0x4128bd0L,"8b81e00000004c8bd13b810c01000074"),
+                Tuple.Create(0x4128c40L,"48895c24084889742410574883ec308b"),
+                Tuple.Create(0x4128df0L,"48895c2408574883ec208b81e0000000"),
+            },new Tuple<long,long,long>[] {
+                Tuple.Create(0x9cf9ab0L,0L,0x382c520L),
+                Tuple.Create(0x9cf9ab0L,392L,0x6b1d350L),
+                Tuple.Create(0x9cf9ab0L,616L,0x52bab30L),
+                Tuple.Create(0x9db34e0L,0L,0x3894350L),
+                Tuple.Create(0x9db34e0L,392L,0x525c6f0L),
+                Tuple.Create(0x9db34e0L,616L,0x52bab30L),
+                Tuple.Create(0x9b841e0L,0L,0x371d430L),
+                Tuple.Create(0x9b841e0L,392L,0x525c6f0L),
+                Tuple.Create(0x9b841e0L,616L,0x52bab30L),
+                Tuple.Create(0x9b841e0L,992L,0x452a090L),
+            }),
+            new FourUiProfile("outpost_explosion_marker",new Tuple<long,string>[] {
+                Tuple.Create(0x35c9280L,"4c8bdc4883ec78488b0582f26e084885"),
+                Tuple.Create(0x35fca10L,"4c8bdc4883ec78488b057ad36b084885"),
+                Tuple.Create(0x35e46c0L,"4c8bdc4883ec78488b05ba496d084885"),
+                Tuple.Create(0x43e60a0L,"4885d20f84c901000056574883ec3848"),
+                Tuple.Create(0x43e60e0L,"4839380f84f10000004883c008483bc2"),
+                Tuple.Create(0x43e61a9L,"8b86900100008987b804000048636b08"),
+                Tuple.Create(0x43e61daL,"488bd6488d8f68040000e8b78ad5fc48"),
+                Tuple.Create(0x436ba6cL,"c783b8040000ffffffff4088b3d80400"),
+                Tuple.Create(0x436d60cL,"448b8eb80400004c8d050649be0441ff"),
+                Tuple.Create(0x43b2026L,"488bb1f80900004885f60f84ab000000"),
+                Tuple.Create(0x43da8eaL,"488b9998000000488bf94885db0f84a8"),
+            },null),
+            new FourUiProfile("eta_schedule_bootstrap",new Tuple<long,string>[] {
+                Tuple.Create(0x4635630L,"40534883ec60488b05ebd202074833c4"),
+            },null),
+            new FourUiProfile("vault_initial_result",new Tuple<long,string>[] {
+                Tuple.Create(0x36fb660L,"4c8bdc534883ec4033c049896b084989"),
+                Tuple.Create(0x44e5c80L,"44884c2420448844241848894c240855"),
+                Tuple.Create(0x4934f80L,"4c8944241848894c2408535556574154"),
+                Tuple.Create(0x49359d0L,"4885c90f841503000048895424105641"),
+                Tuple.Create(0x455cea0L,"48895c2408574883ec20488bd9e8be19"),
+                Tuple.Create(0x400e3e0L,"48895c24084889742410574883ec2048"),
+                Tuple.Create(0x6ea33b0L,"4883ec288b41084c8bc1c1e804a80175"),
+            },null),
+            new FourUiProfile("outpost_cached_marker",new Tuple<long,string>[] {
+                Tuple.Create(0x4b29460L,"4885d20f846f03000048895c24185648"),
+                Tuple.Create(0x396d740L,"4c8bdc4883ec78488b0582ac36084885"),
+                Tuple.Create(0x368b1a0L,"4c8bdc4883ec78488b0562d463084885"),
+                Tuple.Create(0x3c60e40L,"40534883ec20e8b50aceff488bd84883"),
+                Tuple.Create(0x4f7f240L,"4c8bdc498953104d8943184d894b2053"),
+                Tuple.Create(0x4d836b0L,"48895c240848896c2410488974241857"),
+            },null),
+        };
+
         internal const string PaintPreviewLookupProfileError = "染料预览列表原生签名缺失、重复、顺序错误或不匹配。";
         internal static readonly Tuple<long,string>[] PaintPreviewLookupSignatures =
         {
@@ -534,6 +650,47 @@ namespace Gpw.Publishing
         {
             var pairs = entries.OrderBy(x => x.Key, StringComparer.Ordinal).Select(x => new[] { x.Key, x.Value }).ToArray();
             return Hash(Bytes(pairs));
+        }
+        internal static void ValidateFourUiProfiles(Dictionary<string,object> contract)
+        {
+            foreach(var profile in FourUiProfiles)
+            {
+                try
+                {
+                    if(UpdateTrust.Number(contract,"required_"+profile.Name+"_code_entries")!=profile.Codes.Length)throw new InvalidDataException();
+                    var codes=UpdateTrust.Array(contract,profile.Name+"_entry_signatures");
+                    if(codes.Length!=profile.Codes.Length)throw new InvalidDataException();
+                    for(int i=0;i<codes.Length;i++)
+                    {
+                        var row=UpdateTrust.Object(codes[i]);var expected=profile.Codes[i];
+                        if(UpdateTrust.Number(row,"rva")!=expected.Item1||UpdateTrust.Text(row,"prefix16")!=expected.Item2)throw new InvalidDataException();
+                    }
+                    if(profile.Slots==null)
+                    {
+                        if(contract.ContainsKey(profile.Name+"_vtable_slots")||contract.ContainsKey("required_"+profile.Name+"_vtable_slots"))throw new InvalidDataException();
+                    }
+                    else
+                    {
+                        if(UpdateTrust.Number(contract,"required_"+profile.Name+"_vtable_slots")!=profile.Slots.Length)throw new InvalidDataException();
+                        var slots=UpdateTrust.Array(contract,profile.Name+"_vtable_slots");
+                        if(slots.Length!=profile.Slots.Length)throw new InvalidDataException();
+                        for(int i=0;i<slots.Length;i++)
+                        {
+                            var row=slots[i] as object[];var expected=profile.Slots[i];
+                            if(row==null||row.Length!=3)throw new InvalidDataException();
+                            var values=row.Select(x=>{if(!(x is int||x is long))throw new InvalidDataException();return Convert.ToInt64(x);}).ToArray();
+                            if(values[0]!=expected.Item1||values[1]!=expected.Item2||values[2]!=expected.Item3)throw new InvalidDataException();
+                        }
+                    }
+                }
+                catch(InvalidDataException){throw new InvalidDataException(FourUiProfileError);}
+            }
+        }
+        static void ValidateFourUiGate(string candidate)
+        {
+            string text=File.ReadAllText(UpdatePaths.Child(candidate,"backend/tools/launcher_bridge.js"),new UTF8Encoding(false,true)).Replace("\r\n","\n").Replace("\r","\n");
+            int end=text.IndexOf("})();",StringComparison.Ordinal);
+            if(end<0||Hash(Encoding.UTF8.GetBytes(text.Substring(0,end+5)))!=FourUiCentralGateSha256)throw new InvalidDataException(FourUiGateError);
         }
         static void Cohort(string candidate, Dictionary<string, object> input, Dictionary<string, UpdateFile> files)
         {
@@ -758,6 +915,8 @@ namespace Gpw.Publishing
                 if(UpdateTrust.Number(row,"rva")!=expected.Item1 || UpdateTrust.Text(row,"prefix16")!=expected.Item2)
                     throw new InvalidDataException(PaintPreviewLookupProfileError);
             }
+            ValidateFourUiProfiles(signatureContract);
+            ValidateFourUiGate(candidate);
             var nativeSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (object raw in UpdateTrust.Array(native, "enabled_modules"))
             {

@@ -13,6 +13,11 @@ namespace Gpw.Client
         public string GameDirectory = "";
         public string M1Program = "";
         public string AccountDirectory = "";
+        public string ThemeId = "classic";
+        public string InterfaceStyle = "modern";
+        public string ModernTheme = "dark";
+        public double ModernZoom = 1.0;
+        public string ModernBackgroundId = "";
     }
 
     internal sealed class SettingsStore

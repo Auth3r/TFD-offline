@@ -17,11 +17,17 @@
   return stop('target_or_local_identity_guard');
  const cosmeticLookupVerified=LauncherEntrySignatures.cosmeticShopLookupVerified===true;
  const paintPreviewLookupVerified=cosmeticLookupVerified&&LauncherEntrySignatures.paintPreviewLookupVerified===true;
+ const weaponPaintPreviewLookupVerified=paintPreviewLookupVerified&&LauncherEntrySignatures.weaponPaintPreviewLookupVerified===true;
+ const weaponFPreviewPurchaseVerified=weaponPaintPreviewLookupVerified&&LauncherEntrySignatures.weaponFPreviewPurchaseVerified===true;
  const cosmeticScopes=[0x4896ac0,0x4896f70,0x487b1d0],lookupFrames=new Map(),itemLookupFrames=new Map();
  if(paintPreviewLookupVerified)cosmeticScopes.push(0x487a640);
+ if(weaponPaintPreviewLookupVerified)cosmeticScopes.push(0x48a73f0);
+ if(weaponFPreviewPurchaseVerified)cosmeticScopes.push(0x48a7c50);
  const outfitClickEntry=0x4891a40;
  const cosmeticLookupReturns=new Map([[0x4896ac0,[0x4896bd6]],[0x4896f70,[0x4897035]],[0x487b1d0,[0x487b290]]]);
  if(paintPreviewLookupVerified)cosmeticLookupReturns.set(0x487a640,[0x487a70a]);
+ if(weaponPaintPreviewLookupVerified)cosmeticLookupReturns.set(0x48a73f0,[0x48a74fa]);
+ if(weaponFPreviewPurchaseVerified)cosmeticLookupReturns.set(0x48a7c50,[0x48a7d10]);
  const windows=new Map(),pairs=new Map(),recharge=tid=>tid>=103400001&&tid<=103400006;
  try {
   if(!Array.isArray(cfg.pairs)||cfg.pairs.length<1||cfg.pairs.length>10000||typeof cfg.catalog_sha256!=='string'||!/^[0-9a-f]{64}$/.test(cfg.catalog_sha256))throw Error('catalog_count_or_digest');
@@ -67,6 +73,14 @@
  if(paintPreviewLookupVerified)specs.push(
   ['paint_preview_list_scope',0x487a640,'4055535641564157488bec4883ec704c'],
   ['paint_preview_list_query_callsite',0x487a705,'e8369c52ff4c8bf84885c074294863f7']
+ );
+ if(weaponPaintPreviewLookupVerified)specs.push(
+  ['weapon_paint_preview_list_scope',0x48a73f0,'405553564156488d6c24c14881ec8800'],
+  ['weapon_paint_preview_list_query_callsite',0x48a74f5,'e846ce4fff4c8bf84885c074294863f7']
+ );
+ if(weaponFPreviewPurchaseVerified)specs.push(
+  ['weapon_f_preview_purchase_scope',0x48a7c50,'48895c2418488974242055574156488d'],
+  ['weapon_f_preview_purchase_query_callsite',0x48a7d0b,'e830c64fff4885c07434488b8e780700']
  );
  for(const [name,rva,hex] of specs){
   try{
@@ -180,7 +194,7 @@
   for(const [helperReturn,uiReturns,stackDelta,body,bodyBytes,call,callBytes] of [
    [0x4896bd6,[0x4896bd6],0x70,0x4896ad0,'4883ec504c8bea488bf1e8f171fefe4d',0x4896bd1,'e8ba9f89ff8b5dd8eb0c8bdf48897dd0'],
    [0x3da4267,[0x4897035],0,0x3da4230,'44884c2420534883ec308bdae84fbf38',0x3da4262,'e829c93800837c242800488d4c24207e'],
-   [0x3da437e,[0x487b290,0x487a70a],0,0x3da4340,'48895c240844884c2420574883ec308b',0x3da4379,'e812c83800488b442428488b5c242085']
+   [0x3da437e,[0x487b290,0x487a70a,...(weaponPaintPreviewLookupVerified?[0x48a74fa]:[]),...(weaponFPreviewPurchaseVerified?[0x48a7d10]:[])],0,0x3da4340,'48895c240844884c2420574883ec308b',0x3da4379,'e812c83800488b442428488b5c242085']
   ]){
    try{
     matchCode(body,bodyBytes);matchCode(call,callBytes);
@@ -347,7 +361,7 @@
  const counts={period_calls:0,period_overrides:0,visibility_calls:0,visibility_overrides:0,read_errors:0,item_lookup_calls:0,cosmetic_unwind_calls:0,
   target_period_exclusions:0,target_visibility_exclusions:0,cosmetic_exact_return_frames:0,
   target_period_skips:0,target_visibility_skips:0,target_item_tid_resolves:0,target_item_tid_cache_hits:0};
- const paintLookups={detail:0,inventory:0,preview_list:0};
+ const paintLookups={detail:0,inventory:0,preview_list:0,weapon_preview_list:0,weapon_preview_buy:0};
  const outfitLookupReports={details:0,click:0,related_products:0};
  const changed=(kind,original,fields)=>{counts[kind+'_overrides']++;if(counts[kind+'_overrides']<=12)emit('native_shop_visibility_override',{kind,original_int32:original,original_low8:original&255,replacement:0,...fields});};
 
@@ -805,6 +819,8 @@
     if(entry===cosmeticScopes[1])paintLookups.detail++;
     if(entry===cosmeticScopes[2])paintLookups.inventory++;
     if(entry===0x487a640)paintLookups.preview_list++;
+    if(entry===0x48a73f0)paintLookups.weapon_preview_list++;
+    if(entry===0x48a7c50)paintLookups.weapon_preview_buy++;
     // Even an invalid nested UI invocation is a barrier to an outer scope.
     const frame={entry,ui:args[0],account:null,stack:null,caller:null,
      lookupReturns:cosmeticLookupReturns.get(entry).map(rva=>b.add(rva))};this.cosmeticFrame=frame;

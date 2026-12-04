@@ -629,6 +629,22 @@ class LocalService:
                         # Success=1, ServerDown=-1 or a fabricated chat notice.
                         answer=rpc(request_id,procedure,signed(10,32))
                         self.event(service,'solo_chat_unavailable',procedure=procedure,result=10)
+                    elif service == 'ClientService' and procedure == 3504:
+                        if account is None:raise ProtocolError('field-void score before authentication')
+                        if request_id<0:raise ProtocolError('invalid field-void score request id')
+                        from world_progress_schemas import FIELD_VOID_SCORE_REQUEST,FIELD_VOID_SCORE_RESPONSE
+                        from world_progress import field_void_score
+                        request=parse(FIELD_VOID_SCORE_REQUEST,body)
+                        value=field_void_score(self.store,account['AccountUid'],request)
+                        if value is None:
+                            # Participation without a saved rank is missing evidence,
+                            # not a zero-score success or a reason to end this session.
+                            self.event(service,'field_void_score_unavailable',procedure=procedure,
+                                       board_type=request['BoardType'],contents_tid=request['ContentsTid'])
+                            continue
+                        answer=rpc(request_id,procedure,encode(FIELD_VOID_SCORE_RESPONSE,value))
+                        self.event(service,'field_void_score_unranked',procedure=procedure,
+                                   board_type=request['BoardType'],contents_tid=request['ContentsTid'])
                     elif service == 'ClientService' and procedure in (2015,3550):
                         if account is None:raise ProtocolError('notification before authentication')
                         # Both 3550 and 2015 arrive during the native prologue,

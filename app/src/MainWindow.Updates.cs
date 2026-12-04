@@ -23,11 +23,12 @@ namespace Gpw.Client
         private CancellationTokenSource updateCancellation;
         private System.Windows.Forms.Timer updateStateTimer;
         private bool updateBusy, loadingUpdateControls;
+        private bool updateProgressRequestedVisible;
         private string UpdateRoot { get { return PythonBackendSettings.DesktopRoot; } }
 
         private void BuildUpdatesPage(Panel page)
         {
-            page.AutoScroll=true;page.AutoScrollMinSize=new Size(0,560);
+            page.AutoScroll=true;page.AutoScrollMinSize=new Size(0,598);
             Theme.Label(page,"版本更新","updatesHeading",0,0,700,38,18,true);
             Theme.Label(page,"当前版本","currentUpdateLabel",0,53,95,28,10,false).ForeColor=Theme.Muted;
             Theme.Label(page,"v"+ReleaseIdentity.Version+" · "+ReleaseIdentity.Build,"installedUpdateVersion",100,53,610,28,12,true);
@@ -58,9 +59,14 @@ namespace Gpw.Client
             var testSave=Theme.Button(page,"管理测试存档","updateTestSave",428,510,180,false);testSave.Click+=delegate {NavigatePage("saves");};
             installUpdateButton.Click+=delegate {HandoffUpdate(false);};rollbackUpdateButton.Click+=delegate {HandoffUpdate(true);};
             foreach(Control child in page.Controls)if(child is Label&&child.Width>500)child.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+            foreach(Control child in page.Controls)if(child.Top>=89)child.Top+=38;
+            Theme.Label(page,"GitHub 项目地址","updateProjectLabel",0,91,110,28,10,false).ForeColor=Theme.Muted;
+            LinkLabel project=Theme.Link(page,ProductInfo.GitHubUrl,"versionsGitHubLink",116,91,594);
+            project.Anchor=AnchorStyles.Top|AnchorStyles.Left|AnchorStyles.Right;
+            project.LinkClicked+=delegate {OpenProjectPage();};
             LoadUpdateSettings();
-            updateChannel.SelectedIndexChanged+=delegate {if(loadingUpdateControls||updateBusy)return;updateSettings.Channel=updateChannel.SelectedIndex==1?"test":"stable";offeredUpdate=null;preparedUpdate=null;updateTarget.Text="尚未选择更新版本";updateNotes.Text=updateSettings.Channel=="test"?"测试版请使用独立测试存档。切换渠道只改变查询，不会安装程序。":"稳定版更新由发布者提供，安装前可查看说明。";SaveUpdateSettings();RefreshUpdateSource();RefreshUpdateButtons();};
-            autoUpdateCheck.CheckedChanged+=delegate {if(!loadingUpdateControls){updateSettings.AutoCheck=autoUpdateCheck.Checked;SaveUpdateSettings();}};
+            updateChannel.SelectedIndexChanged+=delegate {if(loadingUpdateControls||updateBusy||maintenanceBusy)return;updateSettings.Channel=updateChannel.SelectedIndex==1?"test":"stable";offeredUpdate=null;preparedUpdate=null;updateTarget.Text="尚未选择更新版本";updateNotes.Text=updateSettings.Channel=="test"?"测试版请使用独立测试存档。切换渠道只改变查询，不会安装程序。":"稳定版更新由发布者提供，安装前可查看说明。";SaveUpdateSettings();RefreshUpdateSource();RefreshUpdateButtons();};
+            autoUpdateCheck.CheckedChanged+=delegate {if(!loadingUpdateControls&&!maintenanceBusy){updateSettings.AutoCheck=autoUpdateCheck.Checked;SaveUpdateSettings();}};
             updateStateTimer=new System.Windows.Forms.Timer {Interval=1000};updateStateTimer.Tick+=delegate {RefreshUpdateButtons();};updateStateTimer.Start();
             Shown+=async delegate {if(updateSettings.AutoCheck&&!String.IsNullOrWhiteSpace(updateSettings.ManifestUrl(updateSettings.Channel)))await CheckUpdates(true);};
             FormClosed+=delegate {if(updateCancellation!=null)updateCancellation.Cancel();updateStateTimer.Stop();updateStateTimer.Dispose();};
@@ -70,6 +76,7 @@ namespace Gpw.Client
             loadingUpdateControls=true;
             try {updateSettings=UpdateSettings.Load(UpdateRoot);}catch(Exception error){updateSettings=new UpdateSettings();updateStatus.Text="更新配置读取失败："+error.Message;}
             updateClient=new UpdateClient(UpdateRoot,updateSettings);updateChannel.SelectedIndex=updateSettings.Channel=="test"?1:0;autoUpdateCheck.Checked=updateSettings.AutoCheck;
+            ResetModernUpdateSourceDraft();
             loadingUpdateControls=false;RefreshUpdateSource();RefreshUpdateButtons();
         }
         private void SaveUpdateSettings()
@@ -83,24 +90,26 @@ namespace Gpw.Client
             updateSource.Text=github?"GitHub Release · "+updateSettings.GitHubRepository+(updateSettings.Channel=="test"?" · 测试版":" · 稳定版"):String.IsNullOrWhiteSpace(url)?"未配置在线更新源；可独立导入本地程序更新包。":"在线更新源："+url;
             if(updateSettings.TrustedKeys.Count==0)updateSource.Text+="\r\n尚未配置发布公钥，安装前需验证发布来源。";
         }
-        private bool CanHandoffUpdate {get {return !runtimeBusy&&!app.LocalRuntime.Lifecycle.Active&&!app.LocalRuntime.OfflineExitConfirmationPending;}}
+        private bool CanHandoffUpdate {get {return !maintenanceBusy&&!runtimeBusy&&!app.LocalRuntime.Lifecycle.Active&&!app.LocalRuntime.OfflineExitConfirmationPending;}}
         private void RefreshUpdateButtons()
         {
             if(checkUpdateButton==null||IsDisposed)return;
-            checkUpdateButton.Enabled=!updateBusy;importUpdateButton.Enabled=!updateBusy;downloadUpdateButton.Enabled=!updateBusy&&offeredUpdate!=null;
+            checkUpdateButton.Enabled=!updateBusy&&!maintenanceBusy;importUpdateButton.Enabled=!updateBusy&&!maintenanceBusy;downloadUpdateButton.Enabled=!updateBusy&&!maintenanceBusy&&offeredUpdate!=null;
             installUpdateButton.Enabled=!updateBusy&&preparedUpdate!=null&&CanHandoffUpdate;
             try {rollbackUpdateButton.Enabled=!updateBusy&&CanHandoffUpdate&&UpdateInstaller.HasPrevious(UpdateRoot);}catch {rollbackUpdateButton.Enabled=false;}
-            cancelUpdateButton.Enabled=updateBusy;updateChannel.Enabled=!updateBusy;autoUpdateCheck.Enabled=!updateBusy;
-            foreach(Control button in Controls.Find("updateSourceSettings",true))button.Enabled=!updateBusy;
+            cancelUpdateButton.Enabled=updateBusy;updateChannel.Enabled=!updateBusy&&!maintenanceBusy;autoUpdateCheck.Enabled=!updateBusy&&!maintenanceBusy;
+            foreach(Control button in Controls.Find("updateSourceSettings",true))button.Enabled=!updateBusy&&!maintenanceBusy;
             if(!updateBusy&&preparedUpdate!=null&&!CanHandoffUpdate)updateStatus.Text="本局操作仍在运行，正常结束后可安装；更新不会关闭游戏。";
+            RefreshMaintenanceControls();
+            PushModernState();
         }
         private IProgress<UpdateProgress> UiUpdateProgress()
         {
-            return new Progress<UpdateProgress>(value=>{if(IsDisposed||Disposing)return;updateProgress.Visible=true;updateStatus.Text=value.Message;if(value.Percent<0)updateProgress.Style=ProgressBarStyle.Marquee;else {updateProgress.Style=ProgressBarStyle.Continuous;updateProgress.Value=Math.Max(0,Math.Min(100,value.Percent));}});
+            return new Progress<UpdateProgress>(value=>{if(IsDisposed||Disposing)return;updateProgressRequestedVisible=true;updateProgress.Visible=true;updateStatus.Text=value.Message;if(value.Percent<0)updateProgress.Style=ProgressBarStyle.Marquee;else {updateProgress.Style=ProgressBarStyle.Continuous;updateProgress.Value=Math.Max(0,Math.Min(100,value.Percent));}PushModernState();});
         }
         private async Task UpdateOperation(Func<CancellationToken,Task> operation)
         {
-            if(updateBusy)return;updateBusy=true;updateCancellation=new CancellationTokenSource();RefreshUpdateButtons();
+            if(updateBusy||maintenanceBusy)return;updateBusy=true;updateCancellation=new CancellationTokenSource();RefreshUpdateButtons();
             try {await operation(updateCancellation.Token);}
             catch(OperationCanceledException){if(!IsDisposed)updateStatus.Text="操作已取消，已安装程序保持不变。";}
             catch(Exception error){if(!IsDisposed)updateStatus.Text=error.Message;app.Log.Write("update-operation",error);}
@@ -116,7 +125,11 @@ namespace Gpw.Client
         }
         private async Task ImportUpdate()
         {
-            using(var picker=new OpenFileDialog {Title="选择程序更新包",Filter="TFD 程序更新包 (*.zip)|*.zip",CheckFileExists=true,Multiselect=false}){if(picker.ShowDialog(this)!=DialogResult.OK)return;string selected=picker.FileName;await UpdateOperation(async token=>{preparedUpdate=await updateClient.ImportLocalAsync(selected,UiUpdateProgress(),token);offeredUpdate=null;ShowUpdateManifest(preparedUpdate.Manifest);updateStatus.Text="本地更新包校验完成，尚未安装。";});}
+            using(var picker=new OpenFileDialog {Title="选择程序更新包",Filter="TFD 程序更新包 (*.zip)|*.zip",CheckFileExists=true,Multiselect=false}){if(picker.ShowDialog(this)!=DialogResult.OK)return;await ImportUpdateFile(picker.FileName);}
+        }
+        internal async Task ImportUpdateFile(string selected)
+        {
+            await UpdateOperation(async token=>{preparedUpdate=await updateClient.ImportLocalAsync(selected,UiUpdateProgress(),token);offeredUpdate=null;ShowUpdateManifest(preparedUpdate.Manifest);updateStatus.Text="本地更新包校验完成，尚未安装。";});
         }
         private void ShowUpdateManifest(UpdateManifest value)
         {

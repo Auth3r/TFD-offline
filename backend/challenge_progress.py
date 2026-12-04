@@ -125,9 +125,55 @@ def refresh(tx,now=None):
     value['ChallengeInfo']=info
     state=dict(day=day,daily_id=info['DailyChallengeId'],daily_names=[d['ChallengeData']['QuestTargetId'] for d in chosen],
         reshuffle_count=info['ReshuffleCount'],bindings=bindings)
+    state['daily_issued_names'] = (previous.get('daily_issued_names', previous.get('daily_names', []))
+        if previous.get('day') == day and previous.get('daily_id') == info['DailyChallengeId']
+        else list(state['daily_names']))
     if state!=previous:write_state(tx.db,tx.uid,FEATURE,0,state)
     repaired = reconcile_daily(value, tx.db, tx.uid)
     return state!=previous or repaired
+
+
+def reshuffle_daily(tx, target, now=None):
+    """Replace one issued daily in its native play-time quota, atomically.
+
+    A replaced objective cannot return on the same day. This also makes a
+    repeated request for its old template harmless to progress and rewards.
+    """
+    from interaction_inventory import Reject
+    now = ticks() if now is None else now
+    refresh(tx, now=now)
+    previous = read_state(tx.db, tx.uid, FEATURE, 0, {})
+    daily = by_id('M1BattlePassChallengeData').get(previous.get('daily_id'))
+    if not daily or previous.get('day') != day_number(now) or not available(daily, now):
+        raise Reject(3, 'No active daily challenges')
+    selected = previous['daily_names']
+    options = {d['ChallengeData']['QuestTargetId']: d for d in daily['DetailDataList']}
+    source = next((options[n] for n in selected if challenge_quest_ids(options[n]['ChallengeData']) == (target,)), None)
+    value = tx.read('quest_info')
+    quest = quest_info_by_id(value).get(target)
+    if source is None or quest is None or quest['CompleteState'] != 0 or (quest['QuestParams'] and all(p['Complete'] for p in quest['QuestParams'])):
+        raise Reject(3, 'Only an unfinished issued daily can be replaced')
+    maximum = int(rows('M1BattlePassChallengeMiscData', False)[0]['ReshuffleCountMax'])
+    count = previous['reshuffle_count']
+    if not 0 <= count < min(maximum, 255):
+        raise Reject(3, 'Daily reshuffle limit reached')
+    issued = set(previous['daily_issued_names']) | set(selected)
+    alternatives = [d for name, d in options.items() if name not in issued
+        and d['RequestPlayTime'] == source['RequestPlayTime']
+        and not d['ChallengeData']['IsGroup'] and d['ChallengeData']['ResetType'] == 1
+        and by_id('M1QuestData')[challenge_quest_ids(d['ChallengeData'])[0]]['Type'] == 5]
+    if not alternatives:
+        raise Reject(3, 'No unused daily in the same play-time quota')
+    seed = hashlib.sha256(f'{tx.uid}:{previous["day"]}:{daily["TemplateId"]}:{target}:{count}'.encode()).digest()
+    replacement = random.Random(seed).choice(alternatives)
+    name = replacement['ChallengeData']['QuestTargetId']
+    selected[selected.index(source['ChallengeData']['QuestTargetId'])] = name
+    previous['reshuffle_count'] = count + 1
+    previous['daily_issued_names'] = sorted(issued | {name})
+    write_state(tx.db, tx.uid, FEATURE, 0, previous)
+    refresh(tx, now=now)
+    new_tid = challenge_quest_ids(replacement['ChallengeData'])[0]
+    return dict(beforeTid=dict(Id=target), AfterQuestInfo=deepcopy(quest_info_by_id(tx.read('quest_info'))[new_tid]))
 
 
 def daily_context(db, uid):

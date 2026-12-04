@@ -8,6 +8,28 @@ def handle(service,account,procedure,body):
     request_schema,response_schema=QUEST_ACTIONS[procedure]
     request=parse(request_schema,body);uid=account['AccountUid']
     if request['AccountUid']!=uid:raise ProtocolError('nested request account mismatch')
+    if procedure==1009:
+        from challenge_progress import reshuffle_daily
+        from inventory_transactions import InventoryTransaction
+        from interaction_inventory import Reject
+        from world_progress import GameReply
+        try:
+            with service.store.connection() as db:
+                db.execute('BEGIN IMMEDIATE')
+                tx=InventoryTransaction(db,uid)
+                value=reshuffle_daily(tx,request['TargetTid'])
+                tx.flush(notify=False)
+                payload=encode(response_schema,dict(Notification=value))
+        except Reject as exc:
+            # This native reply has no failure discriminator. Do not synthesize
+            # an empty replacement or falsely advance the client's allowance.
+            # Preserve this connection and every saved quest on a rejected call.
+            service.event('GameService','daily_challenge_reshuffle_rejected',
+                procedure=procedure,target=request['TargetTid'],reason=exc.reason,detail=str(exc))
+            return None
+        service.event('GameService','daily_challenge_reshuffled',procedure=procedure,
+            target=request['TargetTid'],replacement=value['AfterQuestInfo']['QuestId'])
+        return GameReply(payload)
     tid=request['QuestTid'];notices=()
     if procedure==11007:
         from command_rewards import claim

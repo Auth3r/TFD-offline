@@ -145,6 +145,184 @@
  send({event:'native_inventory_bridge_ready'});
 })();
 
+// Retire a consumed guarantee before the native result data is first bound.
+// Initial selection and result-page Confirm share the sender/response service,
+// but use different native data creators. No synthetic request or second bind.
+(() => {
+ 'use strict';
+ if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.vaultExitVerified!==true||
+    LauncherEntrySignatures.vaultInitialResultVerified!==true)return;
+ const base=Process.mainModule.base,pending=new Map(),stageCounts=new Map();
+ const playerOf=new NativeFunction(base.add(0x4ad1a20),'pointer',['pointer']);
+ const ownerPlayerOf=new NativeFunction(base.add(0x455cea0),'pointer',['pointer']);
+ const packageOf=new NativeFunction(base.add(0x400e3e0),'pointer',['pointer']);
+ const worldOf=new NativeFunction(base.add(0x6ea33b0),'pointer',['pointer']);
+ const accountOf=new NativeFunction(base.add(0x44c0f20),'pointer',['pointer']);
+ const netMode=new NativeFunction(base.add(0x6ebefd0),'int',['pointer']);
+ const atCeiling=new NativeFunction(base.add(0x40fcd80),'uint8',['pointer','int']);
+ const allocateSerial=new NativeFunction(base.add(0x52d3380),'uint32',['pointer','int']);
+ const pageVtable=base.add(0xa144850),dataVtable=base.add(0x9e16020);
+ function notify(value){try{send(value);}catch(_){}}
+ function stage(phase,reason,tid,bonus,detail={}){
+  if(bonus<=0)return;
+  const key=phase+':'+reason,count=stageCounts.get(key)||0;if(count>=3)return;
+  stageCounts.set(key,count+1);
+  notify({event:'native_vault_stage',phase,reason,material_tid:tid,reward_tid:bonus,...detail});
+ }
+ function reject(phase,reason,tid,bonus){stage(phase,reason,tid,bonus);return null;}
+ function byte(value){return value.toInt32()&255;}
+ function alive(p){return p&&!p.isNull()&&(p.add(8).readU32()&0x60000000)===0;}
+ function objectEntry(index){
+  const count=base.add(0xb8a1394).readS32();
+  if(index<0||index>=count)return null;
+  const chunks=base.add(0xb8a1380).readPointer();if(chunks.isNull())return null;
+  const chunk=chunks.add((index>>>16)*8).readPointer();if(chunk.isNull())return null;
+  return chunk.add((index&0xffff)*24);
+ }
+ function stamp(p,persistent=false){
+  if(!alive(p))return null;
+  const index=p.add(0xc).readS32();let entry=objectEntry(index);
+  if(!entry||!entry.readPointer().equals(p))return null;
+  const entryFlags=entry.add(8).readU32();if((entryFlags&0x30200000)!==0)return null;
+  let serial=entry.add(0x10).readU32();
+  if(persistent&&serial===0)serial=allocateSerial(ptr(0),index)>>>0;
+  entry=objectEntry(index);
+  if((persistent&&serial===0)||!alive(p)||p.add(0xc).readS32()!==index||!entry||
+     !entry.readPointer().equals(p)||entry.add(0x10).readU32()!==serial||entry.add(8).readU32()!==entryFlags)return null;
+  return index+':'+serial;
+ }
+ function owner(service){
+  if(!alive(service))return null;
+  const pc=ownerPlayerOf(service);
+  if(!alive(pc)||pc.add(0x108).readU8()!==3||netMode(pc)!==0)return null;
+  const component=pc.add(0x830).readPointer();
+  if(!alive(component)||!packageOf(component).equals(service))return null;
+  const world=worldOf(pc);if(!alive(world))return null;
+  const account=accountOf(component);
+  if(!alive(account)||account.add(0x28).readS64().toString()!==LAUNCH.account_uid)return null;
+  const objects=[service,pc,component,account,world],stamps=objects.map(p=>stamp(p,true));
+  if(stamps.some(x=>x===null)||objects.some((p,i)=>stamp(p)!==stamps[i]))return null;
+  const [serviceStamp,pcStamp,componentStamp,accountStamp,worldStamp]=stamps;
+  return {service,pc,component,account,world,serviceStamp,pcStamp,componentStamp,accountStamp,worldStamp};
+ }
+ function sameOwner(a,b){return a&&b&&a.service.equals(b.service)&&a.pc.equals(b.pc)&&
+  a.component.equals(b.component)&&a.account.equals(b.account)&&a.world.equals(b.world)&&a.serviceStamp===b.serviceStamp&&
+  a.pcStamp===b.pcStamp&&a.componentStamp===b.componentStamp&&a.accountStamp===b.accountStamp&&a.worldStamp===b.worldStamp;}
+ function emptyKeys(keys){
+  if(keys.isNull()||keys.add(8).readS32()!==0)return false;
+  const data=keys.readPointer(),capacity=keys.add(12).readS32();
+  return capacity>=0&&(capacity===0?data.isNull():!data.isNull());
+ }
+ function ownedPage(page){
+  if(!alive(page)||!page.readPointer().equals(pageVtable))return null;
+  const pc=playerOf(page);if(!alive(pc))return null;
+  const component=pc.add(0x830).readPointer();if(!alive(component))return null;
+  const service=packageOf(component),owned=owner(service),pageStamp=stamp(page);
+  return owned&&owned.pc.equals(pc)&&pageStamp!==null?{...owned,page,pageStamp}:null;
+ }
+ function stateFor(owned){
+  const key=owned.service.toString();let state=pending.get(key);
+  if(!state||!sameOwner(state.owner,owned)){
+   state={owner:owned,epoch:0,responseEpoch:0,groups:new Map(),ack:null};pending.set(key,state);
+  }
+  return state;
+ }
+ function resultOf(result){
+  if(result.isNull()||result.readS32()!==1||result.add(0x18).readS32()!==0||result.add(0x10).readS32()!==1)return null;
+  const item=result.add(8).readPointer();if(item.isNull())return null;
+  const value={kind:item.add(4).readU8(),tid:item.add(8).readS32(),count:item.add(12).readS32(),level:item.add(16).readS32()};
+  return value.tid>0&&value.count>0?value:null;
+ }
+ function sameResult(a,b){return a&&b&&a.kind===b.kind&&a.tid===b.tid&&a.count===b.count&&a.level===b.level;}
+ function materialOf(data){
+  const item=data.add(0x38).readPointer();if(!alive(item))return 0;
+  const definition=item.add(0x38).readPointer();return definition.isNull()?0:definition.add(0x48).readS32();
+ }
+ function take(page,result,tid,bonus,continuous,ceilingContinuous,phase){
+  const owned=ownedPage(page);if(!owned)return reject(phase,'owner_missing',tid,bonus);
+  const state=pending.get(owned.service.toString()),ack=state&&state.ack;
+  if(!ack)return reject(phase,'token_missing',tid,bonus);
+  if(!sameOwner(state.owner,owned))return reject(phase,'owner_changed',tid,bonus);
+  if(ack.epoch!==state.epoch||ack.tid!==tid||ack.bonus!==bonus||ack.continuous!==continuous||ack.ceilingContinuous!==ceilingContinuous)
+   return reject(phase,'request_changed',tid,bonus);
+  if(!sameResult(ack.result,resultOf(result)))return reject(phase,'result_mismatch',tid,bonus);
+  if(atCeiling(owned.account,tid)!==0)return reject(phase,'ceiling_pending',tid,bonus);
+  state.ack=null;
+  stage(phase,'token_taken',tid,bonus);
+  return {...owned,state,epoch:state.epoch,responseEpoch:state.responseEpoch,tid,bonus,continuous,ceilingContinuous};
+ }
+ function retire(request,data,dataStamp,initial){
+  if(!request)return;
+  const phase=initial?'initial_retire':'updated_retire',fail=reason=>stage(phase,reason,request.tid,request.bonus);
+  if(!alive(data)||!data.readPointer().equals(dataVtable)||dataStamp===null||stamp(data)!==dataStamp){fail('data_invalid');return;}
+  const now=ownedPage(request.page);
+  if(!now||now.pageStamp!==request.pageStamp||!sameOwner(now,request)){fail('owner_changed');return;}
+  if(request.state.epoch!==request.epoch||request.state.responseEpoch!==request.responseEpoch||
+     pending.get(now.service.toString())!==request.state){fail('request_changed');return;}
+  if(atCeiling(now.account,request.tid)!==0){fail('ceiling_pending');return;}
+  if(
+     (!initial&&!now.page.add(0x3c0).readPointer().equals(data))||materialOf(data)!==request.tid||
+     data.add(0x68).readU8()!==request.continuous||data.add(0x69).readU8()!==request.ceilingContinuous||
+     data.add(0x6c).readS32()!==request.bonus){fail('data_mismatch');return;}
+  data.add(0x6c).writeS32(0);data.add(0x69).writeU8(0);
+  if(data.add(0x6c).readS32()!==0||data.add(0x69).readU8()!==0||data.add(0x68).readU8()!==request.continuous){fail('readback_failed');return;}
+  notify({event:'native_vault_consumed_bonus_retired',material_tid:request.tid,reward_tid:request.bonus,
+        phase:initial?'initial_data_before_bind':'updated_data_before_bind',native_result_data_rebound:false});
+ }
+ Interceptor.attach(base.add(0x36fb660),{
+  onEnter(args){this.tid=args[1].toInt32();this.bonus=args[5].toInt32();try{
+   const tid=this.tid,bonus=this.bonus,owned=owner(args[0]);if(!owned){stage('sender','owner_missing',tid,bonus);return;}
+   const state=stateFor(owned);state.epoch++;state.ack=null;
+   const continuous=byte(args[3]),ceilingContinuous=byte(args[4]);
+   if(tid<=0||bonus<0||continuous<0||continuous>1||ceilingContinuous<0||ceilingContinuous>1){stage('sender','invalid_parameters',tid,bonus);return;}
+   const key=tid+':'+bonus,previous=state.groups.get(key);
+   if(previous){previous.count++;previous.ambiguous=true;stage('sender','overlap',tid,bonus);return;}
+   const eligible=bonus>0&&emptyKeys(args[2])&&atCeiling(owned.account,tid)!==0;
+   state.groups.set(key,{count:1,ambiguous:false,epoch:state.epoch,tid,bonus,continuous,ceilingContinuous,
+    eligible});
+   stage('sender',eligible?'captured_eligible':'captured_ineligible',tid,bonus,{eligible});
+  }catch(_){stage('sender','observation_error',this.tid,this.bonus);}}
+ });
+ Interceptor.attach(base.add(0x44e5c80),{
+  onEnter(args){this.tid=0;this.bonus=args[4].toInt32();try{
+   const result=args[1];this.tid=result.add(0x24).readS32();
+   const tid=this.tid,bonus=this.bonus,owned=owner(args[0]);if(!owned){stage('ack','owner_missing',tid,bonus);return;}
+   const state=pending.get(owned.service.toString());if(!state||!sameOwner(state.owner,owned)){stage('ack','owner_changed',tid,bonus);return;}
+   state.responseEpoch++;state.ack=null;
+   const key=tid+':'+bonus,group=state.groups.get(key),ackReason=result.readS32();
+   if(!group){stage('ack','unmatched',tid,bonus,{ack_reason:ackReason,matched:false});return;}
+   const unique=group.count===1&&!group.ambiguous&&group.epoch===state.epoch;
+   group.count--;if(group.count===0)state.groups.delete(key);
+   const value=resultOf(result);
+   if(unique&&group.eligible&&group.continuous===byte(args[2])&&group.ceilingContinuous===byte(args[3])&&
+      value&&value.tid===bonus)state.ack={...group,result:value};
+   stage('ack',state.ack?'matched_success':group.ambiguous?'ambiguous':ackReason!==1?'matched_failure':'not_eligible',tid,bonus,
+    {ack_reason:ackReason,matched:true,ambiguous:group.ambiguous});
+   // The native body updates +5c0 before broadcasting. take() grants the
+   // one-use token only when that update is visible and ceiling is false.
+  }catch(_){stage('ack','observation_error',this.tid,this.bonus);}}
+ });
+ Interceptor.attach(base.add(0x4934f80),{
+  onEnter(args){this.request=null;this.tid=0;this.bonus=0;try{
+   this.tid=args[1].readS32();this.bonus=args[6].readS32();
+   this.request=take(args[0],args[2],this.tid,this.bonus,byte(args[4]),byte(args[5]),'factory');
+  }catch(_){stage('factory','observation_error',this.tid,this.bonus);}},
+  onLeave(data){try{retire(this.request,data,stamp(data),true);}
+   catch(_){stage('initial_retire','observation_error',this.tid,this.bonus);}}
+ });
+ Interceptor.attach(base.add(0x49359d0),{
+  onEnter(args){this.request=null;this.tid=0;this.bonus=args[5].toInt32();try{
+   const data=args[0];if(!alive(data)||!data.readPointer().equals(dataVtable)||!args[1].add(0x3c0).readPointer().equals(data)){
+    stage('updater','data_invalid',this.tid,this.bonus);return;}
+   this.data=data;this.dataStamp=stamp(data);
+   this.tid=materialOf(data);
+   if(this.dataStamp!==null)this.request=take(args[1],args[2],this.tid,this.bonus,byte(args[3]),byte(args[4]),'updater');
+   else stage('updater','data_invalid',this.tid,this.bonus);
+  }catch(_){stage('updater','observation_error',this.tid,this.bonus);}},
+  onLeave(){try{retire(this.request,this.data,this.dataStamp,false);}
+   catch(_){stage('updated_retire','observation_error',this.tid,this.bonus);}}
+ });
+})();
 // Standalone has no DedicatedServerService for the personal recruitment
 // option. Restore the original local callbacks after the bound save commits.
 (() => {

@@ -1,4 +1,5 @@
 """Explicitly selected, copy-only V71 import; never reset or edit a source save."""
+from collections import Counter
 from contextlib import closing, contextmanager, ExitStack
 from datetime import datetime, timezone
 import hashlib
@@ -140,10 +141,53 @@ def verify_world_copy(staging,save,uid,name):
         snapshot=build_world_snapshot(store,{'AccountUid':uid,'Name':name},610000001,entered=False)
         profile.project(snapshot,{'AccountUid':uid,'Name':name})
 
+def prepare_progress_copy(path):
+    """Upgrade only an owned copy, without running Store's gameplay repairs."""
+    from storage import _execute_schema
+    from app_paths import resource_text
+    with closing(sqlite3.connect(path.as_uri()+'?mode=rw',uri=True)) as db:
+        db.execute('PRAGMA foreign_keys=ON')
+        with db:
+            db.execute('BEGIN IMMEDIATE')
+            if db.execute('PRAGMA quick_check').fetchone()[0]!='ok':
+                raise ValueError('角色存档完整性检查未通过，原档未改动。')
+            version=db.execute('PRAGMA user_version').fetchone()[0]
+            if version not in (22,23):
+                raise ValueError(f'暂不支持这份角色存档的数据库格式（{version}）；当前支持 22、23，原档未改动。')
+            if db.execute('PRAGMA foreign_key_check').fetchone():
+                raise ValueError('角色存档的数据关联检查未通过，原档未改动。')
+            if version==23:return version
+            layout=[(row[1],row[2].upper(),row[3],row[5]) for row in db.execute('PRAGMA table_info(account_collections)')]
+            expected=[('account_uid','INTEGER',1,1),('collection_key','TEXT',1,2),
+                      ('value_json','TEXT',1,0),('revision','INTEGER',1,0),('updated_at','TEXT',1,0)]
+            if layout!=expected:
+                raise ValueError('这份旧档的表结构与格式 22 不匹配，无法安全升级；原档未改动。')
+            def preserved_rows():
+                names=[name for name, in db.execute("SELECT name FROM sqlite_master WHERE type='table'")]
+                return {name:Counter(db.execute('SELECT * FROM "'+name.replace('"','""')+'"').fetchall()) for name in names}
+            before=preserved_rows()
+            try:
+                # The existing v23 migration expands one collection constraint;
+                # it must preserve every existing table and every stored value.
+                _execute_schema(db,resource_text('migration_023.sql'))
+                if before!=preserved_rows():
+                    raise ValueError('旧档格式升级改动了角色进度，已停止导入；原档未改动。')
+                if db.execute('PRAGMA user_version').fetchone()[0]!=23 or db.execute('PRAGMA quick_check').fetchone()[0]!='ok':
+                    raise ValueError('旧档格式升级后的校验未通过，原档未改动。')
+                if db.execute('PRAGMA foreign_key_check').fetchone():
+                    raise ValueError('旧档格式升级后的数据关联检查未通过，原档未改动。')
+            except sqlite3.Error as exc:
+                raise ValueError('这份旧档的表结构与格式 22 不匹配，无法安全升级；原档未改动。') from exc
+    return version
+
+
 def read_progress(path):
     with closing(sqlite3.connect(path.as_uri()+'?mode=ro',uri=True)) as db:
-        if db.execute('PRAGMA quick_check').fetchone()[0]!='ok' or db.execute('PRAGMA user_version').fetchone()[0]!=23:
-            raise ValueError('这份角色存档的版本或完整性检查未通过，原档未改动。')
+        if db.execute('PRAGMA quick_check').fetchone()[0]!='ok':
+            raise ValueError('角色存档完整性检查未通过，原档未改动。')
+        version=db.execute('PRAGMA user_version').fetchone()[0]
+        if version!=23:
+            raise ValueError(f'角色存档副本尚未转换到格式 23（当前 {version}），已停止导入；原档未改动。')
         if db.execute('PRAGMA foreign_key_check').fetchone():
             raise ValueError('角色存档的数据关联检查未通过，原档未改动。')
         game=db.execute('SELECT uid,name,created_at FROM accounts').fetchall()
@@ -160,8 +204,10 @@ def read_progress(path):
 def candidates(value):
     source=source_file(value)
     with source_snapshot(source) as (view,files):
+        source_schema=prepare_progress_copy(view)
         info=read_progress(view)
-    return [dict(info,path=str(source),file_name=source.name,source_fingerprint=selection_fingerprint(files))]
+    return [dict(info,path=str(source),file_name=source.name,source_fingerprint=selection_fingerprint(files),
+                 source_schema_user_version=source_schema)]
 
 def migrate(value,expected_game_name='',source_fingerprint=''):
     from offline_entry import preferences,verified_game,inspect_profile,save_launcher_settings
@@ -179,6 +225,7 @@ def migrate(value,expected_game_name='',source_fingerprint=''):
     game_files={};game_hash=backup(source,snapshot,source_files=game_files)
     if selection_fingerprint(game_files)!=source_fingerprint:
         raise ValueError('所选文件在确认后发生变化，请重新选择并核对；当前进度未切换。')
+    source_schema=prepare_progress_copy(snapshot)
     chosen=read_progress(snapshot)
     uid,name,created,count=(chosen[key] for key in ('game_uid','game_name','account_created_at','character_count'))
     if name!=expected_game_name:raise ValueError('所选进度的游戏内名字不一致，未导入。')
@@ -197,6 +244,7 @@ def migrate(value,expected_game_name='',source_fingerprint=''):
     finally:client.close()
     receipt=dict(schema='tfd.single-file-import-receipt.v3',account_id=aid,game_uid=uid,
         source_game_sha256=game_hash,source_game_files=game_files,
+        source_schema_user_version=source_schema,imported_schema_user_version=23,
         password_verified=False,password_recorded=False,selection_confirmed=True,
         source_launcher_account_imported=False,local_launcher_account_created=True,
         selection_method='explicit-character-file',selected_account_id=aid,original_rows_preserved=True,initial_character_count=count,

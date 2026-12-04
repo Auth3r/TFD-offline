@@ -4,10 +4,10 @@
   "platform": "Windows x64",
   "framework": ".NET Framework 4.8",
   "release": {
-    "Version": "0.5.1",
-    "Build": "20261203.8",
-    "AssemblyVersion": "0.5.1.8",
-    "FileVersion": "0.5.1.8",
+    "Version": "0.6.0",
+    "Build": "20261205.1",
+    "AssemblyVersion": "0.6.0.6",
+    "FileVersion": "0.6.0.6",
     "UpdaterVersion": "0.3.0.0",
     "Channel": "stable",
     "ClientRevision": "1.4.10.773919",
@@ -16,18 +16,24 @@
   },
   "desktop": {
     "path": "app/bin/GPW.Client.exe",
-    "bytes": 278016,
-    "sha256": "bcd0180d12d8c1f9ef6280db1e32f5a88c31f4897ceee0cff40c248299ba10c0",
-    "managedTargetFramework": ".NETFramework,Version=v4.8"
+    "bytes": 1818624,
+    "sha256": "f001ad1c1bfe1d6c04c96443587269509375588aa8c6e2473ca8daeb506e0c2b",
+    "managedTargetFramework": ".NETFramework,Version=v4.8",
+    "interface": "modern WebView2 with classic WinForms fallback",
+    "webView2Sdk": {
+      "version": "1.0.4370.26",
+      "license": "app/vendor/webview2/LICENSE.txt",
+      "deployment": "Embedded reviewed SDK and UI; member-supplied optional system Runtime"
+    }
   },
   "updater": {
     "path": "updater/TFD.Updater.exe",
     "bytes": 83968,
-    "sha256": "86513cbc6c93c972e0dcb4dbaed2c0072155ac01362af1330d4ec1c7004b11f4",
+    "sha256": "7add82d60d34e8de39d07c1d8c1d7b738fa4fd63fdaccf40a3a01937fd208ebe",
     "managedTargetFramework": ".NETFramework,Version=v4.8"
   },
   "backend": {
-    "sourceIdentity": "eb1685d88c16268574df706f573231bfa5e62929f0ad0f1b86ebc070738f513b",
+    "sourceIdentity": "60d48cf47875e05298c0b89dd3a0d664e56443f65b3a52cd38348d3106cf71b4",
     "sourceManifest": "backend/source-manifest.json",
     "sourceRosterCount": 301,
     "gitCodeAndContractCount": 280,
@@ -35,7 +41,7 @@
     "externalAssetManifest": "backend/external-assets.json",
     "nativeScope": "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin-missions-inventory-fortress-offline-extras",
     "enabledNativeModules": 30,
-    "textSignatureCount": 287,
+    "textSignatureCount": 341,
     "catalogSourceSha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
     "nativeLoadOrder": [
       "tools/launcher_exception_observer.js",
@@ -72,20 +78,20 @@
   },
   "legacyImporter": {
     "path": "legacy_import.py",
-    "bytes": 14411,
-    "sha256": "ba8afa8f66b885d115787a0f19f7dc0a9f8e44c57303a04773609fa946f99d43"
+    "bytes": 17619,
+    "sha256": "f07330fa040b5c653d8f58c25f9655897e2d19be79758aecf08850003b8134d6"
   },
   "offlineEntry": {
     "path": "offline_entry.py",
-    "bytes": 15360,
-    "sha256": "45cdd86f62154072c9e3fe7d90b9aeee602c5d63a139a400365ba47c10576d7f"
+    "bytes": 15882,
+    "sha256": "0c86e99c2bdb981d9c33443c28f821668db9b566ffc83508002730d00f553e16"
   },
   "testProfileCopy": {
     "path": "test_profile_copy.py",
     "bytes": 8259,
     "sha256": "439b8bb2607a47c80a1fb218ed20f8f0d586c6fc6a0495e9d576dc42b6c3d47d"
   },
-  "sourceBuildIdentity": "61eabfb7aa908fd02d7680b894e6b7f30f2e540a55fcac991288b7b98a08189d",
+  "sourceBuildIdentity": "7dcf36e1fd558af588eaf6d213923571da940ca910f6a607d1b6ccaa695ef291",
   "python": {
     "version": "3.14.2",
     "architecture": "x64",

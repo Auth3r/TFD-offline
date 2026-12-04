@@ -102,3 +102,27 @@ def mark_entered(db,uid,map_id,*,map_sub_data=None):
     db.execute("UPDATE account_world_state SET value_json=?,revision=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE account_uid=?",
                (json.dumps(value,separators=(',',':')),revision+1,uid))
     return True
+
+
+def field_void_score(store, uid, request):
+    """Read the proven unranked state for this account's field-void details.
+
+    World-quest PointValue is community progress, not a saved personal ranking.
+    A joined record without the latter remains unknown; it cannot become score 0.
+    """
+    from protocol import ProtocolError
+    from runtime_content import by_id
+    tid=request['ContentsTid']
+    if request['BoardType']!=7 or tid!=676102001:
+        raise ProtocolError('Unsupported field-void score board or contents')
+    schedule=by_id('M1WorldQuestScheduleData').get(tid)
+    if not schedule or schedule['WorldQuestType']!=2 or not schedule['Available']:
+        raise ProtocolError('Field-void score schedule is not available in this build')
+    value=store.load_collection(uid,'world_quests')['Value']
+    matches=[row for row in value['ForwardDataList'] if row['PointData']['WorldQuestTid']==tid]
+    if len(matches)>1 or any(row['IsJoined'] for row in matches):
+        return None
+    # Native M1SoloRankerScoreResponse constructors initialize these to zero.
+    # The details UI renders Rank/Score <=0 as '-' and handles an expired reset
+    # with its original countdown logic. No participation supplies a future reset.
+    return dict(NextResetTime=0,Rank=0,Score=0,ClearTimeMs=0)
