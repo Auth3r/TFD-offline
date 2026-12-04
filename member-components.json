@@ -4,12 +4,12 @@
   "platform": "Windows x64",
   "framework": ".NET Framework 4.8",
   "release": {
-    "Version": "0.6.0",
-    "Build": "20261205.1",
-    "AssemblyVersion": "0.6.0.6",
-    "FileVersion": "0.6.0.6",
+    "Version": "0.6.1-preview.2",
+    "Build": "20261205.3",
+    "AssemblyVersion": "0.6.1.2",
+    "FileVersion": "0.6.1.2",
     "UpdaterVersion": "0.3.0.0",
-    "Channel": "stable",
+    "Channel": "test",
     "ClientRevision": "1.4.10.773919",
     "SteamBuild": "26892955",
     "ClientSha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896"
@@ -17,7 +17,7 @@
   "desktop": {
     "path": "app/bin/GPW.Client.exe",
     "bytes": 1818624,
-    "sha256": "f001ad1c1bfe1d6c04c96443587269509375588aa8c6e2473ca8daeb506e0c2b",
+    "sha256": "8cc7ea55ac0e5cf8f6d59d786510fc9c428c537a9332939ed2bfb09ffe10c020",
     "managedTargetFramework": ".NETFramework,Version=v4.8",
     "interface": "modern WebView2 with classic WinForms fallback",
     "webView2Sdk": {
@@ -28,12 +28,12 @@
   },
   "updater": {
     "path": "updater/TFD.Updater.exe",
-    "bytes": 83968,
-    "sha256": "7add82d60d34e8de39d07c1d8c1d7b738fa4fd63fdaccf40a3a01937fd208ebe",
+    "bytes": 84480,
+    "sha256": "46ac24a5b809420336175b2862990a98f32bd11bf7ade60a79e8f63c45436492",
     "managedTargetFramework": ".NETFramework,Version=v4.8"
   },
   "backend": {
-    "sourceIdentity": "60d48cf47875e05298c0b89dd3a0d664e56443f65b3a52cd38348d3106cf71b4",
+    "sourceIdentity": "b06c05b07980b1406747b72467ac67e27382c07c24df5207a335015e51556b55",
     "sourceManifest": "backend/source-manifest.json",
     "sourceRosterCount": 301,
     "gitCodeAndContractCount": 280,
@@ -91,7 +91,7 @@
     "bytes": 8259,
     "sha256": "439b8bb2607a47c80a1fb218ed20f8f0d586c6fc6a0495e9d576dc42b6c3d47d"
   },
-  "sourceBuildIdentity": "7dcf36e1fd558af588eaf6d213923571da940ca910f6a607d1b6ccaa695ef291",
+  "sourceBuildIdentity": "3f2b4bf0777314911f417e88a555bb4a1f3a9b1ce841cec5405bd05445a36412",
   "python": {
     "version": "3.14.2",
     "architecture": "x64",

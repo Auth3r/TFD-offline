@@ -37,7 +37,8 @@ function fixture(o={}){
  if(o.gate===null)delete env.LauncherEntrySignatures;else if(o.gate!==undefined)env.LauncherEntrySignatures.characterExtrasVerified=o.gate;
  vm.runInNewContext(source,env,{timeout:1000});
  function run(){
-  assert.deepEqual([...hooks.keys()],o.explosionGate===undefined||o.explosionGate===true?[0x43c47b0,0x43c2ee0,0x43e61da]:[0x43c47b0,0x43c2ee0]);
+  assert(!hooks.has(0x43e61da),'The withdrawn Explosion registration point must not install any listener');
+  assert.deepEqual([...hooks.keys()],[0x43c47b0,0x43c2ee0]);
   const c=m.enter(o.notify?0x43c2ee0:0x43c47b0,o.notify?[task,o.wrongNotifyTarget?otherTarget:target]:[task]);m.leave(c);
   assert.equal(task.add(0x460).readU8(),beforeState,'A marker repair must not complete the task');
   return {value:o.base?target.add(0x7e4).readU8()?target.add(0x7e0).readS32():-1:target.add(0x838).readS32(),events};
@@ -54,13 +55,12 @@ if(process.argv.includes('--late-owner-counterexample')){
  console.log(JSON.stringify({key,index:f.state.target.add(0x838).readS32(),native_setters:f.state.setCalls,original_bridge_callbacks_executed:true,native_calls_substituted:true,game_started:false}));
  assert.equal(key,'Key_UI_MissionTask_TargetMarker_3','A later authenticated same-actor binding must synchronize the current native marker key');process.exit(0);
 }
-if(process.argv.includes('--counterexample')){
- const labels=JSON.parse(fs.readFileSync(path.join(__dirname,'../backend/assets/client-labels-zh.json'),'utf8'));
+if(process.argv.includes('--retired-hook-counterexample')){
  const r=explosionFixture().run();
- console.log(JSON.stringify({scope:'Exact existing-list / ordinal=-1 registration branch',actual_index:r.value,actual_key:r.key,
-  actual_label:labels.labels[r.key]??null,expected_key:'key_ui_missiontask_targetmarker_2',expected_label:labels.labels.key_ui_missiontask_targetmarker_2,
-  native_calls_substituted:true,game_started:false,native_UMG_or_localization_executed:false}));
- assert.equal(r.value,1,'An existing ExplosionTargets member must have its native ordinal before the delegates');
+ console.log(JSON.stringify({scope:'Actual module installation and untouched native ordinal',actual_index:r.value,
+  retired_listener_installed:r.hooks.has(0x43e61da),native_calls_substituted:true,game_started:false}));
+ assert(!r.hooks.has(0x43e61da),'The withdrawn Explosion registration point must not install any listener');
+ assert.equal(r.value,-1,'Withdrawal must leave an existing native ordinal unchanged');
  process.exit(0);
 }
 let cases=0;
@@ -126,7 +126,9 @@ function explosionFixture(o={}){
  return {run};
 }
 for(const o of [{},{position:0},{zeroSerial:true}]){
- const r=explosionFixture(o).run();assert.equal(r.value,o.position===0?0:1);assert(r.events.some(e=>e.event==='native_outpost_explosion_marker_index_restored'));cases++;
+ const r=explosionFixture(o).run();assert(!r.hooks.has(0x43e61da));assert.equal(r.value,-1);
+ assert(!r.events.some(e=>e.event==='native_outpost_explosion_marker_index_restored'));
+ assert(!r.nativeCalls.some(r=>[0x35c9280,0x35fca10,0x35e46c0].includes(r)));cases++;
 }
 for(const o of [{wrongTask:true},{wrongComponent:true},{wrongTarget:true},{unbound:true},{role:2},{foreignWorld:true},{mode:1},{mode:2},{mode:3},
  {missing:true},{duplicate:true},{badCount:true},{badCapacity:true},{nullData:true},{destroyed:true},{staleEntry:true},{entryFlags:true},{changedSerial:true},
@@ -134,7 +136,8 @@ for(const o of [{wrongTask:true},{wrongComponent:true},{wrongTarget:true},{unbou
  const r=explosionFixture(o).run();assert.equal(r.value,o.fresh?0:o.initial??-1,JSON.stringify(o));assert(!r.events.some(e=>e.event==='native_outpost_explosion_marker_index_restored'));cases++;
 }
 for(const gate of [false,null,1]){const r=explosionFixture({gate}).run();assert.equal(r.value,-1);assert(!r.hooks.has(0x43e61da));assert(!r.nativeCalls.some(r=>[0x35c9280,0x35fca10,0x35e46c0].includes(r)));cases++;}
-for(const o of [{badSignature:true},{attachFailure:true}]){const r=explosionFixture(o).run();assert.equal(r.value,-1);assert.deepEqual([...r.hooks.keys()],[0x43c47b0,0x43c2ee0]);assert(r.events.some(e=>e.event==='native_outpost_explosion_marker_unavailable'));cases++;}
+{const r=explosionFixture({badSignature:true}).run();assert.equal(r.value,-1);assert.deepEqual([...r.hooks.keys()],[0x43c47b0,0x43c2ee0]);assert(r.events.some(e=>e.event==='native_outpost_explosion_marker_unavailable'));cases++;}
+{const r=explosionFixture({attachFailure:true}).run();assert.equal(r.value,-1);assert.deepEqual([...r.hooks.keys()],[0x43c47b0,0x43c2ee0]);assert(!r.events.some(e=>e.event==='native_outpost_explosion_marker_unavailable'));cases++;}
 
 function cachedMarkerFixture(options={}){
  const o={cachedMarker:true,explosionGate:false,notify:true,...options};let state;

@@ -1,5 +1,5 @@
 {
-  "final_source_identity_sha256": "60d48cf47875e05298c0b89dd3a0d664e56443f65b3a52cd38348d3106cf71b4",
+  "final_source_identity_sha256": "b06c05b07980b1406747b72467ac67e27382c07c24df5207a335015e51556b55",
   "files": [
     {
       "relative": "account_feedback_actions.py",
@@ -83,7 +83,7 @@
     },
     {
       "relative": "assets/native-entry-manifest.json",
-      "sha256": "0a48b227f5e93adafa005638da5f2c54a684c19c750f728eb934eb4f75764fab"
+      "sha256": "2a94881af6b70651ed60c9b703af4f91f07aa3d9753dedeca30faf7c738e91cf"
     },
     {
       "relative": "assets/network-expansion.json",
@@ -1083,7 +1083,7 @@
     },
     {
       "relative": "tools/launcher_outpost_marker_bridge.js",
-      "sha256": "2b5bc5c75c031be942cef2a7d9acd0f467a3619c19a030fd7be0d44824b01545"
+      "sha256": "2749d58d722e54325011fb7257a414303a3ba90387df5ad6adfbe57f39f3f40f"
     },
     {
       "relative": "tools/launcher_period_rewards_bridge.js",
@@ -1210,7 +1210,7 @@
   "target_client_sha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896",
   "catalog_source_sha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
   "scope": "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin-candidate",
-  "previous_source_identity_sha256": "e1f91333ead91c3bc140111b5ecdacc1e2ae22cc4c10519d4459dbaa570a124e",
+  "previous_source_identity_sha256": "60d48cf47875e05298c0b89dd3a0d664e56443f65b3a52cd38348d3106cf71b4",
   "native_gameplay_verified": false,
-  "candidate_status": "P8 independent: 35 screenshot-resolved ETA offers and typed cached marker localization; actual shop and task UI unverified; skin bundle and cropped products incomplete"
+  "candidate_status": "Independent 0.6.0 marker hook removal comparison; native gameplay and causal root unverified; not a published release"
 }

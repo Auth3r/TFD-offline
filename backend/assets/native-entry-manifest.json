@@ -91,7 +91,7 @@
       "before_sha256": "fddc7acd1f4062af2bbab31b34c473c37aabafb31f2650e8c60db06c7efc8cca",
       "changed": true,
       "role": "reviewed-remaining-offline-compatibility",
-      "sha256": "2b5bc5c75c031be942cef2a7d9acd0f467a3619c19a030fd7be0d44824b01545"
+      "sha256": "2749d58d722e54325011fb7257a414303a3ba90387df5ad6adfbe57f39f3f40f"
     },
     {
       "relative": "tools/launcher_fortress_bridge.js",
@@ -2221,7 +2221,7 @@
   ],
   "native_gameplay_verified": false,
   "target_executed": false,
-  "previous_manifest_sha256": "bbd3c54be1f47aff8697bff1f3b13c586446d2a8262445c265087f2547ef30eb",
+  "previous_manifest_sha256": "0a48b227f5e93adafa005638da5f2c54a684c19c750f728eb934eb4f75764fab",
   "current_running_game_not_hot_reloaded": true,
   "matching_admission_user_confirmed": true,
   "activity_query_candidate": {

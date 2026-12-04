@@ -48,6 +48,7 @@
 | ETA必须覆盖无目录请求的原生IsOpen消费，保留系统/原生时间语义；保底意图退休必须覆盖首次factory且不重复绑定 | verify_rotation_shop_bridge.js旧无请求序列失败、新候选及同步重入/关闭UTC边界；verify_vault_additional.js旧首次序列失败，新sender/ACK/factory/updater与并发/代际边界；不当作实机通过 |
 
 | 侦查编号恢复或认证绑定建立时，仅同步当前仍绑定同一目标的原生标签；不重复重绑、不硬编码文字或触任务状态 | tests/verify_outpost_marker_bridge.js保留旧桥缓存反例及新候选的对象复用/换页/身份/原生FString生命周期边界；仅替身控制流不冒充实机通过 |
+| 已撤回的Explosion注册中段0x43e61da不再安装监听，原生序号不由该补丁修改；其他Steal/Interaction及缓存修复保留 | tests/verify_outpost_marker_bridge.js的--retired-hook-counterexample须拒绝原0.6桥；完整回归另核原有编号及缓存行为，不代替游戏验收 |
 | ETA截图参考货单使用真实物品定义、独立SKU与原有每周限购，不猜裁切商品或皮肤包内容 | CASE-20261204-10-scout-eta-catalog的独立实际602/SQLite验收逐项对照35个已核商品、跨周、三币和容量；记录剩余礼包/裁切条目，不能声称实时官服全表 |
 
 | 中文昵称只经存档管理正式动作修改当前账号name，保留登录身份、导入凭据与其他进度 | tests/test_account_rename.py真实22导入、中文连续改名、冷读/严格wire及双锁拒绝；app/tests/ModernIntegrationTests.cs验证实际WebView入口，交付前另验正式EXE→Python→SQLite，不以委托替身冒充持久化 |

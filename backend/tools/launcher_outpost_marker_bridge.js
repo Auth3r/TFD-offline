@@ -373,14 +373,9 @@
    onEnter(args){this.task=args[0];this.target=args[1];},
    onLeave(){if(enabled)repair(this.task,this.target);}
   }));
-  if(explosionVerified)try{listeners.push(Interceptor.attach(base.add(0x43e61da),{
-   // Mid-function register ABI, confirmed by 43e60a0..43e61da: RSI is
-   // the component and RDI the primary actor, not interface-adjusted pointers.
-   onEnter(){if(enabled&&explosionVerified&&this.context)repairExplosion(this.context.rsi,this.context.rdi);}
-  }));}catch(error){
-   explosionVerified=false;
-   publish({event:'native_outpost_explosion_marker_unavailable',error:String(error),game_lifetime_action:false});
-  }
+  // The optional Explosion ordinal hook is withdrawn: a call listener at its
+  // mid-function registration point can overwrite the native stack frame.
+  // Native registration proceeds without our listener or ordinal mutation.
   installCachedMarkers();
  }catch(error){
   enabled=false;
