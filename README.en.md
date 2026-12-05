@@ -20,7 +20,7 @@ Download reviewed programs from **[GitHub Releases](https://github.com/Auth3r/TF
 
 | Item | Version or requirement |
 | --- | --- |
-| Stable release | **0.6.0** · Build **20261205.1** |
+| Stable release | **0.6.1** · Build **20261205.4** |
 | Target client | **1.4.10.773919** · Steam Build **26892955** |
 | System | Windows x64 · .NET Framework 4.8 |
 | Python | CPython 3.14.2 x64; see [requirements-runtime.txt](requirements-runtime.txt) |
@@ -28,8 +28,9 @@ Download reviewed programs from **[GitHub Releases](https://github.com/Auth3r/TF
 
 Supply your own matching game files and compatible save. Game assets and personal saves are not distributed in this source repository. Client fingerprints and component identities are recorded in [member-components.json](member-components.json).
 
-## What is included in 0.6.0
+## What is included in 0.6.1
 
+- Promoted the user-approved 0.6.1-preview.2 candidate with unchanged backend bytes. The optional mission-marker midpoint listener is removed. No new local in-game test is claimed, and individual settlement/relogin outcomes are not newly verified. Some duplicate-target marker labels may return to their previous display issue.
 - Modern Version Management, Save Management and Settings use the existing real operations without switching to the classic interface. Signed update checks, local imports, downloads, cancellation, progress, installation and rollback remain available.
 - Choose modern or classic in **Settings → Interface**. The selection persists. Dark/light themes, original artwork, custom backgrounds and actual hardware readings are retained; unavailable sensor values display “—”.
 - Edit the current nickname directly in Save Management. Chinese characters and emoji are supported. Saving creates a consistent backup and preserves the account identity and other progress. Changes are blocked while the game or the same save is in use.

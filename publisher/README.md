@@ -1,6 +1,6 @@
 # 本地签名发布工具
 
-当前独立测试候选为 `0.6.1-preview.2`，Build `20261205.3`，渠道 `test`；仅本地签包，不上传发布。版本身份由 `updates/ReleaseIdentity.cs` 统一提供。
+当前稳定发行候选为 `0.6.1`，Build `20261205.4`，渠道 `stable`。本工具仅本地签包，上传发布由维护者单独执行。版本身份由 `updates/ReleaseIdentity.cs` 统一提供。
 
 本工具从明确审过的完整程序候选生成更新包和签名索引，不上传、不替换现用程序或创建个人档。使用 `./build.ps1` 构建；`-Fixtures` 同时构建合成验证入口。发布器、启动器、更新器共用 `updates/ReleaseIdentity.cs` 和 `updates/*.cs`。
 

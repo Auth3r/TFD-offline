@@ -4,12 +4,12 @@
   "platform": "Windows x64",
   "framework": ".NET Framework 4.8",
   "release": {
-    "Version": "0.6.1-preview.2",
-    "Build": "20261205.3",
-    "AssemblyVersion": "0.6.1.2",
-    "FileVersion": "0.6.1.2",
+    "Version": "0.6.1",
+    "Build": "20261205.4",
+    "AssemblyVersion": "0.6.1.3",
+    "FileVersion": "0.6.1.3",
     "UpdaterVersion": "0.3.0.0",
-    "Channel": "test",
+    "Channel": "stable",
     "ClientRevision": "1.4.10.773919",
     "SteamBuild": "26892955",
     "ClientSha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896"
@@ -17,7 +17,7 @@
   "desktop": {
     "path": "app/bin/GPW.Client.exe",
     "bytes": 1818624,
-    "sha256": "8cc7ea55ac0e5cf8f6d59d786510fc9c428c537a9332939ed2bfb09ffe10c020",
+    "sha256": "56231ca851c1ebbd227d17195f887a8075f785976778aa86df723d16864d1be9",
     "managedTargetFramework": ".NETFramework,Version=v4.8",
     "interface": "modern WebView2 with classic WinForms fallback",
     "webView2Sdk": {
@@ -28,8 +28,8 @@
   },
   "updater": {
     "path": "updater/TFD.Updater.exe",
-    "bytes": 84480,
-    "sha256": "46ac24a5b809420336175b2862990a98f32bd11bf7ade60a79e8f63c45436492",
+    "bytes": 83968,
+    "sha256": "1fe23c0fe70b83301a974ddf2304a2fb59239eaf0895369f1f74780cd7a07e74",
     "managedTargetFramework": ".NETFramework,Version=v4.8"
   },
   "backend": {
@@ -91,7 +91,7 @@
     "bytes": 8259,
     "sha256": "439b8bb2607a47c80a1fb218ed20f8f0d586c6fc6a0495e9d576dc42b6c3d47d"
   },
-  "sourceBuildIdentity": "3f2b4bf0777314911f417e88a555bb4a1f3a9b1ce841cec5405bd05445a36412",
+  "sourceBuildIdentity": "6976413cd8d07a3804726d8e3c9b24ef9b3f4b1a4ae7eea96ebe12d061db5007",
   "python": {
     "version": "3.14.2",
     "architecture": "x64",
