@@ -694,6 +694,7 @@ namespace Gpw.Publishing
         }
         static void Cohort(string candidate, Dictionary<string, object> input, Dictionary<string, UpdateFile> files)
         {
+            if (files.ContainsKey("README.md")) throw new InvalidDataException("README 是本机说明文件，不能纳入程序更新清单。请从 program_files 移除，避免旧更新器阻断跨版本升级。");
             foreach (string name in Required) if (!files.ContainsKey(name)) throw new InvalidDataException("完整程序候选缺少必要成员：" + name);
             foreach(string name in new[]{"app/bin/GPW.Client.exe","updater/TFD.Updater.exe"})
             {

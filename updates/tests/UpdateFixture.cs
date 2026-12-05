@@ -24,7 +24,7 @@ static class UpdateFixture
     static string BytesHash(byte[] data) { using (var sha = SHA256.Create()) return UpdatePaths.Hex(sha.ComputeHash(data)); }
     static void Write(string path, byte[] data) { Directory.CreateDirectory(Path.GetDirectoryName(path)); File.WriteAllBytes(path, data); }
     static void Text(string path, string value) { Write(path, Encoding.UTF8.GetBytes(value)); }
-    static string[] Programs = { "app/bin/GPW.Client.exe", "legacy_import.py", "backend/fixture_update.py", "updater/TFD.Updater.exe" };
+    static string[] Programs = { "app/bin/GPW.Client.exe", "legacy_import.py", "backend/fixture_update.py", "updater/TFD.Updater.exe", "README.md", "NOTICE.md" };
     static string[] Sentinels = { "data/launcher/characters.sqlite3", "data/client/773919/accounts/fixture/Saved/Config/GameUserSettings.ini", "data/client/773919/shaders.cache", "config/runtime.local.xml", "config/update.local.xml", "logs/existing-user.txt" };
     static Dictionary<string, string> Personal(string root)
     { return Sentinels.ToDictionary(p => p, p => { string f = Path.Combine(root, p); return UpdatePaths.Hash(f) + ":" + File.GetLastWriteTimeUtc(f).Ticks; }); }
@@ -37,6 +37,8 @@ static class UpdateFixture
         Text(Path.Combine(root, Programs[1]), "# old synthetic importer\n");
         Text(Path.Combine(root, Programs[2]), "# old synthetic backend\n");
         Write(Path.Combine(root, Programs[3]), File.ReadAllBytes(worker));
+        Text(Path.Combine(root, Programs[4]), "Old fixture README; may be edited locally.\n");
+        Text(Path.Combine(root, Programs[5]), "Old fixture distribution notice.\n");
         Text(Path.Combine(root, Sentinels[0]), "synthetic bytes only, not a real user database");
         Text(Path.Combine(root, Sentinels[1]), "[Fixture]\nResolutionSizeX=1376\nWindowedMode=1\n");
         Text(Path.Combine(root, Sentinels[2]), "retain shader cache");
@@ -65,7 +67,8 @@ static class UpdateFixture
     static Package MakePackage(string root, RSACryptoServiceProvider signer, string suffix = "valid", string injected = null, bool incompatible = false, bool corruptFile = false, string version = "0.3.1", string channel = "stable", bool versioned = false)
     {
         var files = new Dictionary<string, byte[]> { { Programs[0], File.ReadAllBytes(Self) }, { Programs[1], Encoding.UTF8.GetBytes("# new synthetic importer\n") },
-            { Programs[2], Encoding.UTF8.GetBytes("# new synthetic backend\n") }, { Programs[3], File.ReadAllBytes(worker) } };
+            { Programs[2], Encoding.UTF8.GetBytes("# new synthetic backend\n") }, { Programs[3], File.ReadAllBytes(worker) },
+            { Programs[4], Encoding.UTF8.GetBytes("New signed fixture README.\n") }, { Programs[5], Encoding.UTF8.GetBytes("New signed fixture notice.\n") } };
         if (versioned)
         {
             files[Programs[0]] = files[Programs[0]].Concat(Encoding.ASCII.GetBytes("fixture-program-version:" + version)).ToArray();
@@ -85,14 +88,15 @@ static class UpdateFixture
         }
         return new Package { Path = path, Envelope = envelope, NewFiles = files, Payload = payload };
     }
-    static Package Variant(Package source, RSACryptoServiceProvider signer, string suffix, string omit, bool extra)
+    static Package Variant(Package source, RSACryptoServiceProvider signer, string suffix, string omit, bool extra, bool noPredecessors = false, string extraPath = "backend/fixture_extra.py")
     {
         var payload = UpdateTrust.Object(UpdateTrust.Json.DeserializeObject(UpdateTrust.Json.Serialize(source.Payload)));
         var files = source.NewFiles.Where(x => x.Key != omit).ToDictionary(x => x.Key, x => x.Value);
         var declarations = UpdateTrust.Array(payload, "files").Select(UpdateTrust.Object).Where(x => UpdateTrust.Text(x, "path") != omit).Cast<object>().ToList();
+        if (noPredecessors) foreach (object row in declarations) UpdateTrust.Object(row)["previous_sha256"] = new string[0];
         if (extra)
         {
-            string name = "backend/fixture_extra.py"; byte[] data = Encoding.UTF8.GetBytes("# signed unexpected roster member\n"); files.Add(name, data);
+            string name = extraPath; byte[] data = Encoding.UTF8.GetBytes("# signed unexpected roster member\n"); files.Add(name, data);
             declarations.Add(new Dictionary<string, object> { { "path", name }, { "size", data.Length }, { "sha256", BytesHash(data) }, { "previous_sha256", new string[0] }, { "allow_missing", true } });
         }
         payload["files"] = declarations.ToArray(); byte[] envelope = Sign(payload, signer);
@@ -116,6 +120,15 @@ static class UpdateFixture
     { return Assembly.LoadFile(oldClient).GetType("Gpw.Updates." + type, true).GetMethod(method, BindingFlags.Public | BindingFlags.Static).Invoke(null, args); }
     static void OldCanRead(string root, bool pending)
     { Assert((bool)OldCore("UpdateInstaller", "NeedsRecovery", root) == pending, "Released stable recovery reader disagrees"); }
+    static void OldRefusesV2(string root)
+    {
+        bool refused = false;
+        try { OldCore("UpdateInstaller", "NeedsRecovery", root); }
+        catch (TargetInvocationException error) { refused = error.InnerException is InvalidDataException; }
+        Assert(refused, "Released stable must explicitly reject an in-flight v2 journal");
+    }
+    static string[] Journals(string root)
+    { return new[] { "transactions", "transactions-v2" }.Select(p => Path.Combine(root, "logs/updates/" + p)).Where(Directory.Exists).SelectMany(p => Directory.GetFiles(p, "journal.json", SearchOption.AllDirectories)).ToArray(); }
     static void OldImport(string root, Package package)
     {
         var assembly = Assembly.LoadFile(oldClient); var settings = OldCore("UpdateSettings", "Load", root);
@@ -126,9 +139,10 @@ static class UpdateFixture
     }
     static void IsNew(string root, Package package)
     { foreach (var file in package.NewFiles) Assert(UpdatePaths.Hash(Path.Combine(root, file.Key)) == BytesHash(file.Value), "New program mismatch " + file.Key); }
-    static Dictionary<string, string> Old(string root) { return Programs.ToDictionary(p => p, p => UpdatePaths.Hash(Path.Combine(root, p))); }
+    static string PresentHash(string path) { return File.Exists(path) ? UpdatePaths.Hash(path) : ""; }
+    static Dictionary<string, string> Old(string root) { return Programs.ToDictionary(p => p, p => PresentHash(Path.Combine(root, p))); }
     static void IsOld(string root, Dictionary<string, string> before)
-    { Assert(before.All(x => UpdatePaths.Hash(Path.Combine(root, x.Key)) == x.Value), "Old program not fully restored"); }
+    { Assert(before.All(x => PresentHash(Path.Combine(root, x.Key)) == x.Value), "Old program or original absence not fully restored"); }
     static VerifiedUpdate Import(string root, Package package)
     { return new UpdateClient(root, UpdateSettings.Load(root)).ImportLocalAsync(package.Path, null, CancellationToken.None).GetAwaiter().GetResult(); }
     static void Case(string name, Action action)
@@ -192,7 +206,9 @@ static class UpdateFixture
         if (args.Length != 0 && args[0] == "--interrupt")
         { UpdateInstaller.FixtureAfterReplace = count => { if (count == 2) Environment.Exit(17); }; UpdateInstaller.Install(UpdateClient.VerifyCached(args[1], args[2], null), args[1], null, CancellationToken.None); return 3; }
         if (args.Length != 0 && args[0] == "--interrupt-return")
-        { UpdateInstaller.FixtureAfterRestore = count => { if (count == 1) Environment.Exit(19); }; UpdateInstaller.Install(UpdateClient.VerifyCached(args[1], args[2], null), args[1], null, CancellationToken.None); return 3; }
+        { UpdateInstaller.FixtureAfterReplace = count => { if (count == 1) Environment.Exit(19); }; UpdateInstaller.Install(UpdateClient.VerifyCached(args[1], args[2], null), args[1], null, CancellationToken.None); return 3; }
+        if (args.Length != 0 && args[0] == "--interrupt-rollback")
+        { UpdateInstaller.FixtureAfterRestore = count => { if (count == 1) Environment.Exit(19); }; UpdateInstaller.RollbackPrevious(args[1], null); return 3; }
         if (args.Length != 0 && args[0] == "--handoff")
         {
             string plan = UpdateInstaller.PrepareHandoff(args[1], UpdateClient.VerifyCached(args[1], args[2], null), Process.GetCurrentProcess().Id, true);
@@ -220,8 +236,9 @@ static class UpdateFixture
                 var verified = Import(root, package); UpdateInstaller.Install(verified, root, new BrokenObserver(), CancellationToken.None); IsNew(root, package); PersonalUnchanged(root, personal);
                 Assert(UpdateInstaller.HasPrevious(root), "Previous program missing");
                 UpdateInstaller.Install(verified, root, null, CancellationToken.None); // no-op must not consume previous.
-                Assert(Directory.GetFiles(Path.Combine(root, "logs/updates/transactions"), "journal.json", SearchOption.AllDirectories).Length == 1, "No-op created another completed transaction");
+                Assert(Journals(root).Length == 1, "No-op created another completed transaction");
                 UpdateInstaller.RollbackPrevious(root, null); IsOld(root, old); PersonalUnchanged(root, personal); Assert(!UpdateInstaller.HasPrevious(root), "Rollback exposed unbounded older history");
+                if (oldClient.Length != 0) OldCanRead(root, false);
             });
             Case("stable-channel-can-download-older-stable-after-preview-with-complete-signed-cohort", () => {
                 string root = Fresh("stable-preview-stable", signer); var personal = Personal(root);
@@ -236,36 +253,50 @@ static class UpdateFixture
                     UpdateInstaller.Install(client.DownloadAsync(next, null, CancellationToken.None).GetAwaiter().GetResult(), root, null, CancellationToken.None); IsNew(root, preview.Package);
                     var back = client.CheckAsync("stable", null, CancellationToken.None).GetAwaiter().GetResult(); Assert(back.Version == "0.3.0", "Stable selection incorrectly filtered as older");
                     UpdateInstaller.Install(client.DownloadAsync(back, null, CancellationToken.None).GetAwaiter().GetResult(), root, null, CancellationToken.None); IsNew(root, stable.Package);
-                    Assert(!UpdateInstaller.NeedsRecovery(root) && !UpdateInstaller.HasPrevious(root), "Stable return did not consume previous-program choice");
-                    if (oldClient.Length != 0) { OldCanRead(root, false); Assert(!(bool)OldCore("UpdateInstaller", "HasPrevious", root), "Released stable cannot read the rollback barrier"); }
+                    Assert(!UpdateInstaller.NeedsRecovery(root) && UpdateInstaller.HasPrevious(root), "Signed downgrade did not preserve the previous program");
+                    if (oldClient.Length != 0) { OldCanRead(root, false); Assert(!(bool)OldCore("UpdateInstaller", "HasPrevious", root), "Archived v2 journals leaked into the old reader"); }
+                    UpdateInstaller.RollbackPrevious(root, null); IsNew(root, preview.Package);
                 }
                 PersonalUnchanged(root, personal);
             });
-            Case("stable-return-refuses-missing-extra-roster-and-every-unknown-current-program", () => {
-                string root = Fresh("stable-return-refusals", signer); var personal = Personal(root); var pair = StablePreview(root, signer);
-                foreach (var package in new[] { Variant(pair.Item1, signer, "missing", Programs[1], false), Variant(pair.Item1, signer, "extra", null, true) })
-                { var before = Old(root); Rejected(() => UpdateInstaller.Install(Import(root, package), root, null, CancellationToken.None)); IsOld(root, before); }
+            Case("trusted-target-roster-evolution-and-unknown-old-programs-backup-exactly", () => {
+                string root = Fresh("roster-and-local-edits", signer); var personal = Personal(root); var package = MakePackage(root, signer);
+                foreach (var target in new[] { Variant(package, signer, "omit", Programs[1], false), Variant(package, signer, "extra", null, true) })
+                {
+                    var before = Old(root); UpdateInstaller.Install(Import(root, target), root, null, CancellationToken.None); IsNew(root, target);
+                    if (!target.NewFiles.ContainsKey(Programs[1])) Assert(UpdatePaths.Hash(Path.Combine(root, Programs[1])) == before[Programs[1]], "Unlisted program was changed");
+                    UpdateInstaller.RollbackPrevious(root, null); IsOld(root, before);
+                    Assert(!File.Exists(Path.Combine(root, "backend/fixture_extra.py")), "New target path survived rollback to its original absence");
+                }
                 foreach (string relative in Programs)
                 {
                     string path = Path.Combine(root, relative); byte[] saved = File.ReadAllBytes(path); Write(path, saved.Concat(new byte[] { 17 }).ToArray()); var before = Old(root);
-                    Rejected(() => UpdateInstaller.Install(Import(root, pair.Item1), root, null, CancellationToken.None)); IsOld(root, before); Write(path, saved);
+                    UpdateInstaller.Install(Import(root, package), root, null, CancellationToken.None); IsNew(root, package);
+                    UpdateInstaller.RollbackPrevious(root, null); IsOld(root, before); Write(path, saved);
                 }
-                IsNew(root, pair.Item2); PersonalUnchanged(root, personal); Assert(!UpdateInstaller.NeedsRecovery(root), "Refused return mutated programs");
+                PersonalUnchanged(root, personal); Assert(!UpdateInstaller.NeedsRecovery(root), "Completed backups still need recovery");
+                if (oldClient.Length != 0) OldCanRead(root, false);
             });
-            Case("stable-return-needs-current-release-declared-predecessor-not-just-valid-signature", () => {
-                string root = Fresh("stable-return-predecessor", signer); var personal = Personal(root); var pair = StablePreview(root, signer);
-                var next = MakePackage(root, signer, "preview-next", null, false, false, "0.3.1-preview.2", "test", true);
-                UpdateInstaller.Install(Import(root, next), root, null, CancellationToken.None); var before = Old(root);
-                Rejected(() => UpdateInstaller.Install(Import(root, pair.Item1), root, null, CancellationToken.None)); IsOld(root, before); PersonalUnchanged(root, personal);
+            Case("signed-target-needs-no-old-hash-and-restores-missing-required-files-and-documents", () => {
+                string root = Fresh("no-predecessor-documents", signer); var personal = Personal(root);
+                var target = Variant(MakePackage(root, signer), signer, "no-history", null, false, true);
+                foreach (var raw in UpdateTrust.Array(target.Payload, "files"))
+                { var row = UpdateTrust.Object(raw); Assert(UpdateTrust.Array(row, "previous_sha256").Length == 0 && !UpdateTrust.Boolean(row, "allow_missing"), "Fixture must not authorize old hashes or missing files"); }
+                Text(Path.Combine(root, "README.md"), "Member's locally edited README\n"); File.Delete(Path.Combine(root, "NOTICE.md")); File.Delete(Path.Combine(root, Programs[1]));
+                var before = Old(root); UpdateInstaller.Install(Import(root, target), root, null, CancellationToken.None); IsNew(root, target);
+                UpdateInstaller.RollbackPrevious(root, null); IsOld(root, before);
+                Assert(File.ReadAllText(Path.Combine(root, "README.md")) == "Member's locally edited README\n" && !File.Exists(Path.Combine(root, "NOTICE.md")) && !File.Exists(Path.Combine(root, Programs[1])), "Rollback lost the actual old document or an original absence");
+                PersonalUnchanged(root, personal); if (oldClient.Length != 0) OldCanRead(root, false);
             });
-            Case("interrupted-stable-return-recovers-under-released-stable-journal-contract", () => {
+            Case("interrupted-signed-downgrade-v2-restores-the-previous-preview", () => {
                 string root = Fresh("stable-return-interrupted", signer); var personal = Personal(root); var pair = StablePreview(root, signer); var verified = Import(root, pair.Item1);
                 using (var child = Child("--interrupt-return " + Q(root) + " " + Q(verified.Directory))) Assert(child.WaitForExit(10000) && child.ExitCode == 19, "Return interruption did not happen after a real replacement");
-                Assert(UpdateInstaller.NeedsRecovery(root), "Reverse prepared journal missing");
+                Assert(UpdateInstaller.NeedsRecovery(root), "Pending downgrade journal missing");
                 Assert(Programs.Any(p => UpdatePaths.Hash(Path.Combine(root, p)) != BytesHash(pair.Item1.NewFiles[p])) && Programs.Any(p => UpdatePaths.Hash(Path.Combine(root, p)) != BytesHash(pair.Item2.NewFiles[p])), "Expected mixed intermediate program files");
-                if (oldClient.Length != 0) { OldCanRead(root, true); OldCore("UpdateInstaller", "RecoverBeforeLaunch", root, null); OldCanRead(root, false); Assert(!(bool)OldCore("UpdateInstaller", "HasPrevious", root), "Old recovery exposed consumed preview"); }
-                else UpdateInstaller.RecoverBeforeLaunch(root, null);
-                IsNew(root, pair.Item1); PersonalUnchanged(root, personal); Assert(!UpdateInstaller.NeedsRecovery(root), "Stable recovery remains pending");
+                if (oldClient.Length != 0) OldRefusesV2(root);
+                UpdateInstaller.RecoverBeforeLaunch(root, null);
+                IsNew(root, pair.Item2); PersonalUnchanged(root, personal); Assert(!UpdateInstaller.NeedsRecovery(root), "Downgrade recovery remains pending");
+                if (oldClient.Length != 0) OldCanRead(root, false);
             });
             Case("controlled-http-signed-index-download-install-same-chain", () => {
                 string root = Fresh("online", signer); var personal = Personal(root); var package = MakePackage(root, signer);
@@ -291,6 +322,9 @@ static class UpdateFixture
             Case("unsigned-injection-escape-and-incompatible-data-rejected", () => {
                 string root = Fresh("unsafe", signer); var old = Old(root); var personal = Personal(root);
                 foreach (string path in new[] { "data/accounts/injected.sqlite3", "../escape.py" }) { var package = MakePackage(root, signer, Guid.NewGuid().ToString("N"), path); Rejected(() => Import(root, package)); }
+                var signedBase = MakePackage(root, signer, "signed-private-path-base");
+                foreach (string path in new[] { "data/accounts/injected.sqlite3", "config/runtime.local.xml" })
+                { var package = Variant(signedBase, signer, Guid.NewGuid().ToString("N"), null, true, false, path); Rejected(() => Import(root, package)); }
                 var wrong = MakePackage(root, signer, "migration", null, true); Rejected(() => Import(root, wrong)); IsOld(root, old); PersonalUnchanged(root, personal);
                 var corrupt = MakePackage(root, signer, "file-hash", null, false, true); Rejected(() => Import(root, corrupt)); IsOld(root, old); PersonalUnchanged(root, personal);
                 Assert(!File.Exists(Path.Combine(root, "escape.py")), "Escaped ZIP wrote a file");
@@ -329,18 +363,40 @@ static class UpdateFixture
                 try { UpdateInstaller.FixtureAfterReplace = count => { if (count == 2) throw new IOException("synthetic injected replacement failure"); }; Rejected(() => UpdateInstaller.Install(verified, root, null, CancellationToken.None)); }
                 finally { UpdateInstaller.FixtureAfterReplace = null; }
                 IsOld(root, old); PersonalUnchanged(root, personal);
-                string journal = Directory.GetFiles(Path.Combine(root, "logs/updates/transactions"), "journal.json", SearchOption.AllDirectories).Single(); Assert(File.ReadAllText(journal).Contains("rolled-back"), "Rollback receipt absent");
+                string journal = Journals(root).Single(); Assert(File.ReadAllText(journal).Contains("rolled-back"), "Rollback receipt absent");
             });
             Case("actual-process-interruption-startup-recovery", () => {
                 string root = Fresh("interruption", signer); var personal = Personal(root); var old = Old(root); var package = MakePackage(root, signer); var verified = Import(root, package);
                 using (var child = Child("--interrupt " + Q(root) + " " + Q(verified.Directory))) { Assert(child.WaitForExit(10000) && child.ExitCode == 17, "Interruption helper did not exit as specified"); }
                 Assert(Programs.Any(p => UpdatePaths.Hash(Path.Combine(root, p)) != old[p]), "No real replacement occurred before interruption");
+                if (oldClient.Length != 0) OldRefusesV2(root);
                 UpdateInstaller.RecoverBeforeLaunch(root, null); IsOld(root, old); PersonalUnchanged(root, personal);
+                if (oldClient.Length != 0) OldCanRead(root, false);
             });
-            Case("unknown-installed-file-and-exclusive-transaction-lock-refused", () => {
+            Case("actual-interrupted-v2-rollback-recovers-before-archiving", () => {
+                string root = Fresh("rollback-interrupted", signer); var personal = Personal(root); var old = Old(root); var target = MakePackage(root, signer);
+                UpdateInstaller.Install(Import(root, target), root, null, CancellationToken.None);
+                using (var child = Child("--interrupt-rollback " + Q(root))) Assert(child.WaitForExit(10000) && child.ExitCode == 19, "Rollback did not stop after a real restored file");
+                Assert(UpdateInstaller.NeedsRecovery(root), "Interrupted rollback lost its pending journal");
+                if (oldClient.Length != 0) OldRefusesV2(root);
+                UpdateInstaller.RecoverBeforeLaunch(root, null); IsOld(root, old); PersonalUnchanged(root, personal);
+                Assert(!UpdateInstaller.NeedsRecovery(root), "Rollback recovery remains pending"); if (oldClient.Length != 0) OldCanRead(root, false);
+            });
+            Case("legacy-v1-pending-keeps-signed-before-constraints-and-new-reader-recovery", () => {
+                string root = Fresh("legacy-v1-recovery", signer); var personal = Personal(root); var old = Old(root); var target = MakePackage(root, signer); var verified = Import(root, target);
+                using (var child = Child("--interrupt " + Q(root) + " " + Q(verified.Directory))) Assert(child.WaitForExit(10000) && child.ExitCode == 17, "Legacy setup did not make a real partial install");
+                string path = Directory.GetFiles(Path.Combine(root, "logs/updates/transactions"), "journal.json", SearchOption.AllDirectories).Single();
+                // Construct a synthetic prior-v1 record only where every old hash
+                // already has the signed predecessor authorization v1 requires.
+                var journal = UpdateTrust.Json.Deserialize<ProgramJournal>(File.ReadAllText(path)); journal.Schema = "tfd.program-transaction.v1";
+                Text(path, UpdateTrust.Json.Serialize(journal)); if (oldClient.Length != 0) OldCanRead(root, true);
+                string valid = File.ReadAllText(path); var mixed = Old(root); journal.Files[0].BeforeSha256 = new string('0', 64); Text(path, UpdateTrust.Json.Serialize(journal));
+                Rejected(() => UpdateInstaller.RecoverBeforeLaunch(root, null)); IsOld(root, mixed); PersonalUnchanged(root, personal);
+                Text(path, valid); UpdateInstaller.RecoverBeforeLaunch(root, null); IsOld(root, old); PersonalUnchanged(root, personal);
+                Assert(!UpdateInstaller.NeedsRecovery(root), "Legacy-v1 recovery remains pending"); if (oldClient.Length != 0) OldCanRead(root, false);
+            });
+            Case("exclusive-transaction-lock-still-refused", () => {
                 string root = Fresh("exclusive", signer); var personal = Personal(root); var package = MakePackage(root, signer); var verified = Import(root, package);
-                string original = Path.Combine(root, Programs[1]); byte[] saved = File.ReadAllBytes(original); Text(original, "unknown local modification");
-                Rejected(() => UpdateInstaller.Install(verified, root, null, CancellationToken.None)); Assert(File.ReadAllText(original) == "unknown local modification", "Unknown program overwritten"); Write(original, saved);
                 var old = Old(root); string stop = Path.Combine(root, "lock.stop"), ready = Path.Combine(root, "lock.ready");
                 using (var child = Child("--hold-install-lock " + Q(root) + " " + Q(stop) + " " + Q(ready)))
                 { try { WaitFile(ready, 5000); Rejected(() => UpdateInstaller.Install(verified, root, null, CancellationToken.None)); IsOld(root, old); } finally { Text(stop, "owned stop"); Assert(child.WaitForExit(5000), "Owned lock helper failed to stop itself"); } }

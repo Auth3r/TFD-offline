@@ -24,7 +24,7 @@ namespace Gpw.Updates
     }
     internal sealed class ProgramJournal
     {
-        public string Schema = "tfd.program-transaction.v1", Root, Id, Status, Version, Build, CreatedUtc, Envelope;
+        public string Schema = "tfd.program-transaction.v2", Root, Id, Status, Version, Build, CreatedUtc, Envelope;
         public List<ProgramRow> Files = new List<ProgramRow>();
     }
     public static class UpdateInstaller
@@ -54,8 +54,8 @@ namespace Gpw.Updates
         }
         public static bool NeedsRecovery(string root)
         {
-            root = UpdatePaths.Root(root); string transactions = TransactionRoot(root); if (!Directory.Exists(transactions)) return false;
-            foreach (string directory in Directory.GetDirectories(transactions))
+            root = UpdatePaths.Root(root);
+            foreach (string directory in TransactionDirectories(root))
             {
                 UpdatePaths.NoLinks(directory); if (!File.Exists(JournalPath(directory))) continue;
                 string status = ReadJournal(root, directory).Status;
@@ -131,51 +131,72 @@ namespace Gpw.Updates
             }
         }
         static string TransactionRoot(string root) { return UpdatePaths.Child(root, "logs/updates/transactions"); }
+        static string CompletedTransactionRoot(string root) { return UpdatePaths.Child(root, "logs/updates/transactions-v2"); }
+        static string[] TransactionDirectories(string root)
+        {
+            return new[] { TransactionRoot(root), CompletedTransactionRoot(root) }
+                .Where(Directory.Exists).SelectMany(Directory.GetDirectories).ToArray();
+        }
+        static bool Terminal(ProgramJournal journal)
+        { return journal.Status == "completed" || journal.Status == "rolled-back" || journal.Status == "user-rolled-back"; }
+        static void ArchiveCompleted(string root, string directory, ProgramJournal journal)
+        {
+            if (journal.Schema != "tfd.program-transaction.v2" || !Terminal(journal)
+                || Path.GetDirectoryName(directory) != TransactionRoot(root)) return;
+            // Old launchers must not interpret new backup semantics. While an
+            // update is pending they see the incompatible record and stop;
+            // after completion they no longer scan this archived directory.
+            string parent = CompletedTransactionRoot(root); UpdatePaths.MakeDirectory(parent);
+            string target = UpdatePaths.Child(root, "logs/updates/transactions-v2/" + journal.Id);
+            UpdatePaths.NoLinks(directory); if (Directory.Exists(target)) throw new IOException("程序回退记录目录已被占用。");
+            Directory.Move(directory, target);
+        }
         static string JournalPath(string directory) { return Path.Combine(directory, "journal.json"); }
         static void WriteJournal(string directory, ProgramJournal journal) { UpdatePaths.AtomicText(JournalPath(directory), UpdateTrust.Json.Serialize(journal)); }
         static ProgramJournal ReadJournal(string root, string directory)
         {
             UpdatePaths.NoLinks(directory); string path = JournalPath(directory);
-            if (!String.Equals(Path.GetDirectoryName(directory), TransactionRoot(root), StringComparison.OrdinalIgnoreCase) || new FileInfo(path).Length > UpdateTrust.EnvelopeLimit) throw new InvalidDataException("程序恢复记录路径或大小无效。");
+            if ((!String.Equals(Path.GetDirectoryName(directory), TransactionRoot(root), StringComparison.OrdinalIgnoreCase)
+                && !String.Equals(Path.GetDirectoryName(directory), CompletedTransactionRoot(root), StringComparison.OrdinalIgnoreCase)) || new FileInfo(path).Length > UpdateTrust.EnvelopeLimit) throw new InvalidDataException("程序恢复记录路径或大小无效。");
             var journal = UpdateTrust.Json.Deserialize<ProgramJournal>(File.ReadAllText(path, Encoding.UTF8));
-            if (journal == null || journal.Schema != "tfd.program-transaction.v1" || journal.Id != Path.GetFileName(directory) || !String.Equals(journal.Root, root, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("程序恢复记录归属无效。");
+            if (journal == null || (journal.Schema != "tfd.program-transaction.v1" && journal.Schema != "tfd.program-transaction.v2") || journal.Id != Path.GetFileName(directory) || !String.Equals(journal.Root, root, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("程序恢复记录归属无效。");
             var manifest = UpdateTrust.Verify(Convert.FromBase64String(journal.Envelope), UpdateSettings.Load(root));
-            if (manifest.IsIndex || manifest.Files.Count != journal.Files.Count || manifest.Version != journal.Version || manifest.Build != journal.Build) throw new InvalidDataException("程序恢复记录与签名发布不一致。");
+            if (journal.Files == null || manifest.IsIndex || manifest.Files.Count != journal.Files.Count || manifest.Version != journal.Version || manifest.Build != journal.Build) throw new InvalidDataException("程序恢复记录与签名发布不一致。");
             for (int i = 0; i < journal.Files.Count; i++)
             {
                 var row = journal.Files[i]; var declared = manifest.Files[i];
                 if (row.Relative != declared.Path || row.NewSha256 != declared.Sha256 || row.NewSize != declared.Size || row.Backup != "b" + i.ToString("D4") + ".old" || row.Staged != "p" + i.ToString("D4") + ".new"
-                    || (row.Existed && (!UpdatePaths.IsHash(row.BeforeSha256) || (row.BeforeSha256 != declared.Sha256 && !declared.PreviousSha256.Contains(row.BeforeSha256))))
-                    || (!row.Existed && (!declared.AllowMissing || row.BeforeSha256 != "")) || row.Changed != (!row.Existed || row.BeforeSha256 != row.NewSha256))
+                    || (row.Existed && (!UpdatePaths.IsHash(row.BeforeSha256) || row.BeforeSize < 0
+                        || (journal.Schema == "tfd.program-transaction.v1" && row.BeforeSha256 != declared.Sha256 && !declared.PreviousSha256.Contains(row.BeforeSha256))))
+                    || (!row.Existed && (row.BeforeSha256 != "" || row.BeforeSize != 0
+                        || (journal.Schema == "tfd.program-transaction.v1" && !declared.AllowMissing))) || row.Changed != (!row.Existed || row.BeforeSha256 != row.NewSha256))
                     throw new InvalidDataException("程序恢复文件映射未通过签名约束。");
             }
             return journal;
         }
         public static void RecoverBeforeLaunch(string root, IProgress<UpdateProgress> progress)
         {
-            root = UpdatePaths.Root(root); string transactions = TransactionRoot(root); if (!Directory.Exists(transactions)) return;
+            root = UpdatePaths.Root(root); if (TransactionDirectories(root).Length == 0) return;
             if (NeedsRecovery(root) && String.Equals(UpdateProcesses.Image(Process.GetCurrentProcess().Id), UpdatePaths.Child(root, "app/bin/GPW.Client.exe"), StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("启动器须先交接独立更新器并退出，再恢复程序；不能覆盖正在运行的自己。");
             using (OwnInstallation(root)) RecoverUnderLock(root, progress);
         }
         static void RecoverUnderLock(string root, IProgress<UpdateProgress> progress)
         {
-            string transactions = TransactionRoot(root); if (!Directory.Exists(transactions)) return;
-            foreach (string directory in Directory.GetDirectories(transactions).OrderBy(x => x, StringComparer.Ordinal))
+            foreach (string directory in TransactionDirectories(root).OrderBy(x => x, StringComparer.Ordinal))
             {
                 UpdatePaths.NoLinks(directory); if (!File.Exists(JournalPath(directory))) continue;
                 var journal = ReadJournal(root, directory);
-                if (journal.Status == "completed" || journal.Status == "rolled-back" || journal.Status == "user-rolled-back") continue;
+                if (Terminal(journal)) { ArchiveCompleted(root, directory, journal); continue; }
                 string blocked = GetInstallBlockReason(root); if (blocked.Length != 0) throw new InvalidOperationException(blocked + " 上次程序更新尚待恢复。");
                 UpdatePaths.Report(progress, "Recovering", "检测到未完成的程序更新，正在恢复上一版程序；存档不回滚。");
-                Restore(root, directory, journal, progress);
+                Restore(root, directory, journal, progress); ArchiveCompleted(root, directory, journal);
             }
         }
         static string FindPrevious(string root)
         {
-            string transactions = TransactionRoot(root); if (!Directory.Exists(transactions)) throw new InvalidOperationException("尚无可回退的上一版程序。");
             string chosen = null, time = "";
-            foreach (string directory in Directory.GetDirectories(transactions))
+            foreach (string directory in TransactionDirectories(root))
             {
                 UpdatePaths.NoLinks(directory); if (!File.Exists(JournalPath(directory))) continue;
                 var journal = ReadJournal(root, directory);
@@ -192,69 +213,19 @@ namespace Gpw.Updates
             RecoverUnderLock(root, progress);
             string blocked = GetInstallBlockReason(root); if (blocked.Length != 0) throw new InvalidOperationException(blocked);
             string directory = FindPrevious(root); var journal = ReadJournal(root, directory);
+            if (journal.Schema == "tfd.program-transaction.v2" && Path.GetDirectoryName(directory) == CompletedTransactionRoot(root))
+            {
+                string pending = UpdatePaths.Child(root, "logs/updates/transactions/" + journal.Id);
+                UpdatePaths.MakeDirectory(TransactionRoot(root));
+                if (Directory.Exists(pending)) throw new IOException("程序恢复目录已被占用。");
+                Directory.Move(directory, pending); directory = pending;
+                journal.Status = "restoring"; WriteJournal(directory, journal);
+            }
             UpdatePaths.Report(progress, "Recovering", "正在回退上一版程序；账号、存档、配置与缓存保持原位。");
             Restore(root, directory, journal, progress);
-            journal.Status = "user-rolled-back"; WriteJournal(directory, journal);
+            journal.Status = "user-rolled-back"; WriteJournal(directory, journal); ArchiveCompleted(root, directory, journal);
             UpdatePaths.Report(progress, "Completed", "上一版程序已恢复，个人数据未回滚。", 100);
             }
-        }
-        static ProgramJournal KnownInstalledPrograms(string root, List<ProgramRow> current)
-        {
-            string transactions = TransactionRoot(root); if (!Directory.Exists(transactions)) return null;
-            ProgramJournal chosen = null;
-            foreach (string directory in Directory.GetDirectories(transactions).OrderByDescending(x => x, StringComparer.Ordinal))
-            {
-                UpdatePaths.NoLinks(directory); if (!File.Exists(JournalPath(directory))) continue;
-                var journal = ReadJournal(root, directory); if (journal.Status != "completed") continue;
-                var manifest = UpdateTrust.Verify(Convert.FromBase64String(journal.Envelope), UpdateSettings.Load(root));
-                var files = manifest.Files.ToDictionary(x => x.Path, StringComparer.OrdinalIgnoreCase);
-                // A signed single file does not authorize a mixed installation.
-                // Require the complete current program roster, bytes and sizes.
-                if (files.Count != current.Count || current.Any(x => !x.Existed || !files.ContainsKey(x.Relative))) continue;
-                if (current.All(x => files[x.Relative].Path == x.Relative && files[x.Relative].Sha256 == x.BeforeSha256 && files[x.Relative].Size == x.BeforeSize)
-                    && (chosen == null || String.CompareOrdinal(journal.CreatedUtc, chosen.CreatedUtc) > 0)) chosen = journal;
-            }
-            return chosen;
-        }
-        static void ReturnToSignedStable(VerifiedUpdate verified, string root, string directory, ProgramJournal current,
-            List<FileStream> held, IProgress<UpdateProgress> progress, CancellationToken cancellation)
-        {
-            if (verified.Manifest.Channel != "stable") throw new InvalidDataException("只有明确选择的已签名稳定版可使用程序回退来源。");
-            var installed = UpdateTrust.Verify(Convert.FromBase64String(current.Envelope), UpdateSettings.Load(root));
-            var targets = verified.Manifest.Files.ToDictionary(x => x.Path, StringComparer.OrdinalIgnoreCase);
-            if (targets.Count != installed.Files.Count || installed.Files.Any(x => !targets.ContainsKey(x.Path) || targets[x.Path].Path != x.Path))
-                throw new InvalidDataException("稳定版与当前已签名程序的完整文件集不一致，未安装。");
-            // Keep the existing journal contract readable by the released 0.3.0
-            // worker. Its signed current manifest must already authorize every
-            // requested stable hash as a predecessor. No new trust or version
-            // ordering rule is introduced, and unknown edits remain refused.
-            foreach (var file in installed.Files)
-                if (targets[file.Path].Sha256 != file.Sha256 && !file.PreviousSha256.Contains(targets[file.Path].Sha256))
-                    throw new InvalidDataException("当前发布未声明该稳定版程序为兼容前版，未安装：" + file.Path);
-            var journal = new ProgramJournal { Root = root, Id = Path.GetFileName(directory), Version = installed.Version, Build = installed.Build,
-                CreatedUtc = DateTime.UtcNow.ToString("o"), Status = "prepared", Envelope = current.Envelope };
-            for (int i = 0; i < installed.Files.Count; i++)
-            {
-                cancellation.ThrowIfCancellationRequested(); var file = installed.Files[i]; var target = targets[file.Path];
-                var row = new ProgramRow { Relative = file.Path, BeforeSha256 = target.Sha256, BeforeSize = target.Size, Existed = true,
-                    NewSha256 = file.Sha256, NewSize = file.Size, Changed = target.Sha256 != file.Sha256,
-                    Backup = "b" + i.ToString("D4") + ".old", Staged = "p" + i.ToString("D4") + ".new" };
-                journal.Files.Add(row); if (!row.Changed) continue;
-                int sourceIndex = verified.Manifest.Files.IndexOf(target); string backup = Path.Combine(directory, row.Backup);
-                using (var input = new FileStream(Path.Combine(verified.Directory, "p" + sourceIndex.ToString("D4") + ".new"), FileMode.Open, FileAccess.Read, FileShare.Read))
-                using (var output = new FileStream(backup, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { input.CopyTo(output); output.Flush(true); }
-                if (UpdatePaths.Hash(backup) != row.BeforeSha256 || new FileInfo(backup).Length != row.BeforeSize) throw new InvalidDataException("稳定版恢复文件校验失败。");
-            }
-            cancellation.ThrowIfCancellationRequested(); string blocked = GetInstallBlockReason(root); if (blocked.Length != 0) throw new InvalidOperationException(blocked);
-            WriteJournal(directory, journal); // Durable before the first program replacement.
-            // Consume that previous-program choice as well. If an old released
-            // worker recovers an interrupted return, its "rolled-back" result
-            // must not expose the already-consumed preview transaction again.
-            current.Status = "user-rolled-back"; WriteJournal(Path.Combine(TransactionRoot(root), current.Id), current);
-            foreach (var guard in held) guard.Dispose(); held.Clear();
-            Restore(root, directory, journal, progress);
-            journal.Status = "user-rolled-back"; WriteJournal(directory, journal);
-            UpdatePaths.Report(progress, "Completed", "已安装所选稳定版程序；账号、存档、配置与缓存未回滚。", 100);
         }
         internal static void Install(VerifiedUpdate verified, string root, IProgress<UpdateProgress> progress, CancellationToken cancellation)
         {
@@ -267,7 +238,7 @@ namespace Gpw.Updates
             string id = Guid.NewGuid().ToString("N").Substring(0, 12), directory = UpdatePaths.Child(root, "logs/updates/transactions/" + id); UpdatePaths.MakeDirectory(directory);
             var journal = new ProgramJournal { Root = root, Id = id, Version = verified.Manifest.Version, Build = verified.Manifest.Build,
                 CreatedUtc = DateTime.UtcNow.ToString("o"), Status = "prepared", Envelope = Convert.ToBase64String(verified.Manifest.SignedEnvelope) };
-            var held = new List<FileStream>(); bool prepared = false; string unknown = null;
+            var held = new List<FileStream>(); bool prepared = false;
             try
             {
                 for (int i = 0; i < verified.Manifest.Files.Count; i++)
@@ -278,18 +249,12 @@ namespace Gpw.Updates
                     {
                         var guard = new FileStream(target, FileMode.Open, FileAccess.Read, FileShare.Read | FileShare.Delete); held.Add(guard); beforeSize = guard.Length;
                         using (var sha = SHA256.Create()) before = UpdatePaths.Hex(sha.ComputeHash(guard));
-                        if (before != file.Sha256 && !file.PreviousSha256.Contains(before) && unknown == null) unknown = file.Path;
+                        // The trusted target authorizes replacement. Capture actual old bytes for rollback; no old-version whitelist.
                     }
-                    else if (!file.AllowMissing) throw new InvalidDataException("必要的原程序文件缺失，未安装：" + file.Path);
+                    // Older layouts may omit files introduced by a later release.
                     var row = new ProgramRow { Relative = file.Path, BeforeSha256 = before, BeforeSize = beforeSize, Existed = exists,
                         NewSha256 = file.Sha256, NewSize = file.Size, Changed = !exists || before != file.Sha256, Backup = "b" + i.ToString("D4") + ".old", Staged = "p" + i.ToString("D4") + ".new" };
                     journal.Files.Add(row);
-                }
-                if (unknown != null)
-                {
-                    var known = verified.Manifest.Channel == "stable" ? KnownInstalledPrograms(root, journal.Files) : null;
-                    if (known == null) throw new InvalidDataException("已安装程序含未知改动，更新未覆盖：" + unknown);
-                    ReturnToSignedStable(verified, root, directory, known, held, progress, cancellation); return;
                 }
                 for (int i = 0; i < journal.Files.Count; i++)
                 {
@@ -322,6 +287,8 @@ namespace Gpw.Updates
                 }
                 foreach (var row in journal.Files) if (UpdatePaths.Hash(UpdatePaths.Child(root, row.Relative)) != row.NewSha256) throw new IOException("安装完成校验失败。");
                 journal.Status = "completed"; WriteJournal(directory, journal);
+                foreach (var guard in held) guard.Dispose(); held.Clear();
+                ArchiveCompleted(root, directory, journal);
                 UpdatePaths.Report(progress, "Completed", "程序更新完成；保留上一版程序及恢复记录。", 100);
             }
             catch
@@ -329,7 +296,7 @@ namespace Gpw.Updates
                 // Read guards refer to the renamed backups after File.Replace.
                 // Release before rollback, or Windows can deny our own restore.
                 foreach (var guard in held) guard.Dispose(); held.Clear();
-                if (prepared) Restore(root, directory, journal, progress);
+                if (prepared && !Terminal(journal)) { Restore(root, directory, journal, progress); ArchiveCompleted(root, directory, journal); }
                 throw;
             }
             finally { foreach (var guard in held) guard.Dispose(); }

@@ -57,3 +57,5 @@
 | 现代版的版本/存档/高级设置不能隐式切换经典界面；两种界面只从设置→界面选择样式，禁止侧栏/页头快捷入口 | app/tests/UnifiedManagementTests.cs 真实WebView从冻结旧P3复现管理页切旧UI红例，新页连续操作、正式签名包消费、样式留页/冷读及两种设置入口回归；缺Runtime的失败回退另测，不混作用户选择 |
 
 | 一键清理只处理已知自有临时/历史日志/未使用更新cache，保留存档配置及jobs/transactions/回退和prepared；链接/占用/未知恢复跳过，不能为清理关闭游戏 | app/tests/MaintenanceCleanupTests.cs 在CASE14/qa合成文件中实际删除，验证字节/幂等、嵌套所选存档、链接外部、只读/占用、真实安装锁与坏恢复记录；UnifiedManagementTests真实settings入口与当前prepared保留 |
+
+| 正常更新只核验签名目标和受管路径，旧文件按实际字节备份；缺失程序文件可补齐。README禁止入程序更新清单；兼容字段仅供已发行旧更新器首次升级 | `updater/test.ps1`运行真实签名/更新/回退/中断恢复夹具；publisher含README输入必须拒绝。新v2事务与旧v1严格恢复校验均须保留 |
