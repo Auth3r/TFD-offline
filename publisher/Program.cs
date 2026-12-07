@@ -565,25 +565,25 @@ namespace Gpw.Publishing
         }
         static Dictionary<string, object> ReadObject(string path)
         {
-            UpdatePaths.NoLinks(path);
+            path = UpdatePaths.ResolveFinalPath(path);
             if (new FileInfo(path).Length > UpdateTrust.EnvelopeLimit) throw new InvalidDataException("发布输入或组件清单过大。");
             return UpdateTrust.Object(UpdateTrust.Json.DeserializeObject(File.ReadAllText(path, new UTF8Encoding(false, true))));
         }
-        static void RejectStateTree(string path)
+        static void RejectStateTree(string root, string path)
         {
             if (!Directory.Exists(path)) return;
-            UpdatePaths.NoLinks(path);
+            UpdatePaths.NoLinksUnder(root, path);
             // Stop on the first file. No data/log/cache contents are read.
             foreach (string child in Directory.EnumerateFileSystemEntries(path))
             {
-                UpdatePaths.NoLinks(child);
+                UpdatePaths.NoLinksUnder(root, child);
                 if (File.Exists(child)) throw new InvalidDataException("发布输入必须是干净程序候选；个人数据、日志或缓存仍在目录中。");
-                RejectStateTree(child);
+                RejectStateTree(root, child);
             }
         }
         static void CleanCandidate(string candidate)
         {
-            foreach (string name in new[] { "data", "logs", "cache", "caches", "licensing", "profile", "saves", "accounts" }) RejectStateTree(UpdatePaths.Child(candidate, name));
+            foreach (string name in new[] { "data", "logs", "cache", "caches", "licensing", "profile", "saves", "accounts" }) RejectStateTree(candidate, UpdatePaths.Child(candidate, name));
             foreach (string name in new[] { "runtime.local.xml", "runtime.local.xml.bak", "update.local.xml", "update.local.xml.bak" })
                 if (File.Exists(UpdatePaths.Child(candidate, "config/" + name))) throw new InvalidDataException("候选仍含本机配置，不能发布。");
             // Public config templates may remain in the clean source, but ProgramPath

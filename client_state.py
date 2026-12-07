@@ -9,10 +9,7 @@ import uuid
 from contextlib import closing
 
 def _checked(path):
-    path=Path(path)
-    for item in (path,*path.parents):
-        if item.is_symlink() or item.is_junction():raise ValueError('客户端设置目录不能使用链接。')
-    return path.resolve()
+    return Path(path).resolve()
 
 def _copy_missing(source,destination,copied):
     if not source.is_file() or destination.exists():return

@@ -23,7 +23,7 @@ import tempfile
 from urllib.parse import parse_qsl, unquote, urlsplit
 import xml.etree.ElementTree as ET
 
-HERE = Path(__file__).absolute().parent
+HERE = Path(__file__).resolve().parent
 CASE = HERE.parent
 SOURCE = CASE / "backend"
 PYTHON = CASE / "runtime/python.exe"
@@ -31,7 +31,7 @@ CLIENT_SHA = "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896"
 CATALOG_SHA = "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316"
 CONTENT_SHA = "87e0af7b71bceb6ae8cd21a427b558bc85a6ea37b59f0027a861332b3fd021c0"
 NATIVE_MANIFEST = SOURCE / "assets/native-entry-manifest.json"
-SOURCE_ID = "b06c05b07980b1406747b72467ac67e27382c07c24df5207a335015e51556b55"
+SOURCE_ID = "6551b78847df3c949366638458795c7a249b9f3a1079c05896b9742e99915f49"
 FIELDS = {"SourceRoot", "PythonExecutable", "DataRoot", "GameExecutable",
           "ExpectedGameSha256", "AdapterPath"}
 sys.dont_write_bytecode = True
@@ -58,13 +58,6 @@ def checked_path(value, *, within_case=True, must_file=False):
     path = Path(value)
     if not path.is_absolute():
         raise AdapterError("absolute_path_required")
-    for part in (path, *path.parents):
-        try:
-            info = part.lstat()
-        except FileNotFoundError:
-            continue
-        if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
-            raise AdapterError("path_reparse_forbidden")
     path = path.resolve(strict=must_file)
     if within_case and not path.is_relative_to(CASE.resolve()):
         raise AdapterError("path_outside_case")
@@ -74,8 +67,8 @@ def checked_path(value, *, within_case=True, must_file=False):
 
 
 def checked_run(value):
-    path = checked_path(value)
-    allowed = (CASE / "logs/runs", HERE / "runs")
+    path = checked_path(value, within_case=False)
+    allowed = ((CASE / "logs/runs").resolve(), (HERE / "runs").resolve())
     if not any(path.is_relative_to(root) and path != root for root in allowed):
         raise AdapterError("run_directory_forbidden")
     if path.exists() and not path.is_dir():
@@ -107,7 +100,7 @@ def load_config(config_path):
         raise AdapterError("client_fingerprint_not_supported")
     source = checked_path(values["SourceRoot"])
     python = checked_path(values["PythonExecutable"], must_file=True)
-    data = checked_path(values["DataRoot"])
+    data = checked_path(values["DataRoot"], within_case=False)
     adapter = checked_path(values["AdapterPath"], must_file=True)
     if source != SOURCE.resolve() or not source.is_dir():
         raise AdapterError("source_root_not_candidate")
@@ -115,7 +108,7 @@ def load_config(config_path):
         raise AdapterError("python_not_candidate")
     if adapter != Path(__file__).resolve():
         raise AdapterError("adapter_identity_mismatch")
-    allowed_data = (CASE / "data/python-backend", CASE / "data/python-backend")
+    allowed_data = ((CASE / "data/python-backend").resolve(),)
     if data not in allowed_data or (data.exists() and not data.is_dir()):
         raise AdapterError("data_root_forbidden")
     for directory in (source, data):

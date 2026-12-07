@@ -57,7 +57,7 @@ namespace Gpw.Updates
             root = UpdatePaths.Root(root);
             foreach (string directory in TransactionDirectories(root))
             {
-                UpdatePaths.NoLinks(directory); if (!File.Exists(JournalPath(directory))) continue;
+                UpdatePaths.NoLinksUnder(root, directory); if (!File.Exists(JournalPath(directory))) continue;
                 string status = ReadJournal(root, directory).Status;
                 if (status != "completed" && status != "rolled-back" && status != "user-rolled-back") return true;
             }
@@ -97,7 +97,7 @@ namespace Gpw.Updates
         }
         internal static UpdatePlan ReadPlan(string root, string path)
         {
-            root = UpdatePaths.Root(root); path = Path.GetFullPath(path); UpdatePaths.NoLinks(path);
+            root = UpdatePaths.Root(root); path = UpdatePaths.ResolveFinalPath(path); UpdatePaths.NoLinksUnder(root, path);
             string jobs = UpdatePaths.Child(root, "logs/updates/jobs");
             if (Path.GetFileName(path) != "plan.json" || !String.Equals(Path.GetDirectoryName(Path.GetDirectoryName(path)), jobs, StringComparison.OrdinalIgnoreCase) || new FileInfo(path).Length > 65536)
                 throw new InvalidDataException("更新交接路径无效。");
@@ -110,7 +110,7 @@ namespace Gpw.Updates
         public static void ExecutePlan(string planPath, IProgress<UpdateProgress> progress, CancellationToken cancellation)
         {
             // Only the root is read before containment validation; no package-supplied code executes.
-            UpdatePaths.NoLinks(planPath); if (new FileInfo(planPath).Length > 65536) throw new InvalidDataException("更新交接记录过大。");
+            planPath = UpdatePaths.ResolveFinalPath(planPath); if (new FileInfo(planPath).Length > 65536) throw new InvalidDataException("更新交接记录过大。");
             var first = UpdateTrust.Json.Deserialize<UpdatePlan>(File.ReadAllText(planPath, Encoding.UTF8));
             if (first == null) throw new InvalidDataException("更新交接记录无效。");
             UpdatePlan plan = ReadPlan(first.Root, planPath);
@@ -148,14 +148,14 @@ namespace Gpw.Updates
             // after completion they no longer scan this archived directory.
             string parent = CompletedTransactionRoot(root); UpdatePaths.MakeDirectory(parent);
             string target = UpdatePaths.Child(root, "logs/updates/transactions-v2/" + journal.Id);
-            UpdatePaths.NoLinks(directory); if (Directory.Exists(target)) throw new IOException("程序回退记录目录已被占用。");
+            UpdatePaths.NoLinksUnder(root, directory); if (Directory.Exists(target)) throw new IOException("程序回退记录目录已被占用。");
             Directory.Move(directory, target);
         }
         static string JournalPath(string directory) { return Path.Combine(directory, "journal.json"); }
         static void WriteJournal(string directory, ProgramJournal journal) { UpdatePaths.AtomicText(JournalPath(directory), UpdateTrust.Json.Serialize(journal)); }
         static ProgramJournal ReadJournal(string root, string directory)
         {
-            UpdatePaths.NoLinks(directory); string path = JournalPath(directory);
+            UpdatePaths.NoLinksUnder(root, directory); string path = JournalPath(directory);
             if ((!String.Equals(Path.GetDirectoryName(directory), TransactionRoot(root), StringComparison.OrdinalIgnoreCase)
                 && !String.Equals(Path.GetDirectoryName(directory), CompletedTransactionRoot(root), StringComparison.OrdinalIgnoreCase)) || new FileInfo(path).Length > UpdateTrust.EnvelopeLimit) throw new InvalidDataException("程序恢复记录路径或大小无效。");
             var journal = UpdateTrust.Json.Deserialize<ProgramJournal>(File.ReadAllText(path, Encoding.UTF8));
@@ -185,7 +185,7 @@ namespace Gpw.Updates
         {
             foreach (string directory in TransactionDirectories(root).OrderBy(x => x, StringComparer.Ordinal))
             {
-                UpdatePaths.NoLinks(directory); if (!File.Exists(JournalPath(directory))) continue;
+                UpdatePaths.NoLinksUnder(root, directory); if (!File.Exists(JournalPath(directory))) continue;
                 var journal = ReadJournal(root, directory);
                 if (Terminal(journal)) { ArchiveCompleted(root, directory, journal); continue; }
                 string blocked = GetInstallBlockReason(root); if (blocked.Length != 0) throw new InvalidOperationException(blocked + " 上次程序更新尚待恢复。");
@@ -198,7 +198,7 @@ namespace Gpw.Updates
             string chosen = null, time = "";
             foreach (string directory in TransactionDirectories(root))
             {
-                UpdatePaths.NoLinks(directory); if (!File.Exists(JournalPath(directory))) continue;
+                UpdatePaths.NoLinksUnder(root, directory); if (!File.Exists(JournalPath(directory))) continue;
                 var journal = ReadJournal(root, directory);
                 if (journal.Files.Any(x => x.Changed) && (journal.Status == "completed" || journal.Status == "user-rolled-back") && String.CompareOrdinal(journal.CreatedUtc, time) > 0) { chosen = directory; time = journal.CreatedUtc; }
             }

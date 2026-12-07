@@ -76,7 +76,7 @@ namespace Gpw.Updates
         public Task<VerifiedUpdate> ImportLocalAsync(string packagePath, IProgress<UpdateProgress> progress, CancellationToken cancellation)
         {
             return Task.Run(() => {
-                string path = Path.GetFullPath(packagePath); UpdatePaths.NoLinks(path);
+                string path = UpdatePaths.ResolveFinalPath(packagePath);
                 var info = new FileInfo(path); if (!info.Exists || info.Length <= 0 || info.Length > UpdateTrust.PackageLimit) throw new InvalidDataException("本地更新包不存在或大小不支持。");
                 string directory = NewCache(), copied = Path.Combine(directory, "package.zip");
                 using (var input = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
@@ -92,7 +92,7 @@ namespace Gpw.Updates
         }
         internal VerifiedUpdate VerifyAndStage(string directory, UpdateManifest index, IProgress<UpdateProgress> progress, CancellationToken cancellation)
         {
-            UpdatePaths.NoLinks(directory); string package = Path.Combine(directory, "package.zip");
+            UpdatePaths.NoLinksUnder(root, directory); string package = Path.Combine(directory, "package.zip");
             UpdatePaths.Report(progress, "Verifying", "正在验证发布签名及全部程序文件…");
             using (var archive = ZipFile.OpenRead(package))
             {

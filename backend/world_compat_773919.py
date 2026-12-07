@@ -19,7 +19,7 @@ from protocol import ProtocolError
 
 PROTOCOL_REVISION = 773919
 CLIENT_SHA256 = '59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896'
-BACKEND = Path(__file__).absolute().parent
+BACKEND = Path(__file__).resolve().parent
 MANIFEST_NAME = 'world-profile-773919.json'
 PATH_FORMAT = 'relative-to-manifest-parent-v1'
 ROW_KEYS = {'VehicleId', 'SelectedLoadoutIndex', 'BuyLoadoutSlotCount', 'Infos'}
@@ -31,13 +31,6 @@ def checked_path(value, *, exists=False):
     path = Path(value)
     if not path.is_absolute() or '..' in path.parts:
         raise ProtocolError('Tester profile requires an explicit absolute path')
-    for current in (path, *path.parents):
-        try:
-            attributes = current.lstat().st_file_attributes
-        except FileNotFoundError:
-            continue
-        if attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
-            raise ProtocolError('Tester profile path contains a reparse point')
     return path.resolve(strict=exists)
 
 

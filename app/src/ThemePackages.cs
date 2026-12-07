@@ -42,7 +42,7 @@ namespace Gpw.Client
         private readonly string root;
         public string Warning { get; private set; }
 
-        public ThemeCatalog(string dataDirectory) { root = Path.GetFullPath(Path.Combine(dataDirectory, "themes")); }
+        public ThemeCatalog(string dataDirectory) { root = Gpw.Updates.UpdatePaths.ResolveFinalPath(Path.Combine(dataDirectory, "themes")); }
 
         public static ThemeDefinition Classic()
         {
@@ -169,7 +169,7 @@ namespace Gpw.Client
             return new InstalledTheme { Definition = definition, Directory = directory };
         }
 
-        private static void ReadDirectory(string baseDirectory, string directory, Dictionary<string, byte[]> files, ref long total)
+        private void ReadDirectory(string baseDirectory, string directory, Dictionary<string, byte[]> files, ref long total)
         {
             EnsurePlainDirectory(directory);
             foreach (string entry in System.IO.Directory.GetFileSystemEntries(directory))
@@ -312,13 +312,17 @@ namespace Gpw.Client
             return error is InvalidDataException || error is IOException || error is UnauthorizedAccessException || error is InvalidOperationException || error is XmlException || error is ArgumentException;
         }
 
-        private static void EnsurePlainDirectory(string directory)
+        private void EnsurePlainDirectory(string directory)
         {
-            DirectoryInfo current = new DirectoryInfo(directory);
-            while (current != null)
+            string full = Path.GetFullPath(directory).TrimEnd(Path.DirectorySeparatorChar);
+            string baseRoot = root.TrimEnd(Path.DirectorySeparatorChar);
+            if (String.Equals(full, baseRoot, StringComparison.OrdinalIgnoreCase)) return;
+            if (!full.StartsWith(baseRoot + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("主题目录路径越界。");
+            for (string current = full; !String.IsNullOrEmpty(current) && !String.Equals(current, baseRoot, StringComparison.OrdinalIgnoreCase); current = Path.GetDirectoryName(current))
             {
-                if (current.Exists && (current.Attributes & FileAttributes.ReparsePoint) != 0) throw new InvalidDataException("主题目录不能位于链接目录中。");
-                current = current.Parent;
+                DirectoryInfo info = new DirectoryInfo(current);
+                if (info.Exists && (info.Attributes & FileAttributes.ReparsePoint) != 0) throw new InvalidDataException("主题目录包含链接，请手动检查。");
             }
         }
 

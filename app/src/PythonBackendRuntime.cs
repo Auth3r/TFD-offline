@@ -14,7 +14,7 @@ namespace Gpw.Client
     internal sealed class PythonBackendSettings
     {
         internal static readonly bool OfflineCandidate = true;
-        internal static readonly string CaseRoot = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"..\.."));
+        internal static readonly string CaseRoot = Gpw.Updates.UpdatePaths.ResolveFinalPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, @"..\.."));
         internal static readonly string DesktopRoot = CaseRoot;
         internal static readonly string ConfigurationPath = Path.Combine(DesktopRoot, @"config\python-backend.local.xml");
         internal static readonly string FixedSource = Path.Combine(CaseRoot, "backend");

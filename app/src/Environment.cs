@@ -26,11 +26,11 @@ namespace Gpw.Client
         public static readonly string AppRoot = FindRoot();
         private static string FindRoot()
         {
-            if (PythonBackendSettings.OfflineCandidate) return Path.GetDirectoryName(AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\'));
+            if (PythonBackendSettings.OfflineCandidate) return Gpw.Updates.UpdatePaths.ResolveFinalPath(Path.GetDirectoryName(AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\')));
             for (DirectoryInfo dir = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory); dir != null; dir = dir.Parent)
                 if (File.Exists(Path.Combine(dir.FullName, "GPW.Client.csproj")) ||
-                    (Directory.Exists(Path.Combine(dir.FullName, "services")) && Directory.Exists(Path.Combine(dir.FullName, "runtime")))) return dir.FullName;
-            return AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
+                    (Directory.Exists(Path.Combine(dir.FullName, "services")) && Directory.Exists(Path.Combine(dir.FullName, "runtime")))) return Gpw.Updates.UpdatePaths.ResolveFinalPath(dir.FullName);
+            return Gpw.Updates.UpdatePaths.ResolveFinalPath(AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\'));
         }
         public static string ProjectRoot { get { string root = Path.GetDirectoryName(AppRoot); if (PythonBackendSettings.OfflineCandidate && !String.Equals(root, PythonBackendSettings.DesktopRoot, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("离线桌面副本位置已改变，请从本轮独立目录打开。"); return root; } }
         private static string Config { get { return Path.Combine(ProjectRoot, "config", "runtime.local.xml"); } }
@@ -100,28 +100,31 @@ namespace Gpw.Client
             foreach (string part in value.Substring(3).Split(new char[] { '\\', '/' }))
                 if (part.Contains(":") || part.Contains("~") || part.EndsWith(" ") || part.EndsWith("."))
                     throw new ArgumentException("不支持短文件名别名、尾部空格/点、相对段或备用数据流路径。");
-            string path = Path.GetFullPath(value);
-            for (string p = path; !String.IsNullOrEmpty(p); p = Path.GetDirectoryName(p))
-            {
-                try { if ((File.GetAttributes(p) & FileAttributes.ReparsePoint) != 0) throw new ArgumentException("不支持包含链接或重解析点的路径。"); }
-                catch (FileNotFoundException) { }
-                catch (DirectoryNotFoundException) { }
-            }
+            string path = Gpw.Updates.UpdatePaths.ResolveFinalPath(value);
+            if (!Regex.IsMatch(path, @"^[A-Za-z]:[\\/]"))
+                throw new ArgumentException("需要完全限定的本地路径，如 F:\\GPW；不支持盘符相对、根相对、UNC 或设备路径。");
             return path.Length <= 3 ? path : path.TrimEnd('\\');
         }
         public static bool Within(string a, string b) { return a.Equals(b, StringComparison.OrdinalIgnoreCase) || a.StartsWith(b.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase); }
+        private static bool WithinProjectDataOrLogs(string path)
+        {
+            string root = RuntimePaths.ProjectRoot;
+            return Within(path, root)
+                || Within(path, Local(Path.Combine(root, "data")))
+                || Within(path, Local(Path.Combine(root, "logs")));
+        }
         public static string Data(string value)
         {
             string path = Local(value);
-            if (PythonBackendSettings.OfflineCandidate) { if (!Within(path, RuntimePaths.ProjectRoot)) throw new ArgumentException("离线副本的数据只能写入本轮独立目录。"); return path; }
-            if (!Within(path, RuntimePaths.AppRoot) && !(RuntimePaths.Unified && (Within(path, Path.Combine(RuntimePaths.ProjectRoot, "data")) || Within(path, Path.Combine(RuntimePaths.ProjectRoot, "logs"))))) throw new ArgumentException("管理数据目录须在当前客户端目录内：" + RuntimePaths.AppRoot);
+            if (PythonBackendSettings.OfflineCandidate) { if (!WithinProjectDataOrLogs(path)) throw new ArgumentException("离线副本的数据只能写入本轮独立目录。"); return path; }
+            if (!Within(path, RuntimePaths.AppRoot) && !(RuntimePaths.Unified && WithinProjectDataOrLogs(path))) throw new ArgumentException("管理数据目录须在当前客户端目录内：" + RuntimePaths.AppRoot);
             return path;
         }
         public static string Workspace(string value, string game)
         {
             string path = Local(value), root = Local(game);
-            if (PythonBackendSettings.OfflineCandidate) { if (!Within(path, RuntimePaths.ProjectRoot) || Within(path, root) || Within(root, path)) throw new ArgumentException("离线副本的工作区只能位于本轮独立目录且不能覆盖游戏。"); return path; }
-            if (!Within(path, RuntimePaths.AppRoot) && !(RuntimePaths.Unified && (Within(path, Path.Combine(RuntimePaths.ProjectRoot, "data")) || Within(path, Path.Combine(RuntimePaths.ProjectRoot, "logs"))))) throw new ArgumentException("工作区须在当前客户端目录内：" + RuntimePaths.AppRoot);
+            if (PythonBackendSettings.OfflineCandidate) { if (!WithinProjectDataOrLogs(path) || Within(path, root) || Within(root, path)) throw new ArgumentException("离线副本的工作区只能位于本轮独立目录且不能覆盖游戏。"); return path; }
+            if (!Within(path, RuntimePaths.AppRoot) && !(RuntimePaths.Unified && WithinProjectDataOrLogs(path))) throw new ArgumentException("工作区须在当前客户端目录内：" + RuntimePaths.AppRoot);
             if (Within(path, root) || Within(root, path)) throw new ArgumentException("工作区不能与游戏目录相同或互相嵌套。");
             return path;
         }
