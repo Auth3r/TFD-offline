@@ -42,7 +42,7 @@ namespace Gpw.Updater
             // status goes beside an already-existing owned handoff plan only.
             try
             {
-            UpdatePaths.NoLinks(plan); if (!File.Exists(plan) || new FileInfo(plan).Length > 65536) return;
+            plan = UpdatePaths.ResolveFinalPath(plan); if (!File.Exists(plan) || new FileInfo(plan).Length > 65536) return;
             var raw = UpdateTrust.Json.Deserialize<UpdatePlan>(File.ReadAllText(plan)); if (raw == null) return;
             var validated = UpdateInstaller.ReadPlan(raw.Root, plan);
             string directory = Path.GetDirectoryName(plan), worker = Path.Combine(directory, "TFD.Updater.exe");

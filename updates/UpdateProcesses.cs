@@ -28,7 +28,7 @@ namespace Gpw.Updates
                 var doc = new XmlDocument { XmlResolver = null };
                 using (var reader = XmlReader.Create(config, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null })) doc.Load(reader);
                 var value = doc.SelectSingleNode("/OfflineRuntimeSettings/ClientExecutable");
-                if (value != null && value.InnerText.Trim().Length != 0) game = Path.GetFullPath(Path.IsPathRooted(value.InnerText.Trim()) ? value.InnerText.Trim() : Path.Combine(root, value.InnerText.Trim()));
+                if (value != null && value.InnerText.Trim().Length != 0) game = UpdatePaths.ResolveFinalPath(Path.IsPathRooted(value.InnerText.Trim()) ? value.InnerText.Trim() : Path.Combine(root, value.InnerText.Trim()));
             }
             int self = Process.GetCurrentProcess().Id;
             string runtime = UpdatePaths.Child(root, "runtime/python.exe"), runtimeW = UpdatePaths.Child(root, "runtime/pythonw.exe"), launcher = UpdatePaths.Child(root, "app/bin/GPW.Client.exe");

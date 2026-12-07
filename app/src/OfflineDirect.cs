@@ -56,7 +56,7 @@ namespace Gpw.Client
                         if(consoleLog!=null)consoleLog.WriteLine(args.Data);
                         try {
                             XmlDocument doc=new XmlDocument { XmlResolver=null };doc.LoadXml(args.Data);XmlElement e=doc.DocumentElement;
-                            if(e.Name!="offline"||e.GetAttribute("pid")!=pid.ToString()||e.GetAttribute("run")!=ownedRun)return;
+                            if(e.Name!="offline"||e.GetAttribute("pid")!=pid.ToString()||!String.Equals(e.GetAttribute("run"),ownedRun,StringComparison.OrdinalIgnoreCase))return;
                             string message=e.GetAttribute("message");
                             if(message!=""){Stage=message;LogText=message;}
                             if(e.GetAttribute("state")=="started")Stage="游戏已启动";

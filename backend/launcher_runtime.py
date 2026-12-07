@@ -599,7 +599,7 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
             except (ValueError, OSError, sqlite3.DatabaseError):
                 record(dict(event='recruitment_option_read_unavailable'))
         diagnostic_output = config.get('waypoint_diagnostic_output')
-        if diagnostic_output and multiplayer is None and accounts.root == ROOT.parent/'data/test-launcher':
+        if diagnostic_output and multiplayer is None and accounts.root == (ROOT.parent/'data/test-launcher').resolve():
             try:
                 output = Path(diagnostic_output)
                 run_root = (ROOT.parent/'logs/runs').resolve(strict=True)

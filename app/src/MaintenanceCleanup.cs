@@ -100,7 +100,7 @@ namespace Gpw.Client
                 {
                     string full = Path.GetFullPath(path);
                     if (!SafePath.Within(full, root) || Protected(full, wholeTree)) { result.Skipped++; return false; }
-                    UpdatePaths.NoLinks(full);
+                    UpdatePaths.NoLinksUnder(root, full);
                     return true;
                 }
                 catch (Exception) { result.Skipped++; return false; }
@@ -235,11 +235,11 @@ namespace Gpw.Client
                 var referenced = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 string jobs = Path.Combine(root, "logs", "updates", "jobs");
                 if (!Directory.Exists(jobs)) return referenced;
-                UpdatePaths.NoLinks(jobs);
+                UpdatePaths.NoLinksUnder(root, jobs);
                 // Incomplete job records are not evidence that a cache is disposable.
                 foreach (string directory in Directory.GetDirectories(jobs))
                 {
-                    UpdatePaths.NoLinks(directory);
+                    UpdatePaths.NoLinksUnder(root, directory);
                     if (!CacheName.IsMatch(Path.GetFileName(directory))) throw new InvalidDataException("未知更新交接目录。");
                     var plan = UpdateInstaller.ReadPlan(root, Path.Combine(directory, "plan.json"));
                     if (plan.Operation != "install") continue;
@@ -251,7 +251,7 @@ namespace Gpw.Client
                     {
                         try
                         {
-                            UpdatePaths.NoLinks(completion);
+                            UpdatePaths.NoLinksUnder(root, completion);
                             if (new FileInfo(completion).Length > 65536) throw new InvalidDataException();
                             var state = UpdateTrust.Json.Deserialize<Dictionary<string, object>>(File.ReadAllText(completion, Encoding.UTF8));
                             object value, operation, gameStarted, programsOnly;

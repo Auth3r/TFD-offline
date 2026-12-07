@@ -1,5 +1,5 @@
 {
-  "final_source_identity_sha256": "b06c05b07980b1406747b72467ac67e27382c07c24df5207a335015e51556b55",
+  "final_source_identity_sha256": "6551b78847df3c949366638458795c7a249b9f3a1079c05896b9742e99915f49",
   "files": [
     {
       "relative": "account_feedback_actions.py",
@@ -539,7 +539,7 @@
     },
     {
       "relative": "launcher_runtime.py",
-      "sha256": "5d9647cf03dd1299da49aa34051ebeaa512da006e11f9112f65a07a191df1dbb"
+      "sha256": "7c81648e28069ff05bbf94bcb23cb9756a9d41603ddd48ca1adff9203ba3fb0d"
     },
     {
       "relative": "launcher_ui.py",
@@ -903,7 +903,7 @@
     },
     {
       "relative": "save_migration.py",
-      "sha256": "819c9acb8ecafa8287c2fbc25e8f38a5dbf59bd81f9d88de0c5a22a3c1997903"
+      "sha256": "d7c2f1826ec28f522dbe94fef41919c6bd6ea684839c4ec5bd63cc635ca98c67"
     },
     {
       "relative": "save_migration_ui.py",
@@ -1191,7 +1191,7 @@
     },
     {
       "relative": "world_compat_773919.py",
-      "sha256": "71f3f3767cebc82e67bb76406297e6a4a3b37dda46d4a8316bab4bfd1d48d71c"
+      "sha256": "d4765920029c468048a2db8c4da0a672b3a629a39c8134cbdffa3f4923bbc640"
     },
     {
       "relative": "world_progress.py",

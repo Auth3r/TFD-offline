@@ -146,7 +146,7 @@ def validate_components():
 
 def waypoint_diagnostic_output(directory, run):
     # This diagnostic build only records a manually selected, verified test copy.
-    test_profile = ROOT/'data/test-launcher'
+    test_profile = (ROOT/'data/test-launcher').resolve()
     if directory != test_profile:
         return None
     from python_desktop_adapter import AdapterError
@@ -215,7 +215,7 @@ def emit(run,state,**fields):
 
 def main(action,run_directory,directory=''):
     run=local_path(run_directory)
-    if not run.is_relative_to(ROOT/'logs/runs'):raise ValueError('本轮目录不属于当前启动器。')
+    if not run.is_relative_to((ROOT/'logs/runs').resolve()):raise ValueError('本轮目录不属于当前启动器。')
     run.mkdir(parents=True,exist_ok=True)
     result=dict(action=action,pid=os.getpid(),game_started=False,success=False)
     try:

@@ -76,16 +76,10 @@ class SaveMigration:
         if not self.can_write():raise ValueError('请先停止游戏，并保持当前账号登录后再迁移。')
 
     def _checked(self,path):
-        path=Path(os.path.abspath(path))
+        path=Path(path).resolve()
         bases=(self.application_dir,self.accounts.root)
         base=next((b for b in bases if path.is_relative_to(b)),None)
         if base is None:raise ValueError('只能选择当前启动器目录内的存档。')
-        for part in (path,*path.parents):
-            if part==base:break
-            try:s=part.lstat()
-            except FileNotFoundError:continue
-            if stat.S_ISLNK(s.st_mode) or getattr(s,'st_file_attributes',0)&0x400:
-                raise ValueError('存档路径包含链接或目录联接，请使用普通本地目录。')
         return path
 
     def targets(self):
