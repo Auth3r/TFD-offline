@@ -18,6 +18,7 @@
  const explosionClass=explosionVerified?native(0x3612090,'pointer',[]):null;
  const explosionComponentClass=explosionVerified?native(0x3645ef0,'pointer',[]):null;
  const explosionTaskClass=explosionVerified?native(0x362d4d0,'pointer',[]):null;
+ let destructionVulgusPostClass=null,vulgusPostVerified=false,vulgusPostErrors=0;
  const pairedSubtask=native(0x4466eb0,'pointer',['pointer','pointer']);
  const markerIndex=native(0x43f2780,'int',['pointer']);
  const interactionIndex=native(0x4414130,'int',['pointer']);
@@ -208,14 +209,14 @@
    // 43da8ea reads the owning task at +98. Limit this repair to the direct
    // Explosion task / component pair used at 43b2026, never a schedule index.
    const task=component.add(0x98).readPointer(),taskId=currentIdentity(task);
-   if(!taskId||!isA(task,explosionTaskClass())||!task.add(0x9f8).readPointer().equals(component)||
+   if(!taskId||!isA(task,explosionTaskClass())||!task.add(0xa00).readPointer().equals(component)||
       task.add(0x108).readU8()!==3)return;
    const world=worldOf(task);
    if(world.isNull()||netMode(task)!==0||!worldOf(target).equals(world))return;
    const targets=arrayOf(component,0x188);if(!targets)return;
    const index=uniqueIndex(targets,target);if(index<0)return;
    if(!sameIdentity(component,componentId)||!sameIdentity(target,targetId)||!sameIdentity(task,taskId)||
-      !component.add(0x98).readPointer().equals(task)||!task.add(0x9f8).readPointer().equals(component)||
+      !component.add(0x98).readPointer().equals(task)||!task.add(0xa00).readPointer().equals(component)||
       target.add(0x4b8).readS32()!==-1)return;
    const current=arrayOf(component,0x188);
    if(!current||current.count!==targets.count||!current.data.equals(targets.data)||uniqueIndex(current,target)!==index)return;
@@ -227,6 +228,28 @@
   }catch(error){
    if(explosionErrors++<3)publish({event:'native_outpost_explosion_marker_error',error:String(error),game_lifetime_action:false});
    if(explosionErrors>=3)explosionVerified=false;
+  }finally{repairing=false;}
+ }
+ function repairVulgusPost(task){
+  if(!enabled||!vulgusPostVerified||repairing)return;
+  repairing=true;
+  try{
+   if(!isA(task,destructionVulgusPostClass())||task.add(0x108).readU8()!==3)return;
+   const world=worldOf(task);if(world.isNull()||netMode(task)!==0)return;
+   const targets=arrayOf(task,0xa18);if(!targets||!targets.count)return;
+   for(let i=0;i<targets.count;i++){
+    const target=targets.data.add(i*8).readPointer();
+    if(markerKind(target,world)!==2||interactionIndex(target.add(0x398))!==-1)continue;
+    const current=arrayOf(task,0xa18);
+    if(!live(task)||!current||i>=current.count||!current.data.add(i*8).readPointer().equals(target)||
+       interactionIndex(target.add(0x398))!==-1)continue;
+    target.add(0x850).writeS32(i);
+    refreshMarkers(target,i,2);
+    report('native_outpost_marker_index_restored',target,i,2);
+   }
+  }catch(error){
+   if(vulgusPostErrors++<3)publish({event:'native_outpost_vulgus_post_marker_error',error:String(error),game_lifetime_action:false});
+   if(vulgusPostErrors>=3)vulgusPostVerified=false;
   }finally{repairing=false;}
  }
  function pairMapReady(task){
@@ -373,9 +396,35 @@
    onEnter(args){this.task=args[0];this.target=args[1];},
    onLeave(){if(enabled)repair(this.task,this.target);}
   }));
-  // The optional Explosion ordinal hook is withdrawn: a call listener at its
-  // mid-function registration point can overwrite the native stack frame.
-  // Native registration proceeds without our listener or ordinal mutation.
+  // Standalone AM1MissionTaskActorDestructionVulgusPost skips client ordinal assignment on Authority BeginPlay.
+  try{
+   for(const [r,hex] of [
+    [0x362a5c0,'4c8bdc4883ec78488b05c23680084885'],
+    [0x4448cd0,'40574883ec20488bf9e8c25bfdff488b']]){
+    const bytes=new Uint8Array(base.add(r).readByteArray(hex.length/2));
+    if(Array.from(bytes,v=>v.toString(16).padStart(2,'0')).join('')!==hex)
+     throw Error('Vulgus post marker native signature mismatch: '+r.toString(16));
+   }
+   destructionVulgusPostClass=native(0x362a5c0,'pointer',[]);
+   vulgusPostVerified=true;
+   listeners.push(Interceptor.attach(base.add(0x4448cd0),{
+    onEnter(args){this.task=args[0];},
+    onLeave(){if(enabled)repairVulgusPost(this.task);}
+   }));
+  }catch(error){
+   vulgusPostVerified=false;
+   publish({event:'native_outpost_vulgus_post_marker_unavailable',error:String(error),game_lifetime_action:false});
+  }
+  // Attach at RegisterExplosionTarget function entry (never mid-function 0x4481ffa) to avoid frame corruption.
+  if(explosionVerified)try{
+   listeners.push(Interceptor.attach(base.add(0x4481ec0),{
+    onEnter(args){this.component=args[0];this.target=args[1];},
+    onLeave(){if(enabled&&explosionVerified&&this.component&&this.target&&!this.component.isNull()&&!this.target.isNull())repairExplosion(this.component,this.target);}
+   }));
+  }catch(error){
+   explosionVerified=false;
+   publish({event:'native_outpost_explosion_marker_unavailable',error:String(error),game_lifetime_action:false});
+  }
   installCachedMarkers();
  }catch(error){
   enabled=false;

@@ -1,5 +1,5 @@
 {
-  "final_source_identity_sha256": "5c29de68549d40dd84ec942d3478e48a1dd9a13e7ffc4c5d24a6cd5797967d1c",
+  "final_source_identity_sha256": "7250deb77b8579e92d080fc1fda370cc070e230557575c6e2c17f646983e0294",
   "files": [
     {
       "relative": "account_feedback_actions.py",
@@ -83,7 +83,7 @@
     },
     {
       "relative": "assets/native-entry-manifest-782063.json",
-      "sha256": "7d5e3bbae881102130f527c61358e9693b48e7d469935245ebcc3685f55f5eec"
+      "sha256": "01a69c44d268a3ff683644c16bde1b3272fc7cadfc588f439b6a48b0f579f436"
     },
     {
       "relative": "assets/native-entry-manifest.json",
@@ -143,7 +143,7 @@
     },
     {
       "relative": "build_info.py",
-      "sha256": "a9663af73954614e8595a4cbc488f02f00eed138dbaa4d75cc17c8b99184af0f"
+      "sha256": "5aa1e90b9db723d56ed0d775ac523453b276bca5fd2102bd0c3f254a4561b2aa"
     },
     {
       "relative": "captured_schemas.py",
@@ -471,7 +471,7 @@
     },
     {
       "relative": "interaction_cosmetics.py",
-      "sha256": "4beff53e695043efc3f80d740476b3d2ee284fcc9742c2d95b0e79634369478b"
+      "sha256": "9d48608e7dc3631540d7bfade4d7f765e52719636014af35e88bedb67aae2f02"
     },
     {
       "relative": "interaction_inventory.py",
@@ -543,7 +543,7 @@
     },
     {
       "relative": "launcher_runtime.py",
-      "sha256": "2432159a182ba86c2859e799258afadc7bdabd8fd813cc04fa9a2ab51919810c"
+      "sha256": "c34430258eccf7d7ad0d2406029e3913f82033976b3915e9c460a90fb03eeb1a"
     },
     {
       "relative": "launcher_ui.py",
@@ -559,7 +559,7 @@
     },
     {
       "relative": "lobby_appearance.py",
-      "sha256": "4df7b1d43cf5662c69d1b7ca6abad38af021fe1c1a6278a2f9a0c89b5eca58f0"
+      "sha256": "be03e21ce43e3c15ba2527ec21a77cd0f4cd16a0e7712f86b4ffdc2032f1f641"
     },
     {
       "relative": "lobby_schemas.py",
@@ -811,7 +811,7 @@
     },
     {
       "relative": "player_feedback_actions.py",
-      "sha256": "26648f0271754352326ef58939e9b7c03c1015b23529ad1f587792e999cd2a85"
+      "sha256": "47d4119af4f17a56f87ab73d34b24a095d104a1235bedff197132afcf49295ff"
     },
     {
       "relative": "player_feedback_schemas.py",
@@ -1059,7 +1059,7 @@
     },
     {
       "relative": "tools/launcher_mission_bridge.js",
-      "sha256": "bda9a7fb4bfd3c5e3de9bb5513112aaa74d8c8b739707f997ec990c4d23e4282"
+      "sha256": "68a3703b59c0cf17cd65e160e2258813a5dfade75605311848d2b5f1272bb977"
     },
     {
       "relative": "tools/launcher_monet_bridge.js",
@@ -1087,7 +1087,7 @@
     },
     {
       "relative": "tools/launcher_outpost_marker_bridge.js",
-      "sha256": "f4cba2f3236c39902b4cb753b48426c20b715afc2bcce2dd7f071ae01bb642ce"
+      "sha256": "33556d1811ec44f920db47ffe1986be21d517d1deebf17e045402622d5ae6bc0"
     },
     {
       "relative": "tools/launcher_period_rewards_bridge.js",
@@ -1217,8 +1217,8 @@
   "upstream_live_validated_source": "c6ed6aedf37806c65aafad040ab324c3597301cea6abf437d3becc0464382dca",
   "target_client_sha256": "afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919",
   "catalog_source_sha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
-  "scope": "0.6.3-preview.4-complete303-782063-entry",
-  "previous_source_identity_sha256": "8fde658a1120c93f7a1bbf04c52fac2de5d4ecfba7675fff81950fe142ed88f6",
+  "scope": "0.6.3-preview.5-complete303-782063-entry",
+  "previous_source_identity_sha256": "5c29de68549d40dd84ec942d3478e48a1dd9a13e7ffc4c5d24a6cd5797967d1c",
   "native_gameplay_verified": false,
-  "candidate_status": "0.6.3-preview.4 finite launcher/create/selected-save/shop/research/trigger/world-entry scope approved; complete303 roster sealed; all-gameplay verification remains false"
+  "candidate_status": "0.6.3-preview.5 finite launcher/create/selected-save/shop/research/trigger/world-entry/perk-enchant/outpost-marker/signal-height/dye-relogin scope approved; complete303 roster sealed; all-gameplay verification remains false"
 }

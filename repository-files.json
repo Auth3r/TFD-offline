@@ -389,6 +389,7 @@
     "tests/test_native_difficulty_and_erosion_bootstrap.py",
     "tests/test_native_three_chains.py",
     "tests/test_nickname_binding.py",
+    "tests/test_perk_enchant.py",
     "tests/test_portability.py",
     "tests/test_quest_start_782063.py",
     "tests/test_remaining_bundle.py",

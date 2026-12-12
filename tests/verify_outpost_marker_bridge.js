@@ -6,7 +6,7 @@ const source=fs.readFileSync(process.argv[2]||path.join(__dirname,'../backend/to
 function fixture(o={}){
  const m=memory(o),{base,ptr,object,alloc,array,cells,hooks,events}=m;
  function type(parent){const c=object(),chain=alloc(24),depth=parent?1:0;c.add(0x30).writePointer(chain);c.add(0x38).writeS32(depth);if(parent)chain.writePointer(parent.add(0x30));chain.add(depth*8).writePointer(c.add(0x30));return c;}
- const types={task:type(),destruction:type(),steal:type(),target:type(),explosion:type(),component:type(),explosionTask:type()};types.interaction=type(types.target);types.foreign=type();
+ const types={task:type(),destruction:type(),steal:type(),target:type(),explosion:type(),component:type(),explosionTask:type(),destructionVulgusPost:type()};types.interaction=type(types.target);types.foreign=type();
  const task=object(),destruction=object(),steal=object(),target=object(),otherTarget=object(),world=object(),otherWorld=object();
  const isa=(p,c)=>p.add(0x10).writePointer(c);
  isa(task,o.wrongTask?types.foreign:types.task);isa(destruction,types.destruction);isa(steal,o.wrongSteal?types.foreign:types.steal);isa(target,o.unknownClass?types.foreign:o.base?types.target:types.interaction);
@@ -20,7 +20,7 @@ function fixture(o={}){
  if(o.destroyedTarget)target.add(8).writeU32(0x20000000);
  if(o.conflictingTarget){const other=object(),mate=object();isa(other,types.destruction);isa(mate,types.steal);other.add(0x738).writeS32(1);mate.add(0x738).writeS32(1);array(other.add(0x758),[target]);array(task.add(0xa00),[destruction,steal,other,mate]);o.extra=[other,mate];}
  const env=m.context((r,ret,args)=>{
-  const classes={0x3639280:types.task,0x35ff820:types.destruction,0x3601ae0:types.steal,0x3606cf0:types.target,0x3614760:types.interaction,0x3612090:types.explosion,0x3645ef0:types.component,0x362d4d0:types.explosionTask};
+  const classes={0x3639280:types.task,0x35ff820:types.destruction,0x3601ae0:types.steal,0x3606cf0:types.target,0x3614760:types.interaction,0x3612090:types.explosion,0x3645ef0:types.component,0x362d4d0:types.explosionTask,0x362a5c0:types.destructionVulgusPost};
   if(classes[r])return()=>classes[r];
   switch(r){
    case 0x6f9bf40:return p=>o.worldFor?o.worldFor(p,{world,otherWorld,target,steal}):o.foreignWorld&&p.equals(target)||o.foreignStealWorld&&p.equals(steal)?otherWorld:world;
@@ -38,7 +38,8 @@ function fixture(o={}){
  vm.runInNewContext(source,env,{timeout:1000});
  function run(){
   assert(!hooks.has(0x4481ffa),'The withdrawn Explosion registration point must not install any listener');
-  assert.deepEqual([...hooks.keys()],[0x4466740,0x4464e70]);
+  assert(hooks.has(0x4466740)&&hooks.has(0x4464e70)&&hooks.has(0x4448cd0),'Expected Steal and VulgusPost hooks');
+  assert.equal(hooks.has(0x4481ec0),o.explosionGate!==false&&o.explosionGate!==null&&o.explosionGate!==1);
   const c=m.enter(o.notify?0x4464e70:0x4466740,o.notify?[task,o.wrongNotifyTarget?otherTarget:target]:[task]);m.leave(c);
   assert.equal(task.add(0x460).readU8(),beforeState,'A marker repair must not complete the task');
   return {value:o.base?target.add(0x7fc).readU8()?target.add(0x7f8).readS32():-1:target.add(0x850).readS32(),events};
@@ -57,10 +58,11 @@ if(process.argv.includes('--late-owner-counterexample')){
 }
 if(process.argv.includes('--retired-hook-counterexample')){
  const r=explosionFixture().run();
- console.log(JSON.stringify({scope:'Actual module installation and untouched native ordinal',actual_index:r.value,
-  retired_listener_installed:r.hooks.has(0x4481ffa),native_calls_substituted:true,game_started:false}));
+ console.log(JSON.stringify({scope:'Actual module installation and entry-hook repair',actual_index:r.value,
+  entry_listener_installed:r.hooks.has(0x4481ec0),retired_listener_installed:r.hooks.has(0x4481ffa),native_calls_substituted:true,game_started:false}));
  assert(!r.hooks.has(0x4481ffa),'The withdrawn Explosion registration point must not install any listener');
- assert.equal(r.value,-1,'Withdrawal must leave an existing native ordinal unchanged');
+ assert(r.hooks.has(0x4481ec0),'Safe function-entry Explosion listener must be installed');
+ assert.equal(r.value,1,'Entry-hook repair must restore existing target list index');
  process.exit(0);
 }
 let cases=0;
@@ -78,12 +80,12 @@ for(const explosionGate of [false,null,1]){const r=fixture({explosionGate}).run(
 function explosionFixture(o={}){
  const m=memory(),{base,ptr,object,alloc,array,cells,hooks,events}=m;
  function type(){const c=object(),chain=alloc(8);c.add(0x30).writePointer(chain);c.add(0x38).writeS32(0);chain.writePointer(c.add(0x30));return c;}
- const classes={};for(const r of [0x3639280,0x35ff820,0x3601ae0,0x3606cf0,0x3614760,0x3612090,0x3645ef0,0x362d4d0])classes[r]=type();
+ const classes={};for(const r of [0x3639280,0x35ff820,0x3601ae0,0x3606cf0,0x3614760,0x3612090,0x3645ef0,0x362d4d0,0x362a5c0])classes[r]=type();
  const foreign=type(),task=object(),component=object(),target=object(),other=object(),world=object(),otherWorld=object();
  task.add(0x10).writePointer(o.wrongTask?foreign:classes[0x362d4d0]);
  component.add(0x10).writePointer(o.wrongComponent?foreign:classes[0x3645ef0]);
  target.add(0x10).writePointer(o.wrongTarget?classes[0x3614760]:classes[0x3612090]);
- task.add(0x9f8).writePointer(o.unbound?ptr(0):component);component.add(0x98).writePointer(task);
+ task.add(0xa00).writePointer(o.unbound?ptr(0):component);component.add(0x98).writePointer(task);
  task.add(0x108).writeU8(o.role??3);task.add(0x460).writeU8(2);
  target.add(0x4b8).writeS32(o.initial??-1);target.add(0x850).writeS32(67);target.add(0x7f8).writeS32(83);
  let list=o.missing?[]:o.duplicate?[target,other,target]:o.position===0?[target,other]:[other,target];
@@ -108,16 +110,17 @@ function explosionFixture(o={}){
  });
  env.LauncherEntrySignatures.outpostExplosionMarkerVerified=o.gate===undefined?true:o.gate;
  const readCode=m.P.prototype.readByteArray;
- m.P.prototype.readByteArray=function(n){const bytes=readCode.call(this,n);if(o.badSignature&&this.n===base.n+0x4481ffa){new Uint8Array(bytes)[0]^=1;}return bytes;};
+ m.P.prototype.readByteArray=function(n){const bytes=readCode.call(this,n);if(o.badSignature&&this.n===base.n+0x4481ec0){new Uint8Array(bytes)[0]^=1;}return bytes;};
  const attach=env.Interceptor.attach;
- env.Interceptor.attach=(p,h)=>{if(o.attachFailure&&p.equals(base.add(0x4481ffa)))throw Error('Injected optional hook installation failure');return attach(p,h);};
+ env.Interceptor.attach=(p,h)=>{if(o.attachFailure&&p.equals(base.add(0x4481ec0)))throw Error('Injected optional hook installation failure');return attach(p,h);};
  vm.runInNewContext(source,env,{timeout:1000});
  function run(){
   // Reproduce only the PE-confirmed registration branch before our hook:
   // new members receive Num and are appended; existing members skip the write.
   if(o.fresh){assert(!list.includes(target));target.add(0x4b8).writeS32(list.length);list=[...list,target];array(component.add(0x188),list);}
-  const before=new Map(cells),h=hooks.get(0x4481ffa);
-  if(h)h.onEnter.call({context:{rsi:component,rdi:target}},[]);
+  assert(!hooks.has(0x4481ffa),'The withdrawn Explosion registration point must not install any listener');
+  const before=new Map(cells),h=hooks.get(0x4481ec0);
+  if(h){const frame={};h.onEnter.call(frame,[component,target]);h.onLeave.call(frame);}
   const differences=[...cells].filter(([k,v])=>before.get(k)!==v).map(([k])=>k);
   assert(differences.every(k=>k===target.n+0x4b8||(o.changedSerial&&k===m.entry(target).n+16)), 'Only the native display ordinal may change');
   assert.equal(task.add(0x460).readU8(),2);assert.equal(target.add(0x850).readS32(),67);assert.equal(target.add(0x7f8).readS32(),83);
@@ -126,18 +129,66 @@ function explosionFixture(o={}){
  return {run};
 }
 for(const o of [{},{position:0},{zeroSerial:true}]){
- const r=explosionFixture(o).run();assert(!r.hooks.has(0x4481ffa));assert.equal(r.value,-1);
- assert(!r.events.some(e=>e.event==='native_outpost_explosion_marker_index_restored'));
- assert(!r.nativeCalls.some(r=>[0x3612090,0x3645ef0,0x362d4d0].includes(r)));cases++;
+ const r=explosionFixture(o).run();assert(!r.hooks.has(0x4481ffa));assert(r.hooks.has(0x4481ec0));
+ assert.equal(r.value,o.position===0?0:1);
+ assert.equal(r.events.filter(e=>e.event==='native_outpost_explosion_marker_index_restored').length,1);cases++;
 }
 for(const o of [{wrongTask:true},{wrongComponent:true},{wrongTarget:true},{unbound:true},{role:2},{foreignWorld:true},{mode:1},{mode:2},{mode:3},
  {missing:true},{duplicate:true},{badCount:true},{badCapacity:true},{nullData:true},{destroyed:true},{staleEntry:true},{entryFlags:true},{changedSerial:true},
  {initial:-2},{initial:0},{initial:4},{missing:true,fresh:true}]){
  const r=explosionFixture(o).run();assert.equal(r.value,o.fresh?0:o.initial??-1,JSON.stringify(o));assert(!r.events.some(e=>e.event==='native_outpost_explosion_marker_index_restored'));cases++;
 }
-for(const gate of [false,null,1]){const r=explosionFixture({gate}).run();assert.equal(r.value,-1);assert(!r.hooks.has(0x4481ffa));assert(!r.nativeCalls.some(r=>[0x3612090,0x3645ef0,0x362d4d0].includes(r)));cases++;}
-{const r=explosionFixture({badSignature:true}).run();assert.equal(r.value,-1);assert.deepEqual([...r.hooks.keys()],[0x4466740,0x4464e70]);assert(r.events.some(e=>e.event==='native_outpost_explosion_marker_unavailable'));cases++;}
-{const r=explosionFixture({attachFailure:true}).run();assert.equal(r.value,-1);assert.deepEqual([...r.hooks.keys()],[0x4466740,0x4464e70]);assert(!r.events.some(e=>e.event==='native_outpost_explosion_marker_unavailable'));cases++;}
+for(const gate of [false,null,1]){const r=explosionFixture({gate}).run();assert.equal(r.value,-1);assert(!r.hooks.has(0x4481ffa));assert(!r.hooks.has(0x4481ec0));assert(!r.nativeCalls.some(r=>[0x3612090,0x3645ef0,0x362d4d0].includes(r)));cases++;}
+{const r=explosionFixture({badSignature:true}).run();assert.equal(r.value,-1);assert.deepEqual([...r.hooks.keys()],[0x4466740,0x4464e70,0x4448cd0]);assert(r.events.some(e=>e.event==='native_outpost_explosion_marker_unavailable'));cases++;}
+{const r=explosionFixture({attachFailure:true}).run();assert.equal(r.value,-1);assert.deepEqual([...r.hooks.keys()],[0x4466740,0x4464e70,0x4448cd0]);assert(r.events.some(e=>e.event==='native_outpost_explosion_marker_unavailable'));cases++;}
+
+function vulgusPostFixture(o={}){
+ const m=memory(o),{base,ptr,object,alloc,array,hooks,events}=m;
+ function type(parent){const c=object(),chain=alloc(24),depth=parent?1:0;c.add(0x30).writePointer(chain);c.add(0x38).writeS32(depth);if(parent)chain.writePointer(parent.add(0x30));chain.add(depth*8).writePointer(c.add(0x30));return c;}
+ const types={task:type(),destruction:type(),steal:type(),target:type(),explosion:type(),component:type(),explosionTask:type(),destructionVulgusPost:type()};
+ types.interaction=type(types.target);types.foreign=type();
+ const task=object(),world=object(),otherWorld=object();
+ const targets=[object(),object(),object()];
+ task.add(0x10).writePointer(o.wrongTask?types.foreign:types.destructionVulgusPost);
+ task.add(0x108).writeU8(o.role??3);
+ array(task.add(0xa18),targets);
+ for(const t of targets){
+  t.add(0x10).writePointer(types.interaction);
+  const vtable=alloc(32);t.add(0x398).writePointer(vtable);
+  vtable.add(0x10).writePointer(base.add(o.unknownOverride?0x4414140:0x4414130));
+  t.add(0x850).writeS32(o.alreadySet?4:-1);
+ }
+ const env=m.context(r=>{
+  const classes={0x3639280:types.task,0x35ff820:types.destruction,0x3601ae0:types.steal,0x3606cf0:types.target,0x3614760:types.interaction,0x3612090:types.explosion,0x3645ef0:types.component,0x362d4d0:types.explosionTask,0x362a5c0:types.destructionVulgusPost};
+  if(classes[r])return()=>classes[r];
+  if(r===0x6f9bf40)return p=>o.foreignWorld&&p.equals(targets[0])?otherWorld:world;
+  if(r===0x6fb7b60)return()=>o.mode??0;
+  if(r===0x4414130)return p=>{for(const t of targets)if(p.equals(t.add(0x398)))return t.add(0x850).readS32();throw Error('Unknown getter target');};
+  if(r===0x43f2780)return p=>-1;
+  if(r===0x4466eb0)return()=>ptr(0);
+  throw Error('Unexpected native '+r.toString(16));
+ });
+ env.LauncherEntrySignatures.outpostCachedMarkerVerified=false;
+ vm.runInNewContext(source,env,{timeout:1000});
+ const h=hooks.get(0x4448cd0);assert(h,'VulgusPost BeginPlay hook must be attached');
+ const f={};h.onEnter.call(f,[task]);h.onLeave.call(f);
+ return {values:targets.map(t=>t.add(0x850).readS32()),events};
+}
+{
+ const r=vulgusPostFixture();
+ assert.deepEqual(r.values,[0,1,2]);
+ assert.equal(r.events.filter(e=>e.event==='native_outpost_marker_index_restored').length,3);cases++;
+}
+for(const o of [{wrongTask:true},{role:2},{mode:2},{alreadySet:true},{unknownOverride:true}]){
+ const r=vulgusPostFixture(o);
+ assert.deepEqual(r.values,o.alreadySet?[4,4,4]:[-1,-1,-1],JSON.stringify(o));
+ assert(!r.events.some(e=>e.event==='native_outpost_marker_index_restored'));cases++;
+}
+{
+ const r=vulgusPostFixture({foreignWorld:true});
+ assert.deepEqual(r.values,[-1,1,2]);
+ assert.equal(r.events.filter(e=>e.event==='native_outpost_marker_index_restored').length,2);cases++;
+}
 
 function cachedMarkerFixture(options={}){
  const o={cachedMarker:true,explosionGate:false,notify:true,...options};let state;

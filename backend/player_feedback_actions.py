@@ -1,6 +1,6 @@
 """Atomic equipment actions; failed requests never consume player resources."""
 import random
-from runtime_content import rows,by_id
+from runtime_content import rows,by_id,by_name
 from interaction_inventory import Reject,equipment,singleton
 from ancestor_reroll import payment
 from session_state import read,write
@@ -73,7 +73,9 @@ def perk(tx,req):
     if material['TagStatus']>=2 or material['Uid'] in protected_uids(tx) or any(v.get('ItemUid')==material['Uid'] for p in presets for v in p['WearingList']):raise Reject(3,'Material weapon is equipped, protected or in a preset')
     growth=tx.read('gear_growth');current=next((v for v in growth['Perks'] if v['EquipmentTid']==target['Tid'] and v['PerkTid']==tid),None)
     level=current['Level'] if current else 0
-    nextlevel=next((v for v in by_id('M1PerkData')[tid]['DetailDataList'] if v['EnchantLevel']==level+1),None)
+    perk_row=by_name('M1PerkData').get(definition['Perk'].get('RowName'))
+    if not perk_row or perk_row.get('TemplateId')!=tid:raise Reject(3,'Unique ability definition not found')
+    nextlevel=next((v for v in perk_row['DetailDataList'] if v['EnchantLevel']==level+1),None)
     if nextlevel is None:raise Reject(3,'Unique ability already at maximum')
     payment(tx,[dict(ItemType=v['Type'],Id=v['Id'],Amount=v['Amount']) for v in nextlevel['EnchantRequiredItems']])
     if current is None:current=dict(EquipmentTid=target['Tid'],PerkTid=tid,Level=0);growth['Perks'].append(current)

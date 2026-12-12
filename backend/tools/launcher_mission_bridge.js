@@ -268,6 +268,55 @@
   }
  }};
  Interceptor.attach(image.add(0x4549260),tick);
+ function installMultiAssassinationMeshHeight(){
+  const live=object=>!object.isNull()&&!(object.add(8).readU32()&0x60000030);
+  function isA(object,klass){
+   if(!live(object)||klass.isNull())return false;
+   const type=object.add(0x10).readPointer(),depth=klass.add(0x38).readS32();
+   if(type.isNull()||depth<0||type.add(0x38).readS32()<depth)return false;
+   const ancestry=type.add(0x30).readPointer();
+   return !ancestry.isNull()&&ancestry.add(depth*8).readPointer().equals(klass.add(0x30));
+  }
+  try{
+   for(const [offset,expected] of [
+    [0x3614d50,'4c8bdc4883ec78488b059a8281084885'],
+    [0x4415340,'40574881ec80000000488bf9e8af0d00'],
+    [0x43a1c70,'48895c2408574883ec20488bfa488bd9'],
+    [0x44150c0,'48895c2418565741564883ec300fb602']
+   ]){
+    const actual=Array.from(new Uint8Array(image.add(offset).readByteArray(16)),b=>b.toString(16).padStart(2,'0')).join('');
+    if(actual!==expected)throw Error('Unexpected MultiAssassination signature at '+image.add(offset));
+   }
+   const targetClass=new NativeFunction(image.add(0x3614d50),'pointer',[]);
+   const adjustMeshHeight=new NativeFunction(image.add(0x4415340),'void',['pointer']);
+   let syncing=false,heightErrors=0,heightReports=0,heightEnabled=true;
+   function syncHeight(target,source){
+    if(!heightEnabled||syncing||!live(target))return;
+    const cls=targetClass();if(cls.isNull()||!isA(target,cls))return;
+    if(target.add(0x108).readU8()!==3)return;
+    const w=worldOf(target);if(w.isNull()||netMode(target)!==0)return;
+    syncing=true;
+    try{
+     adjustMeshHeight(target);
+     if(heightReports++<16)send({event:'native_multi_assassination_height_synced',target:target.toString(),source,game_lifetime_action:false});
+    }catch(error){
+     if(heightErrors++<3)send({event:'native_multi_assassination_height_error',error:String(error),source,game_lifetime_action:false});
+     if(heightErrors>=3)heightEnabled=false;
+    }finally{syncing=false;}
+   }
+   Interceptor.attach(image.add(0x43a1c70),{
+    onEnter(args){this.comp=args[0];},
+    onLeave(){if(heightEnabled&&this.comp&&live(this.comp))syncHeight(this.comp.add(0x98).readPointer(),'set_owner_mission');}
+   });
+   Interceptor.attach(image.add(0x44150c0),{
+    onEnter(args){this.target=args[0];this.activated=!args[1].isNull()&&args[1].readU8()!==0;},
+    onLeave(){if(heightEnabled&&this.activated&&this.target)syncHeight(this.target,'set_activated');}
+   });
+  }catch(error){
+   try{send({event:'native_multi_assassination_height_unavailable',error:String(error),game_lifetime_action:false});}catch(_){}
+  }
+ }
+ installMultiAssassinationMeshHeight();
 })();
 
 // CASE16: keep a live local PlayerState's dynamic map entity out of the

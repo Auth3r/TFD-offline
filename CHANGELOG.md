@@ -2,6 +2,17 @@
 
 `preview` 后缀表示测试版；通过本轮既定实测验收后转为无后缀稳定版，并同步推进版本、Build、文件版本与渠道。更新内容和未验范围随版本记录，不同源码不覆盖已发布的同版本产物。
 
+## 0.6.3-preview.5 - 2026-12-12
+
+**0.6.3 p5 测试版 · Build20261212.4 · File0.6.3.5 · test。** 继续基于 Revision782063 / Steam Build27255315（唯一客户端指纹 `afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919`），集中修复 5 项联调反馈与历史遗留问题。
+
+- **武器固有强化后断线修复**：`backend/player_feedback_actions.py` 在 `1801` 固有强化读取 `M1PerkData` 模板时改为按名称查表，解决 782063 中 `T4Perk_Armis` / `T4Perk_ARMIS` 等条目导致唯一 ID 冲突、强化后直接断线退回标题的问题（新增回归测试 `tests/test_perk_enchant.py`）。
+- **启动器偶发退回经典旧界面修复**：`app/src/Environment.cs`、`app/src/MainWindow.Modern.cs` 与 `app/src/MainWindow.Layout.cs` 为本地设置 XML 读取补齐共享文件读取与瞬态占用重试逻辑，并保留正确界面样式状态，不再因单次文件锁冲突意外切回旧版界面同时设置页却仍显示“新版”。
+- **哨所潜入 / 爆破任务目标显示错误代码修复**：`backend/tools/launcher_outpost_marker_bridge.js` 修复 782063 爆破任务字段偏移（`+0x9f8 -> +0xa00`）并补齐瓦尔戈斯战略哨所 `BeginPlay` 目标标签与安全函数入口同步（不恢复此前已撤回的中段拦截），修复目标头顶显示 `Key_UI_MissionTask_TargetMarker_0` 且不致闪退。
+- **全地图“信号机”轰炸装置贴地异常修复**：`backend/tools/launcher_mission_bridge.js` 为全地图信号机轰炸目标（`AM1MissionTargetMultiAssassination`）在离线单机模式下补齐原生 `AdjustMeshHeight` 高度调整调用，使轰炸装置按原设计悬浮在半空。
+- **小退后染色还原修复**：`backend/interaction_cosmetics.py` 与 `backend/lobby_appearance.py` 将染色键规范化与旧档自愈从武器扩展至角色、武器、同伴、载具全部 4 类可穿戴槽位，并修正未覆盖默认武器皮肤时的登录/大厅投影，避免小退重登后染色失效。
+- **离线已验与待实机范围**：本版离线全量测试 `174` 项通过（`0` 失败、`0` 错误，`3` 项预期跳过），现代界面 50 项与降级 2 项、更新器、成员树 439 项及 303 项后端封条检查全部通过。上述 5 项修复与 P3/P4 遗留项（超越排序装置活动研究、触发器模块、雷鸣及新模组掉落/合成、副本公共结算与要塞 Iron Heart）仍**待群友在实机中复测验收**；不提供 0.6.2 自动跨版本升级，不可作为 `program-update.zip` 导入。
+
 ## 0.6.3-preview.4 - 2026-12-12
 
 **0.6.3 p4 测试版 · Build20261212.3 · File0.6.3.4 · test。** 继续基于 Revision782063 / Steam Build27255315（唯一客户端指纹 `afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919`），紧急修复 0.6.3 p3 进入世界时的内存访问越界闪退。

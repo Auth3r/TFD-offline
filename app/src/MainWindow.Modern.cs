@@ -87,6 +87,7 @@ namespace Gpw.Client
                 }
                 if (persist) app.SaveInterfaceStyle("modern");
                 DisplayModernInterface(true);
+                RefreshInterfaceStyleSelector();
                 RefreshRenameControls();
                 StartHardwareMonitoring();
                 await SampleHardware();
@@ -94,6 +95,7 @@ namespace Gpw.Client
             }
             catch (Exception ex)
             {
+                modernLoading = false;
                 app.Log.Write("modern-ui-error", ex);
                 if (ModernView != null) { ModernView.Dispose(); ModernView = null; }
                 ShowClassicInterface(false);
@@ -131,6 +133,7 @@ namespace Gpw.Client
             if (persist) app.SaveInterfaceStyle("classic");
             DisplayModernInterface(false);
             NavigatePage(currentPage);
+            RefreshInterfaceStyleSelector();
         }
 
         private void DisplayModernInterface(bool visible)
@@ -317,6 +320,14 @@ namespace Gpw.Client
                 memory = hasMemory ? memory.Load + "% 已用" : "",
                 totalMemory = hasMemory ? (memory.TotalPhysical / (1024.0 * 1024 * 1024)).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " GB" : ""
             });
+            }
+            catch (IOException ex)
+            {
+                app.Log.Write("modern-projection-transient-error", ex);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                app.Log.Write("modern-projection-transient-error", ex);
             }
             catch (Exception ex)
             {

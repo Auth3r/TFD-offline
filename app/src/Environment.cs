@@ -155,9 +155,26 @@ namespace Gpw.Client
     {
         public static T Read<T>(string path)
         {
-            if (new FileInfo(path).Length > 1048576) throw new InvalidDataException("管理文件超过容量限制。");
-            using (XmlReader r = XmlReader.Create(path, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 1048576 }))
-                return (T)new XmlSerializer(typeof(T)).Deserialize(r);
+            const int HResultSharingViolation = unchecked((int)0x80070020);
+            const int HResultLockViolation = unchecked((int)0x80070021);
+            for (int attempt = 0; ; attempt++)
+            {
+                try
+                {
+                    using (FileStream stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                    {
+                        if (stream.Length > 1048576) throw new InvalidDataException("管理文件超过容量限制。");
+                        using (XmlReader r = XmlReader.Create(stream, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 1048576 }))
+                            return (T)new XmlSerializer(typeof(T)).Deserialize(r);
+                    }
+                }
+                catch (IOException ex)
+                {
+                    int hr = System.Runtime.InteropServices.Marshal.GetHRForException(ex);
+                    if (attempt >= 3 || (hr != HResultSharingViolation && hr != HResultLockViolation)) throw;
+                    Thread.Sleep(25 * (attempt + 1));
+                }
+            }
         }
         public static void Save<T>(string path, T value, bool createOnly)
         {

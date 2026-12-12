@@ -83,7 +83,7 @@
       "before_sha256": "18ed5aade6e559111b6745c5e788430f7767d27d67d3ef421d01d329c3ff246c",
       "role": "authenticated-native-three-chain-test-candidate",
       "changed": true,
-      "sha256": "bda9a7fb4bfd3c5e3de9bb5513112aaa74d8c8b739707f997ec990c4d23e4282",
+      "sha256": "68a3703b59c0cf17cd65e160e2258813a5dfade75605311848d2b5f1272bb977",
       "previous_stable_0_5_0_sha256": "b64d5bafdaa5a2b453222655156c39f58577fabaf10ae6bba68c294a6c11d3f5"
     },
     {
@@ -91,7 +91,7 @@
       "before_sha256": "fddc7acd1f4062af2bbab31b34c473c37aabafb31f2650e8c60db06c7efc8cca",
       "changed": true,
       "role": "reviewed-remaining-offline-compatibility",
-      "sha256": "f4cba2f3236c39902b4cb753b48426c20b715afc2bcce2dd7f071ae01bb642ce"
+      "sha256": "33556d1811ec44f920db47ffe1986be21d517d1deebf17e045402622d5ae6bc0"
     },
     {
       "relative": "tools/launcher_fortress_bridge.js",
@@ -2388,7 +2388,7 @@
   "wire_verified": false,
   "ready_to_launch": false,
   "adaptation_status": "unapproved inherited source references; target native sources not installed",
-  "candidate_status": "0.6.3-preview.4 exact782063 finite entry scope approved; all30 existing modules retained; broad native/wire/gameplay claims remain unapproved",
+  "candidate_status": "0.6.3-preview.5 exact782063 finite entry scope approved; all30 existing modules retained; broad native/wire/gameplay claims remain unapproved",
   "unresolved_source_literals": [],
   "source_baseline_identity": "b06c05b07980b1406747b72467ac67e27382c07c24df5207a335015e51556b55",
   "inherited_baseline_provenance": {
@@ -2399,7 +2399,7 @@
   "current_validation_scope": "Preview entry verified: native zero-character create and normal Skip, same tester restore, and selected old-save entry/equipment/movement/weapon switching through the existing WinForms launcher. Full mission settlement, two-map reuse and every feature remain unverified.",
   "test_release_entry_approval": {
     "schema": "tfd.preview-entry-approval.v1",
-    "version": "0.6.3-preview.4",
+    "version": "0.6.3-preview.5",
     "channel": "test",
     "client_revision": 782063,
     "client_sha256": "afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919",

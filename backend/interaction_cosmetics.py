@@ -22,23 +22,37 @@ def weapon_targets(tx,data,stage):
     return targets
 
 def repair_weapon_paints(tx):
-    """Migrate legacy weapon INDEX_NONE scopes to the native getter's 0/0 key."""
+    """Migrate legacy INDEX_NONE (-1) paint scopes to native 0/slot keys."""
     inv=tx.read('customize_inventory');defs=by_id('M1CustomizingItemData')
     for field in PAINT_FIELDS:
-        old=inv['Customize'+field];other=[];normalized={}
+        old=inv['Customize'+field];other=[];normalized={};migrated=False
         # Explicit canonical entries win over older sentinel aliases.
-        ordered=sorted(old,key=lambda v:(v['SourceEvolutionIndex']==0 and v['LoadoutSlotIndex']==0))
+        ordered=sorted(old,key=lambda v:(v['SourceEvolutionIndex']>=0 and v['LoadoutSlotIndex']>=0))
         for v in ordered:
             data=defs.get(v['SkinTid'])
-            if not data or data['Category']!=100 or data['bEvolvable'] or v['SourceEvolutionIndex'] not in (-1,0) or v['LoadoutSlotIndex'] not in (-1,0):
-                other.append(v);continue
-            sources=[v['SourceTid']]
-            if not v['SourceTid']:sources+=weapon_targets(tx,data,0)
-            for source in sources:
-                row=dict(v,SourceTid=source,SourceEvolutionIndex=0,LoadoutSlotIndex=0)
-                normalized[(source,row['SkinTid'],row['Slot'])]=row
-        result=other+list(normalized.values())
-        if result!=old:inv['Customize'+field]=result
+            cat=data['Category'] if data else None
+            if data and cat==100 and not data['bEvolvable'] and v['SourceEvolutionIndex'] in (-1,0) and v['LoadoutSlotIndex'] in (-1,0):
+                sources=[v['SourceTid']]
+                if not v['SourceTid']:sources+=weapon_targets(tx,data,0)
+                for source in sources:
+                    row=dict(v,SourceTid=source,SourceEvolutionIndex=0,LoadoutSlotIndex=0)
+                    k=(source,row['SkinTid'],0,0,row['Slot'])
+                    if row!=v or k in normalized:migrated=True
+                    normalized[k]=row
+                continue
+            if data and (cat in range(1,7) or cat in range(220,229)):
+                new_evo=0 if (not data['bEvolvable'] and v['SourceEvolutionIndex']==-1) else v['SourceEvolutionIndex']
+                new_slot=0 if (cat in range(225,229) and v['LoadoutSlotIndex']==-1) else v['LoadoutSlotIndex']
+                if new_evo>=0 and new_slot>=0:
+                    row=dict(v,SourceEvolutionIndex=new_evo,LoadoutSlotIndex=new_slot)
+                    k=(row['SourceTid'],row['SkinTid'],new_evo,new_slot,row['Slot'])
+                    if row!=v or k in normalized:migrated=True
+                    normalized[k]=row
+                    continue
+            other.append(v)
+        if migrated:
+            result=other+list(normalized.values())
+            if result!=old:inv['Customize'+field]=result
 
 def skin_kind(category):
     if category in range(1,7):return 5
@@ -275,9 +289,9 @@ def apply(tx,proc,req):
             selected['EvolutionIdx']=index;notices.append(notice(tx,5,t,row))
     elif proc==1555:
         skin=tid(r['SkinTid']);item,data=owned_skin(inv,skin);index=r['SourceEvolutionIndex'];slot=r['LoadoutSlotIndex']
-        # The client sends INDEX_NONE for non-evolving skins and for targets
-        # without cosmetic loadouts. Keep that scope in storage and on the wire;
-        # only resolve it to the base variant when validating paint channels.
+        # Native 0x4180180 / 0x41804c0 and Lobby importer 0x454f370 resolve
+        # non-evolving skins via EvolutionIdx=0 and vehicles via LoadoutSlot=0.
+        # Store canonical (stage, target_slot) on both persistence and 1568.
         stage=0 if index==-1 and not data['bEvolvable'] else index
         if stage<0 or stage>item['EvolutionComplete']:raise Reject(8,'Dye target stage unavailable')
         source=r['SourceTid'];kind=skin_kind(data['Category'])
@@ -290,6 +304,8 @@ def apply(tx,proc,req):
             # as that client callback, including preset and evolution stage.
             if equip_painted_skin(row,skin,stage,target_slot,data['Category']):
                 result=2;notices.append(notice(tx,kind,source,row))
+            repair_weapon_paints(tx)
+            index=stage;slot=target_slot
         else:
             if slot not in (-1,0):raise Reject(14,'Weapon has no cosmetic preset slot')
             # Weapon paints belong to the owned skin, including skins in the
@@ -305,9 +321,6 @@ def apply(tx,proc,req):
                 except Reject as exc:
                     if exc.reason!=3:raise
             if variant is None:raise Reject(6,'Weapon skin has no compatible owned target')
-            # Native weapon preview 1447c48ed reads stage 0 / loadout 0.
-            # Preserving the request's INDEX_NONE here makes a successful save
-            # invisible to 1440a5610 immediately, and again after reconnect.
             repair_weapon_paints(tx)
             index=stage;slot=0
         if kind==2 and source:

@@ -13,9 +13,17 @@ def populate(snapshot,cosmetics,equipment,support):
         # native lobby importer (144403480) resolves category from SkinTid.
         result.update(LoadoutSlotIndex=slot,SkinTid=skin_tid,Evolution=evolution)
         for field in PAINT_FIELDS:
-            result[field]=[dict(LoadoutSlotIndex=slot,EvolutionIndex=evolution,PaintTid=p['PaintTid'],Slot=p['Slot'])
-                for p in cosmetics.get('Customize'+field,[]) if p['SourceTid']==source and p['SkinTid']==skin_tid
-                and p['SourceEvolutionIndex']==evolution and p['LoadoutSlotIndex']==slot]
+            by_slot={}
+            for p in cosmetics.get('Customize'+field,[]):
+                if p['SourceTid']!=source or p['SkinTid']!=skin_tid:continue
+                evo_ok=(p['SourceEvolutionIndex']==evolution) or (evolution==0 and p['SourceEvolutionIndex']==-1)
+                slot_ok=(p['LoadoutSlotIndex']==slot) or (slot==0 and p['LoadoutSlotIndex']==-1)
+                if not (evo_ok and slot_ok):continue
+                exact=(p['SourceEvolutionIndex']==evolution and p['LoadoutSlotIndex']==slot)
+                prev=by_slot.get(p['Slot'])
+                if prev is None or (exact and not prev[0]):
+                    by_slot[p['Slot']]=(exact,dict(LoadoutSlotIndex=slot,EvolutionIndex=evolution,PaintTid=p['PaintTid'],Slot=p['Slot']))
+            result[field]=[entry for _,entry in by_slot.values()]
         option=next((v for v in cosmetics.get('CustomizeSkinOptions',[]) if v['SourceTid']==source and v['SkinTid']==skin_tid and v['LoadoutSlotIndex']==slot),None)
         if option:result['Offset']=deepcopy(option['Offset'])
         return result
@@ -37,12 +45,22 @@ def populate(snapshot,cosmetics,equipment,support):
         char['Paints']=[{k:p[k] for k in ('LoadoutSlotIndex','Type','PaintTid','Slot')}
             for p in cosmetics.get('CustomizeCharacterPaints',[]) if p['PlayerTid']==tid and p['LoadoutSlotIndex']==slot]
 
+    from interaction_cosmetics import default_weapon_skins
+    default_weapons=default_weapon_skins()
     items={p['Uid']:p for p in equipment.get('Equipments',[]) if p['WareHouseType']==0}
     weapon_skins={p['WeaponTid']:p['CustomizeTid'] for p in cosmetics.get('CustomizeWeapons',[])}
     for wearing in equipment.get('WearingList',[]):
         item=items.get(wearing['EquipmentUid'])
         if item is None:continue
-        appearance=skin(item['Tid'],dict(SkinTid=weapon_skins[item['Tid']])) if item['Tid'] in weapon_skins else defaults(SKIN_SIMPLE)
+        if item['Tid'] in weapon_skins:
+            appearance=skin(item['Tid'],dict(SkinTid=weapon_skins[item['Tid']]))
+        else:
+            appearance=defaults(SKIN_SIMPLE)
+            candidates=default_weapons.get(item['Tid'],())
+            if len(candidates)==1:
+                candidate=skin(item['Tid'],dict(SkinTid=candidates[0]))
+                if any(candidate[field] for field in PAINT_FIELDS):
+                    appearance=candidate
         snapshot['WearingList'].append(dict(SocketIndex=wearing['SocketIndex'],EquipmentUid=item['Uid'],EquipmentTid=item['Tid'],Customize=appearance))
     snapshot['CustomizeList']=deepcopy(cosmetics.get('CustomizeEtc',[]))
 

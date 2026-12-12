@@ -161,8 +161,19 @@ namespace Gpw.Client.Tests
                 if (!String.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("TFD_TEST_EXPECT_GPU")))
                     Check(window.CurrentHardware.gpuTemperature.HasValue && window.CurrentHardware.gpuName.IndexOf(System.Environment.GetEnvironmentVariable("TFD_TEST_EXPECT_GPU"), StringComparison.OrdinalIgnoreCase) >= 0, "Expected local GPU actual temperature available");
                 Check(Script(view, "window.TFD.errors.length===0") == "true", "No WebView script errors");
+                string sharedReadProbe = Path.Combine(root, "temp-xml-share.xml");
+                XmlDisk.Save(sharedReadProbe, new OfflineRuntimeSettings { SaveDirectory = @"data\launcher", EchoCompatibility = true }, false);
+                try
+                {
+                    using (FileStream sharedWriter = new FileStream(sharedReadProbe, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete))
+                    {
+                        Check(XmlDisk.Read<OfflineRuntimeSettings>(sharedReadProbe).EchoCompatibility, "XmlDisk.Read succeeds alongside FileShare.ReadWrite writer");
+                    }
+                }
+                finally { if (File.Exists(sharedReadProbe)) File.Delete(sharedReadProbe); }
                 view.Suspend("Independent UI observation failure");
                 PumpUntil(delegate { return !window.ModernVisible; }, "observer failure returns classic");
+                Check(((ComboBox)Find(window, "interfaceStyleSelector")).SelectedIndex == 1 && app.Settings.InterfaceStyle == "modern", "Fallback to classic syncs interface selector while retaining modern setting");
                 Check(Object.ReferenceEquals(runtime, app.LocalRuntime) && !runtime.Lifecycle.Active && runtime.Lifecycle.Record.Pid == 0, "UI failure preserves idle lifecycle and launches no process");
                 Check(Gpw.Updates.ReleaseIdentity.Version == ProductInfo.Version && ProductInfo.Version != "0.2.0", "P8-derived release identity preserved");
                 Check(!File.Exists(Path.Combine(root, "config", "runtime.local.xml")) && !File.Exists(Path.Combine(root, "data", "launcher", "launcher-accounts.sqlite3")), "Viewing UI does not initialize account or rewrite shared launch configuration");

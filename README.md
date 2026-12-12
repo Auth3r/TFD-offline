@@ -10,7 +10,7 @@
 
 成员使用 [GitHub Releases](https://github.com/Auth3r/TFD-offline/releases) 提供的已审程序。启动器直接查询该仓库的 Releases，程序更新包和签名索引也直接从 GitHub Releases 下载。稳定与测试渠道分别选择；查询、下载和安装是不同步骤。没有可用 Release 或网络失败会如实提示，不会伪造更新成功。
 
-当前候选为 **0.6.3 p4 测试版**（`0.6.3-preview.4`），Build **20261212.3**，文件版本 **0.6.3.4**。它沿用既有 WinForms 启动器与完整 Python 服务核，适配 **Revision 782063 / Steam Build 27255315**，仅接受 SHA-256 `afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919`、230568928 bytes 的 `M1-Win64-Shipping.exe`。
+当前候选为 **0.6.3 p5 测试版**（`0.6.3-preview.5`），Build **20261212.4**，文件版本 **0.6.3.5**。它沿用既有 WinForms 启动器与完整 Python 服务核，适配 **Revision 782063 / Steam Build 27255315**，仅接受 SHA-256 `afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919`、230568928 bytes 的 `M1-Win64-Shipping.exe`。
 
 本测试版使用**独立完整包**，请解压到新目录，选择自己的匹配游戏与兼容存档。**不提供从 0.6.2 跨客户端版本的自动升级承诺，也不能把完整包导入为 program-update.zip。** 原 0.6.2 与个人配置、存档保留。
 

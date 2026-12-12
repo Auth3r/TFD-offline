@@ -311,6 +311,90 @@ class PaintRegressions(unittest.TestCase):
         self.assertNotEqual(self.call(1555, Request=r), 1)
         self.assertEqual(self.read(), before)
 
+    def test_character_fellow_vehicle_sentinel_paints_normalize_persist_and_project_lobby(self):
+        from initial_profile import open_profile
+        from wire_schemas import account_snapshot
+        dye = 283000083
+        char_tid, char_skin = 101000002, 282109002
+        fellow_tid, fellow_skin = 107200001, 285500001
+        vehicle_tid, vehicle_skin = 107300001, 286000001
+        weapon_tid, weapon_default_skin = 211011001, 282309029
+
+        # Ensure dye stock is plentiful and equipped weapon has no CustomizeWeapons override.
+        inv = self.read()
+        next(row for row in inv['GainItems'] if row['Tid'] == dye)['StackCount'] = 10
+        inv['CustomizeWeapons'] = [row for row in inv['CustomizeWeapons'] if row['WeaponTid'] != weapon_tid]
+        self.write(inv)
+        eq = self.read('equipment_inventory')
+        w_item = next(row for row in eq['Equipments'] if row['Tid'] == weapon_tid and row['WareHouseType'] == 0)
+        eq['WearingList'] = [dict(SocketIndex=0, EquipmentUid=w_item['Uid'])]
+        self.write(eq, 'equipment_inventory')
+
+        # 1. Character (SourceEvolutionIndex=-1), Fellow (-1), Vehicle (-1, LoadoutSlotIndex=-1),
+        #    and Weapon default skin (-1, -1) must store and emit canonical 0/0 indices.
+        for source, skin, slot in (
+            (char_tid, char_skin, 0),
+            (fellow_tid, fellow_skin, 0),
+            (vehicle_tid, vehicle_skin, -1),
+            (weapon_tid, weapon_default_skin, -1),
+        ):
+            res = self.call(1555, Request=self.dye(source, skin, slot=slot, stage=-1, paint=dye))
+            self.assertIn(res, (1, 2))
+            p = self.notice(1568, 'M1UpdateCustomizingSkinPaints')['PaintInventory'][0]
+            self.assertEqual((p['SourceEvolutionIndex'], p['LoadoutSlotIndex']), (0, 0))
+
+        # Cold reopen verifies SQLite storage and 1558 snapshot preserve canonical (0, 0).
+        reopened = Store(self.store.path)
+        self.service = DiagnosticService(reopened, log=lambda event: None)
+        snapshot = self.owned_snapshot()
+        saved = {(v['SourceTid'], v['SkinTid']): (v['SourceEvolutionIndex'], v['LoadoutSlotIndex'], v['PaintTid'], v['Slot'])
+                 for v in snapshot['CustomizePaints']}
+        for source, skin in (
+            (char_tid, char_skin),
+            (fellow_tid, fellow_skin),
+            (vehicle_tid, vehicle_skin),
+            (weapon_tid, weapon_default_skin),
+        ):
+            self.assertEqual(saved[(source, skin)], (0, 0, dye, 0))
+
+        # Lobby snapshot projects Character, Fellow, Vehicle, and default Weapon paints.
+        lobby = account_snapshot(
+            reopened.local_account(), reopened.list_characters(self.uid),
+            reopened.selected_character(self.uid), reopened.load_mastery(self.uid),
+            cosmetics=reopened.load_collection(self.uid, 'customize_inventory')['Value'],
+            equipment=reopened.load_collection(self.uid, 'equipment_inventory')['Value'],
+            support=reopened.load_collection(self.uid, 'support_inventory')['Value'],
+        )
+        char_entry = next(c for c in lobby['CharacterList'] if c['CharacterTid'] == char_tid)
+        self.assertEqual(next(s for s in char_entry['Customizes'] if s['SkinTid'] == char_skin)['Paints'][0]['PaintTid'], dye)
+        fellow_entry = next(f for f in lobby['FellowList'] if f['FellowTid'] == fellow_tid)
+        self.assertEqual(next(s for s in fellow_entry['Customizes'] if s['SkinTid'] == fellow_skin)['Paints'][0]['PaintTid'], dye)
+        vehicle_entry = next(v for v in lobby['VehicleList'] if v['VehicleTid'] == vehicle_tid)
+        self.assertEqual(next(s for s in vehicle_entry['Customizes'] if s['SkinTid'] == vehicle_skin)['Paints'][0]['PaintTid'], dye)
+        self.assertEqual(lobby['WearingList'][0]['Customize']['Paints'][0]['PaintTid'], dye)
+
+        # 2. Legacy migration: -1 rows written directly into SQLite migrate to 0 on open_profile,
+        #    while explicit canonical rows win over stale -1 aliases on the same slot.
+        other_dye = 283000001
+        inv = reopened.load_collection(self.uid, 'customize_inventory')['Value']
+        inv['CustomizePaints'] = [
+            dict(SourceTid=char_tid, SourceEvolutionIndex=-1, SkinTid=char_skin, PaintTid=other_dye, Slot=0, LoadoutSlotIndex=0),
+            dict(SourceTid=char_tid, SourceEvolutionIndex=0, SkinTid=char_skin, PaintTid=dye, Slot=0, LoadoutSlotIndex=0),
+            dict(SourceTid=fellow_tid, SourceEvolutionIndex=-1, SkinTid=fellow_skin, PaintTid=dye, Slot=0, LoadoutSlotIndex=0),
+            dict(SourceTid=vehicle_tid, SourceEvolutionIndex=-1, SkinTid=vehicle_skin, PaintTid=dye, Slot=0, LoadoutSlotIndex=-1),
+        ]
+        reopened.save_collection(self.uid, 'customize_inventory', reopened.load_collection(self.uid, 'customize_inventory')['Revision'], inv)
+        open_profile(reopened, self.uid)
+        migrated = Store(self.store.path).load_collection(self.uid, 'customize_inventory')['Value']['CustomizePaints']
+        self.assertEqual(
+            {(v['SourceTid'], v['SkinTid'], v['SourceEvolutionIndex'], v['LoadoutSlotIndex'], v['Slot']): v['PaintTid'] for v in migrated},
+            {
+                (char_tid, char_skin, 0, 0, 0): dye,
+                (fellow_tid, fellow_skin, 0, 0, 0): dye,
+                (vehicle_tid, vehicle_skin, 0, 0, 0): dye,
+            },
+        )
+
 
 
 fixture=HERE/'sql-fixtures';fixture.mkdir(exist_ok=True)

@@ -31,7 +31,7 @@ CLIENT_SHA = "afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919"
 CATALOG_SHA = "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316"
 CONTENT_SHA = "ac04a030a30be179879ddfca94ae9bb4fef9c6fcd7ef97017f0c7a91e6823946"
 NATIVE_MANIFEST = SOURCE / "assets/native-entry-manifest-782063.json"
-SOURCE_ID = "5c29de68549d40dd84ec942d3478e48a1dd9a13e7ffc4c5d24a6cd5797967d1c"
+SOURCE_ID = "7250deb77b8579e92d080fc1fda370cc070e230557575c6e2c17f646983e0294"
 FIELDS = {"SourceRoot", "PythonExecutable", "DataRoot", "GameExecutable",
           "ExpectedGameSha256", "AdapterPath"}
 sys.dont_write_bytecode = True

@@ -305,7 +305,13 @@ namespace Gpw.Client
         {
             if (interfaceStyleSelector == null) return;
             projectingInterfaceStyle = true;
-            try { interfaceStyleSelector.SelectedIndex = app.Settings.InterfaceStyle == "classic" ? 1 : 0; }
+            try
+            {
+                bool showClassic = ModernView == null
+                    ? (app.Settings.InterfaceStyle == "classic" || (!modernLoading && IsHandleCreated && Visible))
+                    : !ModernVisible;
+                interfaceStyleSelector.SelectedIndex = showClassic ? 1 : 0;
+            }
             finally { projectingInterfaceStyle = false; }
         }
         private void BuildAboutPage()
