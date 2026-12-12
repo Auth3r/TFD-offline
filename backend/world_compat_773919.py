@@ -41,7 +41,7 @@ def checked_path(value, *, exists=False):
     return path.resolve(strict=exists)
 
 
-def scoped_paths(data_root, manifest_path, purpose):
+def scoped_paths(data_root, manifest_path, purpose, *, manifest_name=MANIFEST_NAME):
     if purpose != 'tester-local':
         raise ProtocolError('Unknown tester profile purpose')
     data = checked_path(data_root, exists=True)
@@ -53,7 +53,7 @@ def scoped_paths(data_root, manifest_path, purpose):
     reserved = (backend, bundle/'runtime', bundle/'app', bundle/'adapter', bundle/'config')
     if not data.is_dir() or data == bundle or any(data.is_relative_to(root) or root.is_relative_to(data) for root in reserved):
         raise ProtocolError('Tester data root overlaps installation files')
-    if manifest != data / MANIFEST_NAME:
+    if manifest != data / manifest_name:
         raise ProtocolError('Tester profile manifest must belong to the selected data root')
     return data, manifest
 
@@ -64,9 +64,14 @@ def require_target(verified_game_sha256):
 
 
 def prepare_fresh_account(source_root, data_root, manifest_path, *, verified_game_sha256, purpose):
-    '''Create once in an empty selected root; a partial account is never reset.'''
-    require_target(verified_game_sha256)
-    data, manifest_path = scoped_paths(data_root, manifest_path, purpose)
+    return _prepare_fresh_account(source_root, data_root, manifest_path,
+        verified_game_sha256=verified_game_sha256, purpose=purpose, profile_type=FreshWorldProfile773919)
+
+
+def _prepare_fresh_account(source_root, data_root, manifest_path, *, verified_game_sha256, purpose, profile_type):
+    '''Create once through the existing local identity API, preserving every ownership check.'''
+    profile_type.require_target(verified_game_sha256)
+    data, manifest_path = scoped_paths(data_root, manifest_path, purpose, manifest_name=profile_type.manifest_name)
     source = checked_path(source_root, exists=True)
     if source != checked_path(BACKEND, exists=True):
         raise ProtocolError('Fresh account source is not this bundled backend')
@@ -93,9 +98,9 @@ def prepare_fresh_account(source_root, data_root, manifest_path, *, verified_gam
         expected = data / 'saves' / aid / 'characters.sqlite3'
         if checked_path(store.path, exists=True) != expected:
             raise ProtocolError('New tester Store is outside its selected root')
-        record = {'schema': 'tfd.fresh-world-profile773919.v1', 'purpose': purpose,
+        record = {'schema': profile_type.fresh_record_schema, 'purpose': purpose,
             'path_format': PATH_FORMAT, 'data_root': '.',
-            'protocol_revision': PROTOCOL_REVISION, 'client_sha256': CLIENT_SHA256,
+            'protocol_revision': profile_type.protocol_revision, 'client_sha256': profile_type.client_sha256,
             'prepared_by': 'LocalLicenseClient.login/new-account',
             'account_id': aid, 'username': client.account.username,
             'game_uid': rows[0]['uid'], 'account_created_at': rows[0]['created_at'],
@@ -118,29 +123,37 @@ def prepare_fresh_account(source_root, data_root, manifest_path, *, verified_gam
 class FreshWorldProfile773919:
     protocol_revision = PROTOCOL_REVISION
     client_sha256 = CLIENT_SHA256
+    manifest_name = MANIFEST_NAME
+    fresh_record_schema = 'tfd.fresh-world-profile773919.v1'
+    imported_record_schema = 'tfd.imported-world-profile773919.v1'
+
+    @classmethod
+    def require_target(cls, verified_game_sha256):
+        if not isinstance(verified_game_sha256, str) or verified_game_sha256.lower() != cls.client_sha256:
+            raise ProtocolError(f'World profile requires the verified{cls.protocol_revision} game digest')
 
     def __init__(self, store, manifest_path, *, verified_game_sha256):
-        require_target(verified_game_sha256)
+        self.require_target(verified_game_sha256)
         path = checked_path(manifest_path, exists=True)
-        data, expected_manifest = scoped_paths(path.parent, path, 'tester-local')
+        data, expected_manifest = scoped_paths(path.parent, path, 'tester-local', manifest_name=self.manifest_name)
         raw = path.read_bytes()
         if len(raw) > 65536:
             raise ProtocolError('Tester profile manifest is too large')
         record = json.loads(raw.decode('utf-8-sig'))
-        imported=record.get('schema')=='tfd.imported-world-profile773919.v1'
+        imported=record.get('schema')==self.imported_record_schema
         selected_import=imported and record.get('purpose')=='v71-selected-save-import'
         single_file_import=imported and record.get('purpose')=='v71-single-file-import'
-        if (path != expected_manifest or record.get('schema') not in ('tfd.fresh-world-profile773919.v1','tfd.imported-world-profile773919.v1')
+        if (path != expected_manifest or record.get('schema') not in (self.fresh_record_schema,self.imported_record_schema)
                 or record.get('purpose') != ('v71-single-file-import' if single_file_import else 'v71-selected-save-import' if selected_import else 'v71-password-verified-import' if imported else 'tester-local')
                 or record.get('path_format') != PATH_FORMAT or record.get('data_root') != '.'):
             raise ProtocolError('Tester profile origin or relative path format mismatch')
-        if (record.get('protocol_revision') != PROTOCOL_REVISION or record.get('client_sha256') != CLIENT_SHA256
+        if (record.get('protocol_revision') != self.protocol_revision or record.get('client_sha256') != self.client_sha256
                 or record.get('prepared_by') != ('V71.single-file-selection/sqlite-backup' if single_file_import else 'V71.explicit-selection/sqlite-backup' if selected_import else 'V71.password-verified/sqlite-backup' if imported else 'LocalLicenseClient.login/new-account')
                 or type(record.get('initial_character_count')) is not int or (record.get('initial_character_count') < 0 if imported else record.get('initial_character_count') != 0)
                 or record.get('initial_schema_user_version') != 23
                 or record.get('original_account_imported') is not imported
                 or record.get('password_or_ticket_recorded') is not False):
-            raise ProtocolError('Account is not a declared fresh773919 tester profile')
+            raise ProtocolError(f'Account is not a declared fresh{self.protocol_revision} tester profile')
         if imported:
             receipt_path=checked_path(data/'migration-receipt.json',exists=True)
             receipt_raw=receipt_path.read_bytes()
@@ -181,7 +194,7 @@ class FreshWorldProfile773919:
         self.manifest_sha256 = hashlib.sha256(raw).hexdigest()
         self.store_path, self.record = expected, record
         from wire_schemas import private_world_response_schema
-        self.schema = private_world_response_schema(protocol_revision=PROTOCOL_REVISION, client_sha256=verified_game_sha256)
+        self.schema = private_world_response_schema(protocol_revision=self.protocol_revision, client_sha256=verified_game_sha256)
         self.bind(store)
 
     def bind(self, store):
@@ -209,7 +222,7 @@ class FreshWorldProfile773919:
             if not isinstance(row, dict) or set(row) not in (ROW_KEYS, ROW_KEYS | {'Native18Groups'}):
                 raise ProtocolError('Unknown vehicle parts structure in fresh profile')
             if 'Native18Groups' not in row:
-                # 773919 restores the M1VehicleLoadoutInfo groups by loadout index.
+                # Both pinned profiles restore the proved M1VehicleLoadoutInfo groups by loadout index.
                 # Project the saved slots into that view, preserving the legacy Infos.
                 groups = {}
                 for part in row['Infos']:

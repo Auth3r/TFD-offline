@@ -109,13 +109,16 @@ class RoomGameplay:
         self.service.game_channels[writer]=(self.uid,mode)
         return self.context
 
+    def _protocol_revision(self):
+        return getattr(getattr(self.service, 'world_profile', None), 'protocol_revision', None)
+
     async def route(self, account, procedure, body, *, request_id=None, receipt=None):
         room=self.room
         if room is None or account['AccountUid']!=self.uid:raise ProtocolError('Game socket is not owned by the active room')
         if procedure in MATCHING:
             return await self.service.dispatch_game_request(account,procedure,body,request_id)
         members=room['members'] if room['host']==self.uid else [self.uid]
-        plan=split(procedure,body,self.uid,members)
+        plan=split(procedure,body,self.uid,members,protocol_revision=self._protocol_revision())
         try:
             async with self.lock:
                 if self.room is not room:raise ProtocolError('Game room closed before request execution')
@@ -150,7 +153,7 @@ class RoomGameplay:
             raise
 
     async def _local(self, procedure, body, receipt, *, request_id=None):
-        require_owner(procedure,body,self.uid)
+        require_owner(procedure,body,self.uid,protocol_revision=self._protocol_revision())
         reader=Reader(body)
         reply=await self.service.dispatch_world_request(dict(AccountUid=self.uid),procedure,reader,
             self.context,request_id=request_id,receipt=receipt)
@@ -250,7 +253,7 @@ class RoomGameplay:
 
     async def settle_native_mission(self, event):
         """Resume an absent-backend callback only after every member commits."""
-        from mission_protocol import SUCCESS_REQUEST, SUCCESS_RESPONSE
+        from mission_protocol import SUCCESS_RESPONSE, request_schema as mission_request_schema
         from wire_schemas import defaults, encode, parse
         from mission_settlement import UnsupportedMission
         room=self.room;request=event['request'];receipt=event['receipt']
@@ -259,7 +262,8 @@ class RoomGameplay:
                 or not 1<=len(receipt)<=192):raise ProtocolError('Native mission is outside this host room')
         players=request.get('players')
         if not isinstance(players,list) or not 1<=len(players)<=4:raise ProtocolError('Invalid native mission participants')
-        value=defaults(SUCCESS_REQUEST)
+        mission_schema=mission_request_schema(protocol_revision=self._protocol_revision())
+        value=defaults(mission_schema)
         value.update(MissionId=request['mission_id'],ClearTimeMs=request['clear_time_ms'],ClearScore=request['clear_score'],
             UniqueEntryCount=request['unique_entry_count'],ControllerType='MouseAndKeyboard')
         value['AccountMissionGradePairs']=[]
@@ -270,7 +274,7 @@ class RoomGameplay:
             if uid not in room['members']:raise ProtocolError('Mission participant is not in this room')
             value['AccountMissionGradePairs'].append(dict(AccountUid=uid,MissionGrade=player['grade'],
                 ProficiencySlotType=2,ClearScore=request['clear_score'],ClearTimeMs=request['clear_time_ms']))
-        body=encode(SUCCESS_REQUEST,value)
+        body=encode(mission_schema,value)
         async with self.native_mission_lock:
             if self.room is not room:raise ProtocolError('Mission room closed before settlement')
             cached=self.native_missions.get(receipt)

@@ -3,16 +3,16 @@
 (() => {
  'use strict';
  const image=Process.mainModule.base;
- const accountOf=new NativeFunction(image.add(0x44c0f20),'pointer',['pointer']);
- const applyCharacters=new NativeFunction(image.add(0x44bc940),'void',['pointer','pointer']);
- const netMode=new NativeFunction(image.add(0x6ebefd0),'int',['pointer']);
+ const accountOf=new NativeFunction(image.add(0x456bbb0),'pointer',['pointer']);
+ const applyCharacters=new NativeFunction(image.add(0x45675d0),'void',['pointer','pointer']);
+ const netMode=new NativeFunction(image.add(0x6fb7b60),'int',['pointer']);
  const rowBuffer=Memory.alloc(48),arrayBuffer=Memory.alloc(16);
  arrayBuffer.writePointer(rowBuffer);arrayBuffer.add(8).writeS32(1);arrayBuffer.add(12).writeS32(1);
  const lanes=new Map();let currentRoom=null,nextToken=0;
  let localComponent=null;
  function objectEntry(index){
-  if(index<0||index>=image.add(0xb8a1394).readS32())return null;
-  const chunks=image.add(0xb8a1380).readPointer();if(chunks.isNull())return null;
+  if(index<0||index>=image.add(0xba14d14).readS32())return null;
+  const chunks=image.add(0xba14d00).readPointer();if(chunks.isNull())return null;
   const chunk=chunks.add((index>>>16)*8).readPointer();return chunk.isNull()?null:chunk.add((index&65535)*24);
  }
  function rememberLocalComponent(self,thread){
@@ -28,7 +28,7 @@
   const entry=objectEntry(weak.index);
   if(entry===null||entry.add(16).readU32()!==weak.serial||(entry.add(8).readU32()&0x30200000))return null;
   const self=entry.readPointer();if(self.isNull()||(self.add(8).readU32()&0x30))return null;
-  if(!self.readPointer().add(0x6c0).readPointer().equals(image.add(0x44bc930)))return null;
+  if(!self.readPointer().add(0x6c0).readPointer().equals(image.add(0x45675c0)))return null;
   const pc=self.add(0x98).readPointer();
   if(pc.isNull()||pc.add(0x108).readU8()!==3||netMode(pc)!==0)return null;
   const account=accountOf(self);
@@ -92,7 +92,7 @@
   }catch(e){if(lane)recover(lane,e);}
   finally{receive();}
  });}receive();
- Interceptor.attach(image.add(0x449e690),{onEnter(args){this.self=args[0];},onLeave(){
+ Interceptor.attach(image.add(0x4549260),{onEnter(args){this.self=args[0];},onLeave(){
   let lane=null;
   try{
    const self=this.self,uid=LAUNCH.multiplayer?self.add(0xf0).readS64().toString():LAUNCH.account_uid;
@@ -101,7 +101,7 @@
    const now=Date.now();
    if(lane.key!==null&&lane.selected&&!lane.pending.has(lane.selected.uid)&&now<lane.nextPoll)return;
    lane.nextPoll=now+100;
-   if((self.add(8).readU32()&0x30)||!self.readPointer().add(0x6c0).readPointer().equals(image.add(0x44bc930))){unavailable(lane);return;}
+   if((self.add(8).readU32()&0x30)||!self.readPointer().add(0x6c0).readPointer().equals(image.add(0x45675c0))){unavailable(lane);return;}
    const state=self.add(0x98).readPointer();if(state.isNull()){unavailable(lane);return;}
    const role=state.add(0x108).readU8(),mode=netMode(state);
    if(!((role===3&&(mode===0||mode===2))||(role===2&&mode===3&&uid===LAUNCH.account_uid))||
@@ -138,7 +138,7 @@
  // that missed original callback, on the same game thread and object generation.
  if(!LAUNCH.multiplayer&&typeof LauncherEntrySignatures!=='undefined'&&
     LauncherEntrySignatures.weaponExperienceVerified===true){
-  const frames=new Map(),applyWeaponExperience=new NativeFunction(image.add(0x44c3300),'void',['pointer','pointer']);
+  const frames=new Map(),applyWeaponExperience=new NativeFunction(image.add(0x456dee0),'void',['pointer','pointer']);
   function validExperience(p){
    if(p.isNull()||p.add(8).readS64().toString()!==LAUNCH.account_uid||![0,1].includes(p.readS32()))return false;
    const n=p.add(24).readS32(),data=p.add(16).readPointer();
@@ -152,11 +152,11 @@
    }
    return true;
   }
-  Interceptor.attach(image.add(0x44c3300),{onEnter(a){
+  Interceptor.attach(image.add(0x456dee0),{onEnter(a){
    const stack=frames.get(this.threadId)||[];
    for(let i=stack.length-1;i>=0;i--)if(stack[i].component.equals(a[0])&&stack[i].payload.equals(a[1])){stack[i].delivered=true;break;}
   }});
-  Interceptor.attach(image.add(0x4561c90),{
+  Interceptor.attach(image.add(0x460bd30),{
    onEnter(a){
     this.weaponExperience=null;
     try{
@@ -187,21 +187,21 @@
  'use strict';
  if(LAUNCH.multiplayer||typeof LauncherEntrySignatures==='undefined'||
     LauncherEntrySignatures.dailyChallengeRefreshVerified!==true)return;
- const base=Process.mainModule.base,questVtable=base.add(0x9b4d4c0),privateQuestVtable=base.add(0x9b841e0);
- const componentOf=new NativeFunction(base.add(0x455cda0),'pointer',['pointer']);
- const controllerOf=new NativeFunction(base.add(0x455cea0),'pointer',['pointer']);
- const accountOf=new NativeFunction(base.add(0x44c0f20),'pointer',['pointer']);
- const netMode=new NativeFunction(base.add(0x6ebefd0),'int',['pointer']);
- const questServiceOf=new NativeFunction(base.add(0x3d000b0),'pointer',['pointer']);
- const fetchQuests=new NativeFunction(base.add(0x4527920),'void',['pointer','pointer','uint8']);
+ const base=Process.mainModule.base,questVtable=base.add(0x9c6ad90),privateQuestVtable=base.add(0x9ca3b68);
+ const componentOf=new NativeFunction(base.add(0x4606d90),'pointer',['pointer']);
+ const controllerOf=new NativeFunction(base.add(0x4606e90),'pointer',['pointer']);
+ const accountOf=new NativeFunction(base.add(0x456bbb0),'pointer',['pointer']);
+ const netMode=new NativeFunction(base.add(0x6fb7b60),'int',['pointer']);
+ const questServiceOf=new NativeFunction(base.add(0x3d6b9c0),'pointer',['pointer']);
+ const fetchQuests=new NativeFunction(base.add(0x45d02c0),'void',['pointer','pointer','uint8']);
  // Keep the element in the same retained allocation as its TArray header.
  // A native pointer in the header does not retain a separate Frida allocation.
  const types=Memory.alloc(17);types.writePointer(types.add(16));types.add(16).writeU8(5);
  types.add(8).writeS32(1);types.add(12).writeS32(1);
  const requests=new Map();let beginUiRefresh=null;
  function entry(index){
-  if(index<0||index>=base.add(0xb8a1394).readS32())return null;
-  const chunks=base.add(0xb8a1380).readPointer();if(chunks.isNull())return null;
+  if(index<0||index>=base.add(0xba14d14).readS32())return null;
+  const chunks=base.add(0xba14d00).readPointer();if(chunks.isNull())return null;
   const chunk=chunks.add((index>>>16)*8).readPointer();return chunk.isNull()?null:chunk.add((index&65535)*24);
  }
  function identity(self){
@@ -220,7 +220,7 @@
   const account=accountOf(component);return !account.isNull()&&account.add(0x28).readS64().toString()===LAUNCH.account_uid;
  }
  function report(phase,e){send({event:'native_daily_refresh_observation_failed',phase,error:String(e)});}
- Interceptor.attach(base.add(0x4493850),{
+ Interceptor.attach(base.add(0x45394e0),{
   onEnter(a){
    this.dailyRequest=null;
    try{
@@ -246,7 +246,7 @@
    }catch(e){report('request-return',e);}
   }
  });
- Interceptor.attach(base.add(0x4493c40),{
+ Interceptor.attach(base.add(0x45398d0),{
   onEnter(a){
    this.dailyRefresh=null;
    try{
@@ -274,18 +274,18 @@
  });
 
  if(LauncherEntrySignatures.dailyChallengeUiVerified!==true)return;
- const applyQuests=new NativeFunction(base.add(0x4529430),'void',['pointer','pointer']);
- const questReady=new NativeFunction(base.add(0x452a090),'void',['pointer']);
- const resolveRow=new NativeFunction(base.add(0x3da35d0),'pointer',['pointer','pointer']);
- const playerOf=new NativeFunction(base.add(0x4ad1a20),'pointer',['pointer']);
- const completed=new NativeFunction(base.add(0x48ba2c0),'uint8',['pointer']);
- const questCompleted=new NativeFunction(base.add(0x41289b0),'uint8',['pointer','int']);
- const questUnclaimed=new NativeFunction(base.add(0x4128a60),'uint8',['pointer','int']);
- const questStarted=new NativeFunction(base.add(0x4128bd0),'uint8',['pointer','int']);
- const paramCount=new NativeFunction(base.add(0x4128c40),'int',['pointer','int','int']);
- const paramComplete=new NativeFunction(base.add(0x4128df0),'uint8',['pointer','int','int']);
- const shortcutOf=new NativeFunction(base.add(0x4ac3930),'pointer',['pointer','int']);
- const updateShortcut=new NativeFunction(base.add(0x4828d20),'void',['pointer']);
+ const applyQuests=new NativeFunction(base.add(0x45d1dd0),'void',['pointer','pointer']);
+ const questReady=new NativeFunction(base.add(0x45d2a30),'void',['pointer']);
+ const resolveRow=new NativeFunction(base.add(0x3e108a0),'pointer',['pointer','pointer']);
+ const playerOf=new NativeFunction(base.add(0x4baf5c0),'pointer',['pointer']);
+ const completed=new NativeFunction(base.add(0x49880b0),'uint8',['pointer']);
+ const questCompleted=new NativeFunction(base.add(0x419da00),'uint8',['pointer','int']);
+ const questUnclaimed=new NativeFunction(base.add(0x419dab0),'uint8',['pointer','int']);
+ const questStarted=new NativeFunction(base.add(0x419dc20),'uint8',['pointer','int']);
+ const paramCount=new NativeFunction(base.add(0x419dc90),'int',['pointer','int','int']);
+ const paramComplete=new NativeFunction(base.add(0x419de40),'uint8',['pointer','int','int']);
+ const shortcutOf=new NativeFunction(base.add(0x4b9a500),'pointer',['pointer','int']);
+ const updateShortcut=new NativeFunction(base.add(0x48f51d0),'void',['pointer']);
  const refreshes=new Map(),cacheFrames=new Map(),readyFrames=new Map();
  function alive(p){return !p.isNull()&&(p.add(8).readU32()&0x60000030)===0;}
  function ownedQuest(self){
@@ -360,7 +360,7 @@
  }
  function push(frames,thread,frame){const stack=frames.get(thread)||[];stack.push(frame);frames.set(thread,stack);}
  function pop(frames,thread,frame){const stack=frames.get(thread)||[],i=stack.lastIndexOf(frame);if(i>=0)stack.splice(i,1);if(!stack.length)frames.delete(thread);}
- Interceptor.attach(base.add(0x4529430),{
+ Interceptor.attach(base.add(0x45d1dd0),{
   onEnter(a){
    this.dailyCache=null;
    try{
@@ -377,7 +377,7 @@
    catch(e){report('cache-readback',e);}
   }
  });
- Interceptor.attach(base.add(0x4528bc0),{
+ Interceptor.attach(base.add(0x45d1560),{
   onEnter(a){
    this.dailyCache=null;
    try{
@@ -402,11 +402,11 @@
    finally{pop(cacheFrames,this.threadId,frame);}
   }
  });
- Interceptor.attach(base.add(0x452a090),{onEnter(a){
+ Interceptor.attach(base.add(0x45d2a30),{onEnter(a){
   const stack=readyFrames.get(this.threadId)||[];
   for(let i=stack.length-1;i>=0;i--)if(stack[i].self.equals(a[0])){stack[i].delivered=true;break;}
  }});
- Interceptor.attach(base.add(0x4529f90),{
+ Interceptor.attach(base.add(0x45d2930),{
   onEnter(a){
    this.dailyReady=null;
    try{
@@ -429,12 +429,12 @@
   }
  });
  function completedDaily(widget){
-  if(!alive(widget)||!widget.readPointer().equals(base.add(0x9cf9ab0))||identity(widget)===null)return false;
+  if(!alive(widget)||!widget.readPointer().equals(base.add(0x9e241d0))||identity(widget)===null)return false;
   const pc=playerOf(widget);if(!alive(pc)||pc.add(0x108).readU8()!==3||netMode(pc)!==0)return false;
   const component=pc.add(0x830).readPointer();if(!alive(component))return false;
   const account=accountOf(component);if(!alive(account)||account.add(0x28).readS64().toString()!==LAUNCH.account_uid)return false;
   const data=widget.add(0x3c0).readPointer();
-  if(!alive(data)||!data.readPointer().equals(base.add(0x9db34e0))||identity(data)===null)return false;
+  if(!alive(data)||!data.readPointer().equals(base.add(0x9ee5020))||identity(data)===null)return false;
   const quests=account.add(0x400).readPointer();
   if(!alive(quests)||quests.add(0x1d8).readS32()<=0||data.add(0xa0).readS32()!==quests.add(0x1d8).readS32())return false;
   const row=resolveRow(data,data.add(0x40));if(row.isNull()||row.add(8).readS32()<=0)return false;
@@ -452,7 +452,7 @@
   }
   return true;
  }
- Interceptor.attach(base.add(0x472a770),{
+ Interceptor.attach(base.add(0x47de970),{
   onEnter(a){this.widget=a[0];},
   onLeave(){try{disableCompleted(this.widget);}catch(e){report('completed-shortcut',e);}}
  });
@@ -462,5 +462,5 @@
   catch(e){report('completed-dialog',e);}
   openReshuffle(self,button);
  },'void',['pointer','pointer']);
- openReshuffle=new NativeFunction(Interceptor.replaceFast(base.add(0x472ad50),guardedReshuffle),'void',['pointer','pointer']);
+ openReshuffle=new NativeFunction(Interceptor.replaceFast(base.add(0x47def50),guardedReshuffle),'void',['pointer','pointer']);
 })();

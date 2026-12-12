@@ -8,8 +8,8 @@ import tempfile
 
 MARKER = 'independent-test-profile.json'
 MARKER_SCHEMA = 'tfd.independent-test-profile.v1'
-PROFILE = 'world-profile-773919.json'
-TARGET_SHA = '59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896'
+PROFILE = 'world-profile-782063.json'
+TARGET_SHA = 'afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919'
 
 
 def _json(path):
@@ -33,11 +33,11 @@ def _layout(directory, local_path):
     if (not isinstance(aid, str) or not re.fullmatch('[0-9a-f]{32}', aid)
             or record.get('path_format') != 'relative-to-manifest-parent-v1'
             or record.get('data_root') != '.' or record.get('store_path') != relative
-            or record.get('client_sha256') != TARGET_SHA or record.get('protocol_revision') != 773919
-            or record.get('schema') not in ('tfd.fresh-world-profile773919.v1', 'tfd.imported-world-profile773919.v1')):
+            or record.get('client_sha256') != TARGET_SHA or record.get('protocol_revision') != 782063
+            or record.get('schema') not in ('tfd.fresh-world-profile782063.v1', 'tfd.imported-world-profile782063.v1')):
         raise ValueError('存档身份或相对路径不兼容，未创建测试副本。')
     files = [PROFILE, 'licensing/local-session.json', 'licensing/local-device.json']
-    if record['schema'] == 'tfd.imported-world-profile773919.v1':
+    if record['schema'] == 'tfd.imported-world-profile782063.v1':
         files.append('migration-receipt.json')
     if (directory / 'launcher-settings.json').exists():
         files.append('launcher-settings.json')

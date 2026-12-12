@@ -64,7 +64,7 @@ def shop_visibility_config():
     if not 0<len(pairs)<=10000:raise ValueError('Invalid ordinary shop visibility catalog size')
     pairs.sort();slot_bundles.sort()
     raw=json.dumps(pairs,separators=(',',':'),ensure_ascii=True).encode('ascii')
-    return dict(enabled=True,protocol_revision=773919,client_sha256=TARGET_CLIENT_SHA256,
+    return dict(enabled=True,protocol_revision=782063,client_sha256=TARGET_CLIENT_SHA256,
         pairs=pairs,catalog_sha256=hashlib.sha256(raw).hexdigest(),
         catalog_source='M1CommonShopData/M1ProductData',catalog_source_sha256=CATALOG_SHA256,
         character_slot_bundles=slot_bundles,character_slot_limit=character_slot_limit,
@@ -188,10 +188,12 @@ def purchases(tx,req,now=None):
                 rule=by_id('M1RestrictionCountryData').get(restriction['TemplateId'])
                 if rule is None:raise Reject(17,'Product country restriction is unavailable')
                 if SHOP_COUNTRY_CODE.upper() in rule['CountryCodeList']:raise Reject(17,'Product country restriction')
-            unit=part['PriceAmount']
-            if part['DiscountPriceAmount']>0:unit=part['DiscountPriceAmount']
-            if part['PeriodicDiscountPriceAmount']>0 and discount_active(product['DiscountPeriodData'],now):unit=part['PeriodicDiscountPriceAmount']
-            if unit<0:raise Reject(3,'Invalid product price')
+            part_price=part['PriceAmount']
+            if part_price<0:raise Reject(3,'Invalid product price')
+            discount=part['DiscountPriceAmount'] if part['DiscountPriceAmount']>0 else 0
+            if part['PeriodicDiscountPriceAmount']>0 and discount_active(product['DiscountPeriodData'],now):discount=part['PeriodicDiscountPriceAmount']
+            if discount<0 or discount>part_price:raise Reject(3,'Invalid product price')
+            unit=part_price-discount
             cost+=unit*count;ref=part['Item'];amount=part['Amount']*count
             if not ref.get('Reference') or amount<=0:raise Reject(3,'Invalid product reward')
             kind,template=ref['Type'],ref['Reference']['TemplateId']

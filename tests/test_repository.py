@@ -126,14 +126,14 @@ class RepositoryChecks(unittest.TestCase):
         # Keep the source/adapter locks coherent so a missing native proof is
         # rejected by its precise profile gate rather than an unrelated hash.
         blobs = dict(self.blobs)
-        native = json.loads(blobs["backend/assets/native-entry-manifest.json"])
+        native = json.loads(blobs["backend/assets/native-entry-manifest-782063.json"])
         components = json.loads(blobs["member-components.json"])
         mutate(native, components)
-        blobs["backend/assets/native-entry-manifest.json"] = json.dumps(native).encode()
+        blobs["backend/assets/native-entry-manifest-782063.json"] = json.dumps(native).encode()
         source = json.loads(blobs["backend/source-manifest.json"])
         for entry in source["files"]:
-            if entry["relative"] == "assets/native-entry-manifest.json":
-                entry["sha256"] = hashlib.sha256(blobs["backend/assets/native-entry-manifest.json"]).hexdigest()
+            if entry["relative"] == "assets/native-entry-manifest-782063.json":
+                entry["sha256"] = hashlib.sha256(blobs["backend/assets/native-entry-manifest-782063.json"]).hexdigest()
         pairs = sorted((entry["relative"], entry["sha256"]) for entry in source["files"])
         identity = hashlib.sha256(json.dumps(pairs, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
         source["final_source_identity_sha256"] = identity
@@ -203,7 +203,7 @@ class RepositoryChecks(unittest.TestCase):
             native["enabled_modules"] = [row for row in native["enabled_modules"] if row["relative"] != mode]
             native["load_order"].remove(mode)
             native["disabled_modules"].append(mode)
-            components["backend"]["enabledNativeModules"] = 16
+            components["backend"]["enabledNativeModules"] = len(native["enabled_modules"])
             components["backend"]["nativeLoadOrder"] = list(native["load_order"])
         self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy), ["Native exact module roster/load order differs"])
 
@@ -255,7 +255,7 @@ class RepositoryChecks(unittest.TestCase):
                     native["enabled_modules"] = [row for row in native["enabled_modules"] if row["relative"] != relative]
                     native["load_order"].remove(relative)
                     native["disabled_modules"].append(relative)
-                    components["backend"]["enabledNativeModules"] = 16
+                    components["backend"]["enabledNativeModules"] = len(native["enabled_modules"])
                     components["backend"]["nativeLoadOrder"] = list(native["load_order"])
                 self.assertEqual(CHECK.validate(self.coherent_native_change(mutate), self.policy),
                                  ["Native exact module roster/load order differs"])

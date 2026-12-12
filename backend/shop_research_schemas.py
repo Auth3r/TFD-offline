@@ -9,6 +9,9 @@ RESEARCH_JOB=[('TemplateId','raw32'),('RemainTicks','i64'),('ResearchStatus','u8
 RESEARCH_STATUS=[('AccountUid','i64'),('ResearchDataTypeList',('array',RESEARCH_JOB))]
 RESEARCH_TEMPLATE=[('Id','raw32')]
 RESEARCH_BOOKMARKS=[('AccountUid','i64'),('ResearchTemplateIdList',('array',RESEARCH_TEMPLATE))]
+ACTIVE_EVENT_RESEARCH_INFO=[('ResearchTid',[('Id','raw32')]),('CompleteCount','i32'),
+                            ('IsUserTypeMatched','bool'),('ScheduleTid',[('Id','raw32')])]
+ACTIVE_EVENT_RESEARCH_LIST=[('Infos',('array',ACTIVE_EVENT_RESEARCH_INFO))]
 
 SHOP_RESEARCH_COLLECTIONS={
     604:('shop_purchases',SHOP_PURCHASES),

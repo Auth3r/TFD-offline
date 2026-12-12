@@ -535,18 +535,23 @@ class Store:
         from gameplay_catalog import quests, recheck_active_prerequisites, retired_quest, story_start_allowed
         integer(account_uid,'AccountUid')
         if not isinstance(ids,list) or len(ids)>4096:raise ValueError('Invalid quest batch size')
-        if any(type(tid) is not int or tid not in catalog() for tid in ids):
+        if any(type(tid) is not int for tid in ids):
             raise ValueError('Unknown quest template')
         ids=list(dict.fromkeys(ids))
+        known=catalog()
+        known_ids=[tid for tid in ids if tid in known]
+        unknown_ids=[tid for tid in ids if tid not in known]
+        if unknown_ids and not known_ids:
+            raise ValueError('Unknown quest template')
 
         def change(value, db):
-            event_ids = {tid for tid in ids if catalog()[tid][0] == 2}
+            event_ids = {tid for tid in known_ids if known[tid][0] == 2}
             issued_events = set()
             if event_ids:
                 from challenge_progress import sync_requested_events
                 event_ids, issued_events = sync_requested_events(db, account_uid, value, event_ids, create=True)
             special_ids = None
-            if any(catalog()[tid][0] == 18 for tid in ids):
+            if any(known[tid][0] == 18 for tid in known_ids):
                 from command_orders import sync, PERIOD_FEATURE
                 from session_state import write as write_feature
                 special_ids, period, prior_periods = sync(db, account_uid, value)
@@ -559,7 +564,7 @@ class Store:
             accepted=[];created=[]
             beginner_ids = None
             dormant_ids = None
-            for tid in ids:
+            for tid in known_ids:
                 template = quests()[tid]
                 if retired_quest(template):
                     continue
@@ -617,9 +622,9 @@ class Store:
                 created.append(tid);accepted.append(tid)
             if special_ids is not None:
                 for tid in created:
-                    if tid in special_ids and catalog()[tid][0] == 18 and prior_periods.get(tid) != period:
+                    if tid in special_ids and known[tid][0] == 18 and prior_periods.get(tid) != period:
                         write_feature(db, account_uid, PERIOD_FEATURE, tid, period)
-            return {'Accepted': accepted, 'Created': created}
+            return {'Accepted': accepted, 'Created': created, 'Unknown': unknown_ids}
 
         return self._change_quests(account_uid, change, before_commit=before_commit)
 

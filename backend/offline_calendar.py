@@ -4,7 +4,7 @@ from protocol import TICKS_PER_DAY, saved_utc_ticks
 from functools import lru_cache
 from runtime_content import rows,by_id
 
-EVENT_TABLES=('M1EventData','M1EventAttendanceData','M1EventBoostingData','M1EventPromotionData','M1EventDiceData')
+EVENT_TABLES=('M1EventData','M1EventAttendanceData','M1EventBoostingData','M1EventPromotionData','M1EventDiceData','M1EventResearchScheduleData')
 # Valid native DateTime interval, January 1–2, 2020 UTC, entirely in the past.
 START='637134336000000000'
 END='637135200000000000'

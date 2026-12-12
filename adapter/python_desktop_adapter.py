@@ -27,11 +27,11 @@ HERE = Path(__file__).absolute().parent
 CASE = HERE.parent
 SOURCE = CASE / "backend"
 PYTHON = CASE / "runtime/python.exe"
-CLIENT_SHA = "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896"
+CLIENT_SHA = "afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919"
 CATALOG_SHA = "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316"
-CONTENT_SHA = "87e0af7b71bceb6ae8cd21a427b558bc85a6ea37b59f0027a861332b3fd021c0"
-NATIVE_MANIFEST = SOURCE / "assets/native-entry-manifest.json"
-SOURCE_ID = "b06c05b07980b1406747b72467ac67e27382c07c24df5207a335015e51556b55"
+CONTENT_SHA = "ac04a030a30be179879ddfca94ae9bb4fef9c6fcd7ef97017f0c7a91e6823946"
+NATIVE_MANIFEST = SOURCE / "assets/native-entry-manifest-782063.json"
+SOURCE_ID = "5c29de68549d40dd84ec942d3478e48a1dd9a13e7ffc4c5d24a6cd5797967d1c"
 FIELDS = {"SourceRoot", "PythonExecutable", "DataRoot", "GameExecutable",
           "ExpectedGameSha256", "AdapterPath"}
 sys.dont_write_bytecode = True
@@ -149,8 +149,12 @@ def validate_inputs(config):
     manifest = json.loads(checked_path(CASE / "backend/source-manifest.json", must_file=True).read_text(encoding="utf-8"))
     if manifest.get("final_source_identity_sha256") != SOURCE_ID:
         raise AdapterError("source_manifest_identity_mismatch")
+    source_files = manifest.get("files", [])
+    if (not isinstance(source_files, list) or len(source_files) != 303
+            or len({row.get("relative") for row in source_files}) != 303):
+        raise AdapterError("source_manifest_member_contract_mismatch")
     pairs = []
-    for entry in manifest["files"]:
+    for entry in source_files:
         target = checked_path(config.source / entry["relative"], must_file=True)
         if not target.is_relative_to(config.source) or digest(target) != entry["sha256"]:
             raise AdapterError("source_file_identity_mismatch")
@@ -164,10 +168,25 @@ def validate_inputs(config):
         if version != 2 or build.get("source_sha256") != CATALOG_SHA:
             raise AdapterError("content_database_version_mismatch")
     sys.path.insert(0, str(config.source))
-    from launcher_runtime import entry_bridge_reader
-    _, scope = entry_bridge_reader({"native_entry_manifest": str(checked_path(NATIVE_MANIFEST, must_file=True))})
-    if scope.get("scope") != "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin-missions-inventory-fortress-offline-extras" or len(scope.get("enabled_modules", [])) != 30:
+    from launcher_runtime import NATIVE_LOAD_ORDER, NATIVE_DISABLED_MODULES
+    native = json.loads(checked_path(NATIVE_MANIFEST, must_file=True).read_text(encoding="utf-8-sig"))
+    expected_scope = "782063-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin-missions-inventory-fortress-offline-extras"
+    modules = native.get("enabled_modules", [])
+    enabled = {row["relative"]: row["sha256"] for row in modules}
+    # Profile management verifies source-locked bytes without claiming native
+    # admission. The real run still executes entry_bridge_reader in full.
+    if (native.get("target_client_sha256") != CLIENT_SHA
+            or type(native.get("target_client_revision")) is not int or native["target_client_revision"] != 782063
+            or native.get("scope") != expected_scope
+            or len(modules) != 30 or len(enabled) != 30
+            or native.get("load_order") != list(NATIVE_LOAD_ORDER)
+            or native.get("disabled_modules") != list(NATIVE_DISABLED_MODULES)
+            or set(enabled) != set(NATIVE_LOAD_ORDER)):
         raise AdapterError("native_entry_scope_mismatch")
+    for relative, expected in enabled.items():
+        target = checked_path(config.source / relative, must_file=True)
+        if not target.is_relative_to(config.source) or digest(target) != expected:
+            raise AdapterError("native_entry_source_changed")
     if config.game is not None and digest(config.game) != CLIENT_SHA:
         raise AdapterError("game_fingerprint_mismatch")
     return content
@@ -276,14 +295,14 @@ async def exercise(config, run, action, content):
         # Same host and protocol code as actual_service_check.py. No run/main,
         # test helper reserve_world replacement, process creation or native hook.
         from local_licensing import LocalLicenseClient
-        from world_compat_773919 import prepare_fresh_account, FreshWorldProfile773919
+        from world_compat_782063 import prepare_fresh_account, FreshWorldProfile782063
         from launcher_runtime import LauncherService
         from protocol import Framer, frame, rpc, read_rpc, read_login_response
         from wire_schemas import HANDSHAKE, LOGIN_REQUEST, CLIENT_LOGIN, encode, defaults
         import runtime_content
         fixture_data = fixture / "launcher"
         fixture_data.mkdir()
-        fixture_manifest = fixture_data / "world-profile-773919.json"
+        fixture_manifest = fixture_data / "world-profile-782063.json"
         prepare_fresh_account(config.source, fixture_data, fixture_manifest,
                               verified_game_sha256=CLIENT_SHA, purpose="tester-local")
         client = LocalLicenseClient(config.source, fixture_data)
@@ -293,7 +312,7 @@ async def exercise(config, run, action, content):
         runtime_content.bind_authorized(client).info()
         store = client.accounts.open_save(client.account, repair=False)
         session = client.runtime_session()
-        world_profile = FreshWorldProfile773919(store, fixture_manifest, verified_game_sha256=CLIENT_SHA)
+        world_profile = FreshWorldProfile782063(store, fixture_manifest, verified_game_sha256=CLIENT_SHA)
         service = await LauncherService(store, session["session_token"], log=lambda event: None,
                                        world_profile=world_profile).start(0, 0)
         ports = [service.login_port, service.game_port]
@@ -319,7 +338,7 @@ async def exercise(config, run, action, content):
         try:
             request = defaults(LOGIN_REQUEST)
             request["name"] = session["session_token"]
-            request["Revision"] = 773919
+            request["Revision"] = 782063
             writer.write(frame(rpc(101, 1, encode(LOGIN_REQUEST, request)))); await writer.drain()
             request_id, procedure, body = await response(reader)
             login = read_login_response(body)
@@ -383,7 +402,7 @@ async def exercise(config, run, action, content):
                    "stopRequested": (run / "stop-requested").exists(),
                    "cancelled": isinstance(failure, Cancelled),
                    "sourceIdentity": SOURCE_ID,
-                   "targetProtocolRevision": 773919,
+                   "targetProtocolRevision": 782063,
                    "nativeManifestSha256": digest(NATIVE_MANIFEST),
                    "worldProfileFixtureOnly": True,
                    "failureCode": str(failure) if isinstance(failure, AdapterError) else type(failure).__name__ if failure else None}

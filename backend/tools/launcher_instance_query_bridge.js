@@ -6,10 +6,10 @@
  if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.instanceBridgeVerified!==true)
    throw Error('773919 instance signatures were not verified before hooks');
  const image=Process.mainModule.base,active=new Map();
- const componentOf=new NativeFunction(image.add(0x455cda0),'pointer',['pointer']);
- const accountOf=new NativeFunction(image.add(0x44c0f20),'pointer',['pointer']);
- const netMode=new NativeFunction(image.add(0x6ebefd0),'int',['pointer']);
- const impl=image.add(0x451a420),exec=image.add(0x3710380),vtable=image.add(0x9b7cdf0);
+ const componentOf=new NativeFunction(image.add(0x4606d90),'pointer',['pointer']);
+ const accountOf=new NativeFunction(image.add(0x456bbb0),'pointer',['pointer']);
+ const netMode=new NativeFunction(image.add(0x6fb7b60),'int',['pointer']);
+ const impl=image.add(0x45c2db0),exec=image.add(0x3762390),vtable=image.add(0x9c9d048);
  const apply=new NativeFunction(impl,'void',['pointer','pointer']);
  function local(self){
   if(self.isNull()||!self.readPointer().equals(vtable))return false;

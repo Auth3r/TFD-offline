@@ -4,20 +4,20 @@
   "platform": "Windows x64",
   "framework": ".NET Framework 4.8",
   "release": {
-    "Version": "0.6.2",
-    "Build": "20261205.5",
-    "AssemblyVersion": "0.6.2.1",
-    "FileVersion": "0.6.2.1",
+    "Version": "0.6.3-preview.4",
+    "Build": "20261212.3",
+    "AssemblyVersion": "0.6.3.4",
+    "FileVersion": "0.6.3.4",
     "UpdaterVersion": "0.3.0.0",
-    "Channel": "stable",
-    "ClientRevision": "1.4.10.773919",
-    "SteamBuild": "26892955",
-    "ClientSha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896"
+    "Channel": "test",
+    "ClientRevision": "782063",
+    "SteamBuild": "27255315",
+    "ClientSha256": "afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919"
   },
   "desktop": {
     "path": "app/bin/GPW.Client.exe",
     "bytes": 1816576,
-    "sha256": "e3d2e52ebaec540aa407cb50a38121dfd80f97cb84c028db168d8867f25c86d0",
+    "sha256": "a8563f802f493c521502937919078f78379927356eab554e6a6e0aba3bb19af7",
     "managedTargetFramework": ".NETFramework,Version=v4.8",
     "interface": "modern WebView2 with classic WinForms fallback",
     "webView2Sdk": {
@@ -29,17 +29,17 @@
   "updater": {
     "path": "updater/TFD.Updater.exe",
     "bytes": 81920,
-    "sha256": "964030f3ff4500ab1e02fbf79b9eebdf44443ab0cfec682f2ca2b613c623c2ae",
+    "sha256": "d2aa7cf17626044feb13af3a12968e1126d156fcdd8a09933da0d0842829c1aa",
     "managedTargetFramework": ".NETFramework,Version=v4.8"
   },
   "backend": {
-    "sourceIdentity": "b06c05b07980b1406747b72467ac67e27382c07c24df5207a335015e51556b55",
+    "sourceIdentity": "5c29de68549d40dd84ec942d3478e48a1dd9a13e7ffc4c5d24a6cd5797967d1c",
     "sourceManifest": "backend/source-manifest.json",
-    "sourceRosterCount": 301,
-    "gitCodeAndContractCount": 280,
+    "sourceRosterCount": 303,
+    "gitCodeAndContractCount": 282,
     "externalAssetCount": 21,
     "externalAssetManifest": "backend/external-assets.json",
-    "nativeScope": "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin-missions-inventory-fortress-offline-extras",
+    "nativeScope": "782063-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin-missions-inventory-fortress-offline-extras",
     "enabledNativeModules": 30,
     "textSignatureCount": 341,
     "catalogSourceSha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
@@ -78,20 +78,20 @@
   },
   "legacyImporter": {
     "path": "legacy_import.py",
-    "bytes": 17619,
-    "sha256": "f07330fa040b5c653d8f58c25f9655897e2d19be79758aecf08850003b8134d6"
+    "bytes": 17907,
+    "sha256": "3f7b12d28c79c97e16d4fb4b597d8ec7efef89e9d6dd6983a26407fcc4cc5456"
   },
   "offlineEntry": {
     "path": "offline_entry.py",
-    "bytes": 15882,
-    "sha256": "0c86e99c2bdb981d9c33443c28f821668db9b566ffc83508002730d00f553e16"
+    "bytes": 18764,
+    "sha256": "bfbcfe792a3d0a18f1af1f11bb4d07cdcd18962c6ade81ff90a1391d29573595"
   },
   "testProfileCopy": {
     "path": "test_profile_copy.py",
-    "bytes": 8259,
-    "sha256": "439b8bb2607a47c80a1fb218ed20f8f0d586c6fc6a0495e9d576dc42b6c3d47d"
+    "bytes": 8421,
+    "sha256": "8026118d7707adc8f68fda58c84a2e912d95703513b4c0a529f0fb0ad1a69640"
   },
-  "sourceBuildIdentity": "bdc2520a9ceb48d1ca6c7a4daa49933f2a4e8f0976b18ecba1be5bd4b523b166",
+  "sourceBuildIdentity": "9072c851587479a0add210782995d81d0ead840e8ab008aae9049bb0649b6056",
   "python": {
     "version": "3.14.2",
     "architecture": "x64",

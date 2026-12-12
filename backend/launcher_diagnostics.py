@@ -67,7 +67,8 @@ class ContentCapture:
     def __init__(self,session,output,seconds,pid,*,wait_for_world=True,max_bytes=256*1024*1024):
         if type(max_bytes) is not int or not 1024*1024<=max_bytes<=2*1024*1024*1024:raise ValueError('Invalid capture byte limit')
         self.max_bytes=max_bytes
-        path=ROOT/'evidence/table-schemas.json';raw=path.read_bytes();data=json.loads(raw)
+        from app_paths import RESOURCE_DIR
+        path=RESOURCE_DIR/'evidence/table-schemas.json';raw=path.read_bytes();data=json.loads(raw)
         if data['source_sha256']!=CLIENT_SHA256:raise ValueError('Table schema build mismatch')
         self.path=output/'content-tables.jsonl';self.file=self.path.open('x',encoding='utf8')
         self.lock=threading.Lock();self.finished=False;self.complete=False;self.error=None

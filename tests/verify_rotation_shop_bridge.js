@@ -17,13 +17,13 @@ function fixture(options={}){
   const alloc=n=>{const p=new P(cursor);cursor+=n+256;return p;},base=new P(0x140000000),world=alloc(512),pc=alloc(4096),online=alloc(512),account=alloc(2048),mode=alloc(1024),state=alloc(2048),component=alloc(1024),publicService=alloc(1024),foreignComponent=alloc(1024),foreignWorld=alloc(512);
   // 455d4f0 returns GameMode.PublicOnlineServiceComponent, not PC+830.
   // The actual public-service constructor writes 9ba08a8; its +188 is 1372150.
-  publicService.writePointer(base.add(0x9ba08a8));publicService.readPointer().add(0x188).writePointer(base.add(options.wrongWorldSlot?0x1372140:0x1372150));
- base.add(0x9bdc618+0x188).writePointer(base.add(0x1372150));
+  publicService.writePointer(base.add(0x9ba08a8));publicService.readPointer().add(0x188).writePointer(base.add(options.wrongWorldSlot?0x13a0040:0x13a0050));
+ base.add(0x9cfeae0+0x188).writePointer(base.add(0x13a0050));
  pc.add(0x108).writeU8(options.role??3);pc.add(0x830).writePointer(online);account.add(0x28).writeS64(options.otherAccount?2:1);
  world.add(0x158).writePointer(mode);mode.add(0x2b8).writePointer(state);state.add(0x3c0).writePointer(component);
   state.add(0x3e0).writeS64(options.nativeUtcOverride??0n);
- component.writePointer(base.add(options.wrongVtable?0x9bdc620:0x9bdc618));component.add(0xfc).writeS32(-1);
-  foreignComponent.writePointer(base.add(0x9bdc618));foreignComponent.add(0xfc).writeS32(-1);
+ component.writePointer(base.add(options.wrongVtable?0x9cfeae8:0x9cfeae0));component.add(0xfc).writeS32(-1);
+  foreignComponent.writePointer(base.add(0x9cfeae0));foreignComponent.add(0xfc).writeS32(-1);
  const copy=(to,from,size)=>{for(let i=0;i<size;i++){if(cells.has(from.n+i))cells.set(to.n+i,cells.get(from.n+i));else cells.delete(to.n+i);}};
  const nativeArray=(to,from,n,stride)=>{const data=alloc(n*stride);copy(data,from,n*stride);to.writePointer(data);to.add(8).writeS32(n);to.add(12).writeS32(n);};
  if(options.preloaded){
@@ -36,21 +36,21 @@ function fixture(options={}){
   Memory:{alloc(n){if(++allocations===1&&options.failBuild)throw Error('injected source allocation failure');return alloc(n);},allocUtf16String(text){const p=alloc(text.length*2+2);cells.set(p.n,text);return p;}},send(e){sendAttempts.push(e);if(options.failSend)throw Error('injected log failure');events.push(e);},
   NativeCallback:function(fn){return fn;},Interceptor:{attach(p,h){hooks.set(p.n-base.n,h);},replace(p,h){replacements.set(p.n-base.n,h);}},
   NativeFunction:function(p){const r=p.n-base.n;
-    if(r===0x1372150)return p=>p.equals(foreignComponent)?foreignWorld:world;
-    if(r===0x72cd890)return(w,index)=>{assert.equal(index,0);return w.equals(world)&&playerReady?pc:new P(0);};
+    if(r===0x13a0050)return p=>p.equals(foreignComponent)?foreignWorld:world;
+    if(r===0x73c6050)return(w,index)=>{assert.equal(index,0);return w.equals(world)&&playerReady?pc:new P(0);};
    // A causal negative may restore the old misidentified GameMode getter at its correct target RVA.
    if(r===0x3b0fd10)return()=>mode;
-   if(r===0x3385c10)return()=>new P(0x17000);
-   if(r===0x1147170)return()=>options.wrongClass?0:1;
-    if(r===0x44c0f20)return p=>p.equals(online)&&accountReady?account:new P(0);
-   if(r===0x6ebefd0)return()=>options.netMode??0;
-   if(r===0x50f0300)return(p,text,mode)=>{assert.equal(mode,1);p.writeS64(nextName++);};
-   if(r===0x1283ec0)return(to,from,n,old)=>{assert.equal(old,0);if(options.failShops){to.add(8).writeS32(n);throw Error('injected shop copy failure');}nativeArray(to,from,n,48);calls.push('shops');};
-   if(r===0x1283d90)return(to,from,n,old)=>{assert.equal(old,0);if(options.failSchedules){to.add(8).writeS32(n);throw Error('injected schedule copy failure');}nativeArray(to,from,n,40);calls.push('schedules');};
-   if(r===0x1284420)return(to,n,old)=>{assert.equal(old,0);if(!options.nullProductAllocation)to.writePointer(alloc(n*320));to.add(12).writeS32(n);};
-   if(r===0x1284630)return(to,from)=>{if(++productCopies===options.failCopyAt)throw Error('injected product copy failure');copy(to,from,320);return to;};
-   if(r===0x1282410)return data=>{assert(!options.failShops||data.add(8).readS32()===0,'Unreturned shop copy must not destruct an unconstructed suffix');assert(!options.failSchedules||data.add(40).readS32()===0,'Unreturned schedule copy must not destruct an unconstructed suffix');destroyed.push({address:data.n,products:data.add(24).readS32()});data.writeByteArray(new Uint8Array(48));calls.push('destroy');};
-    if(r===0x4634ff0)return(comp,id,index)=>{assert(comp.equals(component));if(options.failSetSchedule)throw Error('injected schedule selection failure');component.add(0xf8).writeS32(id);component.add(0xfc).writeS32(index);
+   if(r===0x33bf750)return()=>new P(0x17000);
+   if(r===0x11692b0)return()=>options.wrongClass?0:1;
+    if(r===0x456bbb0)return p=>p.equals(online)&&accountReady?account:new P(0);
+   if(r===0x6fb7b60)return()=>options.netMode??0;
+   if(r===0x51e9610)return(p,text,mode)=>{assert.equal(mode,1);p.writeS64(nextName++);};
+   if(r===0x12ad940)return(to,from,n,old)=>{assert.equal(old,0);if(options.failShops){to.add(8).writeS32(n);throw Error('injected shop copy failure');}nativeArray(to,from,n,48);calls.push('shops');};
+   if(r===0x12ad810)return(to,from,n,old)=>{assert.equal(old,0);if(options.failSchedules){to.add(8).writeS32(n);throw Error('injected schedule copy failure');}nativeArray(to,from,n,40);calls.push('schedules');};
+   if(r===0x12adee0)return(to,n,old)=>{assert.equal(old,0);if(!options.nullProductAllocation)to.writePointer(alloc(n*320));to.add(12).writeS32(n);};
+   if(r===0x12ae0f0)return(to,from)=>{if(++productCopies===options.failCopyAt)throw Error('injected product copy failure');copy(to,from,320);return to;};
+   if(r===0x12abe30)return data=>{assert(!options.failShops||data.add(8).readS32()===0,'Unreturned shop copy must not destruct an unconstructed suffix');assert(!options.failSchedules||data.add(40).readS32()===0,'Unreturned schedule copy must not destruct an unconstructed suffix');destroyed.push({address:data.n,products:data.add(24).readS32()});data.writeByteArray(new Uint8Array(48));calls.push('destroy');};
+    if(r===0x46e3500)return(comp,id,index)=>{assert(comp.equals(component));if(options.failSetSchedule)throw Error('injected schedule selection failure');component.add(0xf8).writeS32(id);component.add(0xfc).writeS32(index);
      if(id){
       const row=component.add(0x1b8+32).readPointer(),start=row.add(8).readS64();component.add(0x100).writeS64(start);
       // Native 4635b10: date interval is days, remain time is seconds.
@@ -61,13 +61,13 @@ function fixture(options={}){
      // Real setSchedule tail-calls 4635b10, which queries IsOpen synchronously.
      nativeQuery(component);
     };
-   if(r===0x4636a90)return()=>{calls.push('register');if(options.failRegister)throw Error('injected shop registration failure');};
-   if([0x4567a20,0x4567590].includes(r))return()=>calls.push('original');
+   if(r===0x46e4fa0)return()=>{calls.push('register');if(options.failRegister)throw Error('injected shop registration failure');};
+   if([0x4611e20,0x4611990].includes(r))return()=>calls.push('original');
    throw Error('Unexpected native target 0x'+r.toString(16));
   }};
  vm.runInNewContext(source,context,{filename:'launcher_rotation_shop_bridge.js',timeout:2000});
   function nativeQuery(receiver=component){
-   queryCount++;const h=hooks.get(0x4635630),frame={};if(h)h.onEnter.call(frame,[receiver]);
+   queryCount++;const h=hooks.get(0x46e3b40),frame={};if(h)h.onEnter.call(frame,[receiver]);
    // Execute the PE-confirmed original query model once after attach onEnter.
    let result=false;
    // Native 46356d7 can prefer a positive GameState+3e0 time value.
@@ -76,8 +76,8 @@ function fixture(options={}){
    // The native bool is AL; upper return-register bits need not be zero.
    if(h&&h.onLeave)h.onLeave.call(frame,new P(0x123400+(result?1:0)));return result;
   }
-  const request=(r=0x4567a20)=>{assert(replacements.has(r),'Missing native ETA request replacement');replacements.get(r)(publicService);};
- const refresh=()=>{const h=hooks.get(0x4637520);assert(h,'Missing native ETA refresh hook');const frame={};h.onEnter.call(frame,[component]);component.add(0xf8).writeS32(0);component.add(0xfc).writeS32(-1);h.onLeave.call(frame);};
+  const request=(r=0x4611e20)=>{assert(replacements.has(r),'Missing native ETA request replacement');replacements.get(r)(publicService);};
+ const refresh=()=>{const h=hooks.get(0x46e5a30);assert(h,'Missing native ETA refresh hook');const frame={};h.onEnter.call(frame,[component]);component.add(0xf8).writeS32(0);component.add(0xfc).writeS32(-1);h.onLeave.call(frame);};
   return {request,refresh,query:()=>nativeQuery(component),queryForeign:()=>nativeQuery(foreignComponent),queryWrongReceiver:()=>nativeQuery(publicService),queryCount:()=>queryCount,
    setPlayerReady:value=>playerReady=value,setAccountReady:value=>accountReady=value,hooks,calls,events,destroyed,sendAttempts,component,initialCache,setTime:ms=>now=ms,catalog:()=>component.add(0x1b8)};
 }
@@ -107,7 +107,7 @@ for(const now of [cfg.anchor_ms-1,friday-1,monday,monday+86400000]){
  assert(!f.calls.includes('register'),'Closed UTC window cannot register an active storefront');cases.push('closed_utc_'+now);
 }
 {
- const f=fixture({now:monday-1});f.request();assertCache(f);assert(f.calls.includes('register'));f.setTime(monday);f.request(0x4567590);
+ const f=fixture({now:monday-1});f.request();assertCache(f);assert(f.calls.includes('register'));f.setTime(monday);f.request(0x4611990);
  assert.equal(f.component.add(0xf8).readS32(),0);assert.equal(f.component.add(0xfc).readS32(),-1);cases.push('closing_boundary_clears_original_native_schedule');
 }
 {
@@ -183,7 +183,7 @@ for(const failure of [{failBuild:true},{failShops:true},{nullProductAllocation:t
  assert(!f.events.some(x=>x.event==='eta_schedule_bootstrap'&&x.phase==='ready'));cases.push('consumer_failure_keeps_original_query_once_'+JSON.stringify(failure));
 }
 for(const bootstrapVerified of [false,null,1]){
- const f=fixture({now:friday,bootstrapVerified});assert(!f.hooks.has(0x4635630));assert.equal(f.query(),false);f.request();assertCache(f);cases.push('new_gate_preserves_existing_request_path_'+bootstrapVerified);
+ const f=fixture({now:friday,bootstrapVerified});assert(!f.hooks.has(0x46e3b40));assert.equal(f.query(),false);f.request();assertCache(f);cases.push('new_gate_preserves_existing_request_path_'+bootstrapVerified);
 }
 {
  const f=fixture({now:friday,nativeUtcOverride:621355968000000000n+BigInt(monday)*10000n});

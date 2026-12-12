@@ -6,11 +6,11 @@
  const policy=LAUNCH.period_reward_binding;if(!policy)return;
  if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.scheduledExtrasVerified!==true)throw Error('Scheduled native signatures were not verified');
  const base=Process.mainModule.base;
- const managerOf=new NativeFunction(base.add(0x12d76f0),'pointer',[]);
- const reference=new NativeFunction(base.add(0x12d5ec0),'pointer',['pointer']);
- const fname=new NativeFunction(base.add(0x50f0b50),'pointer',['pointer','pointer']);
- const release=new NativeFunction(base.add(0x1125360),'void',['pointer']);
- const accountOf=new NativeFunction(base.add(0x44c0f20),'pointer',['pointer']);
+ const managerOf=new NativeFunction(base.add(0x1303fd0),'pointer',[]);
+ const reference=new NativeFunction(base.add(0x13027a0),'pointer',['pointer']);
+ const fname=new NativeFunction(base.add(0x51e9e60),'pointer',['pointer','pointer']);
+ const release=new NativeFunction(base.add(0x11474a0),'void',['pointer']);
+ const accountOf=new NativeFunction(base.add(0x456bbb0),'pointer',['pointer']);
  let done=false,failed=false;
  function name(p){
   const out=Memory.alloc(16);out.writeByteArray(new Uint8Array(16));fname(p,out);
@@ -35,7 +35,7 @@
  function lookup(table,tid){
   const out=Memory.alloc(16);out.writeByteArray(new Uint8Array(16));
   const vtable=table.readPointer();
-  if(![0x909e240,0x909dc10].some(r=>vtable.equals(base.add(r))))throw Error('Weekly table identity mismatch');
+  if(![0x91a1460,0x91a17d0].some(r=>vtable.equals(base.add(r))))throw Error('Weekly table identity mismatch');
   const fn=new NativeFunction(vtable.add(0x300).readPointer(),'pointer',['pointer','pointer','int']);
   fn(table,out,tid);const row=out.add(8).readPointer();
   if(row.isNull())return null;
@@ -51,7 +51,7 @@
   if(done||failed)return;
   try{
    // These globals are already-registered UScriptStructs, not lazy getters.
-   const poolClass=base.add(0xbc75ec8).readPointer(),battleClass=base.add(0xbc76270).readPointer();
+   const poolClass=base.add(0xbde9c50).readPointer(),battleClass=base.add(0xbdea028).readPointer();
    if(poolClass.isNull()||battleClass.isNull())return;
    const manager=managerOf();if(manager.isNull())return;
    const found=tables(manager,poolClass,battleClass);if(!found)return;
@@ -79,14 +79,13 @@
    done=true;send({event:'native_period_reward_binding_ready',pool_id:policy.pool_id,content_tid:policy.tid});
   }catch(error){failed=true;send({event:'native_period_reward_binding_error',error:String(error)});}
  }
- globalThis.LauncherPeriodRewards={prepare};
- // Resume on the existing authenticated account lifecycle, after native state commits.
- Interceptor.attach(base.add(0x44a64c0),{
-  onEnter(a){this.periodComponent=a[0];},
-  onLeave(){try{
-   if(this.periodComponent.isNull())return;
-   const account=accountOf(this.periodComponent);
-   if(!account.isNull()&&account.add(0x28).readS64().toString()===String(LAUNCH.account_uid))prepare();
-  }catch(error){send({event:'native_period_reward_binding_error',phase:'account_ready',error:String(error)});}}
- });
+ // The existing AccountLoaded listener delivers its captured native component
+ // after native state commits. Do not add a second enter/leave state handoff.
+ function onAccountLoaded(component){try{
+  if(!component||typeof component.isNull!=='function')throw Error('Weekly account callback component missing or invalid');
+  if(component.isNull())return;
+  const account=accountOf(component);
+  if(!account.isNull()&&account.add(0x28).readS64().toString()===String(LAUNCH.account_uid))prepare();
+ }catch(error){send({event:'native_period_reward_binding_error',phase:'account_ready',error:String(error)});}}
+ globalThis.LauncherPeriodRewards={prepare,onAccountLoaded};
 })();

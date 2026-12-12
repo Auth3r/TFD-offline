@@ -1,8 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const source=fs.readFileSync(process.argv[2]||process.env.TFD_INVENTORY_BRIDGE||path.join(__dirname,'../source/backend/tools/launcher_inventory_bridge.js'),'utf8');
-const kinds=[['rune_loadout',0x3724930,0x453b6e0,0x9b8c280],['rune_bundle',0x453b310,0x453c030,0x9b8c280],
- ['rune_selection',0x453b520,0x453c0a0,0x9b8c280],['experience_item',0x44d5090,0x44d5280,0x9b67de0]];
+const kinds=[['rune_loadout',0x3777560,0x45e5230,0x9caac00],['rune_bundle',0x45e4e60,0x45e5b80,0x9caac00],
+ ['rune_selection',0x45e5070,0x45e5bf0,0x9caac00],['experience_item',0x457d690,0x457d880,0x9c883f0]];
 function run(kind,options={}){
  const memory=new Map(),hooks=new Map(),events=[],calls=[];let next=0x100000;
  class P{
@@ -20,14 +20,14 @@ function run(kind,options={}){
  if(kind[0]==='experience_item')put(payload,0,options.reason??1);
  const context={Process:{mainModule:{base}},LauncherEntrySignatures:{inventoryBridgeVerified:true},LAUNCH:{account_uid:'1'},send:e=>events.push(e),Interceptor:{attach(p,h){hooks.set(p.n,h);}},
   NativeFunction:function(p){return(...args)=>{
-   if(p.n===base.n+0x455cda0)return comp;if(p.n===base.n+0x44c0f20)return account;
-   if(p.n===base.n+0x6ebefd0)return options.netMode??0;
+   if(p.n===base.n+0x4606d90)return comp;if(p.n===base.n+0x456bbb0)return account;
+   if(p.n===base.n+0x6fb7b60)return options.netMode??0;
    assert.equal(p.n,base.n+kind[2]);assert.equal(args[0].n,self.n);assert.equal(args[1].n,payload.n);
    if(kind[0]==='experience_item'){assert.equal(args[2],101000003);assert.equal(args[3],5);assert.equal(args[4].n,resources.n);}
    calls.push(kind[0]);
   };}};
  P.prototype.toString=function(){return '0x'+this.n.toString(16);};
- context.LauncherEventRouter={register(pairs,callbacks){context.Interceptor.attach(base.add(0x52b8220),callbacks);}};
+ context.LauncherEventRouter={register(pairs,callbacks){context.Interceptor.attach(base.add(0x53b3ed0),callbacks);}};
  vm.runInNewContext(source,context,{timeout:1000});
  const args=[self,payload,ptr(101000003),ptr(5),resources],hook=hooks.get(base.n+kind[1]),call={threadId:7};
  hook.onEnter.call(call,args);
@@ -36,7 +36,7 @@ function run(kind,options={}){
   hooks.get(base.n+kind[2]).onEnter.call({threadId:7},args);hook.onLeave.call(nested);
  }
  if(options.unrelatedThread)hooks.get(base.n+kind[2]).onEnter.call({threadId:8},args);
- if(options.delivered)hooks.get(base.n+(options.alternate?0x44d52d0:kind[2])).onEnter.call({threadId:7},args);
+ if(options.delivered)hooks.get(base.n+(options.alternate?0x457d8d0:kind[2])).onEnter.call({threadId:7},args);
  hook.onLeave.call(call);
  assert(!events.some(e=>e.event==='native_inventory_bridge_error'),JSON.stringify(events));
  return {calls,events};
@@ -82,21 +82,21 @@ function recruitment(options={}) {
   writeByteArray(bytes){bytes.forEach((value,index)=>memory.set(this.value+index,value));}
  }
  const signatures=new Map([
-  [0x451fb70,'44884c2420554154415541564157488d'],[0x4520050,'4055415441564881ec900000004c8be2'],
-  [0x4520490,'4885c90f84ce0100005341574883ec68'],[0x451fe20,'4883ec38448b51044c8bda4c8bc94585'],
-  [0x455cda0,'48895c2408574883ec20488bd9e8be1a'],[0x44c0da0,'48895c2408574883ec20488bf9e81ede'],
-  [0x44c0f20,'48895c2408574883ec20448b812c0200'],[0x6ebefd0,'48895c2408574883ec20488bd9e8ce43'],
-  [0x52d3380,'40534883ec203b1508e05c067d1e0fb7']
+  [0x45c8510,'44884c2420554154415541564157488d'],[0x45c89f0,'4055415441564881ec900000004c8be2'],
+  [0x45c8e30,'4885c90f84ce0100005341574883ec68'],[0x45c87c0,'4883ec38448b51044c8bda4c8bc94585'],
+  [0x4606d90,'48895c2408574883ec20488bd9e87eaf'],[0x456ba30,'48895c2408574883ec20488bf9e89e41'],
+  [0x456bbb0,'48895c2408574883ec20448b812c0200'],[0x6fb7b60,'48895c2408574883ec20488bd9e8ce43'],
+  [0x53cc720,'40534883ec203b15e88564067d1e0fb7']
  ]);
- if(options.badSignature)signatures.delete(0x451fe20);
+ if(options.badSignature)signatures.delete(0x45c87c0);
  const ptr=n=>new Pointer(n),alloc=()=>ptr(cursor+=0x1000),base=ptr(0x140000000);
  const party=alloc(),comp=alloc(),pc=alloc(),account=alloc(),online=alloc(),
    chunks=alloc(),chunk=alloc(),entry=chunk.add(24),nativeOption=alloc(),tag=alloc();
- party.writePointer(base.add(0x9b7a420));party.add(12).writeS32(1);
+ party.writePointer(base.add(0x9c9a378));party.add(12).writeS32(1);
  comp.add(0x98).writePointer(pc);pc.add(0x108).writeU8(options.role??3);
  account.add(0x28).writeS64(BigInt(options.user??1));
  if(options.connected)online.add(0x40).writePointer(alloc());
- base.add(0xb8a1394).writeS32(2);base.add(0xb8a1380).writePointer(chunks);chunks.writePointer(chunk);
+ base.add(0xba14d14).writeS32(2);base.add(0xba14d00).writePointer(chunks);chunks.writePointer(chunk);
  entry.writePointer(party);entry.add(0x10).writeU32(11);
  tag.writeS32(730100120);nativeOption.writePointer(tag);
  nativeOption.add(8).writeS32(1);nativeOption.add(12).writeS32(1);
@@ -114,13 +114,13 @@ function recruitment(options={}) {
   NativeFunction:function(address){
    return (...args)=>{
     switch(address.value-base.value){
-     case 0x455cda0:return comp;
-     case 0x44c0f20:return account;
-     case 0x44c0da0:return online;
-     case 0x6ebefd0:return options.netMode??0;
-     case 0x4520490:
+     case 0x4606d90:return comp;
+     case 0x456bbb0:return account;
+     case 0x456ba30:return online;
+     case 0x6fb7b60:return options.netMode??0;
+     case 0x45c8e30:
       assert(args[0].equals(party));calls.push(['load',...dataAt(args[1])]);break;
-     case 0x451fe20:
+     case 0x45c87c0:
       assert.equal(args[0].readS32(),1);assert.equal(args[0].add(4).readU32(),11);
       assert.equal(args[0].add(8).readS64(),1n);assert.equal(args[0].add(0x40).readU8(),1);
       calls.push(['save',args[1].readU8(),...dataAt(args[0].add(0x10))]);break;
@@ -134,8 +134,8 @@ function recruitment(options={}) {
   const hook=hooks.get(rva),invocation={threadId};
   hook?.onEnter?.call(invocation,args);hook?.onLeave?.call(invocation);
  }
- return {events,calls,save:(uid=1,reason=1)=>invoke(0x451fb70,[party,ptr(uid),nativeOption,ptr(reason)]),
-  load:()=>invoke(0x4520050,[party,ptr(1)]),tick:(thread=7)=>invoke(0x449e690,[comp],thread),
+ return {events,calls,save:(uid=1,reason=1)=>invoke(0x45c8510,[party,ptr(uid),nativeOption,ptr(reason)]),
+  load:()=>invoke(0x45c89f0,[party,ptr(1)]),tick:(thread=7)=>invoke(0x4549260,[comp],thread),
   select:value=>tag.writeS32(value),
   replace:()=>entry.add(0x10).writeU32(12),expire:()=>{now+=11000;},reply:(fields={})=>{
    receivers.get('solo-recruitment-save')?.({payload:{account_uid:'1',run_id:'fixture',token:1,ok:true,...fields}});

@@ -2,16 +2,16 @@
 // not merely the account cache that the stock handler updates first.
 (() => {
  'use strict';const image=Process.mainModule.base;
- const accountOf=new NativeFunction(image.add(0x44c0f20),'pointer',['pointer']);
- const serviceOf=new NativeFunction(image.add(0x455cda0),'pointer',['pointer']);
- const netMode=new NativeFunction(image.add(0x6ebefd0),'int',['pointer']);
- const componentOf=new NativeFunction(image.add(0x3c64240),'pointer',['pointer']);
- const wornAt=new NativeFunction(image.add(0x4107df0),'pointer',['pointer','uint8']);
- const findItem=new NativeFunction(image.add(0x4106af0),'pointer',['pointer','uint8','int64']);
- const applyChanges=new NativeFunction(image.add(0x44e7ef0),'void',['pointer','pointer']);
- const playerInterfaceClass=new NativeFunction(image.add(0x3677240),'pointer',[]);
- const playerInterfaceOf=new NativeFunction(image.add(0x52d7d20),'pointer',['pointer','pointer']);
- const reactorElement=new NativeFunction(image.add(0x41fb820),'uint8',['pointer']);
+ const accountOf=new NativeFunction(image.add(0x456bbb0),'pointer',['pointer']);
+ const serviceOf=new NativeFunction(image.add(0x4606d90),'pointer',['pointer']);
+ const netMode=new NativeFunction(image.add(0x6fb7b60),'int',['pointer']);
+ const componentOf=new NativeFunction(image.add(0x3ccd4e0),'pointer',['pointer']);
+ const wornAt=new NativeFunction(image.add(0x417bd80),'pointer',['pointer','uint8']);
+ const findItem=new NativeFunction(image.add(0x417aa80),'pointer',['pointer','uint8','int64']);
+ const applyChanges=new NativeFunction(image.add(0x4590550),'void',['pointer','pointer']);
+ const playerInterfaceClass=new NativeFunction(image.add(0x36c8250),'pointer',[]);
+ const playerInterfaceOf=new NativeFunction(image.add(0x53d10c0),'pointer',['pointer','pointer']);
+ const reactorElement=new NativeFunction(image.add(0x42908b0),'uint8',['pointer']);
  const slots=[0,1,2,9,10,11,12,13],componentSlots=[9,10,11,12,13];
  let nextToken=0,currentRoom=null;const lanes=new Map();
  function roomNow(){return typeof LauncherMultiplayerRoom!=='undefined'&&LauncherMultiplayerRoom?LauncherMultiplayerRoom.status().room:null;}
@@ -49,7 +49,7 @@
   applying=true;try{applyChanges(component,message);}finally{applying=false;}
  }
  function equipContext(component){
-  if(component.isNull()||!component.readPointer().add(0x3e0).readPointer().equals(image.add(0x44e7ee0)))return null;
+  if(component.isNull()||!component.readPointer().add(0x3f0).readPointer().equals(image.add(0x4590540)))return null;
   const service=serviceOf(component);if(service.isNull())return null;
   const owner=service.add(0x98).readPointer();
   if(owner.isNull())return null;
@@ -119,10 +119,10 @@
   // Its stock +0x30 handler returns immediately unless the pawn has authority.
   if(pawn.add(0x108).readU8()!==3)return null;
   const player=playerInterfaceOf(pawn,playerInterfaceClass());if(player.isNull())return null;
-  if(!player.equals(pawn.add(0xd10))||!player.readPointer().add(0x30).readPointer().equals(image.add(0x3ee3210)))throw Error('Unexpected player equipment interface');
-  // a601a30d: 143ee261b/27db, 143ee280c and 143ee2847 read these
+  if(!player.equals(pawn.add(0xd10))||!player.readPointer().add(0x30).readPointer().equals(image.add(0x3f544d0)))throw Error('Unexpected player equipment interface');
+  // Build 27255315: 3f5491b/3f54adb, 3f54b0c and 3f54b47 read these
   // fields relative to IM1OnlineServicePlayerInterface (pawn + 0xd10).
-  const equipment=player.add(0x538).readPointer(),weapons=player.add(0x548).readPointer(),refresh=player.add(0x550).readPointer();
+  const equipment=player.add(0x548).readPointer(),weapons=player.add(0x558).readPointer(),refresh=player.add(0x560).readPointer();
   if(equipment.isNull()||weapons.isNull()||refresh.isNull())return null;
   if(!equipment.add(0x98).readPointer().equals(pawn)||!weapons.add(0x4f0).readPointer().equals(pawn))return null;
   const rows=equipment.add(0xd0).readPointer(),count=equipment.add(0xd8).readS32();
@@ -156,7 +156,7 @@
    const account=accountOf(self);if(account.isNull()||account.add(0x28).readS64().toString()!==accountUid)return;waitReason='player_pawn';
    const pc=self.add(0x7b0).readPointer();if(pc.isNull())return;const pawn=pc.add(0x298).readPointer();if(pawn.isNull())return;
    let inv=account.add(0x318).readPointer();if(inv.isNull())inv=account.add(0x310).readPointer();if(inv.isNull())return;
-   const component=componentOf(self);if(component.isNull()||!component.readPointer().add(0x3e0).readPointer().equals(image.add(0x44e7ee0)))throw Error('Unexpected equipment component');
+   const component=componentOf(self);if(component.isNull()||!component.readPointer().add(0x3f0).readPointer().equals(image.add(0x4590540)))throw Error('Unexpected equipment component');
    const current=self.toString()+':'+inv.toString()+':'+pawn.toString()+':'+pawn.add(12).readU32();
    if(key!==current){key=current;snapshot=null;notified=null;pending=false;initializePawn=true;failed=false;delivered.clear();appliedAt.clear();lastResync=tickNow;lastAttempt=-Infinity;retryAt=0;lastError=null;requestSnapshot('world_ready');return;}
    if(awaitingSnapshot){if(tickNow-lastResync>=3000)requestSnapshot('reply_timeout');return;}
@@ -245,13 +245,13 @@
  function receive(){recv('equipment-selection',m=>{try{
   if(m.payload&&typeof m.payload.account_uid==='string')lane(m.payload.account_uid)?.receive(m);
  }finally{receive();}});}receive();
- Interceptor.attach(image.add(0x44e7bf0),{
+ Interceptor.attach(image.add(0x4590250),{
   onEnter(a){this.lane=null;try{const service=serviceOf(a[0]);if(service.isNull())return;
    this.lane=lane(LAUNCH.multiplayer?service.add(0xf0).readS64().toString():LAUNCH.account_uid);this.lane?.ack.onEnter.call(this,a);
   }catch(e){send({event:'native_equipment_selection_error',phase:'ack_owner',error:String(e)});}},
   onLeave(){this.lane?.ack.onLeave.call(this);}
  });
- Interceptor.attach(image.add(0x449e690),{onEnter(a){this.self=a[0];},onLeave(){
+ Interceptor.attach(image.add(0x4549260),{onEnter(a){this.self=a[0];},onLeave(){
   try{lane(LAUNCH.multiplayer?this.self.add(0xf0).readS64().toString():LAUNCH.account_uid)?.tick(this.self);}
   catch(e){send({event:'native_equipment_selection_error',phase:'tick_owner',error:String(e)});}
  }});

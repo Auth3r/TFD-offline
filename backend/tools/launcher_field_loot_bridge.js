@@ -7,15 +7,15 @@ const LauncherFieldLoot = (() => {
  const b=Process.mainModule.base,zero=ptr(0),boxes=new Set(LAUNCH.field_boxes||[]);
  const fn=(r,result,args)=>new NativeFunction(b.add(r),result,args);
  // Both the controller and the box are Actors, not ActorComponents.
- const worldOf=fn(0x6ea33b0,'pointer',['pointer']),netMode=fn(0x6ebefd0,'int',['pointer']);
+ const worldOf=fn(0x6f9bf40,'pointer',['pointer']),netMode=fn(0x6fb7b60,'int',['pointer']);
  // GetGameState's current reflected implementation reads World + 0x160.
  // Both callers pass Actors, so reuse their already verified world accessor.
  const gameState=actor=>{const world=worldOf(actor);return world.isNull()?zero:world.add(0x160).readPointer();};
- const accountOf=fn(0x44c0f20,'pointer',['pointer']);
- const stateClass=fn(0x35257c0,'pointer',[]),dropClass=fn(0x34b20c0,'pointer',[]);
- const serialFor=fn(0x52d3380,'uint',['pointer','int']);
- const spawn=fn(0x3e2bee0,'void',['pointer','pointer','pointer']);
- const spawnMonster=fn(0x3e2b5b0,'void',['pointer','pointer','pointer']);
+ const accountOf=fn(0x456bbb0,'pointer',['pointer']);
+ const stateClass=fn(0x356a910,'pointer',[]),dropClass=fn(0x34f5a50,'pointer',[]);
+ const serialFor=fn(0x53cc720,'uint',['pointer','int']);
+ const spawn=fn(0x3e985d0,'void',['pointer','pointer','pointer']);
+ const spawnMonster=fn(0x3e97ca0,'void',['pointer','pointer','pointer']);
  const pending=new Map(),issued=new Map(),seenDrops=new Map();let resumingOid=null,nextPump=0,nextSweep=0,sweep=null;
 
  // One indexed deadline per retained receipt; ACKs use an intrusive FIFO.
@@ -52,12 +52,12 @@ const LauncherFieldLoot = (() => {
  let localNativeEntry=null,waypointEntry=null;
  const currentEntry=e=>!!e.room||e.entry===localNativeEntry;
  // This is an instruction probe, not a function-entry/return listener.
- Interceptor.attach(b.add(0x4eb353d),function(){try{
+ Interceptor.attach(b.add(0x4fa7f2d),function(){try{
   const c=this.context;if(c.rdi.isNull()||c.r15.isNull()||c.rdx.isNull())return;
   const procedure=c.rdi.add(8).readU32()&65535;
   if(procedure!==1400)return;
   const receiver=c.r15.add(-0x38),vtable=receiver.readPointer(),payload=c.rdx;
-  if(vtable.isNull()||!vtable.add(0x10).readPointer().equals(b.add(0x4eb1210)))return;
+  if(vtable.isNull()||!vtable.add(0x10).readPointer().equals(b.add(0x4fa5c00)))return;
   if(payload.readU8()!==1||payload.add(0x38).readS64().toString()!==LAUNCH.account_uid)return;
   const rid=c.r14.toUInt32(),ticks=payload.add(0x28).readS64().toString();
   if(rid<=2147483647&&/^(0|[1-9][0-9]{0,18})$/.test(ticks))localNativeEntry=rid+':'+ticks;
@@ -67,7 +67,7 @@ const LauncherFieldLoot = (() => {
   if(LAUNCH.multiplayer)return;
   const hooks=[],seen=new Set();
   const fields=new Set(LAUNCH.field_map_ids||[]);
-  const entryApplied=b.add(0x449b3f0),entryReturns=[b.add(0x449ac91),b.add(0x449b233)];
+  const entryApplied=b.add(0x4545fb0),entryReturns=[b.add(0x4545851),b.add(0x4545df3)];
   function observe(stage,details={}){
    if(!LAUNCH.waypoint_diagnostic||seen.size>=12)return;
    const key=JSON.stringify({stage,...details});if(seen.has(key))return;
@@ -76,10 +76,10 @@ const LauncherFieldLoot = (() => {
   }
   try{
    const pins=[
-    [0x449b3f0,'4c8bdc49894b0855574156498dab58fc'],
-    [0x449ac83,'488b4e08488d542450e85f070000488d'],
-    [0x449b226,'40382f740d488bd7e8bd010000e97b01'],
-    [0x4eb3377,'e8a4c2e7fc4885db742ebfffffffff8b'],
+    [0x4545fb0,'4c8bdc49894b0855574156498dab58fc'],
+    [0x4545843,'488b4e08488d542450e85f070000488d'],
+    [0x4545de6,'40382f740d488bd7e8bd010000e97b01'],
+    [0x4fa7d67,'e8e46adbfc4885db742ebfffffffff8b'],
    ];
    for(const [rva,hex] of pins){
     const actual=Array.from(new Uint8Array(b.add(rva).readByteArray(16)),v=>v.toString(16).padStart(2,'0')).join('');
@@ -104,11 +104,11 @@ const LauncherFieldLoot = (() => {
     },
    }));
    // Procedure 1401's bool response uses a separate callback dispatcher.
-   hooks.push(Interceptor.attach(b.add(0x4eb3377),function(){try{
+   hooks.push(Interceptor.attach(b.add(0x4fa7d67),function(){try{
     const c=this.context;if(c.rdi.isNull()||c.r14.isNull()||c.rdx.isNull())return;
     if((c.rdi.add(8).readU32()&65535)!==1401||c.rdx.readU8()!==1)return;
     const vtable=c.r14.add(-0x38).readPointer();
-    if(vtable.isNull()||!vtable.add(0x10).readPointer().equals(b.add(0x4eb1210)))return;
+    if(vtable.isNull()||!vtable.add(0x10).readPointer().equals(b.add(0x4fa5c00)))return;
     waypointEntry=null;
     observe('native_entry_cleared');
    }catch(_){observe('native_leave_read_failed');}}));
@@ -126,8 +126,8 @@ const LauncherFieldLoot = (() => {
    type.add(0x30).readPointer().add(depth*8).readPointer().equals(klass.add(0x30));
  }
  function entry(index){
-  if(index<0||index>=b.add(0xb8a1394).readS32())return null;
-  const chunks=b.add(0xb8a1380).readPointer();if(chunks.isNull())return null;
+  if(index<0||index>=b.add(0xba14d14).readS32())return null;
+  const chunks=b.add(0xba14d00).readPointer();if(chunks.isNull())return null;
   const chunk=chunks.add((index>>>16)*8).readPointer();return chunk.isNull()?null:chunk.add((index&65535)*24);
  }
  function weak(object){
@@ -188,23 +188,23 @@ const LauncherFieldLoot = (() => {
    hooks.push(Interceptor.attach(b.add(rva),guarded));
   }
   try{
-   const entries=[[0x3385c10,'4c8bdc4883ec78488b05baa093084885'],[0x34dd4d0,'4c8bdc4883ec78488b0582397d084885'],
-    [0x357c700,'4c8bdc4883ec78488b05b29473084885'],[0x40541d0,'48896c24104889742418574883ec2033'],
-    [0x40542da,'ff90c0020000488b9e800400004863be'],[0x403c2dd,'4d897e504c8b7c2460488b9c24a00000'],
-    [0x4056a10,'40564883ec60488b050bbf60074833c4'],[0x4054309,'4883c310483bdf75ee488b5c2430488b'],
-    [0x4eb6b04,'89442428e8e34c0000488d4c24304889'],[0x71b0521,'ff908807000088034883c4205bc3cc40'],
-    [0x409b9d0,'4889742418574883ec20807a0802488b'],[0x409bb8d,'e81e87d7ff488bcbe8b6652dfd488bf0'],
-    [0x409c100,'40574883ec504c8bd1488bfa488b8980'],[0x409c21e,'f30f115f08488b742468488bc74883c4'],
-    [0x1352550,'448b492c4585c974458b412885c0783e'],
-    [0x3e2c340,'48895c2408488974241048897c241855'],[0x3e2c409,'488d4424400f10000f1145b7f20f1048']];
+   const entries=[[0x33bf750,'4c8bdc4883ec78488b050a57a7084885'],[0x3522140,'4c8bdc4883ec78488b05ca3990084885'],
+    [0x35c3af0,'4c8bdc4883ec78488b05a26a86084885'],[0x40c6110,'48896c24104889742418574883ec2033'],
+    [0x40c621a,'ff90c0020000488b9e800400004863be'],[0x40b47ed,'4d897e504c8b7c2460488b9c24a00000'],
+    [0x40c8950,'40564883ec60488b05cb3f70074833c4'],[0x40c6249,'4883c310483bdf75ee488b5c2430488b'],
+    [0x4fab504,'89442428e8034f0000488d4c24304889'],[0x72a8f51,'ff908807000088034883c4205bc3cc40'],
+    [0x410e9a0,'4889742418574883ec20807a0802488b'],[0x410eb5d,'e86e1ad7ff488bcbe8e61429fd488bf0'],
+    [0x410f0d0,'40574883ec504c8bd1488bfa488b8980'],[0x410f1ee,'f30f115f08488b742468488bc74883c4'],
+    [0x137ffb0,'448b492c4585c974458b412885c0783e'],
+    [0x3e98a30,'48895c2408488974241048897c241855'],[0x3e98af9,'488d4424400f10000f1145b7f20f1048']];
    for(const [offset,expected] of entries){
     const actual=Array.from(new Uint8Array(b.add(offset).readByteArray(16)),x=>x.toString(16).padStart(2,'0')).join('');
     if(actual!==expected)throw Error('Unexpected field vault instruction at '+b.add(offset));
    }
-   for(const [slot,target] of [[0x98902d8,0x403bda0],[0xa207cd8,0x4056a10],[0x9962e38,0x409ba70],[0x9962e40,0x409b960]])
+   for(const [slot,target] of [[0x99a1198,0x40b42b0],[0xa35f700,0x40c8950],[0x9a70038,0x410ea40],[0x9a70040,0x410e930]])
     if(!b.add(slot).readPointer().equals(b.add(target)))throw Error('Unexpected field vault dispatch at '+b.add(slot));
-   const fieldClass=fn(0x34dd4d0,'pointer',[]),minigameClass=fn(0x357c700,'pointer',[]),pcClass=fn(0x3385c10,'pointer',[]);
-   const spawnNative=fn(0x3e2c340,'void',['pointer','pointer','pointer']);
+   const fieldClass=fn(0x3522140,'pointer',[]),minigameClass=fn(0x35c3af0,'pointer',[]),pcClass=fn(0x33bf750,'pointer',[]);
+   const spawnNative=fn(0x3e98a30,'void',['pointer','pointer','pointer']);
    const activation=new Map(),payment=new Map(),completion=new Map(),spawn=new Map();
    let activeVault=null;
    function scope(frames,call,frame){
@@ -229,7 +229,7 @@ const LauncherFieldLoot = (() => {
 
    // One native activation starts the minigame and then invokes its Type 1
    // condition. Both operations must belong to the same field actor and owner.
-   attach(0x40541d0,{onEnter(a){try{
+   attach(0x40c6110,{onEnter(a){try{
     scope(activation,this,null);
     const field=a[0],pc=a[1];if(!isA(field,fieldClass())||field.add(0x108).readU8()!==3)return;
     const fieldTid=field.add(0x458).readS32();if(!vaults.has(fieldTid))return;
@@ -243,7 +243,7 @@ const LauncherFieldLoot = (() => {
     const hasPayment=Number.isInteger(f.attempt.paymentId);
     vaultStage('minigame_started',f.attempt,{has_payment:hasPayment,...(hasPayment?{request_id:f.attempt.paymentId}:{})});
    }});
-   attach(0x403c2dd,function(){try{
+   attach(0x40b47ed,function(){try{
     const f=activation.get(this.threadId),c=this.context;if(!f)return;
     const behavior=c.r14,actor=c.r15;
     if(!f.field.add(0x478).readPointer().equals(behavior)||!resolve(weakAt(behavior.add(0x28)))?.equals(f.field)||
@@ -254,14 +254,14 @@ const LauncherFieldLoot = (() => {
     activeVault=null;
     f.attempt={actor:weak(actor),field:weak(f.field),fieldTid:f.fieldTid,world:weak(f.m.world),pc:weak(f.pc),m:f.m,minigameTid,difficulty,paymentId:null};
    }catch(error){vaultError('vault_start',error);}});
-   attach(0x4056a10,{onEnter(a){try{
+   attach(0x40c8950,{onEnter(a){try{
     scope(payment,this,null);
     const f=activation.get(this.threadId),condition=a[0];
-    if(!f?.attempt||!this.returnAddress.equals(b.add(0x4054309))||!condition.readPointer().equals(b.add(0xa207cb8))||
+    if(!f?.attempt||!this.returnAddress.equals(b.add(0x40c6249))||!condition.readPointer().equals(b.add(0xa35f6e0))||
        condition.add(0x18).readS32()!==1||!resolve(weakAt(condition.add(8)))?.equals(f.field))return;
     payment.set(this.threadId,f.attempt);
    }catch(error){vaultError('vault_payment',error);}},onLeave(){closeScope(this);}});
-   attach(0x4eb6b04,function(){try{
+   attach(0x4fab504,function(){try{
     const f=payment.get(this.threadId),c=this.context;if(!f||c.rsp.add(0x20).readU16()!==111)return;
     const id=c.rax.toUInt32();
     f.paymentId=f.paymentId===null&&id<=0x7fffffff?id:false;
@@ -270,7 +270,7 @@ const LauncherFieldLoot = (() => {
    // The success handler dispatches ServerDropItems before the original
    // result delegate destroys the minigame actor. Take its already-calculated
    // position and bounds, and keep the native weak source identity.
-   attach(0x409b9d0,{onEnter(a){try{
+   attach(0x410e9a0,{onEnter(a){try{
     scope(completion,this,null);
     const f=activeVault,actor=a[0],result=a[1];
     if(!f||!resolve(f.actor)?.equals(actor))return;
@@ -292,11 +292,11 @@ const LauncherFieldLoot = (() => {
    // The native fallback can use the owner's capsule when the minigame's
    // shape is missing. Record the exact output after the fallback has
    // reached its final write, since the early return leaves it untouched.
-   attach(0x409c21e,function(){
+   attach(0x410f1ee,function(){
     const f=completion.get(this.threadId),c=this.context;
-    if(f&&c.rsp.add(0x58).readPointer().equals(b.add(0x409bacb)))f.capsuleBounds=c.rdi;
+    if(f&&c.rsp.add(0x58).readPointer().equals(b.add(0x410ea9b)))f.capsuleBounds=c.rdi;
    });
-   attach(0x409bb8d,function(){try{
+   attach(0x410eb5d,function(){try{
     const f=completion.get(this.threadId),c=this.context;if(!f||f.drop)return;
     const actor=c.rdi,pc=c.r14,field=resolve(f.field);
     if(!resolve(f.actor)?.equals(actor)||!resolve(f.pc)?.equals(pc)||
@@ -326,7 +326,7 @@ const LauncherFieldLoot = (() => {
    }catch(error){vaultError('vault_drop_context',error);}});
    // Replace only the uninitialized fallback read inside this bridge's own
    // synchronous spawn. Original and unrelated native calls keep their RAX.
-   attach(0x3e2c40e,function(){
+   attach(0x3e98afe,function(){
     const f=spawn.get(this.threadId),c=this.context;
     if(f&&c.rsi.equals(f.context)&&c.rdi.equals(f.manager)&&c.rax.equals(c.rsp.add(0x40)))c.rax=f.bounds;
    });
@@ -347,7 +347,7 @@ const LauncherFieldLoot = (() => {
  const spawnVault=installVault();
  // Capture after native activation has accepted the object and assembled
  // its account list, including the keyed vessel vaults (ObjectType 3).
- Interceptor.attach(b.add(0x3e2ad50),{onEnter(a){try{
+ Interceptor.attach(b.add(0x3e97440),{onEnter(a){try{
   const manager=a[0],source=a[1],players=a[2],actor=a[3];
   if(manager.isNull()||source.isNull()||players.isNull()||actor.isNull())return;
   const tid=source.add(64).readS32();if(!boxes.has(tid)||actor.add(0x458).readS32()!==tid)return;
@@ -409,13 +409,13 @@ const LauncherFieldLoot = (() => {
  // when its remote backend is absent. Observe the request itself, then use
  // the native context builder with its eligible local participant. Do not
  // depend on a server reply or on an instant consumable being selected.
- const epicClass=fn(0x33b7f50,'pointer',[]);
- const buildMonsterContext=fn(0x4482f90,'void',['pointer','pointer','pointer','pointer']);
- const freeNativeArray=fn(0x1125360,'void',['pointer']);
- Interceptor.attach(b.add(0x4230e80),{
+ const epicClass=fn(0x33f19c0,'pointer',[]);
+ const buildMonsterContext=fn(0x4528c40,'void',['pointer','pointer','pointer','pointer']);
+ const freeNativeArray=fn(0x11474a0,'void',['pointer']);
+ Interceptor.attach(b.add(0x42cbf30),{
   onEnter(a){this.boss=a[1];},onLeave(){try{
    const actor=this.boss;if(actor.isNull()||actor.add(0x108).readU8()!==3||![0,2].includes(netMode(actor))||!isA(actor,epicClass()))return;
-   const reward=actor.add(0x1000).readPointer();if(reward.isNull())return;
+   const reward=actor.add(0x1008).readPointer();if(reward.isNull())return;
    const refs=reward.add(0xc8).readPointer(),n=reward.add(0xd0).readS32();if(n<1||n>16||refs.isNull())return;
    const seen=new Set();
    for(let i=0;i<n;i++){
@@ -434,7 +434,7 @@ const LauncherFieldLoot = (() => {
    }
   }catch(err){report('native_field_loot_error',{phase:'boss_kill_capture',reason:String(err)});}}
  });
- Interceptor.attach(b.add(0x3e2a3c0),{
+ Interceptor.attach(b.add(0x3e96ab0),{
   onEnter(a){this.frames=null;try{
    const frames=captureMonsters(a[0],a[1],a[2],a[3],a[4]);if(!frames.length)return;this.frames=frames;
    const stack=monsterFrames.get(this.threadId)||[];stack.push(frames);monsterFrames.set(this.threadId,stack);
@@ -445,11 +445,11 @@ const LauncherFieldLoot = (() => {
    try{frames.forEach(submitMonster);}catch(err){report('native_field_loot_error',{phase:'monster_request',reason:String(err)});}
   }
  });
- Interceptor.attach(b.add(0x3d89660),{onEnter(a){try{
+ Interceptor.attach(b.add(0x3df6c80),{onEnter(a){try{
   const stack=monsterFrames.get(this.threadId),frames=stack?.[stack.length-1];if(!frames||a[0].isNull())return;
   const tid=a[0].add(8).readS32();for(const frame of frames)if(tid>0&&frame.e.monster.drop_tids.length<64)frame.e.monster.drop_tids.push(tid);
  }catch(err){report('native_field_loot_error',{phase:'monster_rules',reason:String(err)});}}});
- Interceptor.attach(b.add(0x3e2cf20),{
+ Interceptor.attach(b.add(0x3e99610),{
   onEnter(a){this.drop=null;try{
    const row=a[1],oid=row.add(32).readS64().toString();
    if(issued.has(oid))this.drop={oid,kind:row.add(24).readU8(),tid:row.add(28).readS32()};
@@ -475,7 +475,7 @@ const LauncherFieldLoot = (() => {
    pending.set('pickup:'+oid,e);request('pickup',oid,e);
   }catch(e){report('native_field_loot_error',{phase:'pickup',reason:String(e)});if(!ours)return obtain(actor,pc);}
  },'void',['pointer','pointer']);
- obtain=new NativeFunction(Interceptor.replaceFast(b.add(0x3ffc990),obtainReplacement),'void',['pointer','pointer']);
+ obtain=new NativeFunction(Interceptor.replaceFast(b.add(0x406f5f0),obtainReplacement),'void',['pointer','pointer']);
  // Native non-instant pickup reaches DedicatedToGS acquisition at 144443170.
  // That backend is absent here; SQL + inventory notices already fulfilled it.
  // Suppress only this exact invocation while resuming a committed local drop.
@@ -485,7 +485,7 @@ const LauncherFieldLoot = (() => {
   if(oid===resumingOid&&issued.get(oid)?.committed)return;
   return backendObtain(component,info);
  },'void',['pointer','pointer']);
- backendObtain=new NativeFunction(Interceptor.replaceFast(b.add(0x44e51e0),backendReplacement),'void',['pointer','pointer']);
+ backendObtain=new NativeFunction(Interceptor.replaceFast(b.add(0x458d7f0),backendReplacement),'void',['pointer','pointer']);
  function receive(){recv('field-loot',m=>{try{
   const p=m.payload,e=pending.get(p.action+':'+p.receipt);
   if(!e||!currentEntry(e)||p.account_uid!==e.account||e.room&&p.room!==e.room||e.applied)return;
@@ -570,7 +570,7 @@ const LauncherFieldLoot = (() => {
    if(sweep.issuedLeft===0&&sweep.dropsLeft===0){sweep=null;nextSweep=Date.now()+5000;}
   }
  }};
- Interceptor.attach(b.add(0x449e690),tick);
+ Interceptor.attach(b.add(0x4549260),tick);
  report('native_field_loot_bridge_ready',{box_templates:boxes.size});
  return {currentWaypointEntry:()=>waypointEntry};
 })();

@@ -1,9 +1,9 @@
 {
   "schema": "tfd.external-runtime-assets.v1",
   "source_manifest": "backend/source-manifest.json",
-  "source_identity_sha256": "b06c05b07980b1406747b72467ac67e27382c07c24df5207a335015e51556b55",
+  "source_identity_sha256": "5c29de68549d40dd84ec942d3478e48a1dd9a13e7ffc4c5d24a6cd5797967d1c",
   "source_code_only": true,
-  "release_page": "https://github.com/Auth3r/TFD-offline/releases",
+  "release_page": "https://github.com/Auth3r/TFD-offline/releases/tag/v0.6.3-preview.4",
   "instruction": "Use a reviewed full runtime Release. Source checkout alone omits these files and must fail runtime preflight until exact assets are supplied. Do not copy any account or personal data.",
   "files": [
     {
@@ -18,8 +18,8 @@
     },
     {
       "path": "backend/assets/full-gear-catalog.json",
-      "bytes": 136897,
-      "sha256": "9298674dcbd503424b0654e5241b24b4cf941ed4301fe009de1796c3a136158e"
+      "bytes": 138224,
+      "sha256": "3f66cd21d66cbe9d0d46ab3e31a191a882b22760519ac16b5ce54ba7d007f269"
     },
     {
       "path": "backend/assets/full-profile-catalog.json",
@@ -53,13 +53,13 @@
     },
     {
       "path": "backend/assets/support-catalog.json",
-      "bytes": 3468759,
-      "sha256": "02e5215e76d0b0add0c50d88b85404dbc09223e263fbeb33895f9a8dbfb1ccfd"
+      "bytes": 1317806,
+      "sha256": "d56b6808e41ff761feed30007af1414d476e280d433aa1ff2845b5dc2a485c65"
     },
     {
       "path": "backend/assets/switching-catalog.json",
-      "bytes": 1376668,
-      "sha256": "4b948beb3c3805f385be7946ef6b1149980e46d4b52f4779f0bf25531afa97c5"
+      "bytes": 1397950,
+      "sha256": "09dcb47773a2c07d1154c8655a8f6eff21c5acac13761a9184de55cb1afdb59e"
     },
     {
       "path": "backend/assets/trial-cycles-20261103.json",
@@ -78,8 +78,8 @@
     },
     {
       "path": "backend/evidence/client-update-20261117/content-catalog.sqlite3",
-      "bytes": 571482112,
-      "sha256": "87e0af7b71bceb6ae8cd21a427b558bc85a6ea37b59f0027a861332b3fd021c0"
+      "bytes": 572375040,
+      "sha256": "ac04a030a30be179879ddfca94ae9bb4fef9c6fcd7ef97017f0c7a91e6823946"
     },
     {
       "path": "backend/evidence/map-catalog.json",

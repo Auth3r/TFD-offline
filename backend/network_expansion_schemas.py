@@ -10,6 +10,12 @@ DATA, NAMES = load_contract('network-expansion.json', 'Network schema version mi
 NAMES = {**NAMES, 603: 'SellJunkItemRequest', 2502: 'SetCodexTracker', 2503: 'UnSetCodexTracker'}
 META = DATA['schemas']
 ONEWAY=frozenset((1410,3920))
+SEASON_TRACK_INFO = [
+    ('ContentsId', 'i32'),
+    ('Category', 'u8'),
+    ('Score', 'i32'),
+    ('RewardedId', 'i64'),
+]
 
 @lru_cache(maxsize=None)
 def schema(name):
@@ -46,4 +52,17 @@ def response_schema(proc):
     # Native mail dispatchers reconstruct the remaining fields from the pending
     # request; serializing those callback-only echoes corrupts the next packet.
     if proc in (1403,1406,1414,1415):return schema('M1Response_'+NAMES[proc])[:1]
+    # 782063 (1.4.11) M1Response_GetSeasonInfo (0x144fd94b0 -> 0x14500f040)
+    # appends SeasonTrackInfos (Array<M1SeasonTrackInfo>) after SeasonReinforceLoadoutBaseInfos.
+    if proc == 2900:
+        return [('Notification', schema('M1SeasonInfo') + [
+            ('SeasonTrackInfos', ('array', SEASON_TRACK_INFO)),
+        ])]
+    # 782063 (1.4.11) M1Response_GetTrialModeEntranceInfo (0x144fd8980 -> 0x144ff5ae0)
+    # appends TrialPresetRemainTimeSec (i32) and TrialPrestGroupTid (M1TemplateId).
+    if proc == 1328:
+        return [('Notification', schema('M1TrialModeEntranceInfoList') + [
+            ('TrialPresetRemainTimeSec', 'i32'),
+            ('TrialPrestGroupTid', [('Id', 'raw32')]),
+        ])]
     return schema('M1Response_'+NAMES[proc])

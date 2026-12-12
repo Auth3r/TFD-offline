@@ -13,8 +13,8 @@ function fixture(o={}){
  const item=m.object(),definition=m.alloc(),panel=m.object(),tidRef=m.alloc(),bonusRef=m.alloc(),keys=m.alloc();
  let back=m.object(),world=m.object(),openCount=o.openCount??100;const threshold=100,material=231070001,reward=233010001;
  const sent=[],bindings=[],deferred=[],allocated=[],notifyAttempts=[];let cancelled=false;
- page.writePointer(m.base.add(o.otherPage?0xa144858:0xa144850));
- data.writePointer(m.base.add(o.otherDataClass?0x9e16028:0x9e16020));
+ page.writePointer(m.base.add(o.otherPage?0xa28ed60:0xa28ed58));
+ data.writePointer(m.base.add(o.otherDataClass?0x9f4bde8:0x9f4bde0));
  data.add(0x38).writePointer(item);item.add(0x38).writePointer(definition);definition.add(0x48).writeS32(material);
  page.add(0x738).writePointer(panel);m.array(panel.add(0x728),[back]);back.add(0x8cc).writeS32(3);
  if(o.mode==='updated')page.add(0x3c0).writePointer(data);
@@ -29,11 +29,11 @@ function fixture(o={}){
  if(o.zeroTransient)for(const object of [page,data])m.entry(object).add(0x10).writeU32(0);
  function high(v){return m.ptr((o.dirtyBool?0x7a330000:0)+v);}
  const context=m.context(rva=>{
-  if(rva===0x4ad1a20)return()=>pc;
-  if(rva===0x455cea0)return()=>o.noOwner?m.ptr(0):pc;
-  if(rva===0x400e3e0)return()=>o.otherService?m.object():service;
-  if(rva===0x6ea33b0)return()=>world;
-  if(rva===0x52d3380)return(zero,index)=>{
+  if(rva===0x4baf5c0)return()=>pc;
+  if(rva===0x4606e90)return()=>o.noOwner?m.ptr(0):pc;
+  if(rva===0x4079830)return()=>o.otherService?m.object():service;
+  if(rva===0x6f9bf40)return()=>world;
+  if(rva===0x53cc720)return(zero,index)=>{
    assert(zero.isNull());const object=owners.find(p=>p.add(0xc).readS32()===index);assert(object);
    allocated.push(index);const entry=m.entry(object),serial=o.serialFailure?0:50000+index;
    entry.add(0x10).writeU32(o.serialMismatch?serial+1:serial);
@@ -45,9 +45,9 @@ function fixture(o={}){
    if(o.serialChangesEarlierOwner&&object.equals(pc))m.entry(service).add(0x10).writeU32(90000);
    return serial;
   };
-  if(rva===0x44c0f20)return()=>account;
-  if(rva===0x6ebefd0)return()=>o.netMode??0;
-  if(rva===0x40fcd80)return()=>openCount>=threshold?1:0;
+  if(rva===0x456bbb0)return()=>account;
+  if(rva===0x6fb7b60)return()=>o.netMode??0;
+  if(rva===0x4170cc0)return()=>openCount>=threshold?1:0;
   if(rva===0x4828d20)return()=>{throw Error('No synthetic footer cleanup is allowed');};
   if(rva===0x4ad3af0)return()=>{throw Error('No second SetData is allowed');};
   throw Error('Unexpected native helper '+rva.toString(16));
@@ -64,7 +64,7 @@ function fixture(o={}){
  }
  function sender({tid=material,bonus=reward,continuous=o.continuous??0,ceilingContinuous=o.ceilingContinuous??0}={}){
   const request={tid,bonus,continuous,ceilingContinuous};
-  invoke(0x36fb660,[service,m.ptr(tid),o.nullKeys?m.ptr(0):keys,high(continuous),high(ceilingContinuous),m.ptr(bonus)],()=>sent.push(request));
+  invoke(0x374cad0,[service,m.ptr(tid),o.nullKeys?m.ptr(0):keys,high(continuous),high(ceilingContinuous),m.ptr(bonus)],()=>sent.push(request));
   return request;
  }
  function resultFor(request,opts={}){
@@ -85,7 +85,7 @@ function fixture(o={}){
   const actualBonus=opts.wrongBonus?request.bonus+1:request.bonus;
   const args=o.mode==='updated'?[data,page,packet.result,high(request.continuous),high(request.ceilingContinuous),m.ptr(actualBonus)]:
    [page,tidRef,packet.result,keys,high(request.continuous),high(request.ceilingContinuous),bonusRef];
-  invoke(o.mode==='updated'?0x49359d0:0x4934f80,args,()=>{
+  invoke(o.mode==='updated'?0x4a0aab0:0x4a0a060,args,()=>{
    data.add(0x68).writeU8(request.continuous);data.add(0x69).writeU8(request.ceilingContinuous);data.add(0x6c).writeS32(actualBonus);
    if(opts.inBody)opts.inBody(api);
   },opts.nullReturn?m.ptr(0):data);
@@ -93,7 +93,7 @@ function fixture(o={}){
  }
  function ack(request,opts={}){
   const packet=resultFor(request,opts);if(opts.packet)Object.assign(packet,opts.packet);
-  invoke(0x44e5c80,[service,packet.result,high(request.continuous),high(request.ceilingContinuous),m.ptr(opts.wrongAckBonus?request.bonus+1:request.bonus)],()=>{
+  invoke(0x458e330,[service,packet.result,high(request.continuous),high(request.ceilingContinuous),m.ptr(opts.wrongAckBonus?request.bonus+1:request.bonus)],()=>{
    // 44e5c80 updates the native account count before f8. Failures do not f8.
    if(!opts.failure){if(!opts.stillAtCeiling)openCount=openCount>=threshold?openCount%threshold:openCount+1;
     if(opts.afterCount)opts.afterCount(api);
@@ -129,7 +129,7 @@ for(const mode of ['initial','updated'])for(const opts of [{wrongAward:true},{ex
  const f=fixture({mode}),r=f.sender();f.ack(r,opts);f.flush();assert.equal(f.data.add(0x6c).readS32(),opts.wrongBonus?233010002:233010001,JSON.stringify({mode,opts}));scenarios++;
 }
 for(const mode of ['initial','updated'])for(const mutation of [f=>f.recycle(f.page),f=>f.recycle(f.pc),f=>f.recycle(f.component),f=>f.recycle(f.account),f=>f.recycle(f.service),
- f=>f.m.cells.set(f.account.n+0x28,'2'),f=>f.page.writePointer(f.m.base.add(0xa144858)),f=>f.setCount(100)]){
+ f=>f.m.cells.set(f.account.n+0x28,'2'),f=>f.page.writePointer(f.m.base.add(0xa28ed60)),f=>f.setCount(100)]){
  const f=fixture({mode}),r=f.sender();f.ack(r,{inBody:mutation});f.flush();assert.equal(f.data.add(0x6c).readS32(),233010001);scenarios++;
 }
 {

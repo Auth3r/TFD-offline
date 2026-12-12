@@ -8,15 +8,15 @@
  const b=Process.mainModule.base;let reports=0;
  function emit(event,fields){if(reports++<500)send({event,...fields});}
  const recommendations=new Map();
- const recPlayerOf=new NativeFunction(b.add(0x72cd890),'pointer',['pointer','int']);
- const recControllerClass=new NativeFunction(b.add(0x3385c10),'pointer',[]);
- const recIsChildOf=new NativeFunction(b.add(0x1147170),'uint8',['pointer','pointer']);
- const recAccountOf=new NativeFunction(b.add(0x44c0f20),'pointer',['pointer']);
- const recNetMode=new NativeFunction(b.add(0x6ebefd0),'int',['pointer']);
- const recOwnerOf=new NativeFunction(b.add(0x4135790),'pointer',['pointer','uint8','int']);
- const decodeRecommendation=new NativeFunction(b.add(0x415af90),'bool',['pointer','pointer']);
+ const recPlayerOf=new NativeFunction(b.add(0x73c6050),'pointer',['pointer','int']);
+ const recControllerClass=new NativeFunction(b.add(0x33bf750),'pointer',[]);
+ const recIsChildOf=new NativeFunction(b.add(0x11692b0),'uint8',['pointer','pointer']);
+ const recAccountOf=new NativeFunction(b.add(0x456bbb0),'pointer',['pointer']);
+ const recNetMode=new NativeFunction(b.add(0x6fb7b60),'int',['pointer']);
+ const recOwnerOf=new NativeFunction(b.add(0x41ab120),'pointer',['pointer','uint8','int']);
+ const decodeRecommendation=new NativeFunction(b.add(0x41cdc70),'bool',['pointer','pointer']);
 
- Interceptor.attach(b.add(0x4137850),{
+ Interceptor.attach(b.add(0x41ad1e0),{
   onEnter(a){this.span={owner_type:a[1].toInt32()&255,owner_tid:a[2].toInt32(),json_ready:false,http_dispatched:false,missing_endpoint:false};
    try{
     const pc=recPlayerOf(a[0],0);
@@ -39,7 +39,7 @@
  const recommendation=()=>{const s=recommendations.get(Process.getCurrentThreadId());return s&&s[s.length-1];};
  // Mid-function probes must be instruction listeners: a function listener can
  // corrupt an outer onLeave return address when its stack frame is still active.
- Interceptor.attach(b.add(0x4138336),function(){try{
+ Interceptor.attach(b.add(0x41adcc6),function(){try{
   const span=recommendation();if(!span)return;
   const value=this.context.rbp.add(0x48),count=value.add(8).readS32();
   if(count<1||count>524288)return;
@@ -98,7 +98,7 @@
   return {description:'本地模块推荐',results:[{theme_index:0,theme_name:'本地推荐',items:result,
    context:'根据已拥有模块、强化等级、槽位极性及容量生成',sub_context:'可预览后装配，也可自行调整',model_id:'local-owned-v24'}]};
  }
- Interceptor.attach(b.add(0x4138b9c),function(){try{
+ Interceptor.attach(b.add(0x41ae52c),function(){try{
   const span=recommendation();if(!span||!span.local||!span.missing_endpoint||!span.input)return;
   const response=recommend(span),json=JSON.stringify(response),chars=Memory.allocUtf16String(json),str=Memory.alloc(16);
   str.writePointer(chars);str.add(8).writeS32(json.length+1);str.add(12).writeS32(json.length+1);
@@ -106,6 +106,6 @@
   this.context.rsp.add(0x30).writeU8(1);
   emit('native_rune_recommendation_local',{owner_type:span.owner_type,owner_tid:span.owner_tid,count:response.results[0].items.length,result:true});
  }catch(e){emit('native_rune_recommendation_error',{phase:'local_preview',error:String(e)});}});
- Interceptor.attach(b.add(0x4138b6b),function(){const span=recommendation();if(span)span.missing_endpoint=true;});
+ Interceptor.attach(b.add(0x41ae4fb),function(){const span=recommendation();if(span)span.missing_endpoint=true;});
  send({event:'native_rune_recommendation_ready',local_preview:true,passive_diagnostics:false});
 })();

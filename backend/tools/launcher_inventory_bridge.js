@@ -7,10 +7,10 @@
  if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.inventoryBridgeVerified!==true)
   throw new Error('Inventory bridge requires verified 773919 native signatures');
  const image=Process.mainModule.base;
- const componentOf=new NativeFunction(image.add(0x455cda0),'pointer',['pointer']);
- const accountOf=new NativeFunction(image.add(0x44c0f20),'pointer',['pointer']);
- const netMode=new NativeFunction(image.add(0x6ebefd0),'int',['pointer']);
- const runeVtable=image.add(0x9b8c280),consumableVtable=image.add(0x9b67de0);
+ const componentOf=new NativeFunction(image.add(0x4606d90),'pointer',['pointer']);
+ const accountOf=new NativeFunction(image.add(0x456bbb0),'pointer',['pointer']);
+ const netMode=new NativeFunction(image.add(0x6fb7b60),'int',['pointer']);
+ const runeVtable=image.add(0x9caac00),consumableVtable=image.add(0x9c883f0);
  function local(self,vtable){
   if(self.isNull()||!self.readPointer().equals(vtable))return false;
   const component=componentOf(self);if(component.isNull())return false;
@@ -59,26 +59,26 @@
    }
   });
  }
- install('rune_loadout',0x3724930,0x453b6e0,[0x453b6e0],runeVtable,['pointer','pointer'],a=>owner(a[1]));
- install('rune_bundle',0x453b310,0x453c030,[0x453c030],runeVtable,['pointer','pointer'],a=>{
+ install('rune_loadout',0x3777560,0x45e5230,[0x45e5230],runeVtable,['pointer','pointer'],a=>owner(a[1]));
+ install('rune_bundle',0x45e4e60,0x45e5b80,[0x45e5b80],runeVtable,['pointer','pointer'],a=>{
   if(!array(a[1],1024))return false;
   const data=a[1].readPointer(),n=a[1].add(8).readS32();
   for(let i=0;i<n;i++)if(!owner(data.add(i*80)))return false;
   return true;
  });
- install('rune_selection',0x453b520,0x453c0a0,[0x453c0a0],runeVtable,['pointer','pointer'],a=>array(a[1],64));
- install('experience_item',0x44d5090,0x44d5280,[0x44d5280,0x44d52d0],consumableVtable,
+ install('rune_selection',0x45e5070,0x45e5bf0,[0x45e5bf0],runeVtable,['pointer','pointer'],a=>array(a[1],64));
+ install('experience_item',0x457d690,0x457d880,[0x457d880,0x457d8d0],consumableVtable,
   ['pointer','pointer','int','uint8','pointer'],a=>
    a[1].readS32()>0&&a[2].toInt32()>0&&[2,5,12].includes(a[3].toInt32())&&array(a[4],64));
 
  // These notifications use ProcessEvent directly, rather than a separate RPC
  // wrapper. Its UFunction native entry (+0xd8) identifies the exact operation.
  // Complete a skipped local dispatch once, on the same thread and stack frame.
- const cosmeticVtable=image.add(0x9b643b0),cosmeticActive=new Map();
- const refreshVehicle=new NativeFunction(image.add(0x44d9960),'void',['pointer']);
+ const cosmeticVtable=image.add(0x9c84790),cosmeticActive=new Map();
+ const refreshVehicle=new NativeFunction(image.add(0x4581f60),'void',['pointer']);
  // The vehicle ACK updates the skin category and refreshes the model/UI.
  // A 1579 inventory notification alone only changes the cached skin list.
- install('vehicle_cosmetic',0x44e0ae0,0x44e0bf0,[0x44e0bf0],cosmeticVtable,
+ install('vehicle_cosmetic',0x45890e0,0x45891f0,[0x45891f0],cosmeticVtable,
   ['pointer','int','int','uint8','int'],a=>a[1].toInt32()>0&&
    a[2].toInt32()>=(a[3].toInt32()?1:0)&&[0,1].includes(a[3].toInt32())&&a[4].toInt32()===1);
  const accountPayload=p=>!p.isNull()&&p.readS64().toString()===LAUNCH.account_uid;
@@ -91,15 +91,15 @@
  // 59784c80 UHT ACK entries: the original implementations broadcast the
  // selection/rename completion after the earlier inventory notification.
  const cosmetics=[
-  ['rune_select_ack',0x37246b0,0x4534a10,reason,runeVtable],
-  ['rune_rename_ack',0x3723a40,0x4536390,reason,runeVtable],
-  ['character_cosmetic_loadout',0x36f3300,0x44e2450,loadoutPayload],
-  ['fellow_cosmetic_loadout',0x36f3210,0x44e2780,loadoutPayload],
-  ['skin_paints',0x36f36c0,0x44e1700,p=>accountPayload(p)&&[8,24,40,56,72,88,104].every(o=>array(p.add(o),4096))],
-  ['character_paints',0x36f3560,0x44e31e0,p=>accountPayload(p)&&array(p.add(8),4096)],
-  ['cosmetic_inventory',0x36f33f0,0x44e34d0,p=>accountPayload(p)&&[5,12,16].includes(p.add(8).readU8())&&p.add(12).readS32()>0&&array(p.add(16),4096)],
-  ['skin_bound_dyes',0x36f3c80,0x44e1520,skinBoundPayload],
-  ['character_bound_dyes',0x36f3b20,0x44e1640,characterBoundPayload]
+  ['rune_select_ack',0x37772e0,0x45de660,reason,runeVtable],
+  ['rune_rename_ack',0x3776670,0x45dff80,reason,runeVtable],
+  ['character_cosmetic_loadout',0x3744750,0x458aa50,loadoutPayload],
+  ['fellow_cosmetic_loadout',0x3744660,0x458ad80,loadoutPayload],
+  ['skin_paints',0x3744b10,0x4589d00,p=>accountPayload(p)&&[8,24,40,56,72,88,104].every(o=>array(p.add(o),4096))],
+  ['character_paints',0x37449b0,0x458b7e0,p=>accountPayload(p)&&array(p.add(8),4096)],
+  ['cosmetic_inventory',0x3744840,0x458bad0,p=>accountPayload(p)&&[5,12,16].includes(p.add(8).readU8())&&p.add(12).readS32()>0&&array(p.add(16),4096)],
+  ['skin_bound_dyes',0x37450d0,0x4589b20,skinBoundPayload],
+  ['character_bound_dyes',0x3744f70,0x4589c40,characterBoundPayload]
  ].map(([name,exec,impl,check,vtable=cosmeticVtable])=>({name,exec:image.add(exec),impl,check,vtable,apply:new NativeFunction(image.add(impl),'void',['pointer','pointer'])}));
  for(const spec of cosmetics)Interceptor.attach(image.add(spec.impl),{onEnter(a){
   this.vehicleService=null;
@@ -153,15 +153,15 @@
  if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.vaultExitVerified!==true||
     LauncherEntrySignatures.vaultInitialResultVerified!==true)return;
  const base=Process.mainModule.base,pending=new Map(),stageCounts=new Map();
- const playerOf=new NativeFunction(base.add(0x4ad1a20),'pointer',['pointer']);
- const ownerPlayerOf=new NativeFunction(base.add(0x455cea0),'pointer',['pointer']);
- const packageOf=new NativeFunction(base.add(0x400e3e0),'pointer',['pointer']);
- const worldOf=new NativeFunction(base.add(0x6ea33b0),'pointer',['pointer']);
- const accountOf=new NativeFunction(base.add(0x44c0f20),'pointer',['pointer']);
- const netMode=new NativeFunction(base.add(0x6ebefd0),'int',['pointer']);
- const atCeiling=new NativeFunction(base.add(0x40fcd80),'uint8',['pointer','int']);
- const allocateSerial=new NativeFunction(base.add(0x52d3380),'uint32',['pointer','int']);
- const pageVtable=base.add(0xa144850),dataVtable=base.add(0x9e16020);
+ const playerOf=new NativeFunction(base.add(0x4baf5c0),'pointer',['pointer']);
+ const ownerPlayerOf=new NativeFunction(base.add(0x4606e90),'pointer',['pointer']);
+ const packageOf=new NativeFunction(base.add(0x4079830),'pointer',['pointer']);
+ const worldOf=new NativeFunction(base.add(0x6f9bf40),'pointer',['pointer']);
+ const accountOf=new NativeFunction(base.add(0x456bbb0),'pointer',['pointer']);
+ const netMode=new NativeFunction(base.add(0x6fb7b60),'int',['pointer']);
+ const atCeiling=new NativeFunction(base.add(0x4170cc0),'uint8',['pointer','int']);
+ const allocateSerial=new NativeFunction(base.add(0x53cc720),'uint32',['pointer','int']);
+ const pageVtable=base.add(0xa28ed58),dataVtable=base.add(0x9f4bde0);
  function notify(value){try{send(value);}catch(_){}}
  function stage(phase,reason,tid,bonus,detail={}){
   if(bonus<=0)return;
@@ -173,9 +173,9 @@
  function byte(value){return value.toInt32()&255;}
  function alive(p){return p&&!p.isNull()&&(p.add(8).readU32()&0x60000000)===0;}
  function objectEntry(index){
-  const count=base.add(0xb8a1394).readS32();
+  const count=base.add(0xba14d14).readS32();
   if(index<0||index>=count)return null;
-  const chunks=base.add(0xb8a1380).readPointer();if(chunks.isNull())return null;
+  const chunks=base.add(0xba14d00).readPointer();if(chunks.isNull())return null;
   const chunk=chunks.add((index>>>16)*8).readPointer();if(chunk.isNull())return null;
   return chunk.add((index&0xffff)*24);
  }
@@ -269,7 +269,7 @@
   notify({event:'native_vault_consumed_bonus_retired',material_tid:request.tid,reward_tid:request.bonus,
         phase:initial?'initial_data_before_bind':'updated_data_before_bind',native_result_data_rebound:false});
  }
- Interceptor.attach(base.add(0x36fb660),{
+ Interceptor.attach(base.add(0x374cad0),{
   onEnter(args){this.tid=args[1].toInt32();this.bonus=args[5].toInt32();try{
    const tid=this.tid,bonus=this.bonus,owned=owner(args[0]);if(!owned){stage('sender','owner_missing',tid,bonus);return;}
    const state=stateFor(owned);state.epoch++;state.ack=null;
@@ -283,7 +283,7 @@
    stage('sender',eligible?'captured_eligible':'captured_ineligible',tid,bonus,{eligible});
   }catch(_){stage('sender','observation_error',this.tid,this.bonus);}}
  });
- Interceptor.attach(base.add(0x44e5c80),{
+ Interceptor.attach(base.add(0x458e330),{
   onEnter(args){this.tid=0;this.bonus=args[4].toInt32();try{
    const result=args[1];this.tid=result.add(0x24).readS32();
    const tid=this.tid,bonus=this.bonus,owned=owner(args[0]);if(!owned){stage('ack','owner_missing',tid,bonus);return;}
@@ -302,7 +302,7 @@
    // one-use token only when that update is visible and ceiling is false.
   }catch(_){stage('ack','observation_error',this.tid,this.bonus);}}
  });
- Interceptor.attach(base.add(0x4934f80),{
+ Interceptor.attach(base.add(0x4a0a060),{
   onEnter(args){this.request=null;this.tid=0;this.bonus=0;try{
    this.tid=args[1].readS32();this.bonus=args[6].readS32();
    this.request=take(args[0],args[2],this.tid,this.bonus,byte(args[4]),byte(args[5]),'factory');
@@ -310,7 +310,7 @@
   onLeave(data){try{retire(this.request,data,stamp(data),true);}
    catch(_){stage('initial_retire','observation_error',this.tid,this.bonus);}}
  });
- Interceptor.attach(base.add(0x49359d0),{
+ Interceptor.attach(base.add(0x4a0aab0),{
   onEnter(args){this.request=null;this.tid=0;this.bonus=args[5].toInt32();try{
    const data=args[0];if(!alive(data)||!data.readPointer().equals(dataVtable)||!args[1].add(0x3c0).readPointer().equals(data)){
     stage('updater','data_invalid',this.tid,this.bonus);return;}
@@ -328,17 +328,17 @@
 (() => {
  'use strict';
  if(!LAUNCH.solo_recruitment||LAUNCH.multiplayer||LauncherEntrySignatures.inventoryBridgeVerified!==true)return;
- const base=Process.mainModule.base,partyVtable=base.add(0x9b7a420);
+ const base=Process.mainModule.base,partyVtable=base.add(0x9c9a378);
  const signatures=[
-  [0x451fb70,'44884c2420554154415541564157488d'],
-  [0x4520050,'4055415441564881ec900000004c8be2'],
-  [0x4520490,'4885c90f84ce0100005341574883ec68'],
-  [0x451fe20,'4883ec38448b51044c8bda4c8bc94585'],
-  [0x455cda0,'48895c2408574883ec20488bd9e8be1a'],
-  [0x44c0da0,'48895c2408574883ec20488bf9e81ede'],
-  [0x44c0f20,'48895c2408574883ec20448b812c0200'],
-  [0x6ebefd0,'48895c2408574883ec20488bd9e8ce43'],
-  [0x52d3380,'40534883ec203b1508e05c067d1e0fb7']
+  [0x45c8510,'44884c2420554154415541564157488d'],
+  [0x45c89f0,'4055415441564881ec900000004c8be2'],
+  [0x45c8e30,'4885c90f84ce0100005341574883ec68'],
+  [0x45c87c0,'4883ec38448b51044c8bda4c8bc94585'],
+  [0x4606d90,'48895c2408574883ec20488bd9e87eaf'],
+  [0x456ba30,'48895c2408574883ec20488bf9e89e41'],
+  [0x456bbb0,'48895c2408574883ec20448b812c0200'],
+  [0x6fb7b60,'48895c2408574883ec20488bd9e8ce43'],
+  [0x53cc720,'40534883ec203b15e88564067d1e0fb7']
  ];
  const live=p=>!p.isNull()&&!(p.add(8).readU32()&0x60000030);
  const report=phase=>{try{send({event:'native_solo_recruitment_unavailable',phase});}catch(_){}};
@@ -351,13 +351,13 @@
     throw Error('Recruitment option signature mismatch');
   }
   const native=(r,t,args)=>new NativeFunction(base.add(r),t,args);
-  const componentOf=native(0x455cda0,'pointer',['pointer']);
-  const accountOf=native(0x44c0f20,'pointer',['pointer']);
-  const onlineSystemOf=native(0x44c0da0,'pointer',['pointer']);
-  const netMode=native(0x6ebefd0,'int',['pointer']);
-  const allocateSerial=native(0x52d3380,'uint32',['pointer','int']);
-  const loadOriginal=native(0x4520490,'void',['pointer','pointer']);
-  const saveOriginal=native(0x451fe20,'void',['pointer','pointer']);
+  const componentOf=native(0x4606d90,'pointer',['pointer']);
+  const accountOf=native(0x456bbb0,'pointer',['pointer']);
+  const onlineSystemOf=native(0x456ba30,'pointer',['pointer']);
+  const netMode=native(0x6fb7b60,'int',['pointer']);
+  const allocateSerial=native(0x53cc720,'uint32',['pointer','int']);
+  const loadOriginal=native(0x45c8e30,'void',['pointer','pointer']);
+  const saveOriginal=native(0x45c87c0,'void',['pointer','pointer']);
   const accountMatches=value=>uint64(value.toString()).toString()===LAUNCH.account_uid;
   function component(party){
    if(!live(party)||!party.readPointer().equals(partyVtable))return null;
@@ -371,8 +371,8 @@
    return live(online)&&online.add(0x40).readPointer().isNull()?state:null;
   }
   function objectEntry(index){
-   if(index<0||index>=base.add(0xb8a1394).readS32())return null;
-   const chunks=base.add(0xb8a1380).readPointer();if(chunks.isNull())return null;
+   if(index<0||index>=base.add(0xba14d14).readS32())return null;
+   const chunks=base.add(0xba14d00).readPointer();if(chunks.isNull())return null;
    const chunk=chunks.add((index>>>16)*8).readPointer();if(chunk.isNull())return null;
    const entry=chunk.add((index&65535)*24);
    return entry.add(8).readU32()&0x30200000?null:entry;
@@ -404,7 +404,7 @@
    [option.all_language,option.all_region,option.all_latency].forEach((v,i)=>p.add(0x28+i).writeU8(v?1:0));
    return buffers;
   }
-  handles.push(Interceptor.attach(base.add(0x4520050),{
+  handles.push(Interceptor.attach(base.add(0x45c89f0),{
    onEnter(args){this.party=null;
     try{if(active&&committed&&accountMatches(args[1])&&component(args[0]))this.party=args[0];}
     catch(_){report('load_scope');}
@@ -419,7 +419,7 @@
     }catch(_){report('load_callback');}
    }
   }));
-  handles.push(Interceptor.attach(base.add(0x451fb70),{onEnter(args){
+  handles.push(Interceptor.attach(base.add(0x45c8510),{onEnter(args){
    if(!active)return;
    try{
     const party=args[0],reason=args[3].toInt32()&255;
@@ -440,7 +440,7 @@
      account_uid:LAUNCH.account_uid,token,option});
    }catch(_){report('save_capture');}
   }}));
-  handles.push(Interceptor.attach(base.add(0x449e690),{
+  handles.push(Interceptor.attach(base.add(0x4549260),{
    onEnter(args){this.component=args[0];},
    onLeave(){
     const request=pending;

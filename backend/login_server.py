@@ -39,7 +39,8 @@ class LocalService:
         self.private_world_response_schema = PRIVATE_WORLD_RESPONSE
         if world_profile is not None:
             from world_compat_773919 import FreshWorldProfile773919
-            if not isinstance(world_profile, FreshWorldProfile773919):
+            from world_compat_782063 import FreshWorldProfile782063
+            if type(world_profile) not in (FreshWorldProfile773919, FreshWorldProfile782063):
                 raise ProtocolError('Unsupported explicit world profile')
             world_profile.bind(store)
             self.private_world_response_schema = world_profile.schema
@@ -274,7 +275,12 @@ class LocalService:
         if procedure in GAME_ONEWAY:
             request=parse(GAME_ONEWAY[procedure],body)
             if request['AccountUid']!=account['AccountUid']:raise ProtocolError('nested request account mismatch')
-            saved=self.store.track_quest(account['AccountUid'],request['QuestTid'],request['TrackingType'],procedure==1006)
+            try:
+                saved=self.store.track_quest(account['AccountUid'],request['QuestTid'],request['TrackingType'],procedure==1006)
+            except ValueError as exc:
+                if isinstance(exc,ProtocolError):raise
+                self.event('GameService','quest_tracker_rejected',procedure=procedure,quest_id=request['QuestTid'],reason=str(exc))
+                return None
             self.event('GameService','quest_tracker_saved',procedure=procedure,revision=saved['Revision'],changed=saved['Changed'])
             return None  # Native sender registers no callback; no fabricated ACK.
         from quest_actions import handle as handle_quest_action
@@ -285,6 +291,7 @@ class LocalService:
             request=parse(request_schema,body)
             if request['AccountUid']!=account['AccountUid']:
                 raise ProtocolError('nested request account mismatch')
+            requested_ids=[x['Id'] for x in request['QuestTids']['Ids']] if procedure==11002 else None
             try:
                 if procedure==3407:
                     saved=self.store.update_agit(account['AccountUid'],option=request['Request']['Option'])
@@ -293,22 +300,34 @@ class LocalService:
                     saved=self.store.update_agit(account['AccountUid'],public_setting=request['Request']['Value'])
                     response={'Result':True}
                 elif procedure==11002:
-                    saved=self.store.start_quests(account['AccountUid'],[x['Id'] for x in request['QuestTids']['Ids']])
+                    saved=self.store.start_quests(account['AccountUid'],requested_ids)
                     response={'StartRequestQuestIds':[{'Id':tid} for tid in saved['Accepted']]}
                 elif procedure==11005:
                     saved=self.advance_quests(account['AccountUid'],request['RequestList']['requests'])
                     response={'responses':saved['Responses']}
-            except ValueError:
-                if procedure==11005:raise  # Invalid batches cannot receive an incorrectly sized success array.
+            except ValueError as exc:
+                if procedure==11005 or isinstance(exc,ProtocolError):raise  # Invalid batches cannot receive an incorrectly sized success array.
                 # A valid packet with an invalid setting gets the native failure
                 # result. Parsing errors are rejected before any database write.
                 response=defaults(response_schema)
-                self.event('GameService','quest_start_rejected' if procedure==11002 else 'agit_update_rejected',procedure=procedure)
+                if procedure==11002:
+                    from quest_catalog import catalog
+                    known=catalog()
+                    unknown_ids=[tid for tid in dict.fromkeys(requested_ids) if type(tid) is int and tid not in known][:16]
+                    self.event('GameService','quest_start_rejected',procedure=procedure,reason=str(exc),
+                               requested_count=len(requested_ids),unknown_quest_ids=unknown_ids)
+                else:
+                    self.event('GameService','agit_update_rejected',procedure=procedure)
             else:
+                extra={}
+                if procedure==11002:
+                    extra={'accepted':len(saved['Accepted']),'created':len(saved['Created'])}
+                    if saved.get('Unknown'):
+                        extra['unknown_quest_ids']=saved['Unknown'][:16]
+                elif procedure==11005:
+                    extra={'accepted':sum(r['reason']==1 for r in saved['Responses']),'completed':len(saved['Completed'])}
                 self.event('GameService',{11002:'quests_started',11005:'quests_progressed'}.get(procedure,'agit_updated'),procedure=procedure,
-                           revision=saved['Revision'],changed=saved['Changed'],
-                           **({'accepted':len(saved['Accepted']),'created':len(saved['Created'])} if procedure==11002 else
-                              {'accepted':sum(r['reason']==1 for r in saved['Responses']),'completed':len(saved['Completed'])} if procedure==11005 else {}))
+                           revision=saved['Revision'],changed=saved['Changed'],**extra)
             from world_progress import GameReply
             return GameReply(encode(response_schema,response),saved.get('Notices',()) if procedure==11005 else ())
         if procedure in GAME_COLLECTIONS:
@@ -454,7 +473,7 @@ class LocalService:
         handshake_seen = False
         login_done = False
         account = None
-        request_id = procedure = None
+        request_id = procedure = body = None
         client_state_2010 = None
         private_world = None
         private_world_pending = False
@@ -482,6 +501,7 @@ class LocalService:
                     break
                 for payload, mode in framer.feed_packets(chunk):
                     request_started = time.perf_counter()
+                    body = None
                     notifications=[]
                     notices_before_reply=False
                     axium_claim_world = None
@@ -872,7 +892,16 @@ class LocalService:
         except OSError as exc:
             self.event(service, 'connection_closed', reason=str(exc))
         except (ProtocolError, ValueError, Missing) as exc:
-            self.event(service, 'connection_rejected', reason=str(exc),procedure=procedure,request_id=request_id)
+            # Record bounded decoder cursor diagnostics without altering rejection
+            # behavior or leaking login/session credential payloads.
+            detail = {}
+            if body is not None and getattr(body, 'pos', None) is not None and getattr(body, 'data', None) is not None:
+                detail = {'reader_pos': body.pos, 'reader_len': len(body.data)}
+                if not ((service == 'LoginService' and procedure == 1)
+                        or (service == 'ClientService' and procedure == 1003)):
+                    detail['remaining_hex'] = bytes(body.data[body.pos:body.pos + 96]).hex()
+            self.event(service, 'connection_rejected', reason=str(exc), procedure=procedure,
+                       request_id=request_id, **detail)
         finally:
             if self.multiplayer_game is not None:self.multiplayer_game.detached(writer)
             if service=='ClientService' and account is not None:self.instance_assignments.pop(account['AccountUid'],None)

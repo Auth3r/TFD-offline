@@ -3,19 +3,19 @@
 // selection, confirmation, character creation and Start Game remain native UI.
 (()=>{'use strict';
 const base=Process.mainModule.base,loads=new Map(),waits=new Map();
-const platformOf=new NativeFunction(base.add(0x3caa060),'pointer',['pointer']);
-const worldOf=new NativeFunction(base.add(0x6ea33b0),'pointer',['pointer']);
-const invoke=new NativeFunction(base.add(0x1147740),'void',['pointer']);
+const platformOf=new NativeFunction(base.add(0x3d13ef0),'pointer',['pointer']);
+const worldOf=new NativeFunction(base.add(0x6f9bf40),'pointer',['pointer']);
+const invoke=new NativeFunction(base.add(0x1169880),'void',['pointer']);
 const live=p=>!p.isNull()&&!(p.add(8).readU32()&0x60000030);
 function push(map,id,value){const rows=map.get(id)||[];rows.push(value);map.set(id,rows);}
 function pop(map,id,value){const rows=map.get(id);if(rows){if(value){const at=rows.lastIndexOf(value);if(at>=0)rows.splice(at,1);}else rows.pop();if(!rows.length)map.delete(id);}}
 function top(map,id){const rows=map.get(id);return rows&&rows[rows.length-1];}
 function safeDelegate(frame){
  const cb=frame.callback,w=frame.widget;
- if(!live(w)||!cb.readPointer().equals(base.add(0x4ab4650))||!cb.add(16).readPointer().isNull()||
-    !cb.add(32).readPointer().equals(base.add(0x90b0158)))return false;
+ if(!live(w)||!cb.readPointer().equals(base.add(0x4ba2740))||!cb.add(16).readPointer().isNull()||
+    !cb.add(32).readPointer().equals(base.add(0x91b0ae0)))return false;
  const index=cb.add(40).readS32(),serial=cb.add(44).readS32();
- const count=base.add(0xb8a1394).readS32(),chunks=base.add(0xb8a1380).readPointer();
+ const count=base.add(0xba14d14).readS32(),chunks=base.add(0xba14d00).readPointer();
  if(index<0||index>=count||count>2000000||serial<=0||chunks.isNull())return false;
  const chunk=chunks.add((index>>>16)*8).readPointer();if(chunk.isNull())return false;
  const item=chunk.add((index&65535)*24);
@@ -32,7 +32,7 @@ function armObservers(){
  try{
 // Observe the owner's original return. Calling this virtual getter again from
 // the wait function's onEnter re-enters the UI while its dispatch is suspended.
-observers.push(Interceptor.attach(base.add(0x4ad1a20),{
+observers.push(Interceptor.attach(base.add(0x4baf5c0),{
  onEnter(a){const frame=top(waits,this.threadId);this.titleFrame=frame&&frame.accepting&&frame.observing&&frame.widget.equals(a[0])?frame:null;},
  onLeave(owner){
   const frame=this.titleFrame;if(!frame)return;
@@ -42,10 +42,10 @@ observers.push(Interceptor.attach(base.add(0x4ad1a20),{
   catch(e){send({event:'native_title_creation_error',description:String(e)});}
  }
 }));
-observers.push(Interceptor.attach(base.add(0x4484c90),{
+observers.push(Interceptor.attach(base.add(0x452a8c0),{
  onLeave(result){const frame=top(waits,this.threadId);if(frame&&frame.accepting&&frame.observing){frame.gateSeen=true;frame.blocked=(result.toInt32()&255)===0;}}
 }));
-observers.push(Interceptor.attach(base.add(0x1147740),{
+observers.push(Interceptor.attach(base.add(0x1169880),{
  onEnter(a){const frame=top(waits,this.threadId);if(frame&&frame.accepting&&frame.observing&&a[0].equals(frame.callback))frame.invoked=true;}
 }));
   Interceptor.flush();observerDepth=1;
@@ -58,7 +58,7 @@ function disarmObservers(){
  if(--observerDepth===0){for(const observer of observers.splice(0))observer.detach();Interceptor.flush();}
 }
 
-Interceptor.attach(base.add(0x44a64c0),{
+Interceptor.attach(base.add(0x4551100),{
  onEnter(a){
   const count=a[1].add(0x70).readS32();
   const authenticated=count>=0&&count<=10000&&a[1].readS64().toString()===String(LAUNCH.account_uid);
@@ -67,7 +67,7 @@ Interceptor.attach(base.add(0x44a64c0),{
   push(loads,this.threadId,{component:a[0],authenticated,creation});
  },onLeave(){pop(loads,this.threadId);}
 });
-Interceptor.attach(base.add(0x4aab800),{
+Interceptor.attach(base.add(0x4b87950),{
  onEnter(a){
   this.frame={widget:a[0],callback:a[1],accepting:true,blocked:false,gateSeen:false,invoked:false,eligible:false};
   push(waits,this.threadId,this.frame);

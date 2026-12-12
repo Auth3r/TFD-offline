@@ -144,7 +144,8 @@ def complete_instance(tx,request,context):
 
 
 def handle(service,account,proc,body,context=None):
-    request = parse(request_schema(proc), body)
+    revision = getattr(getattr(service, 'world_profile', None), 'protocol_revision', None)
+    request = parse(request_schema(proc, protocol_revision=revision), body)
     uid = account['AccountUid']
     if proc in ONEWAY:
         if [r['Value'] for r in request['AccountList']['accounts']]!=[uid]:

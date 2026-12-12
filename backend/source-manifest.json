@@ -1,5 +1,5 @@
 {
-  "final_source_identity_sha256": "b06c05b07980b1406747b72467ac67e27382c07c24df5207a335015e51556b55",
+  "final_source_identity_sha256": "5c29de68549d40dd84ec942d3478e48a1dd9a13e7ffc4c5d24a6cd5797967d1c",
   "files": [
     {
       "relative": "account_feedback_actions.py",
@@ -11,7 +11,7 @@
     },
     {
       "relative": "affix_editor.py",
-      "sha256": "33895eecd337794f40423c3bed94a8fde212d061e92e1c544793597e00c5f2ce"
+      "sha256": "d742e7ca1ca50f9b3e4101e7e05531ac05eb20322d3ec5ff9487b8e25847ef98"
     },
     {
       "relative": "ancestor_reroll.py",
@@ -19,11 +19,11 @@
     },
     {
       "relative": "app_paths.py",
-      "sha256": "f10d7d552b3e0f252978159dbc007eab7f31e899c22bd0cc16e8109c6131ddcd"
+      "sha256": "056f9f7fe1de9f39b9c0c0c06d86a589111a181b26d3ed6a5b2d1f08dc866cce"
     },
     {
       "relative": "app_process.py",
-      "sha256": "bb56859074d9fc03cfef50da92630d4f117a4217f97db7c6f8cae69287d810ba"
+      "sha256": "b4ada1b16de2dea42db93fe000b8fb4adb7d0b2db7130113263598fb9702a2c3"
     },
     {
       "relative": "arche_progress.py",
@@ -43,7 +43,7 @@
     },
     {
       "relative": "assets/full-gear-catalog.json",
-      "sha256": "9298674dcbd503424b0654e5241b24b4cf941ed4301fe009de1796c3a136158e"
+      "sha256": "3f66cd21d66cbe9d0d46ab3e31a191a882b22760519ac16b5ce54ba7d007f269"
     },
     {
       "relative": "assets/full-profile-catalog.json",
@@ -82,6 +82,10 @@
       "sha256": "e7ec4290869d218b6773a89fb1c8fa54fffe2c2d12d69f62f795e3e73a0542bd"
     },
     {
+      "relative": "assets/native-entry-manifest-782063.json",
+      "sha256": "7d5e3bbae881102130f527c61358e9693b48e7d469935245ebcc3685f55f5eec"
+    },
+    {
       "relative": "assets/native-entry-manifest.json",
       "sha256": "2a94881af6b70651ed60c9b703af4f91f07aa3d9753dedeca30faf7c738e91cf"
     },
@@ -103,11 +107,11 @@
     },
     {
       "relative": "assets/support-catalog.json",
-      "sha256": "02e5215e76d0b0add0c50d88b85404dbc09223e263fbeb33895f9a8dbfb1ccfd"
+      "sha256": "d56b6808e41ff761feed30007af1414d476e280d433aa1ff2845b5dc2a485c65"
     },
     {
       "relative": "assets/switching-catalog.json",
-      "sha256": "4b948beb3c3805f385be7946ef6b1149980e46d4b52f4779f0bf25531afa97c5"
+      "sha256": "09dcb47773a2c07d1154c8655a8f6eff21c5acac13761a9184de55cb1afdb59e"
     },
     {
       "relative": "assets/trial-cycles-20261103.json",
@@ -115,7 +119,7 @@
     },
     {
       "relative": "attendance_progress.py",
-      "sha256": "314bb60eb22104d0f6f64cc6798ca031ab27fe994793236325a430e3a1a0eec9"
+      "sha256": "3472d6f38e8b7a1491778c7d03d55c0c6df881c4c81a1e5b51a60753fa6bd70a"
     },
     {
       "relative": "background_settlements.py",
@@ -123,7 +127,7 @@
     },
     {
       "relative": "battle_pass_benefits.py",
-      "sha256": "54928992a7eb054a698eea1e6a4740320c1d599df3bd099acbd3c7cb42e4759a"
+      "sha256": "70d2d1bc6883cc4931126597b9e818df4df1ad58b6cd7bd5017a7bd6e896bd72"
     },
     {
       "relative": "battle_pass_purchase.py",
@@ -139,15 +143,15 @@
     },
     {
       "relative": "build_info.py",
-      "sha256": "ee7de90adcd5233d246a18e65226219b3a137a1bbcf09f21c8dfb2cecf109750"
+      "sha256": "a9663af73954614e8595a4cbc488f02f00eed138dbaa4d75cc17c8b99184af0f"
     },
     {
       "relative": "captured_schemas.py",
-      "sha256": "58f17c5f4d6d790c196d045affe48a31203fde1fa45f98f7339c2adb18cbcf5f"
+      "sha256": "e1c2c2550610749557480ed9d5ba767c912e7f6a908f4e047c32b6cafd97ba19"
     },
     {
       "relative": "challenge_progress.py",
-      "sha256": "db9227a0e50ce2db49792f270f6004c578b526299c98dc6be9a413d9a80cf102"
+      "sha256": "2b9c037245919440c4035890fb860d0d6d914fc7a831bda0b92b24735ebca608"
     },
     {
       "relative": "character_creation.py",
@@ -167,7 +171,7 @@
     },
     {
       "relative": "client_entry.py",
-      "sha256": "8edab663cceda871367c83e2fc327c8d47096ecaa0079978fa214e8b75aed743"
+      "sha256": "80c96b05872f128a804f13f459d204d417a9b64d88955dab2de9bf3ce1265c08"
     },
     {
       "relative": "client_localization.py",
@@ -179,7 +183,7 @@
     },
     {
       "relative": "client_state_migration.py",
-      "sha256": "647c851501ab193b1119dea81f65cc8fbf409a84835de8c8071a5384818164b3"
+      "sha256": "42b548943eb4b3dd6cf17dc5bac328e3b08746e531c69fc6fcff0d55be9e02e7"
     },
     {
       "relative": "collection_schemas.py",
@@ -187,7 +191,7 @@
     },
     {
       "relative": "command_orders.py",
-      "sha256": "8f399a81a1f3e467ca3dc466fa3cd7dbd485907fddb7940f1ac31e311e8b8b24"
+      "sha256": "41f8871d2dce728ea5de432a7748ff7c1da3f7138359e4365eaf5f8b0a7aac72"
     },
     {
       "relative": "command_rewards.py",
@@ -195,7 +199,7 @@
     },
     {
       "relative": "connection_diagnostics.py",
-      "sha256": "7278b21c4a3214649ee40f2fef785314fda9bfc98798b57104d5528bd1c145af"
+      "sha256": "6d7dbd57aaeaa87bcc426df3b275ed99da199eebf690b668edf7d36d36214ace"
     },
     {
       "relative": "consumable_actions.py",
@@ -207,7 +211,7 @@
     },
     {
       "relative": "content_database.py",
-      "sha256": "45c3b7f8c1f2c63034aac8ca2c618696c16cf75c6231ff2ad5f3507bb9e2dd32"
+      "sha256": "ace3e2dd03a992a59db9e4d4bd630b41a93669057981aa19f3d22ff1c82238c9"
     },
     {
       "relative": "content_local.py",
@@ -215,7 +219,7 @@
     },
     {
       "relative": "content_protocol.py",
-      "sha256": "c5c2fe52d7d5e710bebef7a2b7fc434f5c0909b278e325bb280f0ce40dfb8f52"
+      "sha256": "4278c96bc6e8999b6a0caa4bb1327332285da09c915c998de4baef021a959279"
     },
     {
       "relative": "content_remote.py",
@@ -231,7 +235,7 @@
     },
     {
       "relative": "custom_affixes.py",
-      "sha256": "5758d8614497ee4ff4a2bd62a3af748faf1dc73d45bc651f80fd453708dcbdb7"
+      "sha256": "48c510df59616eaa311909423495954606c4bb842fa2fa3a0534a59945868208"
     },
     {
       "relative": "device_identity.py",
@@ -239,7 +243,7 @@
     },
     {
       "relative": "dormant_quests.py",
-      "sha256": "edc729a41cf3778faf04ffd769b00622a9ce3bb98d9c767b0abf9da3d22c27d2"
+      "sha256": "7139d63ee84941a9b85a3f21ea297db1c1dcf9990e5a39b88460fda7975a2b58"
     },
     {
       "relative": "edition.py",
@@ -255,7 +259,7 @@
     },
     {
       "relative": "equipment_selection.py",
-      "sha256": "7e318a379d8345024573e144ae68b28b5d5e2c32c256aea501e178a1d0aeabee"
+      "sha256": "dfcb9debddb85cd8806894af67ef181ebf9d618f735a8d6e2c1f51e380562712"
     },
     {
       "relative": "event_dice_actions.py",
@@ -275,7 +279,7 @@
     },
     {
       "relative": "evidence/client-update-20261117/content-catalog.sqlite3",
-      "sha256": "87e0af7b71bceb6ae8cd21a427b558bc85a6ea37b59f0027a861332b3fd021c0"
+      "sha256": "ac04a030a30be179879ddfca94ae9bb4fef9c6fcd7ef97017f0c7a91e6823946"
     },
     {
       "relative": "evidence/map-catalog.json",
@@ -319,7 +323,7 @@
     },
     {
       "relative": "field_loot.py",
-      "sha256": "17921fa4db3508ba2a5552d9c8c19943dab3f60ee1c42b3f41692851744c0e98"
+      "sha256": "920fb8d6223ec3eff908359144a1971db3f598a8fe8c2eda9db74b78fb424cde"
     },
     {
       "relative": "field_loot_delivery.py",
@@ -347,7 +351,7 @@
     },
     {
       "relative": "gameplay_catalog.py",
-      "sha256": "92b19d0a9452fd36cf7be31072f02735c7a71d78b16242c583a0119e9f08903b"
+      "sha256": "ca5e5e323a4f2a6b1e6488c9980579107cd7056ec8be89f5cfaba670897dbbe5"
     },
     {
       "relative": "gear_growth_schemas.py",
@@ -355,15 +359,15 @@
     },
     {
       "relative": "global_event_rewards.py",
-      "sha256": "1695bfd13fca67e70c12d3d545f8a9dbb9454f3b060d44c06eb820025ea4d3c3"
+      "sha256": "8157f667f8b9092d1d7bc85afedfd598dd2691d9cb0b4adb19163c176b02ae64"
     },
     {
       "relative": "gm_affix_extensions.py",
-      "sha256": "07f4d888d1ea2fae9f90def163e63461d24b4175578d577c12244bdde0d28329"
+      "sha256": "1ec00ac93aa7093729776591408d676d54de05fe51ff0abe83f28dc7cc0d316d"
     },
     {
       "relative": "gm_bulk.py",
-      "sha256": "b7d0edf3867549961732aa3505c2e5491da7942b3a0b73eeb83dcd3bc088a077"
+      "sha256": "8d128bbc219abced845e8fd3033e0950cef19d21dc0a4fc6a0035d22fa638844"
     },
     {
       "relative": "gm_core_extensions.py",
@@ -375,7 +379,7 @@
     },
     {
       "relative": "gm_images.py",
-      "sha256": "9611a795b044fd771adc9a4ae5db2ed267e8e102ec08242371d0638f1a2ec95f"
+      "sha256": "71c7da60759632059c2a39f512cd9600ede887db64d376a6fcfb92a8ec2dfd78"
     },
     {
       "relative": "gm_inventory.py",
@@ -383,11 +387,11 @@
     },
     {
       "relative": "gm_labels_zh.py",
-      "sha256": "a23c32c455e568412a4a9e53b49289af21bb0028d195467f7bfdbe6109ae49e7"
+      "sha256": "1e6ec81cd9793b0b88d576bc3d48b5fd48e7ffe8d2fdbf5cb513e5a7961ac844"
     },
     {
       "relative": "gm_safety.py",
-      "sha256": "2318fcd04dd5919ba8743da4ab1de753488642d4cf5fa5c8bcfd7272f2fe2671"
+      "sha256": "e4b69f51b29059974675335669061187842feef8c525a11657ad5e28d0d1bd15"
     },
     {
       "relative": "gm_season_editor.py",
@@ -395,15 +399,15 @@
     },
     {
       "relative": "gm_season_extensions.py",
-      "sha256": "8e0ce4d521c9abb19e86f628109201e33b2b67dccdead459b3bba45c105a73ca"
+      "sha256": "1a88e15d88938558bcc8a3901043d055aec6227e9565af14d4c4f798fab75d7e"
     },
     {
       "relative": "gm_service.py",
-      "sha256": "798b70633cc281c5085ba835e7f9305203ad957f80ef1e26a7782fcfa7b42301"
+      "sha256": "36549419cfef225625c082db262f5420d6c4f16392b810a118eb66294313c0c6"
     },
     {
       "relative": "gm_tool.py",
-      "sha256": "b6e1543b2aa04df27eb32521d0d34ccd5804d432c81877510687ca706971f6ec"
+      "sha256": "6261341e02fb4d61f99a273d368283baec38c47b61b143e4a468ca22fde173e0"
     },
     {
       "relative": "grappling_actions.py",
@@ -415,7 +419,7 @@
     },
     {
       "relative": "housing.py",
-      "sha256": "a7ca1a185da2b6180909e2f37b8d8a114ed027c2aae6435c6e8f83a42020c65f"
+      "sha256": "6caae167efb294a8f7c908bed0f352212b4a057a6f2672b52e6b0b5ad8b5e520"
     },
     {
       "relative": "housing_schemas.py",
@@ -435,7 +439,7 @@
     },
     {
       "relative": "instance_catalog.py",
-      "sha256": "6c9c053f92bf79323f15d5e751b2ddc07bd2b0a51eedb87fa0ecc00de4d4f807"
+      "sha256": "38d520b2f529afef44b2734f45061ea54ed3c182ae916e5892d24e25c122f7e0"
     },
     {
       "relative": "instance_completion.py",
@@ -443,15 +447,15 @@
     },
     {
       "relative": "instance_history.py",
-      "sha256": "212409db2d9b80e074cd7a6df96513ef3ea3fcdc839897b20e9e0d4abe117766"
+      "sha256": "785a6042b551cc1ec53a014bad027b75943e6b6f4b59d43d881ec7a1b19c40c0"
     },
     {
       "relative": "instance_matching.py",
-      "sha256": "5b9cefcf1c0fdc741072c5499b970b2fb8f5950d0bcad0fde8b883fadfc1c572"
+      "sha256": "a48850d71086aa4b5a361bf2c6825165b1dd5fad8d101f83ad081cb3e962c90e"
     },
     {
       "relative": "instance_queries.py",
-      "sha256": "0ee10d4c460226b4a13e98d66986df2628a7a66d4e8947ed4e6136af91252801"
+      "sha256": "2a60231afbc362137f9e44db545d388d539e58c89fa9138eb42e91e2c72dc1b2"
     },
     {
       "relative": "instance_query_schemas.py",
@@ -459,11 +463,11 @@
     },
     {
       "relative": "instance_rotation.py",
-      "sha256": "30863180cdaf03a2245a31eb03a4140e3529c556dc6c39e2ac853896759f2417"
+      "sha256": "612ee043e82be21797f24065dae510c93aab2a406bc42017933dc55b53c96e73"
     },
     {
       "relative": "interaction_cores.py",
-      "sha256": "5e57d15cc60686e2ecd6ec004bd6c3e3681881994c0d91fc795077ca667461a1"
+      "sha256": "b7a688314cf2e4c5c6f17b02eb6412ba1f125f8d1381ddcc01d0e43c7d149191"
     },
     {
       "relative": "interaction_cosmetics.py",
@@ -471,11 +475,11 @@
     },
     {
       "relative": "interaction_inventory.py",
-      "sha256": "e1c34edddb27e66bd776fbe6b74147a05a999d137ea90acad124f4ffbf9cff6a"
+      "sha256": "8cc5df857869687c784c5a2d800395f414e926da27dcfa563d12e25ca36fe283"
     },
     {
       "relative": "interaction_modules.py",
-      "sha256": "d1f363bbde4472a9405a4ce79447196706daee268ff71490208de01117db6ed9"
+      "sha256": "48ce1c5b4043a6fc268bab2e54667ad50bec3159031094c971486596ea5d348d"
     },
     {
       "relative": "interaction_presets.py",
@@ -483,7 +487,7 @@
     },
     {
       "relative": "interaction_research.py",
-      "sha256": "2587a688e23df43bb519970de737e6f43de59472335a570000449416bea7c504"
+      "sha256": "ab90cdb548992b8630d61cd077550ccc239f5b31c4c9b61de47ccff99449a5ed"
     },
     {
       "relative": "interaction_schemas.py",
@@ -491,7 +495,7 @@
     },
     {
       "relative": "interactions.py",
-      "sha256": "c384ddd85788d30104f6980446ccce8cee9ebff2693618bd08ea74814ebaa3b6"
+      "sha256": "eb2744bc4606439274de57b987119c2fe91843fac46d8578d95cafa0acf22b88"
     },
     {
       "relative": "inventory_schemas.py",
@@ -503,7 +507,7 @@
     },
     {
       "relative": "inventory_transactions.py",
-      "sha256": "4bbadffa6522ac39507db0cc4d9525eb6c4adce442aa0f4bdcc648b08ecf5f2d"
+      "sha256": "1f39c2fb0ca71ab757ed56781fa6795996ba8e71f412a777a71cf52ea478182d"
     },
     {
       "relative": "item_box_schemas.py",
@@ -511,7 +515,7 @@
     },
     {
       "relative": "launcher.py",
-      "sha256": "6cf18c6cad13c8e2ac057caf186c5b15c9bde7d9a95f916d582a8271cb31713d"
+      "sha256": "6bf30cead54b69cbeeb896f2dc5b17744011dc356f5f72f278ddbaa56c03d43f"
     },
     {
       "relative": "launcher_access.py",
@@ -519,7 +523,7 @@
     },
     {
       "relative": "launcher_accounts.py",
-      "sha256": "83f05d0ac824048e899d3a3869bd65b3f9b7fca98386b939ff0ee6002c7805f3"
+      "sha256": "1375fd87e7cf29492f005bcbf669261caa3e5af9d4ca045179bfe5568584a468"
     },
     {
       "relative": "launcher_branding.py",
@@ -531,7 +535,7 @@
     },
     {
       "relative": "launcher_diagnostics.py",
-      "sha256": "432f5efaae793482e466aae832423d4307ee54ef957360612e7ef4ad5b783d84"
+      "sha256": "e9426b81233d856bd50504c5f042b40d399adbc2889a6d19e0e9b75ba96db662"
     },
     {
       "relative": "launcher_licensing.py",
@@ -539,19 +543,19 @@
     },
     {
       "relative": "launcher_runtime.py",
-      "sha256": "5d9647cf03dd1299da49aa34051ebeaa512da006e11f9112f65a07a191df1dbb"
+      "sha256": "2432159a182ba86c2859e799258afadc7bdabd8fd813cc04fa9a2ab51919810c"
     },
     {
       "relative": "launcher_ui.py",
-      "sha256": "ca4b8bb6aebb4e39733ab24b4926d3e2d93f2690f605645065e21d7adfc14c31"
+      "sha256": "327730dbe51c59a394125f9fe6a15155209738906aac9f2ae92ecbb1093e6a6c"
     },
     {
       "relative": "launcher_video.py",
-      "sha256": "a6ad44d2db441e2aa3e65c100294ec9a7c000d5bfd04c63bd9ca25f7026e848e"
+      "sha256": "2100796634d0642c4f01112daf064b1a4b3d8f0ac9ebe421f6814e44b55fac47"
     },
     {
       "relative": "licensing_core.py",
-      "sha256": "e4eda8cfff967ac9f79420051949f7ca94132816ff0e31d3cc659e06282c9d97"
+      "sha256": "b29d709f2bb2ea6660ba5a55025562aa9249c866c630eddf3314ff194e83d52d"
     },
     {
       "relative": "lobby_appearance.py",
@@ -571,7 +575,7 @@
     },
     {
       "relative": "login_server.py",
-      "sha256": "950491a05f6f6fd8aa8af842a6afc8a9dac2f3c3547ab6d8fe295458cc0d7573"
+      "sha256": "901dee1e623bbb4308a7c100c49fd1c54fc6ac2487912146fa54c2a746210b99"
     },
     {
       "relative": "mailbox_actions.py",
@@ -583,7 +587,7 @@
     },
     {
       "relative": "matching_schemas.py",
-      "sha256": "cf147303daf79bf39496d43cbdef000be757ea1198fd6ccd3519dfab7203ae61"
+      "sha256": "f54b8501eb69c441104f993a453910b3dab86b146b7e55c93f9c6171e7f4df92"
     },
     {
       "relative": "migration_002.sql",
@@ -675,7 +679,7 @@
     },
     {
       "relative": "mission_protocol.py",
-      "sha256": "b2411675add147c5f946af9c1cd4bcd3a1314c89433521297b7e7bbbd60f852c"
+      "sha256": "e1cfbe15ff1ac15c91c90caac07437f7ff43217f3cfe96c923cb1d64bb734962"
     },
     {
       "relative": "mission_settlement.py",
@@ -687,7 +691,7 @@
     },
     {
       "relative": "monster_experience.py",
-      "sha256": "da5b25fdacc11c2c63d35a6b9fb2d35bcfe7485dd30e6958522105c0d0c3e8eb"
+      "sha256": "26a6d332bc9e5b89f3dec7239f7aca2d3bfa821544a1fca096d71cd4f7cae147"
     },
     {
       "relative": "monster_loot.py",
@@ -699,7 +703,7 @@
     },
     {
       "relative": "multiplayer_coordinator.py",
-      "sha256": "e97b25383677f01d523588d8ed82d48fd761770e98b4370615c345c719869d91"
+      "sha256": "b34a00fec661c063ac355411aa01f646a04a4b512e7e2f85b64ddf655ea69b4b"
     },
     {
       "relative": "multiplayer_game_client.py",
@@ -707,11 +711,11 @@
     },
     {
       "relative": "multiplayer_gameplay.py",
-      "sha256": "93cd02bb3da34e923cdafaf0279fa972e16cf83fe091d25e0f1f0bc46a0c1b28"
+      "sha256": "c38e9194ad162a3dba30ff313beba1008f141e86e19a31c25beb4a0fe5db756d"
     },
     {
       "relative": "multiplayer_host.py",
-      "sha256": "4f286ce54ff957b157b49717d8c4f6438129aea520b9eb77a6a0178f1ccec525"
+      "sha256": "fccec9d63e4fee339e9a6822082fcb4a0276e85388302049ed5ae6a2b69bef35"
     },
     {
       "relative": "multiplayer_identity.py",
@@ -719,7 +723,7 @@
     },
     {
       "relative": "multiplayer_loot.py",
-      "sha256": "4e7002ad1f845aa0da6ddf1b7d7694161278acd442573d8ee89b21ca891e2444"
+      "sha256": "8dc37090a12b4108c8b132335d3f666c2049c0944b9277f3b4bc20a8133c15e2"
     },
     {
       "relative": "multiplayer_matching.py",
@@ -731,7 +735,7 @@
     },
     {
       "relative": "multiplayer_owned.py",
-      "sha256": "0a39a9366d3bd563826f3f7521c8cc7592f0add57ed0694f14358977b3c725ef"
+      "sha256": "aa27330cb4a133689a7370683aa8ef451e6588367dd2813958db2e9fb7f027b3"
     },
     {
       "relative": "multiplayer_profiles.py",
@@ -743,7 +747,7 @@
     },
     {
       "relative": "multiplayer_rpc.py",
-      "sha256": "5bfa0ef76fc022f5a15551095c28b1cb7fef59273b3238d0bd280efb5db0ff87"
+      "sha256": "c27d96f0b4c9423725b696a0389e5906fd0d7f6763ae12b6e11cd6c6072fe62e"
     },
     {
       "relative": "multiplayer_runtime.py",
@@ -763,7 +767,7 @@
     },
     {
       "relative": "multiplayer_travel.py",
-      "sha256": "486894c9de20d2ba05904e5cfb866a97c6e3e167f034e2f2b3e2e4d0182cb240"
+      "sha256": "22c80616cdb6b98add28bd66e53e8c49f5bf318a49fa66e1c191c32fc61e7b6d"
     },
     {
       "relative": "multiplayer_ui.py",
@@ -779,23 +783,23 @@
     },
     {
       "relative": "network_expansion.py",
-      "sha256": "7b36c3660e6d7d4adf216405a8db46abbe30adc72148e1863feebed675c975fc"
+      "sha256": "c5d7f467b9cb580b9af88ecc4d65b384ab9e10167531de507f5b4182b5cc554a"
     },
     {
       "relative": "network_expansion_schemas.py",
-      "sha256": "820937e90370b9f7f8c26a9e2592ea4a013143561cdb52734ff2e4f6625e7e9c"
+      "sha256": "43d6f402b7f3c0dc315da1e35f4c95198a634003cc0f13dc9a9dfd884cbc4470"
     },
     {
       "relative": "observed_rpc.py",
-      "sha256": "e886eac45bc468225f66a2df655e9ad7e57d3e3314df2616b5ad484ca4624901"
+      "sha256": "a6de6ab6152da9f6ac1c73fc3244d5f7d6ce7e38266b068ba20d723dc12fcc86"
     },
     {
       "relative": "observed_rpc_schemas.py",
-      "sha256": "e25393a151607ddc5b79cb66006b0bc18f71fb5aa5a90dd623412771d62b3aa4"
+      "sha256": "03849c563e6efb15bca5eda5c38c7ca5e773d0c8ac17ae7240bddf2ab54da0a3"
     },
     {
       "relative": "offline_calendar.py",
-      "sha256": "3e38e60295590350c1aafa72dcd2be23c4c4059473909d457a8692e2f9e557f9"
+      "sha256": "526e1ebe6fca48088fae73e2c406fd27510cb8a72461456a2e9567ebb381f796"
     },
     {
       "relative": "package_opening.py",
@@ -883,11 +887,11 @@
     },
     {
       "relative": "rune_recommendation.py",
-      "sha256": "aa559f0e4ec432b01347270927d48d57a97409fa55ce5adfb36fae127d7dafe4"
+      "sha256": "e6b8dda831221bb56e760848f5974f00affa01d1ac26f8a24bf7b5466ba07643"
     },
     {
       "relative": "rune_schemas.py",
-      "sha256": "64e95b69e6503882528e63eb6d29b64860ed26ff1a57fc6ef8cfe45acfead1f7"
+      "sha256": "4a0d0eb23d9a1163831eb3ed1be42303b12241ccbe11210656df4f0c39ad3bf0"
     },
     {
       "relative": "rune_transplant.py",
@@ -903,7 +907,7 @@
     },
     {
       "relative": "save_migration.py",
-      "sha256": "819c9acb8ecafa8287c2fbc25e8f38a5dbf59bd81f9d88de0c5a22a3c1997903"
+      "sha256": "bcb935d762095ec01d1b6efaf611bc4ff298678a8e381cf95be87d803fda195e"
     },
     {
       "relative": "save_migration_ui.py",
@@ -919,15 +923,15 @@
     },
     {
       "relative": "session_inventory.py",
-      "sha256": "f8b78a5b1e892e69b71e32355f403de5bdedb9e3423f235a23d06f55990968ca"
+      "sha256": "8a87b09b86ac777dc2ab2b1d84f2028732729f1a4071ebb16c809458dd222e5b"
     },
     {
       "relative": "session_rpc.py",
-      "sha256": "1760d363eb6956b28b3b12c5f5c76bce815f19382510a93cd2f474f53d36d0ed"
+      "sha256": "ab213c5f4deebf8ae62030280b2a7c97615794d83414a802f8729e472f520a08"
     },
     {
       "relative": "session_rpc_schemas.py",
-      "sha256": "8c3a1ea44e229c6641373ac858eba4e4f3e3db4a98f662d0cf31e7cfaa6b442f"
+      "sha256": "e67bb2a9d4857dbbfdca3204a9b7dd9704e7d1bda144c26a1443a05af2d78f47"
     },
     {
       "relative": "session_state.py",
@@ -943,7 +947,7 @@
     },
     {
       "relative": "shop_research_schemas.py",
-      "sha256": "7b1d83d941ea398c81858b95d118fa6c3b98ae183d4bad3608eefb84deb2cb07"
+      "sha256": "956e2b1916d7284654802b4fbc22b53fb289843b8a58d5024c1c3d38ec294202"
     },
     {
       "relative": "shop_rewards.py",
@@ -951,7 +955,7 @@
     },
     {
       "relative": "sqlite_diagnostics.py",
-      "sha256": "9536a3ef7ce817c377b3b8161ceae33339e86a6875b344c8f5978ec7964c177c"
+      "sha256": "f7fe3759e438c0e08674a24c7ddaec837f18666ac62ab2fd7eae074cda30b4b0"
     },
     {
       "relative": "stage_rewards.py",
@@ -959,15 +963,15 @@
     },
     {
       "relative": "storage.py",
-      "sha256": "4373ee118226240a4944a0f03fe347ac12ef5856a3339c8e050fc39468112168"
+      "sha256": "b23507e1d700f4cf24edaaa27956404ed51eb810c7692b4b7e7b8ce992bc70f3"
     },
     {
       "relative": "support_items.py",
-      "sha256": "d718f8b6fec46a36f4f19d4576d0f2b401ce3e05a1e0bd3ade7eb4c42c4e8952"
+      "sha256": "20bf48f55a5eb4b1d82472a7b05d8895d1baa4f7ff0c39950b1b5434b41a773b"
     },
     {
       "relative": "support_schemas.py",
-      "sha256": "c73e0649d1ee2f3e3ecd875c12a6acbd9087e5f1f245573fae2b176ade5b185d"
+      "sha256": "0f56fc7088893904d4b827b9c02607f0bbca9b3de29ee57a6cbe1c67013c77a4"
     },
     {
       "relative": "switching.py",
@@ -979,15 +983,15 @@
     },
     {
       "relative": "time_trial_actions.py",
-      "sha256": "cc0e231cae29c99c26c1780bd46217ddddd3534ca5b948e0362fe34ea7a3833a"
+      "sha256": "17d0409929ef3cd9809870664371069403e107bf9cfbbfdea98e3d358d296337"
     },
     {
       "relative": "tools/launcher_boundary_bridge.js",
-      "sha256": "015bcfffec055b5e3d6740e3c367aa088ce714505f383179e62bbe4af4732b0c"
+      "sha256": "be52e8d3fb7b7096f9dc2ba66650465ea1f6033db745a3289841a044d824752c"
     },
     {
       "relative": "tools/launcher_bridge.js",
-      "sha256": "2165e19964f9d99af772dbff501a41d394e66e892df3167cde8b69b57263660b"
+      "sha256": "4df901a01eab8363980b7dbbfb1ae8cab3e3fdc11b6d13a0e77d9cd7a86fa130"
     },
     {
       "relative": "tools/launcher_content_calendar_bridge.js",
@@ -999,11 +1003,11 @@
     },
     {
       "relative": "tools/launcher_difficulty_bridge.js",
-      "sha256": "33732a6400dd74901374f6d3a58eaac55fb5db58c3e116ec965927dc9c12df0f"
+      "sha256": "b6882e0901d7611d2296d77c87839008c58a7b4056b8b49892afe2ea9284b2c2"
     },
     {
       "relative": "tools/launcher_event_router.js",
-      "sha256": "270f2dfde5acfc58c928aa9a37c58bda089ccca531ed22c86ba5785179fb8e3a"
+      "sha256": "35bf923610a14a66e4ab6d6adab12b4a0b9a6fc9d441a9fcaa584aada2c270fa"
     },
     {
       "relative": "tools/launcher_exception_observer.js",
@@ -1011,23 +1015,23 @@
     },
     {
       "relative": "tools/launcher_field_boss_bridge.js",
-      "sha256": "5ba9612641472765d879f89436436a2c47adbc4010667f27952ae3b9bad95e70"
+      "sha256": "0c939ad4cc620b36fdc28a20238d34570fa77f54c4bd6c4c9e63ef1b48b0542b"
     },
     {
       "relative": "tools/launcher_field_loot_bridge.js",
-      "sha256": "90a3df2d0a6130a21f0bffd6769eb653f773051050d93ca2830b3332a7493f2f"
+      "sha256": "b2e6c381f3ec8a6fb3605f2024930141f92f65ac256c3c8f74cb26c40ef00a05"
     },
     {
       "relative": "tools/launcher_fortress_bridge.js",
-      "sha256": "84d9b3ae47a06f20aef29b8d8a765946dd5fccbf3bd96aef7e9d3918ca8989f3"
+      "sha256": "aa95a046e58a3b33fe466fcaa91731c76df10b08675c150ea1bcb87c3be12aba"
     },
     {
       "relative": "tools/launcher_fortress_core_bridge.js",
-      "sha256": "6f19d28638e0b5188ad4dba824d9f6b2ee8cdf7da2936f2134a47d271277874b"
+      "sha256": "2f52664e819245ff746e6c05c985f454eb51b80084d4daa27433bbfb62af20d3"
     },
     {
       "relative": "tools/launcher_gameplay_observer.js",
-      "sha256": "fd54915495e0d3325574dfe7e9a1d46fbe06ab5e17c4ac4a85ec0c776cc50739"
+      "sha256": "981465c72b94c58d4270a1cf74211d7fe3ab8ee01687aa079efd86a6f40a8a41"
     },
     {
       "relative": "tools/launcher_initialization_observer.js",
@@ -1035,19 +1039,19 @@
     },
     {
       "relative": "tools/launcher_instance_bridge.js",
-      "sha256": "975e12bbd8e9f86b3f8f85c2fb141907781df1fa03ded1c030a727648882d1f2"
+      "sha256": "b924cdb3cbd4abffefc4ba191fa4a22a4d987a26ec23c24c124df945f38edf41"
     },
     {
       "relative": "tools/launcher_instance_query_bridge.js",
-      "sha256": "b8530837410e5e551965cf8f37e04844fb037ec027a205e6e612f2d53bc34ba4"
+      "sha256": "4d773db682e6535bc0c04929e2e30a70bfd6bbdc32f9a9997c30ccd4e4a38ca7"
     },
     {
       "relative": "tools/launcher_inventory_bridge.js",
-      "sha256": "cee086ff270b8e3a13571daf0126de4a3c778ad5be3cd2643c85eb7f8cc2bff6"
+      "sha256": "849dbfed0272a1fbf765bb724213c07dc742c6a38c764362c3a10e2669776b69"
     },
     {
       "relative": "tools/launcher_luna_bridge.js",
-      "sha256": "495b0c50cf72457e3297f4b5a00223be1ef141a0d6013255927f011bcc42028b"
+      "sha256": "f69fdac73af24135cff335de9ee19b2700f6c22a69302d9b6ae747d0ac47eb4d"
     },
     {
       "relative": "tools/launcher_luna_observer.js",
@@ -1055,83 +1059,83 @@
     },
     {
       "relative": "tools/launcher_mission_bridge.js",
-      "sha256": "b024806cad5b25e6e12250e04a0cee625bd1afa68cbd37cc3f103651c587f67b"
+      "sha256": "bda9a7fb4bfd3c5e3de9bb5513112aaa74d8c8b739707f997ec990c4d23e4282"
     },
     {
       "relative": "tools/launcher_monet_bridge.js",
-      "sha256": "1dba37793877199dce06e578be184cc396dcad516dc4dcf40dd66524c7532001"
+      "sha256": "2f33f1d80acabbdf5d55ed4fa243f202ddc71f6b247892c658a79574869167a9"
     },
     {
       "relative": "tools/launcher_multiplayer_matching_bridge.js",
-      "sha256": "c3d902dd7cd2f7c6a77a6339a1cd44615482496cd2dd02439bdb31fb3597bfd3"
+      "sha256": "0964a4d14c3208d0f0f734bd541bb9168c1f970a9e419e9da2419781df767584"
     },
     {
       "relative": "tools/launcher_multiplayer_profile_bridge.js",
-      "sha256": "777e5cfe62d588afacf85c0251ace8d71ce1c58aca02e9bda9f304851e06ce56"
+      "sha256": "41d6c201897f67d2e854b1ee651c7c88eeb92b715668c8922220062eb0c34c06"
     },
     {
       "relative": "tools/launcher_multiplayer_room_bridge.js",
-      "sha256": "e91ea7923fbf894db3e96a183c99781807b03c700f621f0c2512ccc8561c05eb"
+      "sha256": "602029c7918b325308b637dc81a5e7b95efe8c58741a5fc5e9ec0173ea3e29f6"
     },
     {
       "relative": "tools/launcher_multiplayer_social_bridge.js",
-      "sha256": "6635cd47f2a1cab57936b10131f3559f3dfc8e2be47cd34bca574b6a3fdff97b"
+      "sha256": "5618266b5e281c2e5f1dd49855cc3d25224c305e28ca185f9b0daee71306109d"
     },
     {
       "relative": "tools/launcher_name_display_bridge.js",
-      "sha256": "b03a6aafbc7870793eef043e57627e649846bfd5af88bbc80d01a9f1cc10ca8b"
+      "sha256": "577ed2549f5b15fb2ba0c1bdc187b67f343570f3727d7805f4c42a6ab99bd0c6"
     },
     {
       "relative": "tools/launcher_outpost_marker_bridge.js",
-      "sha256": "2749d58d722e54325011fb7257a414303a3ba90387df5ad6adfbe57f39f3f40f"
+      "sha256": "f4cba2f3236c39902b4cb753b48426c20b715afc2bcce2dd7f071ae01bb642ce"
     },
     {
       "relative": "tools/launcher_period_rewards_bridge.js",
-      "sha256": "4a5270b7bafb56368d714abe7fae4f27dc523f709cb1ab64383342197b985b4e"
+      "sha256": "39c8ee89f91cafea9bc6056012146a4ca2b2b76d6643962857216acafb404690"
     },
     {
       "relative": "tools/launcher_progress_bridge.js",
-      "sha256": "f5c93d201d11b92114a934ee71cb5504ee386c165b9bb30be46e2218d92300fe"
+      "sha256": "54e4d4defe386a0578adeae87244f855f3e8a98200e86cdd484d597d01e68fdd"
     },
     {
       "relative": "tools/launcher_rotation_shop_bridge.js",
-      "sha256": "5e609b9a1aba8ea853984bba22282e25fcc2376357de284e8b2ad192f59bc856"
+      "sha256": "d62303f326dcc2cbcfe7fe37199398a77025d80ce130f0934bd5d9a6b692b246"
     },
     {
       "relative": "tools/launcher_selection_bridge.js",
-      "sha256": "21961a4104dc8b4c3b84021c1628b68f1404f0e50766d17c5adb44adf93db44b"
+      "sha256": "1412bf2105a4f73f735685725f20456cf58d425403ffdee1f51b097f5cf2d56d"
     },
     {
       "relative": "tools/launcher_session_bridge.js",
-      "sha256": "e5730f691b1e38db36faf50256b1ddb17b983b31f712c0c50f7e74d76140c569"
+      "sha256": "810e6ce2895912a34246cd352472cdcbdc417e2d7013ccdc63729ac1f0790c93"
     },
     {
       "relative": "tools/launcher_shop_bridge.js",
-      "sha256": "4f07664741a20e546bd61c714bbb213b9de00c1d9764d0efbca2a00f9902f9f0"
+      "sha256": "da6a31764f6026b92616cfe82c148b1a677014b3ff7cd8adc69cd7031c449d35"
     },
     {
       "relative": "tools/launcher_title_creation_bridge.js",
-      "sha256": "cb395a35fbec712d03f89fa78ed6cf9295817a084a3046ac74acb028e2b95676"
+      "sha256": "2dc497ca61ad855a7c40d09964cc906d94afc11097423b440ba9cd9051a44d90"
     },
     {
       "relative": "tools/launcher_void_vessel_bridge.js",
-      "sha256": "11d54bdfa3daa0904c92b2399f43969dc7d17abffc452d4a4215b169729b054d"
+      "sha256": "363315a9104b2bfe7eec5ab7748398330550abb84f46ee50efacb36b716ad076"
     },
     {
       "relative": "tools/launcher_wallcrasher_mode_bridge.js",
-      "sha256": "9c8b7f1e0a97a59014057f5dca6ff3e2faf1efb5de24732e6be0033eabdacf3b"
+      "sha256": "6d4ac6bea93cd6b903678ab4c804be5932fa6c0872d2248858e60445f1c95061"
     },
     {
       "relative": "tools/launcher_weapon_paint_bridge.js",
-      "sha256": "1d31b2c659bd24a2018ea62929ad27a64122f94a30ee869d5b674f613d854f14"
+      "sha256": "0d17764659f4b389b00b5c4e3e68b94de44af3dfc50a0bf87b1205a37d0296f0"
     },
     {
       "relative": "tools/launcher_wheel_bridge.js",
-      "sha256": "314a9487e5afd8373ae385b17cd2779d6cf3d2bca93f6379b9342aabf0142025"
+      "sha256": "cfff6657854a9c3dd173ae33b959659dfe641e803f9f9677cef4cc375d4e5da7"
     },
     {
       "relative": "tools/launcher_world_observer.js",
-      "sha256": "35b16812b79853a1c2a11a4d02ca2d5d516c91b0d09b798ebddeca5bf683b187"
+      "sha256": "2685062618ea78bce9634af5dd724242311ba5f71f35804686ae96b62fc467c9"
     },
     {
       "relative": "tools/launcher_zz_diag.js",
@@ -1167,11 +1171,11 @@
     },
     {
       "relative": "weapon_progress.py",
-      "sha256": "f908921c3ef195621b31bc0dff95b736e610526cbd8a301ef57e639f81147f74"
+      "sha256": "21a01494d1e53e789fbc833830a494d7765c610db3a3c810d8925bdadcc1a014"
     },
     {
       "relative": "weapon_quality.py",
-      "sha256": "5a233b0e873d40d5ef42243babc36b518e63d75c46984c772f8dc92eff4d140a"
+      "sha256": "144628b724c8804902bd4aebc0d474bac3a121b056fb0846816a40fd44a29134"
     },
     {
       "relative": "weapon_reroll.py",
@@ -1179,7 +1183,7 @@
     },
     {
       "relative": "wire_schemas.py",
-      "sha256": "f72315b6bdaa39761e46e779a923a8873b2abfd75980a724752eb78936ac9308"
+      "sha256": "35fad10998755b70604b0992eca1984802be387015db54bbd400e36ecb955e5b"
     },
     {
       "relative": "world_access.py",
@@ -1191,7 +1195,11 @@
     },
     {
       "relative": "world_compat_773919.py",
-      "sha256": "71f3f3767cebc82e67bb76406297e6a4a3b37dda46d4a8316bab4bfd1d48d71c"
+      "sha256": "5c6df78b8caf16bc661e64687fb35ace3ae2f524da2e14fe96040028afd1041e"
+    },
+    {
+      "relative": "world_compat_782063.py",
+      "sha256": "fab7fd9ce193900886aa8cb3383150ed59be219a65fbca8098ea8c9e8972d4a0"
     },
     {
       "relative": "world_progress.py",
@@ -1207,10 +1215,10 @@
     }
   ],
   "upstream_live_validated_source": "c6ed6aedf37806c65aafad040ab324c3597301cea6abf437d3becc0464382dca",
-  "target_client_sha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896",
+  "target_client_sha256": "afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919",
   "catalog_source_sha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
-  "scope": "773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin-candidate",
-  "previous_source_identity_sha256": "60d48cf47875e05298c0b89dd3a0d664e56443f65b3a52cd38348d3106cf71b4",
+  "scope": "0.6.3-preview.4-complete303-782063-entry",
+  "previous_source_identity_sha256": "8fde658a1120c93f7a1bbf04c52fac2de5d4ecfba7675fff81950fe142ed88f6",
   "native_gameplay_verified": false,
-  "candidate_status": "Independent 0.6.0 marker hook removal comparison; native gameplay and causal root unverified; not a published release"
+  "candidate_status": "0.6.3-preview.4 finite launcher/create/selected-save/shop/research/trigger/world-entry scope approved; complete303 roster sealed; all-gameplay verification remains false"
 }

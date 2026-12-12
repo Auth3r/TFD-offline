@@ -11,7 +11,7 @@
  if(cfg.enabled!==true){emit('native_shop_visibility_disabled',{active:false});return;}
  const mod=Process.mainModule,b=mod.base;
  if(mod.name.toLowerCase()!=='m1-win64-shipping.exe'||Process.arch!=='x64'||Process.pointerSize!==8||
-    cfg.protocol_revision!==773919||cfg.client_sha256!=='59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896'||
+    cfg.protocol_revision!==782063||cfg.client_sha256!=='afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919'||
     cfg.catalog_source_sha256!=='a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316'||
     cfg.utc_sale_window!==true||typeof LAUNCH.account_uid!=='string'||!/^\d+$/.test(LAUNCH.account_uid)||BigInt(LAUNCH.account_uid)<=0n)
   return stop('target_or_local_identity_guard');
@@ -19,15 +19,15 @@
  const paintPreviewLookupVerified=cosmeticLookupVerified&&LauncherEntrySignatures.paintPreviewLookupVerified===true;
  const weaponPaintPreviewLookupVerified=paintPreviewLookupVerified&&LauncherEntrySignatures.weaponPaintPreviewLookupVerified===true;
  const weaponFPreviewPurchaseVerified=weaponPaintPreviewLookupVerified&&LauncherEntrySignatures.weaponFPreviewPurchaseVerified===true;
- const cosmeticScopes=[0x4896ac0,0x4896f70,0x487b1d0],lookupFrames=new Map(),itemLookupFrames=new Map();
- if(paintPreviewLookupVerified)cosmeticScopes.push(0x487a640);
- if(weaponPaintPreviewLookupVerified)cosmeticScopes.push(0x48a73f0);
- if(weaponFPreviewPurchaseVerified)cosmeticScopes.push(0x48a7c50);
- const outfitClickEntry=0x4891a40;
- const cosmeticLookupReturns=new Map([[0x4896ac0,[0x4896bd6]],[0x4896f70,[0x4897035]],[0x487b1d0,[0x487b290]]]);
- if(paintPreviewLookupVerified)cosmeticLookupReturns.set(0x487a640,[0x487a70a]);
- if(weaponPaintPreviewLookupVerified)cosmeticLookupReturns.set(0x48a73f0,[0x48a74fa]);
- if(weaponFPreviewPurchaseVerified)cosmeticLookupReturns.set(0x48a7c50,[0x48a7d10]);
+ const cosmeticScopes=[0x4965070,0x4965520,0x4946610],lookupFrames=new Map(),itemLookupFrames=new Map();
+ if(paintPreviewLookupVerified)cosmeticScopes.push(0x4945a80);
+ if(weaponPaintPreviewLookupVerified)cosmeticScopes.push(0x4972fb0);
+ if(weaponFPreviewPurchaseVerified)cosmeticScopes.push(0x4973810);
+ const outfitClickEntry=0x4960070;
+ const cosmeticLookupReturns=new Map([[0x4965070,[0x4965186]],[0x4965520,[0x49655e5]],[0x4946610,[0x49466d0]]]);
+ if(paintPreviewLookupVerified)cosmeticLookupReturns.set(0x4945a80,[0x4945b4a]);
+ if(weaponPaintPreviewLookupVerified)cosmeticLookupReturns.set(0x4972fb0,[0x49730ba]);
+ if(weaponFPreviewPurchaseVerified)cosmeticLookupReturns.set(0x4973810,[0x49738d0]);
  const windows=new Map(),pairs=new Map(),recharge=tid=>tid>=103400001&&tid<=103400006;
  try {
   if(!Array.isArray(cfg.pairs)||cfg.pairs.length<1||cfg.pairs.length>10000||typeof cfg.catalog_sha256!=='string'||!/^[0-9a-f]{64}$/.test(cfg.catalog_sha256))throw Error('catalog_count_or_digest');
@@ -47,40 +47,40 @@
   if(!pairs.size)throw Error('empty_ordinary_catalog');
  }catch(error){return stop('catalog_guard',{error:String(error)});}
  const specs=[
-  ['period',0x3da44e0,'48896c24184889742420574883ec6048'],
-  ['visibility',0x46394f0,'48895c2408574883ec20488b01488bd9'],
-  ['shop_id_list_caller',0x463d62b,'e8c0beffff84c0755b'],
-  ['category_name_list_caller',0x463d1fb,'e8f0c2ffff84c07559'],
-  ['live_category_item_lookup_caller',0x463cdfa,'e8f1c6ffff84c07514']
+  ['period',0x3e117b0,'48896c24184889742420574883ec6048'],
+  ['visibility',0x46e7a00,'48895c2408574883ec20488b01488bd9'],
+  ['shop_id_list_caller',0x46ebb3b,'e8c0beffff84c0755b'],
+  ['category_name_list_caller',0x46eb70b,'e8f0c2ffff84c07559'],
+  ['live_category_item_lookup_caller',0x46eb30a,'e8f1c6ffff84c07514']
  ];
  const categoryScopes=[
-  [0x463cd80,'48895c240848896c24104889742418574883ec20418b5808'],
-  [0x463ce30,'4055535657488dac2458fcffff4881eca8040000488b05dd'],
-  [0x463d3e0,'488954241048894c2408535741554881ec900000004c8be9']
+  [0x46eb290,'48895c240848896c24104889742418574883ec20418b5808'],
+  [0x46eb340,'4055535657488dac2458fcffff4881eca8040000488b05cd'],
+  [0x46eb8f0,'488954241048894c2408535741554881ec900000004c8be9']
  ];
  // A separate central gate must pin these NEW entries before their scope is
  // armed. The original shop gate alone never permits item-to-product lookup.
  if(cosmeticLookupVerified)specs.push(
-  ['cosmetic_click_scope',0x4896ac0,'4885d20f849d04000055564155488bec'],
-  ['paint_click_scope',0x4896f70,'4885d20f84990400005541564157488d'],
-  ['paint_purchase_scope',0x487b1d0,'48895c2418488974242055574156488d'],
-  ['item_product_lookup',0x4130b90,'48895c24184c894c2420555657415441'],
-  ['item_product_lookup_caller',0x413106d,'e87e84500084c00f859d000000488b06'],
-  ['cosmetic_query_callsite',0x4896bd1,'e8ba9f89ff8b5dd8eb0c8bdf48897dd0'],
-  ['paint_click_query_callsite',0x4897030,'e8fbd150ff4885c00f84a903000033c0'],
-  ['paint_buy_query_callsite',0x487b28b,'e8b09052ff4885c07434488b8e780700']
+  ['cosmetic_click_scope',0x4965070,'4885d20f849d04000055564155488bec'],
+  ['paint_click_scope',0x4965520,'4885d20f84990400005541564157488d'],
+  ['paint_purchase_scope',0x4946610,'48895c2418488974242055574156488d'],
+  ['item_product_lookup',0x41a6520,'48895c24184c894c2420555657415441'],
+  ['item_product_lookup_caller',0x41a69fd,'e8fe0f540084c00f859d000000488b06'],
+  ['cosmetic_query_callsite',0x4965181,'e89a1384ff8b5dd8eb0c8bdf48897dd0'],
+  ['paint_click_query_callsite',0x49655e0,'e81bbf4aff4885c00f84a903000033c0'],
+  ['paint_buy_query_callsite',0x49466cb,'e840af4cff4885c07434488b8e780700']
  );
  if(paintPreviewLookupVerified)specs.push(
-  ['paint_preview_list_scope',0x487a640,'4055535641564157488bec4883ec704c'],
-  ['paint_preview_list_query_callsite',0x487a705,'e8369c52ff4c8bf84885c074294863f7']
+  ['paint_preview_list_scope',0x4945a80,'4055535641564157488bec4883ec704c'],
+  ['paint_preview_list_query_callsite',0x4945b45,'e8c6ba4cff4c8bf84885c074294863f7']
  );
  if(weaponPaintPreviewLookupVerified)specs.push(
-  ['weapon_paint_preview_list_scope',0x48a73f0,'405553564156488d6c24c14881ec8800'],
-  ['weapon_paint_preview_list_query_callsite',0x48a74f5,'e846ce4fff4c8bf84885c074294863f7']
+  ['weapon_paint_preview_list_scope',0x4972fb0,'405553564156488d6c24c14881ec8800'],
+  ['weapon_paint_preview_list_query_callsite',0x49730b5,'e856e549ff4c8bf84885c074294863f7']
  );
  if(weaponFPreviewPurchaseVerified)specs.push(
-  ['weapon_f_preview_purchase_scope',0x48a7c50,'48895c2418488974242055574156488d'],
-  ['weapon_f_preview_purchase_query_callsite',0x48a7d0b,'e830c64fff4885c07434488b8e780700']
+  ['weapon_f_preview_purchase_scope',0x4973810,'48895c2418488974242055574156488d'],
+  ['weapon_f_preview_purchase_query_callsite',0x49738cb,'e840dd49ff4885c07434488b8e780700']
  );
  for(const [name,rva,hex] of specs){
   try{
@@ -99,27 +99,27 @@
  const targetProductLayout=(()=>{
   if(!cosmeticLookupVerified)return null;
   try{
-   for(const [address,expected] of [[0x4130bc0,'418bf8488bf1e8c5cc19034533ed488b'],
-    [0x413105d,'e87e34c7ff84c00f85ad000000488bce'],[0x4131084,'ff90d0020000488b18486340084c69f0'],
-    [0x41310a7,'e89492c5ff3938740e4881c398000000'],[0x46391b0,'405741564883ec484c8bf2488bf9488b'],
-    [0x1275770,'48895c24084889742410574883ec2041'],[0x12757f0,'4d8908488d8098000000488b4af84d8d'],
-    [0x3d8a340,'40534883ec20440fb64a30488bd9c701'],[0x12d5ec0,'40534883ec20488bd9e8221800004885'],
-    [0x1152da0,'488b4128488902488bc2c3cccccccccc'],[0x12d76f0,'448b0d9d539a0a4585c9744a488b058d']])matchCode(address,expected);
-   if(!b.add(0x8f9edc8).readPointer().equals(b.add(0x1152da0)))throw Error('item_name_slot');
-   return {readRegistry:new NativeFunction(b.add(0x12d76f0),'pointer',[]),
-    rawItems:b.add(0x46391b0),periodReturn:b.add(0x4131062)};
+   for(const [address,expected] of [[0x41a6550,'418bf8488bf1e8f5fa21034533ed488b'],
+    [0x41a69ed,'e8beadc6ff84c00f85ad000000488bce'],[0x41a6a14,'ff90d0020000488b18486340084c69f0'],
+    [0x41a6a37,'e8240fc5ff3938740e4881c398000000'],[0x46e76c0,'405741564883ec484c8bf2488bf9488b'],
+    [0x129ef80,'48895c24084889742410574883ec2041'],[0x129f000,'4d8908488d8098000000488b4af84d8d'],
+    [0x3df7960,'40534883ec20440fb64a30488bd9c701'],[0x13027a0,'40534883ec20488bd9e8221800004885'],
+    [0x1174970,'488b4128488902488bc2c3cccccccccc'],[0x1303fd0,'448b0d95d0ae0a4585c9744a488b0585']])matchCode(address,expected);
+   if(!b.add(0x90a22a0).readPointer().equals(b.add(0x1174970)))throw Error('item_name_slot');
+   return {readRegistry:new NativeFunction(b.add(0x1303fd0),'pointer',[]),
+    rawItems:b.add(0x46e76c0),periodReturn:b.add(0x41a69f2)};
   }catch(error){emit('native_shop_target_filter_unavailable',{reason:String(error)});return null;}
  })();
  const itemCopyLookup=(()=>{
   if(!targetProductLayout)return null;
   try{
-   matchCode(0x12757db,'4c8d1dde95d207488d3da79acf070f1f');
-   matchCode(0x1275849,'4d899868ffffff0fb64a88888838ff');
-   matchCode(0x12d61f0,'4889742418574883ec30488bf9e8ee');
-   matchCode(0x12eccd0,'0fb641303c010f84249ef1ff3c020f84');
-   const vtable=b.add(0x8f9edc0);
-   if(!vtable.add(0x10).readPointer().equals(b.add(0x12eccd0)))throw Error('item_type_slot');
-   return {vtable,readTid:new NativeFunction(b.add(0x3d8a340),'pointer',['pointer','pointer'])};
+   matchCode(0x129efeb,'4c8d1da632e007488d3d2f95dc070f1f');
+   matchCode(0x129f059,'4d899868ffffff0fb64a88888838ff');
+   matchCode(0x1302ad0,'4889742418574883ec30488bf9e8ee');
+   matchCode(0x1319b40,'0fb641303c010f843431f1ff3c020f84');
+   const vtable=b.add(0x90a2298);
+   if(!vtable.add(0x10).readPointer().equals(b.add(0x1319b40)))throw Error('item_type_slot');
+   return {vtable,readTid:new NativeFunction(b.add(0x3df7960),'pointer',['pointer','pointer'])};
   }catch(error){emit('native_shop_unresolved_item_filter_unavailable',{reason:String(error)});return null;}
  })();
  const itemTidTags=new Set([1,2,3,4,5,7,8,9,10,12,13,15,16]);
@@ -186,15 +186,15 @@
   const paths=new Map();
   if(!cosmeticLookupVerified)return paths;
   try{
-   matchCode(0x4130b90,'48895c24184c894c24205556574154415541564157488d6c24f04881ec10010000');
-   matchCode(0x4131176,'488b9c24600100004881c410010000415f415e415d415c5f5e5dc3');
+   matchCode(0x41a6520,'48895c24184c894c24205556574154415541564157488d6c24f04881ec10010000');
+   matchCode(0x41a6b06,'488b9c24600100004881c410010000415f415e415d415c5f5e5dc3');
   }catch(error){emit('native_shop_exact_frame_unavailable',{reason:String(error)});return paths;}
   // The outfit click calls the helper directly. Both paint wrappers have a
   // saved, unhooked return slot, but their exact return addresses differ.
   for(const [helperReturn,uiReturns,stackDelta,body,bodyBytes,call,callBytes] of [
-   [0x4896bd6,[0x4896bd6],0x70,0x4896ad0,'4883ec504c8bea488bf1e8f171fefe4d',0x4896bd1,'e8ba9f89ff8b5dd8eb0c8bdf48897dd0'],
-   [0x3da4267,[0x4897035],0,0x3da4230,'44884c2420534883ec308bdae84fbf38',0x3da4262,'e829c93800837c242800488d4c24207e'],
-   [0x3da437e,[0x487b290,0x487a70a,...(weaponPaintPreviewLookupVerified?[0x48a74fa]:[]),...(weaponFPreviewPurchaseVerified?[0x48a7d10]:[])],0,0x3da4340,'48895c240844884c2420574883ec308b',0x3da4379,'e812c83800488b442428488b5c242085']
+   [0x4965186,[0x4965186],0x70,0x4965080,'4883ec504c8bea488bf1e8713ef7fe4d',0x4965181,'e89a1384ff8b5dd8eb0c8bdf48897dd0'],
+   [0x3e11537,[0x49655e5],0,0x3e11500,'44884c2420534883ec308bdae80f4639',0x3e11532,'e8e94f3900837c242800488d4c24207e'],
+   [0x3e1164e,[0x49466d0,0x4945b4a,...(weaponPaintPreviewLookupVerified?[0x49730ba]:[]),...(weaponFPreviewPurchaseVerified?[0x49738d0]:[])],0,0x3e11610,'48895c240844884c2420574883ec308b',0x3e11649,'e8d24e3900488b442428488b5c242085']
   ]){
    try{
     matchCode(body,bodyBytes);matchCode(call,callBytes);
@@ -204,43 +204,43 @@
   return paths;
  })();
  const directOutfitShopVerified=(()=>{
-  if(!exactProductFrames.has(b.add(0x4896bd6).toString()))return false;
+  if(!exactProductFrames.has(b.add(0x4965186).toString()))return false;
   try{
-   matchCode(0x4130204,'e8170d39004885c07416f7400800000060750d488b80680400004883c4205bc3');
+   matchCode(0x41a5b94,'e817603c004885c07416f7400800000060750d488b80680400004883c4205bc3');
    return true;
   }catch(_){return false;}
  })();
  if(directOutfitShopVerified)try{
   // OnEventItemClicked first checks availability, then retrieves the options
   // for its existing purchase dialog. This is separate from the details view.
-  if(!b.add(0x9d9b130).readPointer().equals(b.add(0x9da01c0))||
-     !b.add(0x9d9b138).readPointer().equals(b.add(0x3880240)))throw Error('outfit_click_reflection');
-  for(const [rva,bytes] of [[0x3880312,'e829170101488b5c2430488b742440'],
+  if(!b.add(0x9ed0db0).readPointer().equals(b.add(0x9ec6598))||
+     !b.add(0x9ed0db8).readPointer().equals(b.add(0x38dc3a0)))throw Error('outfit_click_reflection');
+  for(const [rva,bytes] of [[0x38dc472,'e8f93b0801488b5c2430488b742440'],
    [outfitClickEntry,'4055534156488d6c24f04881ec10010000'],
-   [0x4891b5a,'e831e689ff4885c0742c4c8d4c2420'],
-   [0x4891b80,'e80bf089ff8b442438488b5c2430'],
-   [0x4891c92,'e8f9e489ff4885c0742c4c8d4c2420'],
-   [0x4891cb8,'e8d3ee89ff8b5c24584c8b642450']])matchCode(rva,bytes);
-  const returns=[0x4891b85,0x4891cbd];
+   [0x496018a,'e8915984ff4885c0742c4c8d4c2420'],
+   [0x49601b0,'e86b6384ff8b442438488b5c2430'],
+   [0x49602c2,'e8595884ff4885c0742c4c8d4c2420'],
+   [0x49602e8,'e8336284ff8b5c24584c8b642450']])matchCode(rva,bytes);
+  const returns=[0x49601b5,0x49602ed];
   cosmeticScopes.push(outfitClickEntry);cosmeticLookupReturns.set(outfitClickEntry,returns);
   for(const rva of returns)exactProductFrames.set(b.add(rva).toString(),{direct:true,stackDelta:0x130,uiReturns:[b.add(rva)]});
  }catch(error){emit('native_shop_outfit_click_unavailable',{reason:String(error)});}
- const relatedProductsEntry=0x4d2f290,relatedProductsReturn=0x4d2f551;
+ const relatedProductsEntry=0x4e1a3d0,relatedProductsReturn=0x4e1a691;
  const relatedProducts=(()=>{
   if(!directOutfitShopVerified)return null;
   try{
    // The multiple-product path binds the clicked data to the native popup.
    // Its OnSetData callback queries again to populate the visible shop rows.
-   for(const [rva,bytes] of [[0x4891ff1,'e85a1c51ff48837da000488bd8741548'],
-    [0x3da3d10,'e8dbfdd200498b06488944243048c744'],[0x4ad3b9c,'488b07488bd3488bcfff905005000048'],
+   for(const [rva,bytes] of [[0x4960621,'e8fa084bff48837da000488bd8741548'],
+    [0x3e10fe0,'e8ab06da00498b06488944243048c744'],[0x4bb173c,'488b07488bd3488bcfff905005000048'],
     [relatedProductsEntry,'48895c24185556574154415541564157488dac2410feffff4881ecf0020000'],
-    [0x38aeb70,'4c8bdc4883ec78488b05321442084885'],[0x4d2f4ca,'488b47384885c074058b5848eb03418b'],
-    [0x4d2f528,'e8630c40ff4885c07428664489642458'],[0x4d2f532,'664489642458448864245b4c8d4c2458'],
-    [0x4d2f54c,'e83f1640ff8b4590488b7d88eb11498b']])matchCode(rva,bytes);
-   const vtable=b.add(0x9d216e0);
+    [0x390d580,'4c8bdc4883ec78488b05928253084885'],[0x4e1a60a,'488b47384885c074058b5848eb03418b'],
+    [0x4e1a668,'e8b3b438ff4885c07428664489642458'],[0x4e1a672,'664489642458448864245b4c8d4c2458'],
+    [0x4e1a68c,'e88fbe38ff8b4590488b7d88eb11498b']])matchCode(rva,bytes);
+   const vtable=b.add(0x9e4fa70);
    if(!vtable.add(0x550).readPointer().equals(b.add(relatedProductsEntry)))throw Error('related_products_popup_slot');
-   const customizingClass=new NativeFunction(b.add(0x38aeb70),'pointer',[]);
-   const bindReturn=b.add(0x4ad3bab),lookupReturn=b.add(relatedProductsReturn);
+   const customizingClass=new NativeFunction(b.add(0x390d580),'pointer',[]);
+   const bindReturn=b.add(0x4bb174b),lookupReturn=b.add(relatedProductsReturn);
    cosmeticScopes.push(relatedProductsEntry);
    cosmeticLookupReturns.set(relatedProductsEntry,[relatedProductsReturn]);
    exactProductFrames.set(lookupReturn.toString(),{direct:true,stackDelta:0x330,uiReturns:[lookupReturn]});
@@ -286,9 +286,9 @@
  }
  // The native predicate follows this same local player. All three helper
  // functions are already verified by the authenticated central entry gate.
- const playerOf=new NativeFunction(b.add(0x72cd890),'pointer',['pointer','int']);
- const accountOf=new NativeFunction(b.add(0x44c0f20),'pointer',['pointer']);
- const netMode=new NativeFunction(b.add(0x6ebefd0),'int',['pointer']);
+ const playerOf=new NativeFunction(b.add(0x73c6050),'pointer',['pointer','int']);
+ const accountOf=new NativeFunction(b.add(0x456bbb0),'pointer',['pointer']);
+ const netMode=new NativeFunction(b.add(0x6fb7b60),'int',['pointer']);
  function localAccount(context){
   if(context.isNull()||(context.add(8).readU32()&0x60000030))return null;
   const pc=playerOf(context,0);if(pc.isNull()||(pc.add(8).readU32()&0x60000030)||pc.add(0x108).readU8()!==3||netMode(pc)!==0)return null;
@@ -355,9 +355,9 @@
   const now=BigInt(Date.now())*10000n+621355968000000000n;
   return (start===0n||now>=start)&&(end===0n||now<end);
  }
- const callers=[0x463d630,0x463d200,0x463cdff],callerNames=callers.map(value=>'0x'+value.toString(16));
+ const callers=[0x46ebb40,0x46eb710,0x46eb30f],callerNames=callers.map(value=>'0x'+value.toString(16));
  const callerByAddress=new Map(callers.map((value,index)=>[b.add(value).toString(),callerNames[index]]));
- if(cosmeticLookupVerified)callerByAddress.set(b.add(0x4131072).toString(),'0x4131072');
+ if(cosmeticLookupVerified)callerByAddress.set(b.add(0x41a6a02).toString(),'0x41a6a02');
  const counts={period_calls:0,period_overrides:0,visibility_calls:0,visibility_overrides:0,read_errors:0,item_lookup_calls:0,cosmetic_unwind_calls:0,
   target_period_exclusions:0,target_visibility_exclusions:0,cosmetic_exact_return_frames:0,
   target_period_skips:0,target_visibility_skips:0,target_item_tid_resolves:0,target_item_tid_cache_hits:0};
@@ -393,7 +393,7 @@
     const caller=callerByAddress.get(this.returnAddress.toString());
     if(!caller)return;
     const object=args[0];
-    if(caller==='0x4131072'){
+    if(caller==='0x41a6a02'){
      if(!lookupFrames.has(this.threadId))return;
      if(object.isNull()||(object.add(8).readU32()&0x60000030))return;
     }else if(!localOwner(object))return;
@@ -401,7 +401,7 @@
     this.shop=object.add(0x84).readS32();this.tid=row.add(8).readS32();if(recharge(this.tid))return;
     this.window=pairs.get(this.shop+':'+this.tid);
     if(!active(this.window))return;
-    if(caller==='0x4131072'){
+    if(caller==='0x41a6a02'){
       if(skipUnrelatedProduct(this,object,row,'visibility'))return;
       this.lookupHelper=itemLookupOwner(object,this.threadId,this.context);
       if(!this.lookupHelper)return;
@@ -442,7 +442,7 @@
   try{
    if(fallbackVisibilityHandle){fallbackVisibilityHandle.detach();fallbackVisibilityHandle=null;}
    if(nativeVisibility&&visibilityHandle){visibilityHandle.detach();visibilityHandle=null;nativeVisibility=false;}
-   if(!visibilityHandle)visibilityHandle=Interceptor.attach(b.add(0x46394f0),visibilityHandlers);
+   if(!visibilityHandle)visibilityHandle=Interceptor.attach(b.add(0x46e7a00),visibilityHandlers);
    Interceptor.flush();visibilityRoutingReady=true;
    emit('native_shop_visibility_routing_fallback',{reason,mode:'original_full_JS_checks'});
   }catch(error){visibilityRoutingReady=false;routingError('global_visibility_attach',error);}
@@ -453,10 +453,10 @@
    // pinned frame shape. Only their fallback needs a real Frida CpuContext.
    const needed=[...itemLookupFrames.values()].some(frames=>frames.some(frame=>frame.visibilityFallback));
    if(needed&&!fallbackVisibilityHandle)try{
-    fallbackVisibilityHandle=Interceptor.attach(b.add(0x46394f0),{
+    fallbackVisibilityHandle=Interceptor.attach(b.add(0x46e7a00),{
      onEnter(args){
       try{
-       if(this.returnAddress.equals(b.add(0x4131072))&&
+       if(this.returnAddress.equals(b.add(0x41a6a02))&&
           currentItemLookup(this.threadId,this.context)?.visibilityFallback){
         this.fallbackLookup=true;
         visibilityHandlers.onEnter.call(this,args);
@@ -475,7 +475,7 @@
   if(!scopedVisibility)return;
   const needed=lookupFrames.size>0||categoryFrames.size>0;
   if(needed&&!visibilityHandle)try{
-   visibilityHandle=Interceptor.attach(b.add(0x46394f0),visibilityHandlers);
+   visibilityHandle=Interceptor.attach(b.add(0x46e7a00),visibilityHandlers);
    Interceptor.flush();
   }catch(error){routingError('scoped_visibility_attach',error);keepGlobalVisibility('dynamic_attach_failed');}
   else if(!needed&&visibilityHandle)try{
@@ -487,9 +487,9 @@
   const scopeHandles=[];
   try{
    if(periodRouter){
-    visibilityHandle=periodRouter.attachVisibility(b.add(0x46394f0));
+    visibilityHandle=periodRouter.attachVisibility(b.add(0x46e7a00));
     Interceptor.flush();visibilityRoutingReady=true;
-    emit('native_shop_visibility_filtered_ready',{ordinary_callers:callerNames,cosmetic_caller:'0x4131072'});
+    emit('native_shop_visibility_filtered_ready',{ordinary_callers:callerNames,cosmetic_caller:'0x41a6a02'});
     nativeVisibility=true;
     return;
    }
@@ -524,7 +524,7 @@
     }
    }));
    Interceptor.flush();scopedVisibility=true;visibilityRoutingReady=true;syncVisibilityHook();
-   if(scopedVisibility)emit('native_shop_visibility_scoped_ready',{ordinary_callers:callerNames,cosmetic_caller:'0x4131072'});
+   if(scopedVisibility)emit('native_shop_visibility_scoped_ready',{ordinary_callers:callerNames,cosmetic_caller:'0x41a6a02'});
   }catch(error){
    for(const handle of scopeHandles)try{handle.detach();}catch(detachError){routingError('category_scope_detach',detachError);}
    routingError('category_scope_install',error);keepGlobalVisibility('category_scope_unavailable');
@@ -572,7 +572,7 @@
     const calls=trimVisibilityCalls(thread,rsp);
     try{
      const call={threadId:thread,returnAddress:caller,context:{rsp,rbp,rsi},registerSnapshot:true};
-     if(fallbackVisibilityHandle&&caller.equals(b.add(0x4131072))&&
+     if(fallbackVisibilityHandle&&caller.equals(b.add(0x41a6a02))&&
         currentItemLookup(thread,call.context)?.visibilityFallback)return;
      visibilityHandlers.onEnter.call(call,[product]);
      calls.push({key,call});visibilityCalls.set(thread,calls);
@@ -761,13 +761,13 @@
     ' if (override != result) gum_invocation_context_replace_return_value(ic, GINT_TO_POINTER(override));\n'+
     '}\n',
     {lookup_slots:slots,counters:stats,catalog_tids:tids,raw_items:targetProductLayout.rawItems,
-     period_return:targetProductLayout.periodReturn,visibility_return:b.add(0x4131072),shop_callers:shopCallers,
-     read_registry:b.add(0x12d76f0),read_self:readSelf,check_blocked:checkBlocked,
+     period_return:targetProductLayout.periodReturn,visibility_return:b.add(0x41a6a02),shop_callers:shopCallers,
+     read_registry:b.add(0x1303fd0),read_self:readSelf,check_blocked:checkBlocked,
      visibility_enter:visibilityEnter,visibility_leave:visibilityLeave});
    const selectScope=new NativeFunction(native.select_scope,'void',['uint','pointer']);
    listener=Interceptor.attach(address,{onEnter:native.period_enter,onLeave:native.period_leave});
    Interceptor.flush();
-   emit('native_shop_period_router_ready',{active:true,cosmetic_caller:'0x4131062',native_blocked_only:true,original_invocation:true});
+   emit('native_shop_period_router_ready',{active:true,cosmetic_caller:'0x41a69f2',native_blocked_only:true,original_invocation:true});
    return {
     native,checkBlocked,visibilityEnter,visibilityLeave,tids,slots,stats,slotSize,shopCallers,trimVisibilityCalls,
     attachVisibility(address){
@@ -818,9 +818,9 @@
    onEnter(args){
     if(entry===cosmeticScopes[1])paintLookups.detail++;
     if(entry===cosmeticScopes[2])paintLookups.inventory++;
-    if(entry===0x487a640)paintLookups.preview_list++;
-    if(entry===0x48a73f0)paintLookups.weapon_preview_list++;
-    if(entry===0x48a7c50)paintLookups.weapon_preview_buy++;
+    if(entry===0x4945a80)paintLookups.preview_list++;
+    if(entry===0x4972fb0)paintLookups.weapon_preview_list++;
+    if(entry===0x4973810)paintLookups.weapon_preview_buy++;
     // Even an invalid nested UI invocation is a barrier to an outer scope.
     const frame={entry,ui:args[0],account:null,stack:null,caller:null,
      lookupReturns:cosmeticLookupReturns.get(entry).map(rva=>b.add(rva))};this.cosmeticFrame=frame;
@@ -831,7 +831,7 @@
      stack=trimFrames(lookupFrames,this.threadId,frame.stack);
      trimFrames(categoryFrames,this.threadId,frame.stack);
      if(entry===relatedProductsEntry)frame.itemTid=relatedProducts.itemTid(frame.ui,args[1],frame.caller);
-     if((entry!==outfitClickEntry||frame.caller.equals(b.add(0x3880317)))&&
+     if((entry!==outfitClickEntry||frame.caller.equals(b.add(0x38dc477)))&&
         (entry!==relatedProductsEntry||frame.itemTid>0))frame.account=localAccount(frame.ui);
     }catch(_){counts.read_errors++;}
     stack.push(frame);lookupFrames.set(this.threadId,stack);syncVisibilityHook();
@@ -844,7 +844,7 @@
     const at=stack.lastIndexOf(frame);if(at>=0)stack.splice(at,1);if(!stack.length)lookupFrames.delete(this.threadId);syncVisibilityHook();
    }
   }));
-  if(cosmeticLookupVerified)handles.push(Interceptor.attach(b.add(0x4130b90),{
+  if(cosmeticLookupVerified)handles.push(Interceptor.attach(b.add(0x41a6520),{
    onEnter(args){
     counts.item_lookup_calls++;
     const frame={stack:this.context.rsp,caller:this.returnAddress,valid:false,lookupFrame:null,account:null};this.itemLookupFrame=frame;
@@ -897,7 +897,7 @@
     syncVisibilityHook();
    }
   }));
-  const periodAddress=b.add(0x3da44e0);
+  const periodAddress=b.add(0x3e117b0);
   periodRouter=installPeriodRouter(periodAddress);
   handles.push(periodRouter||Interceptor.attach(periodAddress,periodHandlers));
   installVisibilityRouting();
@@ -920,8 +920,8 @@
     catalog.set(key,{characters,window:pairs.get(key)});
    }
   }catch(error){emit('native_shop_slot_purchase_disabled',{reason:'catalog_guard',error:String(error)});return;}
-  const resolveWeak=new NativeFunction(b.add(0x17893e0),'pointer',['pointer']);
-  const characterByTid=new NativeFunction(b.add(0x40fa6a0),'pointer',['pointer','int']);
+  const resolveWeak=new NativeFunction(b.add(0x17b83e0),'pointer',['pointer']);
+  const characterByTid=new NativeFunction(b.add(0x416e5e0),'pointer',['pointer','int']);
   const buys=new Map(),rooms=new Map(),slotHandles=[];
   const top=(map,thread)=>(map.get(thread)||[]).slice(-1)[0];
   const push=(map,thread,frame)=>{const stack=map.get(thread)||[];stack.push(frame);map.set(thread,stack);};
@@ -940,7 +940,7 @@
     now.product.equals(buy.choice.product)&&now.tid===buy.choice.tid&&now.shop===buy.choice.shop;
   }
   try{
-   slotHandles.push(Interceptor.attach(b.add(0x4d01220),{
+   slotHandles.push(Interceptor.attach(b.add(0x4dec030),{
     onEnter(args){
      // An invalid nested invocation is a barrier, never an outer authorization.
      const buy={valid:false,ui:args[0]};this.slotBuy=buy;push(buys,this.threadId,buy);
@@ -948,12 +948,12 @@
      catch(_){counts.read_errors++;}
     },onLeave(){if(this.slotBuy)pop(buys,this.threadId,this.slotBuy);}
    }));
-   slotHandles.push(Interceptor.attach(b.add(0x40fa930),{
+   slotHandles.push(Interceptor.attach(b.add(0x416e870),{
     onEnter(args){
      const room={valid:false};this.slotRoom=room;push(rooms,this.threadId,room);
      try{
       const buy=top(buys,this.threadId);
-      if(!this.returnAddress.equals(b.add(0x4d017b6))||!buy||!buy.valid||!args[0].equals(buy.account)||!stillCurrent(buy))return;
+      if(!this.returnAddress.equals(b.add(0x4dec5c6))||!buy||!buy.valid||!args[0].equals(buy.account)||!stillCurrent(buy))return;
       room.valid=true;room.buy=buy;room.account=args[0];room.count=null;room.capacity=null;
      }catch(_){counts.read_errors++;}
     },onLeave(result){
@@ -973,18 +973,18 @@
      }catch(_){counts.read_errors++;}
     }
    }));
-   slotHandles.push(Interceptor.attach(b.add(0x40fa0c0),{
+   slotHandles.push(Interceptor.attach(b.add(0x416e000),{
     onEnter(args){this.slotCount=null;const room=top(rooms,this.threadId);
-     if(room&&room.valid&&this.returnAddress.equals(b.add(0x40fa957))&&args[0].equals(room.account))this.slotCount={room,out:args[1]};
+     if(room&&room.valid&&this.returnAddress.equals(b.add(0x416e897))&&args[0].equals(room.account))this.slotCount={room,out:args[1]};
     },onLeave(result){try{
      const sample=this.slotCount;if(!sample||top(rooms,this.threadId)!==sample.room||sample.out.isNull()||!result.equals(sample.out))return;
      const n=sample.out.add(8).readS32(),capacity=sample.out.add(12).readS32();
      if(n>=0&&capacity>=n)sample.room.count=n;
     }catch(_){counts.read_errors++;}}
    }));
-   slotHandles.push(Interceptor.attach(b.add(0x4111d80),{
+   slotHandles.push(Interceptor.attach(b.add(0x4185d20),{
     onEnter(args){this.slotCapacity=null;try{const room=top(rooms,this.threadId);
-     if(!room||!room.valid||!this.returnAddress.equals(b.add(0x40fa964))||(args[1].toInt32()&255)!==3)return;
+     if(!room||!room.valid||!this.returnAddress.equals(b.add(0x416e8a4))||(args[1].toInt32()&255)!==3)return;
      let inventory=room.account.add(0x318).readPointer();if(inventory.isNull())inventory=room.account.add(0x310).readPointer();
      if(!inventory.isNull()&&args[0].equals(inventory))this.slotCapacity=room;
     }catch(_){counts.read_errors++;}},onLeave(result){
@@ -995,7 +995,7 @@
   emit('native_shop_slot_purchase_ready',{bundles:catalog.size,character_slot_limit:limit,owned_characters_only:true,server_purchase_required:true});
  }
  installOwnedCharacterGate();
- if(visibilityRoutingReady)emit('native_shop_visibility_ready',{active:true,protocol_revision:773919,pairs:pairs.size,products:windows.size,catalog_sha256:cfg.catalog_sha256,
+ if(visibilityRoutingReady)emit('native_shop_visibility_ready',{active:true,protocol_revision:782063,pairs:pairs.size,products:windows.size,catalog_sha256:cfg.catalog_sha256,
   country_code:cfg.country_code,policy_source:cfg.policy_source,category_caller_rvas:callerNames,utc_sale_window:true,recharge_type_unchanged:true});
  else emit('native_shop_visibility_unavailable',{active:false,reason:'All visibility routes failed',period_hook_retained:true,game_lifetime_action:false});
  setInterval(()=>emit('native_shop_visibility_counts',{...counts,...(periodRouter?periodRouter.report():{}),

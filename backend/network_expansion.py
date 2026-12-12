@@ -21,7 +21,8 @@ QUERY_KEYS={1401:'mailbox',1603:'random_shop_purchases',1901:'platform_achieveme
     3600:'world_quests',3601:'world_buffs',11405:'time_trials',1327:'void_erosion_entrance',1328:'trial_entrance'}
 
 def collections():
-    return {key:response_schema(proc)[0][1] for proc,key in QUERY_KEYS.items()}
+    from network_expansion_schemas import schema as expansion_schema
+    return {key: expansion_schema('M1Response_' + NAMES[proc])[0][1] for proc, key in QUERY_KEYS.items()}
 
 class Reject(ValueError):
     def __init__(self,reason):self.reason=reason
@@ -113,7 +114,11 @@ def sell(tx,request):
         if row is None:raise Reject(3)
         if count>row['StackCount']:raise Reject(14)
         if row['EquipCount'] or row['WareHouseType'] or any(r['RuneUid']==item_uid and r['TagStatus']>=2 for r in inv['RuneAdditionalInfos']):raise Reject(7)
-        data=by_id('M1RuneData')[group['Tid']];price=data['SellingPrice'];currency=data['SellingType']
+        data=(by_id('M1RuneData').get(group['Tid'])
+              or by_id('M1TriggerRuneData').get(group['Tid'])
+              or by_id('M1AncestorRuneData').get(group['Tid']))
+        if data is None:raise Reject(3)
+        price=data['SellingPrice'];currency=data['SellingType']
         if price<=0 or not currency:raise Reject(7)
         consume_rune(tx,group,row,count)
     elif kind==5:
@@ -198,7 +203,9 @@ def decompose(tx,request):
         group,row=rune_by_uid(inv,uid)
         if row is None or row['StackCount']<count:raise Reject(5)
         if count > available_rune_copies(row, equipped):raise Reject(19)
-        data=by_id('M1RuneData').get(group['Tid'])
+        data=(by_id('M1RuneData').get(group['Tid'])
+              or by_id('M1TriggerRuneData').get(group['Tid'])
+              or by_id('M1AncestorRuneData').get(group['Tid']))
         if not data or not data['Decomposable'] or row['WareHouseType'] or any(r['RuneUid']==uid and r['TagStatus']>=2 for r in inv['RuneAdditionalInfos']):raise Reject(15)
         detail=next((r for r in data['DetailDataList'] if r['EnchantLevel']==row['Enchant']),None)
         if not detail:raise Reject(15)
@@ -250,7 +257,10 @@ def update_codex_tracking(tx, proc, request):
     table = CODEX_TRACKING_TABLES.get(tracking_type)
     if table is None:
         return False
-    target = by_id(table).get(info['TrackingTid']['Id'])
+    tid_lookup = info['TrackingTid']['Id']
+    target = by_id(table).get(tid_lookup)
+    if target is None and tracking_type == 3:
+        target = by_id('M1TriggerRuneData').get(tid_lookup) or by_id('M1AncestorRuneData').get(tid_lookup)
     if target is None or not target.get('bShowInCodex', True):
         return False
     material = info['ResearchMaterial']['Id']
@@ -318,7 +328,7 @@ def handle(service,account,proc,body):
                 if revisions is None:revisions={};service._combat_power_revisions=revisions
                 seen=revisions.get((uid,tid))
                 if old is None:values.append(dict(PlayerId=tid,Revision=revision,Value=power));response['Notification']=True
-                elif seen is None or revision>seen[0] or (revision==seen[0] and power==seen[1]):
+                elif seen is None or revision>=seen[0]:
                     old.update(Revision=revision,Value=power);response['Notification']=True
                 if response['Notification']:revisions[uid,tid]=(revision,power)
                 service.event('GameService','combat_power_report',character_tid=tid,revision=revision,value=power,result=response['Notification'])
@@ -356,12 +366,15 @@ def handle(service,account,proc,body):
                 service.event('GameService','erosion_entrance_state',procedure=proc,difficulty=value['Difficulty'],reason=value['Reason'],step=value['Step'],count=len(value['RotationSteps']),last_play_step=value['LastPlayStep'])
             elif proc==1328:
                 from instance_rotation import trial
-                value=trial(tx,value,now)
+                value=dict(trial(tx,value,now))
+                value.setdefault('TrialPresetRemainTimeSec', 0)
+                value.setdefault('TrialPrestGroupTid', dict(Id=0))
             elif proc==2900:
                 from instance_completion import season_at, season_state
                 season = season_at(now)
                 if season is not None:
-                    value = season_state(tx, season)
+                    value = deepcopy(season_state(tx, season))
+                value.setdefault('SeasonTrackInfos', [])
             response['Notification']=value
         elif proc in (1701,2101):
             state=tx.read('content_clock');now=ticks()

@@ -1,0 +1,2413 @@
+{
+  "schema_version": 1,
+  "target_client_sha256": "afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919",
+  "reference_client_sha256": "59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896",
+  "scope": "782063-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin-missions-inventory-fortress-offline-extras",
+  "enabled_modules": [
+    {
+      "relative": "tools/launcher_exception_observer.js",
+      "sha256": "05e760d2bee7aba63399065e80d508391be1d4ea2b2ab8f8c4bcd6e8daaed114",
+      "before_sha256": "79e6f83ced977f5ef07bee29eb92e14213c51c3dcb68ac37751e5d48c857a9bc",
+      "changed": true,
+      "role": "optional-passive-observation"
+    },
+    {
+      "relative": "tools/launcher_event_router.js",
+      "sha256": "35bf923610a14a66e4ab6d6adab12b4a0b9a6fc9d441a9fcaa584aada2c270fa",
+      "before_sha256": "2d27809ad0f39b32877eb67f56559988bf344b40d216cb1c7dd9a2beffaa8cbc",
+      "changed": true,
+      "role": "first-world-native-entry"
+    },
+    {
+      "relative": "tools/launcher_bridge.js",
+      "sha256": "4df901a01eab8363980b7dbbfb1ae8cab3e3fdc11b6d13a0e77d9cd7a86fa130",
+      "before_sha256": "e00ccf7a6d361f7912ae1a0f4e3897d41eb16e01328a35056326c34e7a01480c",
+      "changed": true,
+      "role": "first-world-native-entry",
+      "previous_first_world_sha256": "6328f4225c84dac1380c66dbe973ef4cde062140dd02731672762308b5d726aa",
+      "previous_matching_loot_sha256": "533f68ef7045b1ae583438eb99e722260d2a077fe6a63bf4b500e383e9c352a9",
+      "previous_stable_0_3_0_sha256": "bac4ef5269e044c154864697babb5fefa64f48e8bb22d8f71f53e143774a7eb8",
+      "previous_stable_0_3_2_sha256": "5cf6de36d3f22ca7239dc0855d2de98551c7ecc580eafa87f8018880bfa5b7bc"
+    },
+    {
+      "relative": "tools/launcher_name_display_bridge.js",
+      "before_sha256": "dd1813f81dfc1da6e14e3685ccfb7de4a29f346f1fd3ce030f10aed15d74e011",
+      "changed": true,
+      "role": "reviewed-remaining-offline-compatibility",
+      "sha256": "577ed2549f5b15fb2ba0c1bdc187b67f343570f3727d7805f4c42a6ab99bd0c6"
+    },
+    {
+      "relative": "tools/launcher_title_creation_bridge.js",
+      "sha256": "2dc497ca61ad855a7c40d09964cc906d94afc11097423b440ba9cd9051a44d90",
+      "before_sha256": "e866d0c5b6b92e9173c0c5d5aa1d12ad0c7f731ae88d86375d1e44708b54d68a",
+      "changed": true,
+      "role": "first-world-native-entry"
+    },
+    {
+      "relative": "tools/launcher_progress_bridge.js",
+      "sha256": "54e4d4defe386a0578adeae87244f855f3e8a98200e86cdd484d597d01e68fdd",
+      "before_sha256": "3f289664925b7836587511eb7258bcb938013f6ee2152b11a80021b5f51ce3fc",
+      "changed": true,
+      "role": "first-world-native-entry"
+    },
+    {
+      "relative": "tools/launcher_selection_bridge.js",
+      "sha256": "1412bf2105a4f73f735685725f20456cf58d425403ffdee1f51b097f5cf2d56d",
+      "before_sha256": "62e41c277260b13bfc1d821f3001d17e3e4ea663ed11d2e724b4da92a7646046",
+      "changed": true,
+      "role": "first-world-native-entry"
+    },
+    {
+      "relative": "tools/launcher_inventory_bridge.js",
+      "before_sha256": "18d62b42859dae1a6b7a5de30c4fdc8901779bd2ae083501eef74c327482dd9e",
+      "role": "authenticated-native-three-chain-test-candidate",
+      "changed": true,
+      "sha256": "849dbfed0272a1fbf765bb724213c07dc742c6a38c764362c3a10e2669776b69"
+    },
+    {
+      "relative": "tools/launcher_wheel_bridge.js",
+      "before_sha256": "ff48c97090e7632b5580479959dece5a483a02859f7d46146565419bdda97878",
+      "changed": true,
+      "role": "reviewed-remaining-offline-compatibility",
+      "sha256": "cfff6657854a9c3dd173ae33b959659dfe641e803f9f9677cef4cc375d4e5da7"
+    },
+    {
+      "relative": "tools/launcher_boundary_bridge.js",
+      "sha256": "be52e8d3fb7b7096f9dc2ba66650465ea1f6033db745a3289841a044d824752c",
+      "before_sha256": "0b43623d8dcc22b34f959bdc45a93ad690a71bb89903daa89ceccef47c764968",
+      "changed": true,
+      "role": "standalone-field-ceiling-correction"
+    },
+    {
+      "relative": "tools/launcher_mission_bridge.js",
+      "before_sha256": "18ed5aade6e559111b6745c5e788430f7767d27d67d3ef421d01d329c3ff246c",
+      "role": "authenticated-native-three-chain-test-candidate",
+      "changed": true,
+      "sha256": "bda9a7fb4bfd3c5e3de9bb5513112aaa74d8c8b739707f997ec990c4d23e4282",
+      "previous_stable_0_5_0_sha256": "b64d5bafdaa5a2b453222655156c39f58577fabaf10ae6bba68c294a6c11d3f5"
+    },
+    {
+      "relative": "tools/launcher_outpost_marker_bridge.js",
+      "before_sha256": "fddc7acd1f4062af2bbab31b34c473c37aabafb31f2650e8c60db06c7efc8cca",
+      "changed": true,
+      "role": "reviewed-remaining-offline-compatibility",
+      "sha256": "f4cba2f3236c39902b4cb753b48426c20b715afc2bcce2dd7f071ae01bb642ce"
+    },
+    {
+      "relative": "tools/launcher_fortress_bridge.js",
+      "before_sha256": "b2a978c07c18b34f2819efcd451d65f3a2332d46ddcbdc3f5cd3488b2dd2794f",
+      "role": "authenticated-native-three-chain-test-candidate",
+      "changed": true,
+      "sha256": "aa95a046e58a3b33fe466fcaa91731c76df10b08675c150ea1bcb87c3be12aba"
+    },
+    {
+      "relative": "tools/launcher_fortress_core_bridge.js",
+      "before_sha256": "6ea7f485968f005f409a080015472e427baf80e53200ecc321fda7b0bd1cda9c",
+      "role": "authenticated-native-three-chain-test-candidate",
+      "changed": true,
+      "sha256": "2f52664e819245ff746e6c05c985f454eb51b80084d4daa27433bbfb62af20d3"
+    },
+    {
+      "relative": "tools/launcher_field_boss_bridge.js",
+      "sha256": "0c939ad4cc620b36fdc28a20238d34570fa77f54c4bd6c4c9e63ef1b48b0542b",
+      "before_sha256": "1e9370166155be8908e48b86be1c149d3ce69a756fcfea52e2c8716b16ba5a8a",
+      "changed": true,
+      "role": "standalone-native-public-field-schedule"
+    },
+    {
+      "relative": "tools/launcher_wallcrasher_mode_bridge.js",
+      "sha256": "6d4ac6bea93cd6b903678ab4c804be5932fa6c0872d2248858e60445f1c95061",
+      "before_sha256": "f9dc178146814f2a9999f37466c84177f8b177ec5c88d49b6ad65208b0633a7d",
+      "changed": true,
+      "role": "authenticated-standalone-wallcrasher-mode-selection"
+    },
+    {
+      "relative": "tools/launcher_field_loot_bridge.js",
+      "sha256": "b2e6c381f3ec8a6fb3605f2024930141f92f65ac256c3c8f74cb26c40ef00a05",
+      "before_sha256": "b97a49f9ccd0ce0b8be94dfb5dfba23a654cf1d9092cf8b3bcf64b8b2a53ca0d",
+      "changed": true,
+      "role": "authenticated-monster-and-field-loot",
+      "previous_preview_051_4_sha256": "5dd2b63de3129889574449cb666f2a2b8219c396af757409c3d8064d4630eae5",
+      "previous_preview_051_5_sha256": "8421eeb8188b1e893bcd17c9e07bef2097ece20e320da852015ce38d6765746b"
+    },
+    {
+      "relative": "tools/launcher_gameplay_observer.js",
+      "before_sha256": "209e506abd013570d67b5b9da13c3b12398a9225ee02f03e5f806ed05c0e6424",
+      "changed": true,
+      "role": "reviewed-remaining-offline-compatibility",
+      "sha256": "981465c72b94c58d4270a1cf74211d7fe3ab8ee01687aa079efd86a6f40a8a41"
+    },
+    {
+      "relative": "tools/launcher_instance_bridge.js",
+      "before_sha256": "386a76979d2eafe8cc61198b2852c9322a688c0a364aad98df18125367433375",
+      "role": "local-instance-matching",
+      "sha256": "b924cdb3cbd4abffefc4ba191fa4a22a4d987a26ec23c24c124df945f38edf41",
+      "changed": true
+    },
+    {
+      "relative": "tools/launcher_instance_query_bridge.js",
+      "before_sha256": "dba8895d35ac678945e4d935b64a21ef01474fadce984e2b3a803c8e9c04dcfd",
+      "role": "local-instance-matching",
+      "sha256": "4d773db682e6535bc0c04929e2e30a70bfd6bbdc32f9a9997c30ccd4e4a38ca7",
+      "changed": true
+    },
+    {
+      "relative": "tools/launcher_session_bridge.js",
+      "before_sha256": "13e923d246a50e072aa5ee47b1bf3b1f7df0ab1274eae9abfc7e44263cbde098",
+      "role": "local-instance-matching",
+      "sha256": "810e6ce2895912a34246cd352472cdcbdc417e2d7013ccdc63729ac1f0790c93",
+      "changed": true,
+      "previous_stable_0_3_0_sha256": "0414fce04944fe24b3021b6da5c2b0df529514bf04d6e89563dad5b08efa0beb",
+      "previous_stable_0_3_2_sha256": "a60d9e511f3170e717d5d7fe2e92777ac5466af5330422505b0298c963cd9fa8"
+    },
+    {
+      "relative": "tools/launcher_period_rewards_bridge.js",
+      "before_sha256": "4a7b7a1f314356e097e45ee6a72e83cf744f2cab2cc910030978a8906f5da675",
+      "changed": true,
+      "role": "reviewed-remaining-offline-compatibility",
+      "sha256": "39c8ee89f91cafea9bc6056012146a4ca2b2b76d6643962857216acafb404690"
+    },
+    {
+      "relative": "tools/launcher_difficulty_bridge.js",
+      "before_sha256": "63b5d846975acd8dffdbb4e31cdd85c5e19793b28704e27b144177cd1f76b731",
+      "changed": true,
+      "role": "reviewed-owned-endgame-native",
+      "sha256": "b6882e0901d7611d2296d77c87839008c58a7b4056b8b49892afe2ea9284b2c2",
+      "previous_stable_0_3_2_sha256": "6e253c2ae95132e88128819442f1e02018bbd33d5c9afde035f77e201bb6d699",
+      "previous_preview_051_1_sha256": "b6d0c4f66d74ebc3066d6c033a1ef6d50652796c1af41c7ec8e8412dfdb7eac8",
+      "previous_preview_051_2_sha256": "cdecf1111d8f353f3bcd6ae71fd66c15466fa077cbc7bd51b57d6d788d62a551",
+      "previous_preview_051_3_sha256": "046046592062d01e2238c1b39f6fe203c35a5e92e6a185bd576bcc04f1cab990",
+      "previous_preview_051_4_sha256": "3bc85caed3185718d0a72b7dc51bed93a4d789bae5534762d7860b4ea0bf6b19",
+      "previous_preview_051_5_sha256": "061292e92a0bc3e04cae7565ca594a33bf59117f3bafb26de08c1d4f715a5d34",
+      "previous_preview_051_6_sha256": "ae489d02546068a50b027fabb0eef98df14f74b6923abcf962c515fbd2988df2"
+    },
+    {
+      "relative": "tools/launcher_monet_bridge.js",
+      "before_sha256": "a79f2376b18f68b05e31f3574a6315b20210531696c4590d127214f6704369a0",
+      "changed": true,
+      "role": "reviewed-remaining-offline-compatibility",
+      "sha256": "2f33f1d80acabbdf5d55ed4fa243f202ddc71f6b247892c658a79574869167a9"
+    },
+    {
+      "relative": "tools/launcher_luna_bridge.js",
+      "before_sha256": "35e0c79ab8db0352d34403fc67d2f0a779ce396c29a5f01fbf409b2ea3240c3c",
+      "changed": true,
+      "role": "reviewed-remaining-offline-compatibility",
+      "sha256": "f69fdac73af24135cff335de9ee19b2700f6c22a69302d9b6ae747d0ac47eb4d"
+    },
+    {
+      "relative": "tools/launcher_weapon_paint_bridge.js",
+      "before_sha256": "d20b88d0fb5585f676ed4c12038a77d76e76d56cadb7d10815870381e00cfda5",
+      "changed": true,
+      "role": "reviewed-remaining-offline-compatibility",
+      "sha256": "0d17764659f4b389b00b5c4e3e68b94de44af3dfc50a0bf87b1205a37d0296f0"
+    },
+    {
+      "relative": "tools/launcher_void_vessel_bridge.js",
+      "before_sha256": "565e9ba694e6d4783947422f9a23dccecb3f462b3fec78a9553e8a5dd0883ec2",
+      "changed": true,
+      "role": "reviewed-owned-endgame-native",
+      "sha256": "363315a9104b2bfe7eec5ab7748398330550abb84f46ee50efacb36b716ad076"
+    },
+    {
+      "relative": "tools/launcher_shop_bridge.js",
+      "sha256": "da6a31764f6026b92616cfe82c148b1a677014b3ff7cd8adc69cd7031c449d35",
+      "before_sha256": "c2c103450d3bbd122d2eef4dfb6fe42a6c2d5f51f0b7427397db1bdc6535638e",
+      "changed": true,
+      "role": "ordinary-catalog-category-visibility",
+      "previous_stable_0_5_0_sha256": "9fb3c0ff1cf76c8414ab1ccba0a662ca01cc60f4587ab958c15b92a3ab5ca9b6",
+      "previous_preview_051_1_sha256": "4761b88a43b9c8d2b3fdbf1060ff858096e900d639a9b47720a8b6a171d77727",
+      "previous_preview_051_2_sha256": "84da358bf4308fb12067ca6b2cd26dea211101e1f907a84d4bad3475f5c60dec"
+    },
+    {
+      "relative": "tools/launcher_rotation_shop_bridge.js",
+      "before_sha256": "28fcc9dab200c5105d6dcf01a5777f03536a7ca0dcfdb80a35a7988e770adb21",
+      "changed": true,
+      "role": "reviewed-remaining-offline-compatibility",
+      "sha256": "d62303f326dcc2cbcfe7fe37199398a77025d80ce130f0934bd5d9a6b692b246"
+    },
+    {
+      "relative": "tools/launcher_world_observer.js",
+      "sha256": "2685062618ea78bce9634af5dd724242311ba5f71f35804686ae96b62fc467c9",
+      "before_sha256": "4e55fbd55470e6dc3cf141b651537f1f2da62a26b643e6bd1d6a194445074396",
+      "changed": true,
+      "role": "optional-passive-observation"
+    }
+  ],
+  "disabled_modules": [
+    "tools/launcher_content_calendar_bridge.js",
+    "tools/launcher_creation_trace.js",
+    "tools/launcher_initialization_observer.js",
+    "tools/launcher_luna_observer.js",
+    "tools/launcher_multiplayer_matching_bridge.js",
+    "tools/launcher_multiplayer_profile_bridge.js",
+    "tools/launcher_multiplayer_room_bridge.js",
+    "tools/launcher_multiplayer_social_bridge.js",
+    "tools/launcher_zz_diag.js",
+    "tools/launcher_zz_ints.js"
+  ],
+  "load_order": [
+    "tools/launcher_exception_observer.js",
+    "tools/launcher_event_router.js",
+    "tools/launcher_bridge.js",
+    "tools/launcher_name_display_bridge.js",
+    "tools/launcher_title_creation_bridge.js",
+    "tools/launcher_progress_bridge.js",
+    "tools/launcher_selection_bridge.js",
+    "tools/launcher_inventory_bridge.js",
+    "tools/launcher_wheel_bridge.js",
+    "tools/launcher_boundary_bridge.js",
+    "tools/launcher_mission_bridge.js",
+    "tools/launcher_outpost_marker_bridge.js",
+    "tools/launcher_fortress_bridge.js",
+    "tools/launcher_fortress_core_bridge.js",
+    "tools/launcher_field_boss_bridge.js",
+    "tools/launcher_wallcrasher_mode_bridge.js",
+    "tools/launcher_field_loot_bridge.js",
+    "tools/launcher_gameplay_observer.js",
+    "tools/launcher_instance_bridge.js",
+    "tools/launcher_instance_query_bridge.js",
+    "tools/launcher_session_bridge.js",
+    "tools/launcher_period_rewards_bridge.js",
+    "tools/launcher_difficulty_bridge.js",
+    "tools/launcher_monet_bridge.js",
+    "tools/launcher_luna_bridge.js",
+    "tools/launcher_weapon_paint_bridge.js",
+    "tools/launcher_void_vessel_bridge.js",
+    "tools/launcher_shop_bridge.js",
+    "tools/launcher_rotation_shop_bridge.js",
+    "tools/launcher_world_observer.js"
+  ],
+  "offset_overrides_allowed": false,
+  "signature_contract": {
+    "before_first_game_hook": "tools/launcher_bridge.js prelude",
+    "preceding_exception_observer": "OS API only after removing two unported reference-client phase hooks; Windows+x64+M1 branch covered by inert API fixture",
+    "preceding_event_router": "definition only; start called after all modules",
+    "required_code_entries": 341,
+    "required_title_vtable_slots": 4,
+    "optional_world_code_entries": 10,
+    "required_mismatch": "Refuse installation before first game hook",
+    "optional_world_mismatch": "Stop only world observation and record missing evidence",
+    "required_boundary_class_vtable_slots": 4,
+    "required_matching_class_vtable_slots": 50,
+    "field_loot_instruction_probe": "Exact target instruction boundary, verified before installation; no fixed dynamic GObjects values.",
+    "required_field_boss_scheduler_vtable_slots": 4,
+    "required_shop_caller_entries": 3,
+    "required_shop_predicates": 2,
+    "required_wallcrasher_mode_code_entries": 2,
+    "wallcrasher_mode_entry_signatures": [
+      {
+        "rva": "0x45a4b36",
+        "prefix16": "488d55c0488bcee87edaffff41c68588"
+      },
+      {
+        "rva": "0x7ab1280",
+        "prefix16": "48894c24085355565741574883ec3048"
+      }
+    ],
+    "required_activity_query_code_entries": 10,
+    "activity_query_entry_signatures": [
+      {
+        "rva": 27829024,
+        "prefix16": "488b42204533c04885c0410f95c04c03"
+      },
+      {
+        "rva": 73004160,
+        "prefix16": "40554881eca0000000488be9e8ff7806"
+      },
+      {
+        "rva": 58028816,
+        "prefix16": "48895c24084889742410574883ec4033"
+      },
+      {
+        "rva": 73005120,
+        "prefix16": "48895c2408574883ec20488bda488bf9"
+      },
+      {
+        "rva": 54692512,
+        "prefix16": "488b42204533c04885c0410f95c04c03"
+      },
+      {
+        "rva": 73007168,
+        "prefix16": "40554881eca0000000488be9e83f6d06"
+      },
+      {
+        "rva": 58030368,
+        "prefix16": "48895c24084889742410574883ec4033"
+      },
+      {
+        "rva": 73008192,
+        "prefix16": "48895c2420574883ec60488b05d7c422"
+      },
+      {
+        "rva": 73007088,
+        "prefix16": "40574883ec20488bf9e8926d0600488b"
+      },
+      {
+        "rva": 68460368,
+        "prefix16": "48895c24084889742410574883ec2048"
+      }
+    ],
+    "required_activity_service_vtable_slots": 16,
+    "activity_service_vtable_slots": [
+      {
+        "vtable_rva": 164187408,
+        "offset": 0,
+        "target_rva": 58029504
+      },
+      {
+        "vtable_rva": 164187408,
+        "offset": 8,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 164187408,
+        "offset": 16,
+        "target_rva": 87869792
+      },
+      {
+        "vtable_rva": 164187408,
+        "offset": 24,
+        "target_rva": 26323648
+      },
+      {
+        "vtable_rva": 164187408,
+        "offset": 32,
+        "target_rva": 18221536
+      },
+      {
+        "vtable_rva": 164187408,
+        "offset": 40,
+        "target_rva": 87892576
+      },
+      {
+        "vtable_rva": 164187408,
+        "offset": 48,
+        "target_rva": 87892608
+      },
+      {
+        "vtable_rva": 164187408,
+        "offset": 56,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 164185072,
+        "offset": 0,
+        "target_rva": 58031200
+      },
+      {
+        "vtable_rva": 164185072,
+        "offset": 8,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 164185072,
+        "offset": 16,
+        "target_rva": 87869792
+      },
+      {
+        "vtable_rva": 164185072,
+        "offset": 24,
+        "target_rva": 26323648
+      },
+      {
+        "vtable_rva": 164185072,
+        "offset": 32,
+        "target_rva": 18221536
+      },
+      {
+        "vtable_rva": 164185072,
+        "offset": 40,
+        "target_rva": 87892576
+      },
+      {
+        "vtable_rva": 164185072,
+        "offset": 48,
+        "target_rva": 87892608
+      },
+      {
+        "vtable_rva": 164185072,
+        "offset": 56,
+        "target_rva": 18118032
+      }
+    ],
+    "required_endgame_code_entries": 20,
+    "endgame_entry_signatures": [
+      {
+        "rva": 73474976,
+        "prefix16": "4c8bdc41564881ecb0000000488b8188"
+      },
+      {
+        "rva": 71279408,
+        "prefix16": "e93b6bfdffcccccccccccccccccccccc"
+      },
+      {
+        "rva": 71110256,
+        "prefix16": "448b51044c8bda4c8bc94585d20f84a5"
+      },
+      {
+        "rva": 71106640,
+        "prefix16": "48895c24105556574154415541564157"
+      },
+      {
+        "rva": 71109584,
+        "prefix16": "4885c90f848702000048894c24085541"
+      },
+      {
+        "rva": 64436112,
+        "prefix16": "488d05d9982d0548894210488d4218f2"
+      },
+      {
+        "rva": 18244960,
+        "prefix16": "488d4108c3cccccccccccccccccccccc"
+      },
+      {
+        "rva": 18244976,
+        "prefix16": "488b0133d248ff6018cccccccccccccc"
+      },
+      {
+        "rva": 18246896,
+        "prefix16": "40534883ec20488d055363ee07488bd9"
+      },
+      {
+        "rva": 57981408,
+        "prefix16": "488bc4534883ec5048897010488bda48"
+      },
+      {
+        "rva": 72937200,
+        "prefix16": "48895c24084889742410574883ec2041"
+      },
+      {
+        "rva": 57982208,
+        "prefix16": "48895c2420574883ec50488974246033"
+      },
+      {
+        "rva": 72935776,
+        "prefix16": "48896c24104889742418574883ec2049"
+      },
+      {
+        "rva": 58216624,
+        "prefix16": "488bc44889580848897010574883ec50"
+      },
+      {
+        "rva": 73390496,
+        "prefix16": "488954241048894c24085341554883ec"
+      },
+      {
+        "rva": 70013168,
+        "prefix16": "48895c24104889742418574883ec7048"
+      },
+      {
+        "rva": 70017808,
+        "prefix16": "48895c2420574883ec20488b018bda48"
+      },
+      {
+        "rva": 70011920,
+        "prefix16": "48895c24104889742418574883ec2048"
+      },
+      {
+        "rva": 129049600,
+        "prefix16": "83b908020000007e54488b8100020000"
+      },
+      {
+        "rva": 82886169,
+        "prefix16": "e8f28d3bff488bcb8b10e8e8a33bff48"
+      }
+    ],
+    "required_endgame_vtable_slots": 20,
+    "endgame_vtable_slots": [
+      {
+        "vtable_rva": 171178296,
+        "offset": 0,
+        "target_rva": 64436112
+      },
+      {
+        "vtable_rva": 171178296,
+        "offset": 8,
+        "target_rva": 18244960
+      },
+      {
+        "vtable_rva": 171178296,
+        "offset": 16,
+        "target_rva": 18244976
+      },
+      {
+        "vtable_rva": 171178296,
+        "offset": 24,
+        "target_rva": 18246896
+      },
+      {
+        "vtable_rva": 164160112,
+        "offset": 0,
+        "target_rva": 57986528
+      },
+      {
+        "vtable_rva": 164160112,
+        "offset": 8,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 164160112,
+        "offset": 16,
+        "target_rva": 87869792
+      },
+      {
+        "vtable_rva": 164160112,
+        "offset": 24,
+        "target_rva": 26323648
+      },
+      {
+        "vtable_rva": 164160112,
+        "offset": 32,
+        "target_rva": 18221536
+      },
+      {
+        "vtable_rva": 164160112,
+        "offset": 40,
+        "target_rva": 87892576
+      },
+      {
+        "vtable_rva": 164160112,
+        "offset": 48,
+        "target_rva": 87892608
+      },
+      {
+        "vtable_rva": 164160112,
+        "offset": 56,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 164340264,
+        "offset": 0,
+        "target_rva": 58217664
+      },
+      {
+        "vtable_rva": 164340264,
+        "offset": 8,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 164340264,
+        "offset": 16,
+        "target_rva": 87869792
+      },
+      {
+        "vtable_rva": 164340264,
+        "offset": 24,
+        "target_rva": 26323648
+      },
+      {
+        "vtable_rva": 164340264,
+        "offset": 32,
+        "target_rva": 18221536
+      },
+      {
+        "vtable_rva": 164340264,
+        "offset": 40,
+        "target_rva": 87892576
+      },
+      {
+        "vtable_rva": 164340264,
+        "offset": 48,
+        "target_rva": 87892608
+      },
+      {
+        "vtable_rva": 164340264,
+        "offset": 56,
+        "target_rva": 18118032
+      }
+    ],
+    "required_erosion_relogin_code_entries": 12,
+    "erosion_relogin_entry_signatures": [
+      {
+        "rva": 71253520,
+        "prefix16": "48895c24084889742410574883ec2048"
+      },
+      {
+        "rva": 73389392,
+        "prefix16": "48895c2408574883ec20488bda488bf9"
+      },
+      {
+        "rva": 73389488,
+        "prefix16": "405541544881ec980000004c8be2488b"
+      },
+      {
+        "rva": 58216992,
+        "prefix16": "48895c24104889742418574883ec2048"
+      },
+      {
+        "rva": 68848288,
+        "prefix16": "8b41304c8bd1440fb60a3b415c743b48"
+      },
+      {
+        "rva": 70017552,
+        "prefix16": "48895c2408574883ec20488b018bda48"
+      },
+      {
+        "rva": 70018016,
+        "prefix16": "ff9018030000488bcee8c2572a008998"
+      },
+      {
+        "rva": 82886152,
+        "prefix16": "807b6800751a41b001488d542430488b"
+      },
+      {
+        "rva": 82851627,
+        "prefix16": "e8e02a3cff498d8f600700008bd3488b"
+      },
+      {
+        "rva": 76474843,
+        "prefix16": "e830789dff488bd6488bcf488b5c2438"
+      },
+      {
+        "rva": 76478509,
+        "prefix16": "e8de699dff488d4c2440e8647c85fc48"
+      },
+      {
+        "rva": 82960281,
+        "prefix16": "e872823aff498b4500498bcd488b156c"
+      }
+    ],
+    "required_erosion_relogin_vtable_slots": 2,
+    "erosion_relogin_vtable_slots": [
+      {
+        "vtable_rva": 164340264,
+        "offset": 616,
+        "target_rva": 87768784
+      },
+      {
+        "vtable_rva": 164340264,
+        "offset": 800,
+        "target_rva": 73389488
+      }
+    ],
+    "required_three_chain_code_entries": 56,
+    "three_chain_entry_signatures": [
+      {
+        "rva": 70688880,
+        "prefix16": "4883ec28448b49044c8bd24c8bc14585"
+      },
+      {
+        "rva": 70843152,
+        "prefix16": "e95ba5fdffcccccccccccccccccccccc"
+      },
+      {
+        "rva": 73462320,
+        "prefix16": "4c8bdc554156498dab58ffffff4881ec"
+      },
+      {
+        "rva": 57951840,
+        "prefix16": "48895c24084889742410574883ec400f"
+      },
+      {
+        "rva": 57952080,
+        "prefix16": "48895c24084889742410574883ec400f"
+      },
+      {
+        "rva": 57952320,
+        "prefix16": "488bc44889580848897010574883ec40"
+      },
+      {
+        "rva": 57952688,
+        "prefix16": "48895c24084889742410574883ec400f"
+      },
+      {
+        "rva": 57953040,
+        "prefix16": "48895c2408488974241048897c241855"
+      },
+      {
+        "rva": 57954160,
+        "prefix16": "48895c24084889742410574883ec4033"
+      },
+      {
+        "rva": 57954512,
+        "prefix16": "488bc44889580848897010574883ec50"
+      },
+      {
+        "rva": 58156656,
+        "prefix16": "48895c24104889742418574883ec2033"
+      },
+      {
+        "rva": 58159840,
+        "prefix16": "48895c24084889742410574883ec4033"
+      },
+      {
+        "rva": 58160480,
+        "prefix16": "48895c2408488974241048897c241855"
+      },
+      {
+        "rva": 72865424,
+        "prefix16": "48895c241048896c2418574156415748"
+      },
+      {
+        "rva": 72865920,
+        "prefix16": "48895c240848896c2410488974241857"
+      },
+      {
+        "rva": 72866000,
+        "prefix16": "48895c2410488974241848897c242041"
+      },
+      {
+        "rva": 72884064,
+        "prefix16": "48895c2408574883ec20488bd9e81e4e"
+      },
+      {
+        "rva": 72913120,
+        "prefix16": "48895c2418565741574883ec40450fb6"
+      },
+      {
+        "rva": 72913392,
+        "prefix16": "48895c240848896c2410488974241857"
+      },
+      {
+        "rva": 72915744,
+        "prefix16": "48895c241848897c242041564883ec30"
+      },
+      {
+        "rva": 72916032,
+        "prefix16": "48895c2418564883ec30488bf2e83ed1"
+      },
+      {
+        "rva": 72916224,
+        "prefix16": "48895c24185556574154415541564157"
+      },
+      {
+        "rva": 72919632,
+        "prefix16": "48894c2408555356574156488d6c24c9"
+      },
+      {
+        "rva": 72920448,
+        "prefix16": "48894c2408555356574156488d6c24c9"
+      },
+      {
+        "rva": 72923104,
+        "prefix16": "405553564157488d6c24c14881ecf800"
+      },
+      {
+        "rva": 72923856,
+        "prefix16": "48896c2420564883ec30488beae8aeb2"
+      },
+      {
+        "rva": 73262688,
+        "prefix16": "48895c2408574883ec20488bfa488bd9"
+      },
+      {
+        "rva": 73269120,
+        "prefix16": "48895c2408574883ec20488bfa488bd9"
+      },
+      {
+        "rva": 73289312,
+        "prefix16": "48895c241048896c2418488974242057"
+      },
+      {
+        "rva": 73289840,
+        "prefix16": "48895c24084889742410574883ec3048"
+      },
+      {
+        "rva": 73290288,
+        "prefix16": "48894c240855564156488d6c24b94881"
+      },
+      {
+        "rva": 73292672,
+        "prefix16": "48895c24084889742410574883ec2048"
+      },
+      {
+        "rva": 73292784,
+        "prefix16": "405341574883ec38488bda4c8bf9e88d"
+      },
+      {
+        "rva": 85892704,
+        "prefix16": "48895c241848897c242055488bec4883"
+      },
+      {
+        "rva": 128283120,
+        "prefix16": "48895c24084889742410574883ec2048"
+      },
+      {
+        "rva": 71617712,
+        "prefix16": "80b978020000000f95c004028802488b"
+      },
+      {
+        "rva": 67702320,
+        "prefix16": "40574883ec2080b96004000003488bf9"
+      },
+      {
+        "rva": 71450960,
+        "prefix16": "40534883ec20488b99500100004885db"
+      },
+      {
+        "rva": 70570304,
+        "prefix16": "48895c24084889742410574883ec2048"
+      },
+      {
+        "rva": 18256608,
+        "prefix16": "4c8bdc4883ec78488b05129fd20a4885"
+      },
+      {
+        "rva": 18365408,
+        "prefix16": "4c8bdc4883ec78488b050a0ed80a4885"
+      },
+      {
+        "rva": 18256560,
+        "prefix16": "4885d2741d486342384c8d42303b4138"
+      },
+      {
+        "rva": 87911808,
+        "prefix16": "40555356574154415541564157488dac"
+      },
+      {
+        "rva": 69001872,
+        "prefix16": "4053574881ecb8000000488b0587e65f"
+      },
+      {
+        "rva": 117129616,
+        "prefix16": "4055565741544157488dac24a0feffff"
+      },
+      {
+        "rva": 117143584,
+        "prefix16": "440fb64160410fb6c0c0e8073ac27413"
+      },
+      {
+        "rva": 117143632,
+        "prefix16": "4c8bdc564881ec00010000488b05c650"
+      },
+      {
+        "rva": 119742672,
+        "prefix16": "48895c2418555657415641574881ec00"
+      },
+      {
+        "rva": 119743312,
+        "prefix16": "48895c2418555657415641574881ec00"
+      },
+      {
+        "rva": 119179728,
+        "prefix16": "48895c2408574883ec30488b010f57c0"
+      },
+      {
+        "rva": 117121872,
+        "prefix16": "4883ec28488b05bd27f5044885c0751a"
+      },
+      {
+        "rva": 71439312,
+        "prefix16": "405541564157488d6c24b94881ecd000"
+      },
+      {
+        "rva": 71446032,
+        "prefix16": "405557488d6c24b14881ecf800000048"
+      },
+      {
+        "rva": 70790608,
+        "prefix16": "48895c2408574883ec20488b02488bf9"
+      },
+      {
+        "rva": 55149296,
+        "prefix16": "66c742010000488bc2c60203c3cccccc"
+      },
+      {
+        "rva": 71428880,
+        "prefix16": "40534883ec20488bd9e8b22bb802488b"
+      }
+    ],
+    "required_three_chain_vtable_slots": 55,
+    "three_chain_vtable_slots": [
+      {
+        "vtable_rva": 152767200,
+        "offset": 0,
+        "target_rva": 20379952
+      },
+      {
+        "vtable_rva": 152767200,
+        "offset": 8,
+        "target_rva": 18244960
+      },
+      {
+        "vtable_rva": 152767200,
+        "offset": 16,
+        "target_rva": 18244976
+      },
+      {
+        "vtable_rva": 152767200,
+        "offset": 24,
+        "target_rva": 18246896
+      },
+      {
+        "vtable_rva": 164120464,
+        "offset": 0,
+        "target_rva": 57977312
+      },
+      {
+        "vtable_rva": 164120464,
+        "offset": 616,
+        "target_rva": 87768784
+      },
+      {
+        "vtable_rva": 164135920,
+        "offset": 0,
+        "target_rva": 57941552
+      },
+      {
+        "vtable_rva": 164135920,
+        "offset": 616,
+        "target_rva": 87768784
+      },
+      {
+        "vtable_rva": 164277248,
+        "offset": 0,
+        "target_rva": 58165088
+      },
+      {
+        "vtable_rva": 164277248,
+        "offset": 616,
+        "target_rva": 87768784
+      },
+      {
+        "vtable_rva": 162656880,
+        "offset": 0,
+        "target_rva": 56792960
+      },
+      {
+        "vtable_rva": 162656880,
+        "offset": 8,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 162656880,
+        "offset": 16,
+        "target_rva": 87869792
+      },
+      {
+        "vtable_rva": 162656880,
+        "offset": 24,
+        "target_rva": 26323648
+      },
+      {
+        "vtable_rva": 162656880,
+        "offset": 32,
+        "target_rva": 18221536
+      },
+      {
+        "vtable_rva": 162656880,
+        "offset": 40,
+        "target_rva": 117030544
+      },
+      {
+        "vtable_rva": 162656880,
+        "offset": 48,
+        "target_rva": 87892608
+      },
+      {
+        "vtable_rva": 162656880,
+        "offset": 56,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 162656880,
+        "offset": 64,
+        "target_rva": 18287184
+      },
+      {
+        "vtable_rva": 162656880,
+        "offset": 72,
+        "target_rva": 38672432
+      },
+      {
+        "vtable_rva": 162656880,
+        "offset": 80,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 162656880,
+        "offset": 88,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 162726624,
+        "offset": 0,
+        "target_rva": 56828592
+      },
+      {
+        "vtable_rva": 162726624,
+        "offset": 8,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 162726624,
+        "offset": 16,
+        "target_rva": 87869792
+      },
+      {
+        "vtable_rva": 162726624,
+        "offset": 24,
+        "target_rva": 26323648
+      },
+      {
+        "vtable_rva": 162726624,
+        "offset": 32,
+        "target_rva": 18221536
+      },
+      {
+        "vtable_rva": 162726624,
+        "offset": 40,
+        "target_rva": 117030544
+      },
+      {
+        "vtable_rva": 162726624,
+        "offset": 48,
+        "target_rva": 87892608
+      },
+      {
+        "vtable_rva": 162726624,
+        "offset": 56,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 162726624,
+        "offset": 64,
+        "target_rva": 18287184
+      },
+      {
+        "vtable_rva": 162726624,
+        "offset": 72,
+        "target_rva": 38672432
+      },
+      {
+        "vtable_rva": 162726624,
+        "offset": 80,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 162726624,
+        "offset": 88,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 162010352,
+        "offset": 0,
+        "target_rva": 56391808
+      },
+      {
+        "vtable_rva": 162010352,
+        "offset": 8,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 162010352,
+        "offset": 16,
+        "target_rva": 87869792
+      },
+      {
+        "vtable_rva": 162010352,
+        "offset": 24,
+        "target_rva": 26323648
+      },
+      {
+        "vtable_rva": 162010352,
+        "offset": 32,
+        "target_rva": 18221536
+      },
+      {
+        "vtable_rva": 162010352,
+        "offset": 40,
+        "target_rva": 117030544
+      },
+      {
+        "vtable_rva": 162010352,
+        "offset": 48,
+        "target_rva": 87892608
+      },
+      {
+        "vtable_rva": 162010352,
+        "offset": 56,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 162010352,
+        "offset": 64,
+        "target_rva": 18287184
+      },
+      {
+        "vtable_rva": 162010352,
+        "offset": 72,
+        "target_rva": 38672432
+      },
+      {
+        "vtable_rva": 162010352,
+        "offset": 80,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 162010352,
+        "offset": 88,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 162656880,
+        "offset": 1976,
+        "target_rva": 71495872
+      },
+      {
+        "vtable_rva": 162656880,
+        "offset": 2032,
+        "target_rva": 71592368
+      },
+      {
+        "vtable_rva": 162656880,
+        "offset": 2080,
+        "target_rva": 71444640
+      },
+      {
+        "vtable_rva": 162656880,
+        "offset": 2216,
+        "target_rva": 71438576
+      },
+      {
+        "vtable_rva": 162726624,
+        "offset": 1976,
+        "target_rva": 71436992
+      },
+      {
+        "vtable_rva": 162726624,
+        "offset": 2032,
+        "target_rva": 71436944
+      },
+      {
+        "vtable_rva": 162726624,
+        "offset": 2080,
+        "target_rva": 71444640
+      },
+      {
+        "vtable_rva": 162726624,
+        "offset": 2216,
+        "target_rva": 71438576
+      },
+      {
+        "vtable_rva": 162010352,
+        "offset": 1296,
+        "target_rva": 70655808
+      }
+    ],
+    "required_shop_slot_code_entries": 9,
+    "shop_slot_entry_signatures": [
+      {
+        "rva": 81707056,
+        "prefix16": "40555741544156488d6c24e84881ec18"
+      },
+      {
+        "rva": 68610160,
+        "prefix16": "48895c2408574883ec30488bb9180300"
+      },
+      {
+        "rva": 68608000,
+        "prefix16": "48895c241848897c242041564883ec30"
+      },
+      {
+        "rva": 68705568,
+        "prefix16": "8b81b00400004c8bd9440fb6d23b81dc"
+      },
+      {
+        "rva": 24871904,
+        "prefix16": "448b49044585c974448b0185c0783e3b"
+      },
+      {
+        "rva": 68609504,
+        "prefix16": "8b81980200004c8bc93b81c402000074"
+      },
+      {
+        "rva": 81708481,
+        "prefix16": "e8aa2238ff84c00f84980000004883c3"
+      },
+      {
+        "rva": 68610194,
+        "prefix16": "e869f7ffffb203488bcf488bd8e87c74"
+      },
+      {
+        "rva": 68610207,
+        "prefix16": "e87c740100394308488d4c24200f9cc3"
+      }
+    ],
+    "required_remaining_offline_code_entries": 71,
+    "remaining_offline_entry_signatures": [
+      {
+        "rva": 24912896,
+        "prefix16": "488d4128c3cccccccccccccccccccccc"
+      },
+      {
+        "rva": 56018816,
+        "prefix16": "4c8bdc4883ec78488b058aa98b084885"
+      },
+      {
+        "rva": 57491872,
+        "prefix16": "40534883ec20488b01488d5970ff90d0"
+      },
+      {
+        "rva": 57492112,
+        "prefix16": "4c8bdc4883ec78488b051af275084885"
+      },
+      {
+        "rva": 57961376,
+        "prefix16": "48895c2418555657415641574883ec40"
+      },
+      {
+        "rva": 59635728,
+        "prefix16": "48895c24104889742418574883ec2033"
+      },
+      {
+        "rva": 59774336,
+        "prefix16": "4c8bdc4883ec78488b051a3154084885"
+      },
+      {
+        "rva": 63349232,
+        "prefix16": "4885d20f84d4090000488bc455564154"
+      },
+      {
+        "rva": 68656320,
+        "prefix16": "48895c2420895424105556574883ec40"
+      },
+      {
+        "rva": 68663424,
+        "prefix16": "40534883ec204c63c2b207e8f0f1ffff"
+      },
+      {
+        "rva": 68671920,
+        "prefix16": "48895c2408574883ec308bda488bf9e8"
+      },
+      {
+        "rva": 72900560,
+        "prefix16": "48895c240848896c2410488974241857"
+      },
+      {
+        "rva": 72907504,
+        "prefix16": "48894c24085357415441554883ec3845"
+      },
+      {
+        "rva": 73621328,
+        "prefix16": "4883c128e92744b3fccccccccccccccc"
+      },
+      {
+        "rva": 80955808,
+        "prefix16": "48895c2408574883ec208bf9e89ffd81"
+      },
+      {
+        "rva": 85449952,
+        "prefix16": "48896c24184889742420574883ec2048"
+      },
+      {
+        "rva": 72907488,
+        "prefix16": "0fb644242888442428e902000000cccc"
+      },
+      {
+        "rva": 57505440,
+        "prefix16": "40534883ec20488b194885db743ee8fd"
+      },
+      {
+        "rva": 63887039,
+        "prefix16": "488b1dfa2723084883bba00200000075"
+      },
+      {
+        "rva": 19939280,
+        "prefix16": "448b0d95d0ae0a4585c9744a488b0585"
+      },
+      {
+        "rva": 19933088,
+        "prefix16": "40534883ec20488bd9e8221800004885"
+      },
+      {
+        "rva": 19893344,
+        "prefix16": "48895c24088b81d800000033db4c8bd9"
+      },
+      {
+        "rva": 19893680,
+        "prefix16": "48895c240848896c2410488974241857"
+      },
+      {
+        "rva": 19172244,
+        "prefix16": "48895c2468488974247048897c2450e8"
+      },
+      {
+        "rva": 19156996,
+        "prefix16": "48895c2468488974247048897c2450e8"
+      },
+      {
+        "rva": 54261584,
+        "prefix16": "4c8bdc4883ec78488b050a57a7084885"
+      },
+      {
+        "rva": 85890576,
+        "prefix16": "48895c2408574883ec30488bd9488954"
+      },
+      {
+        "rva": 19585344,
+        "prefix16": "4055565741564883ec2844894108418b"
+      },
+      {
+        "rva": 19585040,
+        "prefix16": "48895c240848896c2410488974241857"
+      },
+      {
+        "rva": 19586784,
+        "prefix16": "48895c24084889742410574883ec3048"
+      },
+      {
+        "rva": 19587312,
+        "prefix16": "48895c240848896c2410488974241857"
+      },
+      {
+        "rva": 19578416,
+        "prefix16": "48895c24084889742410574883ec2048"
+      },
+      {
+        "rva": 74331392,
+        "prefix16": "4053555741564883ec5880b9e8010000"
+      },
+      {
+        "rva": 74338208,
+        "prefix16": "48894c240855564155488d6c24b94881"
+      },
+      {
+        "rva": 73473568,
+        "prefix16": "4c8bdc5541564881ec88000000488b81"
+      },
+      {
+        "rva": 73472400,
+        "prefix16": "4c8bdc5541564881ec88000000488b81"
+      },
+      {
+        "rva": 74340912,
+        "prefix16": "40534883ec20488b8198000000488bd9"
+      },
+      {
+        "rva": 68858144,
+        "prefix16": "4c8bc980fa010f859c0000008b818000"
+      },
+      {
+        "rva": 69000304,
+        "prefix16": "488bc44889581048897018574883ec70"
+      },
+      {
+        "rva": 68866528,
+        "prefix16": "48895c24105556574154415541564157"
+      },
+      {
+        "rva": 68869318,
+        "prefix16": "498b06498bceff90880100004885c00f"
+      },
+      {
+        "rva": 68871419,
+        "prefix16": "33c0488945f848894500488945084889"
+      },
+      {
+        "rva": 68871468,
+        "prefix16": "4c8d45f8488d542430488bc8ffd3488d"
+      },
+      {
+        "rva": 21473440,
+        "prefix16": "40534883ec40488b0133d24c897c2420"
+      },
+      {
+        "rva": 56621088,
+        "prefix16": "4c8bdc4883ec78488b05aacd82084885"
+      },
+      {
+        "rva": 56629984,
+        "prefix16": "4c8bdc4883ec78488b05dab082084885"
+      },
+      {
+        "rva": 56650992,
+        "prefix16": "4c8bdc4883ec78488b05326182084885"
+      },
+      {
+        "rva": 56706912,
+        "prefix16": "4c8bdc4883ec78488b05da8881084885"
+      },
+      {
+        "rva": 56857216,
+        "prefix16": "4c8bdc4883ec78488b05e2537f084885"
+      },
+      {
+        "rva": 61337776,
+        "prefix16": "4c8bdc4883ec78488b0532573d084885"
+      },
+      {
+        "rva": 61337952,
+        "prefix16": "4c8bdc4883ec78488b05b2563d084885"
+      },
+      {
+        "rva": 61973136,
+        "prefix16": "4883c1b0e927030000cccccccccccccc"
+      },
+      {
+        "rva": 61975712,
+        "prefix16": "4056574883ec4880b9b2010000010fb6"
+      },
+      {
+        "rva": 62118624,
+        "prefix16": "488bc44c8948204c8940184889501048"
+      },
+      {
+        "rva": 62131472,
+        "prefix16": "488bc44c8948204c8940184889501048"
+      },
+      {
+        "rva": 62136976,
+        "prefix16": "48895c24084488442418488954241055"
+      },
+      {
+        "rva": 71178541,
+        "prefix16": "418b8638070000488d4c24484881c6f8"
+      },
+      {
+        "rva": 71247744,
+        "prefix16": "4883ec2880b96404000000740b8b8160"
+      },
+      {
+        "rva": 71383293,
+        "prefix16": "488d055cb36d0548898798030000488d"
+      },
+      {
+        "rva": 71385392,
+        "prefix16": "8b81b8040000c3cccccccccccccccccc"
+      },
+      {
+        "rva": 71601521,
+        "prefix16": "8982500800008b8f200a0000ffc04983"
+      },
+      {
+        "rva": 71716464,
+        "prefix16": "48895c2420555657488dac24b0fcffff"
+      },
+      {
+        "rva": 71722816,
+        "prefix16": "40555356574154415541564157488bec"
+      },
+      {
+        "rva": 71724720,
+        "prefix16": "48895c2408574883ec20488bfa4c8bc1"
+      },
+      {
+        "rva": 74796064,
+        "prefix16": "488bc441554883ec4080b98402000002"
+      },
+      {
+        "rva": 76436480,
+        "prefix16": "48895c24205556574881ecd000000048"
+      },
+      {
+        "rva": 76436992,
+        "prefix16": "48895c2418488974242055574156488d"
+      },
+      {
+        "rva": 76438256,
+        "prefix16": "48895c2418574881ecc0000000488b05"
+      },
+      {
+        "rva": 76438672,
+        "prefix16": "40555357488d6c24b94881ecf0000000"
+      },
+      {
+        "rva": 113335744,
+        "prefix16": "40564883ec20448b894c020000488bf1"
+      },
+      {
+        "rva": 128364976,
+        "prefix16": "4885d20f84a70200005553488d6c24b1"
+      }
+    ],
+    "required_remaining_offline_vtable_slots": 38,
+    "remaining_offline_vtable_slots": [
+      {
+        "vtable_rva": 164120464,
+        "offset": 0,
+        "target_rva": 57977312
+      },
+      {
+        "vtable_rva": 164120464,
+        "offset": 616,
+        "target_rva": 87768784
+      },
+      {
+        "vtable_rva": 164120464,
+        "offset": 952,
+        "target_rva": 72907488
+      },
+      {
+        "vtable_rva": 163539408,
+        "offset": 712,
+        "target_rva": 73621328
+      },
+      {
+        "vtable_rva": 163539408,
+        "offset": 720,
+        "target_rva": 24912896
+      },
+      {
+        "vtable_rva": 163539408,
+        "offset": 752,
+        "target_rva": 57491872
+      },
+      {
+        "vtable_rva": 152704096,
+        "offset": 0,
+        "target_rva": 19895344
+      },
+      {
+        "vtable_rva": 152704096,
+        "offset": 8,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 152704096,
+        "offset": 16,
+        "target_rva": 87869792
+      },
+      {
+        "vtable_rva": 152704096,
+        "offset": 24,
+        "target_rva": 26323648
+      },
+      {
+        "vtable_rva": 152704096,
+        "offset": 768,
+        "target_rva": 19893344
+      },
+      {
+        "vtable_rva": 152704976,
+        "offset": 0,
+        "target_rva": 19895792
+      },
+      {
+        "vtable_rva": 152704976,
+        "offset": 8,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 152704976,
+        "offset": 16,
+        "target_rva": 87869792
+      },
+      {
+        "vtable_rva": 152704976,
+        "offset": 24,
+        "target_rva": 26323648
+      },
+      {
+        "vtable_rva": 152704976,
+        "offset": 768,
+        "target_rva": 19893680
+      },
+      {
+        "vtable_rva": 164621024,
+        "offset": 0,
+        "target_rva": 58419184
+      },
+      {
+        "vtable_rva": 164621024,
+        "offset": 8,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 164621024,
+        "offset": 16,
+        "target_rva": 87869792
+      },
+      {
+        "vtable_rva": 164621024,
+        "offset": 24,
+        "target_rva": 26323648
+      },
+      {
+        "vtable_rva": 164621024,
+        "offset": 392,
+        "target_rva": 20578384
+      },
+      {
+        "vtable_rva": 152982816,
+        "offset": 0,
+        "target_rva": 21455328
+      },
+      {
+        "vtable_rva": 152982816,
+        "offset": 8,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 152982816,
+        "offset": 16,
+        "target_rva": 87869792
+      },
+      {
+        "vtable_rva": 152982816,
+        "offset": 24,
+        "target_rva": 21465536
+      },
+      {
+        "vtable_rva": 152982816,
+        "offset": 32,
+        "target_rva": 18221536
+      },
+      {
+        "vtable_rva": 152982816,
+        "offset": 40,
+        "target_rva": 87892576
+      },
+      {
+        "vtable_rva": 152982816,
+        "offset": 48,
+        "target_rva": 87892608
+      },
+      {
+        "vtable_rva": 152982816,
+        "offset": 56,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 152982816,
+        "offset": 64,
+        "target_rva": 18287184
+      },
+      {
+        "vtable_rva": 152982816,
+        "offset": 72,
+        "target_rva": 119571008
+      },
+      {
+        "vtable_rva": 152982816,
+        "offset": 80,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 152982816,
+        "offset": 88,
+        "target_rva": 18118032
+      },
+      {
+        "vtable_rva": 152982816,
+        "offset": 1104,
+        "target_rva": 119708688
+      },
+      {
+        "vtable_rva": 162458720,
+        "offset": 16,
+        "target_rva": 71385392
+      },
+      {
+        "vtable_rva": 170083720,
+        "offset": 0,
+        "target_rva": 61341040
+      },
+      {
+        "vtable_rva": 170083720,
+        "offset": 392,
+        "target_rva": 113335744
+      },
+      {
+        "vtable_rva": 170083720,
+        "offset": 1360,
+        "target_rva": 76438672
+      }
+    ],
+    "required_cosmetic_shop_code_entries": 8,
+    "cosmetic_shop_entry_signatures": [
+      {
+        "rva": 76959856,
+        "prefix16": "4885d20f849d04000055564155488bec"
+      },
+      {
+        "rva": 76961056,
+        "prefix16": "4885d20f84990400005541564157488d"
+      },
+      {
+        "rva": 76834320,
+        "prefix16": "48895c2418488974242055574156488d"
+      },
+      {
+        "rva": 68838688,
+        "prefix16": "48895c24184c894c2420555657415441"
+      },
+      {
+        "rva": 68839933,
+        "prefix16": "e8fe0f540084c00f859d000000488b06"
+      },
+      {
+        "rva": 76960129,
+        "prefix16": "e89a1384ff8b5dd8eb0c8bdf48897dd0"
+      },
+      {
+        "rva": 76961248,
+        "prefix16": "e81bbf4aff4885c00f84a903000033c0"
+      },
+      {
+        "rva": 76834507,
+        "prefix16": "e840af4cff4885c07434488b8e780700"
+      }
+    ],
+    "required_paint_preview_lookup_code_entries": 2,
+    "paint_preview_lookup_entry_signatures": [
+      {
+        "rva": 76831360,
+        "prefix16": "4055535641564157488bec4883ec704c"
+      },
+      {
+        "rva": 76831557,
+        "prefix16": "e8c6ba4cff4c8bf84885c074294863f7"
+      }
+    ],
+    "required_weapon_paint_preview_lookup_code_entries": 2,
+    "weapon_paint_preview_lookup_entry_signatures": [
+      {
+        "rva": 77017008,
+        "prefix16": "405553564156488d6c24c14881ec8800"
+      },
+      {
+        "rva": 77017269,
+        "prefix16": "e856e549ff4c8bf84885c074294863f7"
+      }
+    ],
+    "required_vault_exit_code_entries": 7,
+    "vault_exit_entry_signatures": [
+      {
+        "rva": 82619888,
+        "prefix16": "48896c2418574883ec20488ba9c00300"
+      },
+      {
+        "rva": 82620288,
+        "prefix16": "48896c2410488974241848897c242041"
+      },
+      {
+        "rva": 79361472,
+        "prefix16": "48895c2408574883ec20488b01488bd9"
+      },
+      {
+        "rva": 72793008,
+        "prefix16": "48895c2408574883ec20448b812c0200"
+      },
+      {
+        "rva": 117144416,
+        "prefix16": "48895c2408574883ec20488bd9e8ce43"
+      },
+      {
+        "rva": 68619456,
+        "prefix16": "48895c24084889742410574883ec308b"
+      },
+      {
+        "rva": 76501456,
+        "prefix16": "40574883ec204883b95807000000488b"
+      }
+    ],
+    "required_vault_exit_vtable_slots": 2,
+    "vault_exit_vtable_slots": [
+      [
+        170454360,
+        1360,
+        82613264
+      ],
+      [
+        167034336,
+        0,
+        59997248
+      ]
+    ],
+    "required_weapon_experience_code_entries": 3,
+    "weapon_experience_entry_signatures": [
+      {
+        "rva": 73448752,
+        "prefix16": "40534883ec40488b8188010000488bda"
+      },
+      {
+        "rva": 72802016,
+        "prefix16": "405641564883ec684c8bf2488bf1e8bd"
+      },
+      {
+        "rva": 72802000,
+        "prefix16": "e90b000000cccccccccccccccccccccc"
+      }
+    ],
+    "required_weapon_experience_vtable_slots": 1,
+    "weapon_experience_vtable_slots": [
+      [
+        164064864,
+        1576,
+        72802000
+      ]
+    ],
+    "required_daily_challenge_code_entries": 6,
+    "daily_challenge_entry_signatures": [
+      {
+        "rva": 72586464,
+        "prefix16": "405541544881ec980000004c8be2488b"
+      },
+      {
+        "rva": 72587472,
+        "prefix16": "48895c242041564883ec304c8bf2488b"
+      },
+      {
+        "rva": 73204416,
+        "prefix16": "40535641574881ecd0000000410fb6d8"
+      },
+      {
+        "rva": 64403904,
+        "prefix16": "48895c24084889742410574883ec2048"
+      },
+      {
+        "rva": 73428368,
+        "prefix16": "48895c2408574883ec20488bd9e87eaf"
+      },
+      {
+        "rva": 73428624,
+        "prefix16": "48895c2408574883ec20488bd9e87eae"
+      }
+    ],
+    "required_daily_challenge_vtable_slots": 3,
+    "daily_challenge_vtable_slots": [
+      [
+        164015504,
+        760,
+        72586464
+      ],
+      [
+        164015504,
+        752,
+        72587424
+      ],
+      [
+        164248424,
+        1016,
+        73204416
+      ]
+    ],
+    "required_weapon_f_preview_purchase_code_entries": 2,
+    "weapon_f_preview_purchase_entry_signatures": [
+      {
+        "rva": 77019152,
+        "prefix16": "48895c2418488974242055574156488d"
+      },
+      {
+        "rva": 77019339,
+        "prefix16": "e840dd49ff4885c07434488b8e780700"
+      }
+    ],
+    "required_vault_additional_code_entries": 1,
+    "vault_additional_entry_signatures": [
+      {
+        "rva": 79369872,
+        "prefix16": "48895c24184889742420574883ec2048"
+      }
+    ],
+    "required_daily_challenge_ui_code_entries": 16,
+    "daily_challenge_ui_entry_signatures": [
+      {
+        "rva": 73211344,
+        "prefix16": "488954241048894c2408555356415548"
+      },
+      {
+        "rva": 73214512,
+        "prefix16": "488d91d000000048634a08488b0248c1"
+      },
+      {
+        "rva": 65079456,
+        "prefix16": "48895c241848896c2420574883ec2048"
+      },
+      {
+        "rva": 79361472,
+        "prefix16": "48895c2408574883ec20488b01488bd9"
+      },
+      {
+        "rva": 77103280,
+        "prefix16": "48895c2410574883ec20488bd94885c9"
+      },
+      {
+        "rva": 79275264,
+        "prefix16": "40534883ec20488b018bdaff50104885"
+      },
+      {
+        "rva": 76501456,
+        "prefix16": "40574883ec204883b95807000000488b"
+      },
+      {
+        "rva": 73209184,
+        "prefix16": "4055535641564157488dac24e0feffff"
+      },
+      {
+        "rva": 73214256,
+        "prefix16": "48895c2408574883ec20488bf9e8def3"
+      },
+      {
+        "rva": 75360624,
+        "prefix16": "40555357488bec4881ec80000000488b"
+      },
+      {
+        "rva": 75362128,
+        "prefix16": "48895c2410574881ec80000000488b05"
+      },
+      {
+        "rva": 68803072,
+        "prefix16": "40574883ec20488d7978448bc285d27f"
+      },
+      {
+        "rva": 68803248,
+        "prefix16": "48895c2408574883ec308bda488bf9e8"
+      },
+      {
+        "rva": 68803616,
+        "prefix16": "8b81e00000004c8bd13b810c01000074"
+      },
+      {
+        "rva": 68803728,
+        "prefix16": "48895c24084889742410574883ec308b"
+      },
+      {
+        "rva": 68804160,
+        "prefix16": "48895c2408574883ec208b81e0000000"
+      }
+    ],
+    "required_daily_challenge_ui_vtable_slots": 10,
+    "daily_challenge_ui_vtable_slots": [
+      [
+        165822928,
+        0,
+        59269088
+      ],
+      [
+        165822928,
+        392,
+        113335744
+      ],
+      [
+        165822928,
+        616,
+        87768784
+      ],
+      [
+        166613024,
+        0,
+        59703152
+      ],
+      [
+        166613024,
+        392,
+        87382528
+      ],
+      [
+        166613024,
+        616,
+        87768784
+      ],
+      [
+        164248424,
+        0,
+        58127792
+      ],
+      [
+        164248424,
+        392,
+        87382528
+      ],
+      [
+        164248424,
+        616,
+        87768784
+      ],
+      [
+        164248424,
+        992,
+        73214512
+      ]
+    ],
+    "required_outpost_explosion_marker_code_entries": 11,
+    "outpost_explosion_marker_entry_signatures": [
+      {
+        "rva": 56696976,
+        "prefix16": "4c8bdc4883ec78488b0512b081084885"
+      },
+      {
+        "rva": 56909552,
+        "prefix16": "4c8bdc4883ec78488b05228b7e084885"
+      },
+      {
+        "rva": 56808656,
+        "prefix16": "4c8bdc4883ec78488b05420680084885"
+      },
+      {
+        "rva": 71835328,
+        "prefix16": "4885d20f84c901000056574883ec3848"
+      },
+      {
+        "rva": 71835392,
+        "prefix16": "4839380f84f10000004883c008483bc2"
+      },
+      {
+        "rva": 71835593,
+        "prefix16": "8b86900100008987b804000048636b08"
+      },
+      {
+        "rva": 71835642,
+        "prefix16": "488bd6488d8f68040000e8d7edcdfc48"
+      },
+      {
+        "rva": 71366572,
+        "prefix16": "c783b8040000ffffffff4088b3d80400"
+      },
+      {
+        "rva": 71373644,
+        "prefix16": "448b8eb80400004c8d05c694c30441ff"
+      },
+      {
+        "rva": 71627654,
+        "prefix16": "488bb1000a00004885f60f84ab000000"
+      },
+      {
+        "rva": 71788586,
+        "prefix16": "488b9998000000488bf94885db0f84a8"
+      }
+    ],
+    "required_eta_schedule_bootstrap_code_entries": 1,
+    "eta_schedule_bootstrap_entry_signatures": [
+      {
+        "rva": 74332992,
+        "prefix16": "40534883ec60488b05db8d0e074833c4"
+      }
+    ],
+    "required_vault_initial_result_code_entries": 7,
+    "vault_initial_result_entry_signatures": [
+      {
+        "rva": 57985744,
+        "prefix16": "4c8bdc534883ec4033c049896b084989"
+      },
+      {
+        "rva": 72934192,
+        "prefix16": "44884c2420448844241848894c240855"
+      },
+      {
+        "rva": 77635680,
+        "prefix16": "4c8944241848894c2408535556574154"
+      },
+      {
+        "rva": 77638320,
+        "prefix16": "4885c90f841503000048895424105641"
+      },
+      {
+        "rva": 73428624,
+        "prefix16": "48895c2408574883ec20488bd9e87eae"
+      },
+      {
+        "rva": 67606576,
+        "prefix16": "48895c24084889742410574883ec2048"
+      },
+      {
+        "rva": 117030720,
+        "prefix16": "4883ec288b41084c8bc1c1e804a80175"
+      }
+    ],
+    "required_outpost_cached_marker_code_entries": 6,
+    "outpost_cached_marker_entry_signatures": [
+      {
+        "rva": 79723168,
+        "prefix16": "4885d20f846f03000048895c24185648"
+      },
+      {
+        "rva": 60615520,
+        "prefix16": "4c8bdc4883ec78488b05d2f047084885"
+      },
+      {
+        "rva": 57524656,
+        "prefix16": "4c8bdc4883ec78488b05fa1776084885"
+      },
+      {
+        "rva": 63741648,
+        "prefix16": "40534883ec20e8556ccdff488bd84883"
+      },
+      {
+        "rva": 84379040,
+        "prefix16": "4c8bdc498953104d8943184d894b2053"
+      },
+      {
+        "rva": 82242656,
+        "prefix16": "48895c240848896c2410488974241857"
+      }
+    ]
+  },
+  "recovered_guard_targets": [
+    {
+      "old": "0x4ab22f0",
+      "new": "0x4ab4650",
+      "kind": "authenticated-title-callback-thunk"
+    },
+    {
+      "old": "0x90acd10",
+      "new": "0x90b0158",
+      "kind": "authenticated-title-functor-vtable"
+    },
+    {
+      "old": "0xb89c280",
+      "new": "0xb8a1380",
+      "kind": "UObject-array-chunks"
+    },
+    {
+      "old": "0xb89c294",
+      "new": "0xb8a1394",
+      "kind": "UObject-array-count"
+    }
+  ],
+  "proof": {
+    "accepted_first_world_baseline": {
+      "audited_unique_old_rvas": 46,
+      "full_normalized_function_pairs_equal": 39,
+      "leaf_or_thunk_pairs": 4,
+      "caller_proven_data_slots": 3,
+      "target_audit": "native/entry-bridge-target-audit.json",
+      "leaf_global_evidence": "native/entry-leaf-global-evidence.json",
+      "constructor_evidence": "native/title-wait-constructors.json",
+      "source_delta": "native/entry-bridge-delta.json",
+      "node_results": "native/entry-bridge-node-results.json",
+      "node_checks": 61,
+      "windows_observer_results": "native/observer-windows-after-results.json",
+      "windows_observer_checks": 10,
+      "prior_coverage_gap": "native/finding-02-observer-pre-hook-gap.json",
+      "prior_windows_failure": "native/observer-windows-before-failure.json",
+      "preserved_attempt1": "native/first-pass-entry-bridges/entry-bridge-manifest.json"
+    },
+    "boundary_native_audit": "native/boundary-next-preparation/boundary-native-audit.json",
+    "boundary_consumer_evidence": "native/boundary-next-preparation/vertical-limit-consumers.json",
+    "boundary_callback_results": "native/boundary-next-preparation/boundary-offline-results.json",
+    "current_boundary_callback_checks": 69,
+    "callback_scope": "Actual new main prelude and complete boundary JS in a local Windows/x64 VM with all native calls substituted; not native execution",
+    "prepared_delta_manifest_sha256": "ddc4fae579715a0d21ea668ef3cc237dc55a9b28a3b0d3a44e86a3f896666f4f",
+    "wallcrasher_mode_candidate": {
+      "reference": "a601",
+      "target": "59784",
+      "join_chain_normalized_instructions": 1203,
+      "add_option_normalized_instructions": 140,
+      "required_new_code_signatures": [
+        {
+          "rva": "0x44fc046",
+          "prefix16": "488d55c0488bcee87edaffff41c68588"
+        },
+        {
+          "rva": "0x79b9680",
+          "prefix16": "48894c24085355565741574883ec3048"
+        }
+      ],
+      "existing_matching_vtable": "0x9b6fdf0",
+      "existing_matching_vtable_slots": 8,
+      "predecessor_source_identity": "97858ee68be08bffd57990332f87d1e10fe65ec401a0c8a7853bcc1ff62437b6",
+      "predecessor_live_wall_visible": false,
+      "predecessor_shop_categories_user_confirmed": true,
+      "bounded_diagnostic": "Only map610003010 emits enumerated eligibility reason and map/instance/type/Standalone/has-game scalars; no URL or account value; observation failure never blocks AddOption."
+    }
+  },
+  "dependencies": {
+    "session": "Authenticated local 11304/11322 completion and1322/1323 activity queries retained; add vessel offer/open and1327 erosion entrance consumers only. Native UI acceptance remains separate.",
+    "inventory": "Reviewed 773919 rune, experience, cosmetic and vehicle notifications; account ownership, exactly-once delivery and reflected payload widths retained. Native UI acceptance remains pending.",
+    "boundary": "Enabled for Standalone field entry; preserves maximum finite loaded zone limit, with original native boundary volumes and countdown untouched.",
+    "multiplayer": "Not enabled or validated by this local matching scope.",
+    "instance": "Reviewed target matching, local tickets, risk initialization and risk-query callbacks; native runtime acceptance pending.",
+    "field_loot": "Existing authenticated SQL issuance/pickup and native spawn/obtain chain; only the reviewed target producer and pickup module is enabled.",
+    "field_boss": "Authenticated Standalone schedule/omen/late-entry remains unchanged; native spawner result is not a Boss actor/visibility proof.",
+    "shop": "Actual ordinary ShopType1 catalog pairs and UTC; three target category callers only, local account guard, six recharge products and purchase logic unchanged. ETA remains disabled.",
+    "wallcrasher_mode": "Missing game=BP_VoidBattleMode option only for exact authenticated Standalone map610003010/instance654000001/type1. Existing native mode and all other maps/options are preserved; actual Boss spawn still pending.",
+    "vessel": "Only current account/run/world with a committed natural10802 mission receipt may commit offer and resume original completion;11326 retains key cost and exactly-once reward.",
+    "world_difficulty": "Separate public-field selection from current instance difficulty; preserve native Normal/Hard choice and existing per-account history.",
+    "mission": "Resume only retained original success callback after committed authenticated SQL settlement; no fabricated success, rewards or abort-to-success.",
+    "fortress": "Two reviewed native bridges preserve scheduled subtask success, genuine final interaction and normal settlement. Static/JS substitution evidence is not gameplay acceptance.",
+    "shop_slots": "Only exact mixed character-slot bundles with all listed characters already owned may bypass their unnecessary character-capacity rejection. Other native checks and authenticated SQL remain authoritative. Saturated bundled expansion is skipped; standalone expansion and genuinely new characters still obey capacity.",
+    "cosmetic_extras": "Loaded native name privacy settings, owned wheel ACK, default weapon paint fallback; no writes to stored privacy settings.",
+    "character_extras": "Luna waveform lifecycle, Monet no-target text and native paired outpost markers; no skill-number changes or fabricated mission success.",
+    "scheduled_extras": "Authenticated native weekly binding and real UTC rotation catalog; closed windows and payment checks remain authoritative.",
+    "recommendation_preview": "Owned-module local preview only; applying a loadout still uses normal equip RPC and ownership/capacity checks."
+  },
+  "limitations": [
+    "Exactly30 reviewed modules; original277 required prefixes retain their order, plus8 reviewed cosmetic UI/query prefixes. All existing typed slots remain unchanged.",
+    "The remaining10 modules are deliberately disabled:4 LAN bridges,5 pure diagnostics and1 withdrawn date-rewriting calendar bridge. No complete gameplay claim.",
+    "No manual boss spawning, clock changes, recharge Product.Type rewrites, guessed rewards or user save edits."
+  ],
+  "native_gameplay_verified": false,
+  "target_executed": true,
+  "previous_manifest_sha256": "0a48b227f5e93adafa005638da5f2c54a684c19c750f728eb934eb4f75764fab",
+  "current_running_game_not_hot_reloaded": true,
+  "matching_admission_user_confirmed": true,
+  "activity_query_candidate": {
+    "target_revision": 773919,
+    "previous_source_identity": "b28f7b2d8dc86c5f98d021d898ec0d896ad5645330149f3f8a3e49f8014d34b4",
+    "contract_sha256": "810ff4ac30641e8b35172ff4a8b0c6184831d5ac9d0148dbc13577589aa593a1",
+    "added_code_entries": 10,
+    "added_service_vtable_slots": 16,
+    "original_required_99_preserved": true,
+    "entry_qualification_bypassed": false,
+    "real_client_or_gameplay_verified": false,
+    "offline_evidence": "Authenticated TCP1322/1323 replies consumed by actual JS validators with native implementations mocked; 96 session cases and 28 prefix/vtable cases passed.",
+    "pending": "Daily/weekly UI availability, real entry and IceMaiden gameplay require preview testing."
+  },
+  "endgame_candidate": {
+    "native_gameplay_verified": false,
+    "old109_preserved": true,
+    "only_new_modules": [
+      "tools/launcher_difficulty_bridge.js",
+      "tools/launcher_void_vessel_bridge.js"
+    ],
+    "session_new_callbacks": [
+      11326,
+      0,
+      1327
+    ],
+    "note": "Original native completion only after committed offer ACK; no forged success, world/time override, hot injection or process control.",
+    "gobjects_runtime_locations": [
+      193598336,
+      193598356
+    ],
+    "gobjects_static_zero_not_a_guard": true
+  },
+  "relogin_fix_scope": {
+    "erosion": "Query original1327 for missing/expired owned native cache; no fabricated floor completion",
+    "field_difficulty": "Preserve type6 instance value; isolate field-service argument/account history and rebuild only G-map selection",
+    "native_gameplay_verified": false
+  },
+  "three_chain_candidate": {
+    "native_gameplay_verified": false,
+    "static_target_sha256_verified": true,
+    "scope": "mission callbacks, inventory notifications, fortress completion; LAN unchanged",
+    "additional_code_entries": 56,
+    "vtable_slots": 55
+  },
+  "shop_slot_candidate": {
+    "native_gameplay_verified": false,
+    "user_selected_policy": "At60 retain cap and skip unusable bundled slots; purchase remaining eligible contents at normal price.",
+    "pure_slot_and_new_character_capacity_bypass": false,
+    "required_code_entries": 9
+  },
+  "remaining_offline_candidate": {
+    "original206_preserved": true,
+    "modules": [
+      "tools/launcher_name_display_bridge.js",
+      "tools/launcher_wheel_bridge.js",
+      "tools/launcher_weapon_paint_bridge.js",
+      "tools/launcher_luna_bridge.js",
+      "tools/launcher_monet_bridge.js",
+      "tools/launcher_outpost_marker_bridge.js",
+      "tools/launcher_period_rewards_bridge.js",
+      "tools/launcher_rotation_shop_bridge.js",
+      "tools/launcher_gameplay_observer.js"
+    ],
+    "native_gameplay_verified": false,
+    "legacy_mission_diagnostics_enabled": false,
+    "calendar_date_rewriting_enabled": false,
+    "LAN_enabled": false
+  },
+  "cosmetic_shop_candidate": {
+    "original277_preserved": true,
+    "new_code_entries": 8,
+    "no_modules_added": true,
+    "gate": "cosmeticShopLookupVerified",
+    "contract_sha256": "6e79a4403f32424183d1fd40d78bcd9dfd40797c621c918106de08525d3fc57b",
+    "native_UI_verified": false,
+    "real_ownership_and_sale_window_preserved": true,
+    "scope": "Three native cosmetic/paint UI entries; same-thread current account and live accurate frames; original product result and purchase retained."
+  },
+  "weapon_paint_preview_candidate": {
+    "status": "offline candidate, native X and purchase not verified",
+    "source_case": "CASE-20261203-11-four-ui-repairs",
+    "preserves_original_287_entries": true
+  },
+  "vault_exit_candidate": {
+    "status": "offline candidate; physical Esc after guarantee not verified",
+    "pending_cleanup_only": true,
+    "business_state_unchanged": true
+  },
+  "weapon_experience_candidate": {
+    "status": "offline candidate; natural weapon EXP and native challenge delta not verified",
+    "procedure": 1102,
+    "server_progress_synthesis": false
+  },
+  "daily_challenge_candidate": {
+    "status": "offline candidate; native right-click and visible refresh not verified",
+    "procedure": 1009,
+    "post_commit_original_refetch_procedure": 1004,
+    "quest_types": [
+      5
+    ],
+    "forced_recheck": false,
+    "direct_client_cache_write": false
+  },
+  "ui_followup_candidate": {
+    "scope": [
+      "weapon-F-preview-to-purchase",
+      "guaranteed-reward-to-additional-shaping",
+      "daily-refresh-data-ready-and-completion-gate"
+    ],
+    "offline_regression": true,
+    "native_gameplay_verified": false,
+    "original_301_order_preserved": true,
+    "imported_start_returns_to_title": "reported; actual failing session not yet identified"
+  },
+  "p4_candidate": {
+    "scope": [
+      "daily-refetch-allocation-lifetime",
+      "vault-current-footer-correlation",
+      "v15-first-season-query"
+    ],
+    "native_contract_unchanged": true,
+    "weapon_dye_user_confirmed": true,
+    "native_gameplay_verified": false
+  },
+  "p5_candidate": {
+    "scope": [
+      "enhanced-module-equip-mastery",
+      "outpost-explosion-display-ordinal",
+      "unjoined-field-void-detail"
+    ],
+    "added_code_entries": 11,
+    "previous318_preserved": true,
+    "native_gameplay_verified": false,
+    "axium_initial_join_fixed": false,
+    "joined_field_void_full_details_fixed": false
+  },
+  "p7_candidate": {
+    "scope": [
+      "eta-first-native-open-query-bootstrap",
+      "initial-guarantee-consumed-intent"
+    ],
+    "added_unique_code_entries": 6,
+    "previous329_order_preserved": true,
+    "native_gameplay_verified": false,
+    "new_run_has_1601": false,
+    "raw_business_source_unchanged": true
+  },
+  "p8_candidate": {
+    "scope": [
+      "reference-screenshot-eta-goods",
+      "typed-cached-marker-localization"
+    ],
+    "added_unique_code_entries": 6,
+    "previous335_order_preserved": true,
+    "actual_gameplay_verified": false,
+    "eta_reference_complete_visible_rows": 36,
+    "eta_resolved_offers": 35,
+    "frozen_one_bundle_composition_verified": false,
+    "cropped_products_invented": false
+  },
+  "target_client_revision": 782063,
+  "native_abi_verified": false,
+  "wire_verified": false,
+  "ready_to_launch": false,
+  "adaptation_status": "unapproved inherited source references; target native sources not installed",
+  "candidate_status": "0.6.3-preview.4 exact782063 finite entry scope approved; all30 existing modules retained; broad native/wire/gameplay claims remain unapproved",
+  "unresolved_source_literals": [],
+  "source_baseline_identity": "b06c05b07980b1406747b72467ac67e27382c07c24df5207a335015e51556b55",
+  "inherited_baseline_provenance": {
+    "revision": 773919,
+    "source_identity": "b06c05b07980b1406747b72467ac67e27382c07c24df5207a335015e51556b55",
+    "note": "Inherited candidate/proof fields are historical provenance; current execution uses signature_contract and the exact current module SHA list."
+  },
+  "current_validation_scope": "Preview entry verified: native zero-character create and normal Skip, same tester restore, and selected old-save entry/equipment/movement/weapon switching through the existing WinForms launcher. Full mission settlement, two-map reuse and every feature remain unverified.",
+  "test_release_entry_approval": {
+    "schema": "tfd.preview-entry-approval.v1",
+    "version": "0.6.3-preview.4",
+    "channel": "test",
+    "client_revision": 782063,
+    "client_sha256": "afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919",
+    "scope": "login-native-create-skip-world-selected-save-equipment-controls",
+    "zero_character_create_skip_world": true,
+    "same_test_character_restore": true,
+    "selected_old_save_entry": true,
+    "selected_old_save_equipment_controls": true,
+    "all_gameplay_verified": false
+  }
+}

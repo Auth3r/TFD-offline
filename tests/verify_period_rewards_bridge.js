@@ -15,11 +15,11 @@ function fixture(options={}){
   readUtf16String(){return cells.get(this.n);}
  }
  const alloc=()=>new P(cursor+=0x1000),base=new P(0x140000000),manager=alloc(),map=manager.add(0x98),entries=alloc(),bits=alloc();
- const poolClass=alloc(),battleClass=alloc(),poolTable=alloc(),battleTable=alloc(),poolVt=base.add(options.wrongVtable?0x909e248:0x909e240),battleVt=base.add(0x909dc10);
+ const poolClass=alloc(),battleClass=alloc(),poolTable=alloc(),battleTable=alloc(),poolVt=base.add(options.wrongVtable?0x91a17d8:0x91a17d0),battleVt=base.add(0x91a1460);
  const pool=alloc(),old=alloc(),target=alloc(),link=alloc(),magnification=alloc();
  const poolFn=base.add(0x12cc8a0),battleFn=base.add(0x12cc9f0),component=alloc(),account=alloc();
  account.add(0x28).writeU64(options.otherAccount?2:1);
- base.add(0xbc75ec8).writePointer(options.unregistered?new P(0):poolClass);base.add(0xbc76270).writePointer(battleClass);
+ base.add(0xbde9c50).writePointer(options.unregistered?new P(0):poolClass);base.add(0xbdea028).writePointer(battleClass);
  map.writePointer(entries);map.add(8).writeS32(3);map.add(0x20).writePointer(bits);bits.writeS32(options.missingTable?1:5);
  entries.writePointer(poolClass);entries.add(8).writePointer(poolTable);
  // A freed sparse slot must be ignored even if it resembles the wanted table.
@@ -34,16 +34,16 @@ function fixture(options={}){
  const names={1:policy.old_name,2:policy.name,3:'Unrelated'};
  const context={LauncherEntrySignatures:{scheduledExtrasVerified:options.verified!==false},Interceptor:{attach(p,h){hooks.set(p.n-base.n,h);}},LAUNCH:{account_uid:'1',period_reward_binding:policy},Process:{mainModule:{base}},Memory:{alloc},send:e=>events.push(e),
   NativeFunction:function(p){
-   if(p.n===base.n+0x44c0f20)return()=>account;
-   if(p.n===base.n+0x12d76f0)return()=>{calls.push('manager');return manager;};
-   if(p.n===base.n+0x50f0b50)return(a,out)=>{const text=names[Number(a.readU64())],data=alloc();cells.set(data.n,text);out.writePointer(data);out.add(8).writeS32(text.length+1);};
-   if(p.n===base.n+0x1125360)return()=>{};
+   if(p.n===base.n+0x456bbb0)return()=>account;
+   if(p.n===base.n+0x1303fd0)return()=>{calls.push('manager');return manager;};
+   if(p.n===base.n+0x51e9e60)return(a,out)=>{const text=names[Number(a.readU64())],data=alloc();cells.set(data.n,text);out.writePointer(data);out.add(8).writeS32(text.length+1);};
+   if(p.n===base.n+0x11474a0)return()=>{};
    if(p.n===poolFn.n||p.n===battleFn.n)return(table,out,tid)=>{const r=tid===policy.pool_id?pool:target;out.writeU64(tid===policy.pool_id?9:2);out.add(8).writePointer(r);return out;};
-   if(p.n===base.n+0x12d5ec0)return(a)=>{calls.push('resolve');return a.add(40).readU64()===2n?(options.failResolve?new P(0):target):old;};
+   if(p.n===base.n+0x13027a0)return(a)=>{calls.push('resolve');return a.add(40).readU64()===2n?(options.failResolve?new P(0):target):old;};
    throw Error('Unexpected native function '+p.n.toString(16));
   }};
  vm.runInNewContext(source,context);assert.equal(calls.length,0,'loading the bridge must not touch native tables');
- return {run:()=>{const h=hooks.get(0x44a64c0);assert(h,'Missing native AccountLoaded trigger');const frame={};h.onEnter.call(frame,[component]);h.onLeave.call(frame);},events,calls,link,magnification,base,poolClass,bits};
+ return {run:()=>{const api=context.LauncherPeriodRewards;assert(api&&typeof api.onAccountLoaded==='function','Missing native AccountLoaded trigger');api.onAccountLoaded(component);},events,calls,link,magnification,base,poolClass,bits};
 }
 const cases=[];
 {
@@ -53,7 +53,7 @@ const cases=[];
 }
 for(const option of ['unregistered','missingTable']){
  const f=fixture({[option]:true});f.run();assert.equal(f.events.length,0);assert.equal(f.link.add(40).readU64(),1n);
- f.base.add(0xbc75ec8).writePointer(f.poolClass);f.bits.writeS32(5);f.run();assert.equal(f.link.add(40).readU64(),2n);cases.push(option+'_retries_without_loading_classes');
+ f.base.add(0xbde9c50).writePointer(f.poolClass);f.bits.writeS32(5);f.run();assert.equal(f.link.add(40).readU64(),2n);cases.push(option+'_retries_without_loading_classes');
 }
 for(const option of ['wrongType','failResolve','wrongVtable']){
  const f=fixture({[option]:true});f.run();assert.equal(f.link.add(40).readU64(),1n);assert.equal(f.magnification.readU64(),1n);assert.equal(f.events.at(-1).event,'native_period_reward_binding_error');cases.push(option+'_preserves_original');

@@ -3,6 +3,7 @@
 Raw enum bytes differ from int32 enum varints. Unnamed nested fields retain
 their native offsets until their semantics are established.
 """
+from copy import deepcopy
 import math
 import struct
 from protocol import ProtocolError, Reader, signed, string, object_id
@@ -10,7 +11,7 @@ from inventory_schemas import EQUIPMENT, WEARING, WEAPON_PROFICIENCY
 from gear_growth_schemas import PERK,REACTOR,RANDOM_OPTIONS,T4_ADDITIONAL
 from support_schemas import RUNE_GROUP,RUNE_ADDITIONAL,FELLOW,VEHICLE,VEHICLE_OPTION,VEHICLE_PARTS,SELECTED_RUNE_SLOT
 from support_schemas import TRIGGER_INFO,ANCESTOR_INFO,ANCESTOR_OPTIONS
-from support_schemas import VEHICLE_PARTS_773919
+from support_schemas import VEHICLE_PARTS_773919, VEHICLE_PART
 from item_box_schemas import CONSUMABLE,COLLECTIBLE,RECORD,COMBAT_POWER,MEDAL
 from lobby_schemas import SKIN_SIMPLE,CUSTOMIZE_OPTION_SIMPLE,CHARACTER_PAINT_SIMPLE,WEARING_SIMPLE,FELLOW_SIMPLE,VEHICLE_SIMPLE
 
@@ -107,6 +108,18 @@ ACCOUNT_FULL_773919=[(name,INVENTORY_773919) if name=='Inventory' else (name,kin
                     for name,kind in ACCOUNT_FULL]
 PRIVATE_WORLD_RESPONSE_773919=[(name,ACCOUNT_FULL_773919) if name=='Account' else (name,kind)
                              for name,kind in PRIVATE_WORLD_RESPONSE]
+# Dedicated782063 layout, built from the canonical storage view and the actual
+# paired1400/Account/Inventory/Vehicle serializers. Never alias the773919 graph.
+VEHICLE_PARTS_GROUP_782063=[('Native00','u8'),('Native08','string'),
+                         ('Native18Parts',('array',deepcopy(VEHICLE_PART)))]
+VEHICLE_PARTS_782063=deepcopy(VEHICLE_PARTS)+[('Native18Groups',('array',VEHICLE_PARTS_GROUP_782063))]
+INVENTORY_782063=[(name,('array',VEHICLE_PARTS_782063) if name=='VehiclePartsInfos' else deepcopy(kind))
+                 for name,kind in INVENTORY]
+ACCOUNT_FULL_782063=[(name,INVENTORY_782063 if name=='Inventory' else deepcopy(kind))
+                    for name,kind in ACCOUNT_FULL]
+PRIVATE_WORLD_RESPONSE_782063=[(name,ACCOUNT_FULL_782063 if name=='Account' else deepcopy(kind))
+                             for name,kind in PRIVATE_WORLD_RESPONSE]
+PRIVATE_WORLD_782063_CLIENT_SHA256='afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919'
 PRIVATE_WORLD_770349_CLIENT_SHA256='a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316'
 PRIVATE_WORLD_773919_CLIENT_SHA256='59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896'
 
@@ -120,6 +133,8 @@ def private_world_response_schema(*, protocol_revision=770349, client_sha256=Non
         return PRIVATE_WORLD_RESPONSE
     if protocol_revision==773919 and fingerprint==PRIVATE_WORLD_773919_CLIENT_SHA256:
         return PRIVATE_WORLD_RESPONSE_773919
+    if protocol_revision==782063 and fingerprint==PRIVATE_WORLD_782063_CLIENT_SHA256:
+        return PRIVATE_WORLD_RESPONSE_782063
     raise ProtocolError('unsupported private-world client profile')
 
 

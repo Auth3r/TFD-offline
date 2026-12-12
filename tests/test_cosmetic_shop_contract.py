@@ -21,7 +21,7 @@ spec.loader.exec_module(checker)
 class CosmeticShopContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.contract = json.loads((ROOT/'backend/assets/native-entry-manifest.json').read_text('utf-8-sig'))['signature_contract']
+        cls.contract = json.loads((ROOT/'backend/assets/native-entry-manifest-782063.json').read_text('utf-8-sig'))['signature_contract']
         cls.bridge = (ROOT/'backend/tools/launcher_bridge.js').read_text('utf-8-sig')
 
     def errors(self, contract=None, bridge=None):
@@ -30,7 +30,7 @@ class CosmeticShopContractTests(unittest.TestCase):
         return checker.cosmetic_shop_contract_errors(selected,text) + checker.four_ui_contract_errors(selected,text)
 
     def replace_checked_rows(self, rows):
-        calls = list(re.finditer(r'^[ \t]*check\((\[\[.*?\]\])\);', self.bridge, re.M))
+        calls = list(re.finditer(r'^[ \t]*check\((\[\[\s*(?:0x[0-9a-fA-F]+|\d+).*?\]\])\);', self.bridge, re.M))
         self.assertEqual([len(ast.literal_eval(call[1])) for call in calls], list(CHECKED_GROUP_SIZES))
         groups = []
         offset = 0
@@ -44,16 +44,19 @@ class CosmeticShopContractTests(unittest.TestCase):
         return bridge
 
     def checked_rows(self):
-        calls = re.findall(r'^[ \t]*check\((\[\[.*?\]\])\);', self.bridge, re.M)
+        calls = re.findall(r'^[ \t]*check\((\[\[\s*(?:0x[0-9a-fA-F]+|\d+).*?\]\])\);', self.bridge, re.M)
         self.assertEqual([len(ast.literal_eval(call)) for call in calls], list(CHECKED_GROUP_SIZES))
         return [row for call in calls for row in ast.literal_eval(call)]
 
     def test_complete_delivered_contract(self):
         self.assertEqual(self.errors(), [])
-        fixture = json.loads((ROOT/'tests/native-entry-773919-fixture.json').read_text('utf8'))
-        self.assertEqual(self.checked_rows(), [[r['rva'], r['prefix16']] for r in fixture['code_entries']])
+        fixture = json.loads((ROOT/'tests/native-entry-782063-fixture.json').read_text('utf8'))
+        rows = self.checked_rows()
+        self.assertEqual(rows, [[r['rva'], r['prefix16']] for r in fixture['code_entries']])
         self.assertEqual(len(fixture['code_entries']), 341)
         self.assertEqual(len(fixture['vtable_slots']), 203)
+        self.assertIn('check([[nameDisplayAccountLoaded.rva,nameDisplayAccountLoaded.signature]]);', self.bridge)
+        self.assertIn([0x4551100, '4889542410555657488bec4883ec5048'], rows[:285])
 
     def test_missing_duplicate_changed_extra_and_malformed_groups(self):
         mutations = {}
@@ -197,9 +200,9 @@ class CosmeticShopContractTests(unittest.TestCase):
         # hashes are being frozen. No external asset/database access or execution.
         policy = json.loads((ROOT/'repository-files.json').read_text('utf-8-sig'))
         blobs = {name: (ROOT/name).read_bytes() for name in policy['files']}
-        native = json.loads(blobs['backend/assets/native-entry-manifest.json'].decode('utf-8-sig'))
+        native = json.loads(blobs['backend/assets/native-entry-manifest-782063.json'].decode('utf-8-sig'))
         native['signature_contract'].pop('cosmetic_shop_entry_signatures')
-        blobs['backend/assets/native-entry-manifest.json'] = json.dumps(native).encode()
+        blobs['backend/assets/native-entry-manifest-782063.json'] = json.dumps(native).encode()
         errors = checker.validate(blobs, policy)
         self.assertIn('Native cosmetic shop entry signature profile differs', errors)
 

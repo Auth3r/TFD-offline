@@ -94,7 +94,16 @@ def attributes(req, entry, uid, db=None, *, native_risk=False):
 
 def handle(service,account,proc,body):
     revision = getattr(service.world_profile, 'protocol_revision', None)
-    req=parse(request_schema(proc, protocol_revision=revision),body);uid=account['AccountUid']
+    try:
+        req=parse(request_schema(proc, protocol_revision=revision),body)
+    except Exception as first:
+        # 782063 的匹配请求是否仍带 773919 的 PassCondition 字段未经实机确认；
+        # 按旧版结构再解析一次（旧结构能完整读完才接受），仍失败则抛原异常。
+        try:
+            req=parse(request_schema(proc, protocol_revision=None),body)
+        except Exception:
+            raise first
+    uid=account['AccountUid']
     if proc==1311:
         if req['AccountUid']!=uid:raise ProtocolError('Matching cancellation account mismatch')
         pending=service.instance_assignments.get(uid)

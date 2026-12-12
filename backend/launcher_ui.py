@@ -9,7 +9,8 @@ from tkinter import ttk
 from PIL import Image, ImageChops, ImageDraw, ImageOps, ImageTk
 
 
-ASSETS = Path(__file__).resolve().parent / 'assets'
+from app_paths import RESOURCE_DIR
+ASSETS = RESOURCE_DIR / 'assets'
 BASE_SIZE = (1080, 660)
 PANEL = '#112533'
 TEXT = '#eef6fa'

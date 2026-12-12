@@ -27,8 +27,10 @@ PARTICIPANTS = {
 GROUP_ONEWAY = frozenset((10133, 10807, 10808, 11312, 11313))
 
 
-@lru_cache(maxsize=1)
-def contracts():
+@lru_cache(maxsize=None)
+def contracts(protocol_revision=None):
+    if protocol_revision not in (None, 770349, 773919, 782063):
+        raise ValueError('Unsupported multiplayer protocol revision')
     result = {}
     def add(proc, name, layout):
         result[proc] = dict(procedure=proc, name=name, schema=layout)
@@ -52,11 +54,19 @@ def contracts():
                    'gameplay_action_schemas','housing_schemas','player_feedback_schemas',
                    'feedback_schemas','trial_cycle_schemas'):
         source = importlib.import_module(module)
-        for proc, name in source.NAMES.items():add(proc,name,source.request_schema(proc))
+        for proc, name in source.NAMES.items():
+            if module == 'observed_rpc_schemas':
+                add(proc, name, source.request_schema(proc, protocol_revision=protocol_revision))
+            elif module == 'matching_schemas' and protocol_revision in (773919, 782063):
+                add(proc, name, source.request_schema(proc, protocol_revision=protocol_revision))
+            else:
+                add(proc, name, source.request_schema(proc))
     from interactions import layouts
+    add(422,'GetRuneEquippedOwner',layouts(422)[0])
     add(701,'ResearchStatus',layouts(701)[0])
-    from mission_protocol import SUCCESS_REQUEST
-    add(10802,'SuccessMission',SUCCESS_REQUEST)
+    add(713,'GetActiveEventResearchInfoList',layouts(713)[0])
+    from mission_protocol import request_schema as mission_request_schema
+    add(10802,'SuccessMission',mission_request_schema(protocol_revision=protocol_revision))
     from profile_progress import REQUEST
     for proc in (2250,3101,3102):add(proc,'profile action',REQUEST)
     from battle_pass_rewards import REQUEST
@@ -66,10 +76,11 @@ def contracts():
     return result
 
 
-def layout(proc):
-    if type(proc) is not int or proc not in contracts():
+def layout(proc, *, protocol_revision=None):
+    table = contracts(protocol_revision)
+    if type(proc) is not int or proc not in table:
         raise ProtocolError('Unknown multiplayer game request')
-    return contracts()[proc]['schema']
+    return table[proc]['schema']
 
 
 def _at(value, path):
@@ -78,15 +89,15 @@ def _at(value, path):
     return value
 
 
-def decode(proc, body):
+def decode(proc, body, *, protocol_revision=None):
     reader = Reader(body.data, body.dictionary) if isinstance(body, Reader) else Reader(body)
     if isinstance(body, Reader):reader.pos = body.pos
     if len(reader.data)-reader.pos > MAX_BODY:
         raise ProtocolError('Multiplayer game request exceeds its limit')
-    return parse(layout(proc), reader)
+    return parse(layout(proc, protocol_revision=protocol_revision), reader)
 
 
-def split(proc, body, local_uid, members):
+def split(proc, body, local_uid, members, *, protocol_revision=None):
     """Return (owner, canonical wire body) pairs, leaving the input reader intact.
 
     Call only for the authenticated room host or for the local standalone owner.
@@ -97,19 +108,20 @@ def split(proc, body, local_uid, members):
             or any(type(u) is not int or not 0 < u < 2**63 for u in members)
             or local_uid not in members):
         raise ProtocolError('Invalid game request membership')
-    request = decode(proc, body)
+    schema = layout(proc, protocol_revision=protocol_revision)
+    request = decode(proc, body, protocol_revision=protocol_revision)
     if proc in MATCHING:
         raise ProtocolError('Matching requests use the authenticated queue adapter')
     if 'AccountUid' in request:
         uid = request['AccountUid']
         if uid not in members:
             raise ProtocolError('Game request targets an unassigned account')
-        return [(uid, encode(layout(proc), request))]
+        return [(uid, encode(schema, request))]
     if proc in LOCAL_QUERIES:
-        return [(local_uid, encode(layout(proc), request))]
+        return [(local_uid, encode(schema, request))]
     if proc == 1329:
         # Closing hot join is a room event, not a request inferred from an item.
-        return [(uid, encode(layout(proc), request)) for uid in members]
+        return [(uid, encode(schema, request)) for uid in members]
     if proc not in PARTICIPANTS:
         raise ProtocolError('Game request has no established account ownership')
     path, field = PARTICIPANTS[proc]
@@ -128,13 +140,13 @@ def split(proc, body, local_uid, members):
         _at(value,path[:-1])[path[-1]] = [deepcopy(row)]
         if proc == 11313:
             value['Req_2']['playerAttributes'] = [deepcopy(a) for a in attrs if a['accountUid']==uid]
-        result.append((uid, encode(layout(proc), value)))
+        result.append((uid, encode(schema, value)))
     return result
 
 
-def require_owner(proc, body, uid):
+def require_owner(proc, body, uid, *, protocol_revision=None):
     """Validate again at the receiving save before executing any operation."""
-    plan = split(proc, body, uid, [uid])
+    plan = split(proc, body, uid, [uid], protocol_revision=protocol_revision)
     if len(plan) != 1 or plan[0][0] != uid:
         raise ProtocolError('Relayed request does not belong to this save')
     if plan[0][1] != body:

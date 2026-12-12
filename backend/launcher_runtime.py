@@ -19,24 +19,121 @@ import sys
 import threading
 import time
 
-from build_info import TARGET_CLIENT_SHA256 as CLIENT_SHA256, OFFLINE_REVISION, runtime_revision_event
+from build_info import OFFLINE_REVISION, runtime_revision_event
+# The historical profile remains a distinct identity when metadata advances.
+CLIENT_SHA256 = '59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896'
 from launcher_accounts import Accounts, Account, InstanceLock
 from protocol import ProtocolError
 from tools.probe_standalone import DiagnosticService
 
 ROOT = Path(__file__).resolve().parent
-from app_paths import APP_DIR, resource_text as original_resource_text
+
+BUILD27255315_CLIENT_SHA256 = 'afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919'
+BUILD27255315_REVISION = 782063
+# These preserve the existing complete source contract, not a new module framework.
+NATIVE_DISABLED_MODULES = ('tools/launcher_content_calendar_bridge.js',
+ 'tools/launcher_creation_trace.js',
+ 'tools/launcher_initialization_observer.js',
+ 'tools/launcher_luna_observer.js',
+ 'tools/launcher_multiplayer_matching_bridge.js',
+ 'tools/launcher_multiplayer_profile_bridge.js',
+ 'tools/launcher_multiplayer_room_bridge.js',
+ 'tools/launcher_multiplayer_social_bridge.js',
+ 'tools/launcher_zz_diag.js',
+ 'tools/launcher_zz_ints.js')
+NATIVE_LOAD_ORDER = ('tools/launcher_exception_observer.js',
+ 'tools/launcher_event_router.js',
+ 'tools/launcher_bridge.js',
+ 'tools/launcher_name_display_bridge.js',
+ 'tools/launcher_title_creation_bridge.js',
+ 'tools/launcher_progress_bridge.js',
+ 'tools/launcher_selection_bridge.js',
+ 'tools/launcher_inventory_bridge.js',
+ 'tools/launcher_wheel_bridge.js',
+ 'tools/launcher_boundary_bridge.js',
+ 'tools/launcher_mission_bridge.js',
+ 'tools/launcher_outpost_marker_bridge.js',
+ 'tools/launcher_fortress_bridge.js',
+ 'tools/launcher_fortress_core_bridge.js',
+ 'tools/launcher_field_boss_bridge.js',
+ 'tools/launcher_wallcrasher_mode_bridge.js',
+ 'tools/launcher_field_loot_bridge.js',
+ 'tools/launcher_gameplay_observer.js',
+ 'tools/launcher_instance_bridge.js',
+ 'tools/launcher_instance_query_bridge.js',
+ 'tools/launcher_session_bridge.js',
+ 'tools/launcher_period_rewards_bridge.js',
+ 'tools/launcher_difficulty_bridge.js',
+ 'tools/launcher_monet_bridge.js',
+ 'tools/launcher_luna_bridge.js',
+ 'tools/launcher_weapon_paint_bridge.js',
+ 'tools/launcher_void_vessel_bridge.js',
+ 'tools/launcher_shop_bridge.js',
+ 'tools/launcher_rotation_shop_bridge.js',
+ 'tools/launcher_world_observer.js')
+from app_paths import APP_DIR, IS_COMPILED, resource_text as original_resource_text
 
 
-def entry_bridge_reader(config):
+def preview_entry_approved(manifest):
+    """Admit only this signed preview's exercised entry scope, not all gameplay.
+
+    The release source lock binds this record and every module. No user config
+    flag, fixture, alternate target, or unreviewed module can grant admission.
+    """
+    record = manifest.get('test_release_entry_approval')
+    expected = {'schema': 'tfd.preview-entry-approval.v1',
+        'version': '0.6.3-preview.4', 'channel': 'test',
+        'client_revision': BUILD27255315_REVISION,
+        'client_sha256': BUILD27255315_CLIENT_SHA256,
+        'scope': 'login-native-create-skip-world-selected-save-equipment-controls',
+        'zero_character_create_skip_world': True,
+        'same_test_character_restore': True,
+        'selected_old_save_entry': True,
+        'selected_old_save_equipment_controls': True,
+        'all_gameplay_verified': False}
+    return (type(record) is dict and set(record) == set(expected)
+        and all(type(record[k]) is type(value) and record[k] == value for k, value in expected.items())
+        and manifest.get('target_client_sha256') == BUILD27255315_CLIENT_SHA256
+        and type(manifest.get('target_client_revision')) is int
+        and manifest['target_client_revision'] == BUILD27255315_REVISION
+        and manifest.get('offset_overrides_allowed') is False)
+
+
+def entry_bridge_reader(config, *, client_sha256=CLIENT_SHA256, controlled_validation=None):
     """Load only the reviewed entry, field and instance completion modules."""
-    expected = ROOT / 'assets/native-entry-manifest.json'
+    if client_sha256 == CLIENT_SHA256:
+        manifest_name, revision = 'native-entry-manifest.json', 773919
+    elif client_sha256 == BUILD27255315_CLIENT_SHA256:
+        manifest_name, revision = 'native-entry-manifest-782063.json', BUILD27255315_REVISION
+    else:
+        raise ValueError('Unsupported native entry client identity')
+    expected = ROOT / 'assets' / manifest_name
     selected = config.get('native_entry_manifest')
     if not selected or Path(selected).resolve(strict=True) != expected.resolve(strict=True):
         raise ValueError('Matching candidate requires its reviewed native entry manifest')
     manifest = json.loads(expected.read_text(encoding='utf-8-sig'))
-    if manifest.get('target_client_sha256') != CLIENT_SHA256 or manifest.get('scope') != '773919-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin-missions-inventory-fortress-offline-extras':
+    expected_scope = str(revision) + '-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin-missions-inventory-fortress-offline-extras'
+    if manifest.get('target_client_sha256') != client_sha256 or manifest.get('scope') != expected_scope:
         raise ValueError('Native entry scope does not match the target client')
+    validation_only = False
+    if revision == BUILD27255315_REVISION:
+        if type(manifest.get('target_client_revision')) is not int or manifest['target_client_revision'] != revision:
+            raise ValueError('Native entry revision does not match the target client')
+        if not preview_entry_approved(manifest):
+            if controlled_validation is None:
+                raise ValueError('Revision782063 native ABI and wire approval are incomplete')
+            # This case-only capability never comes from a JSON config flag.
+            try:
+                from service_owned_process import ServiceOwnedProcess
+            except ImportError as error:
+                raise ValueError('Reviewed controlled-run support is unavailable') from error
+            if type(controlled_validation) is not ServiceOwnedProcess:
+                raise ValueError('Reviewed controlled-run capability required')
+            controlled_validation.authorize_native_validation(ROOT, manifest)
+            validation_only = True
+        if (manifest.get('disabled_modules') != list(NATIVE_DISABLED_MODULES)
+                or manifest.get('load_order') != list(NATIVE_LOAD_ORDER)):
+            raise ValueError('Revision782063 must preserve the existing disabled modules and load order')
     enabled = {row['relative']: row['sha256'] for row in manifest.get('enabled_modules', [])}
     if len(enabled) != len(manifest.get('enabled_modules', [])):
         raise ValueError('Duplicate native entry module')
@@ -74,13 +171,19 @@ def entry_bridge_reader(config):
     def read(relative):
         if relative.startswith('tools/launcher_') and relative.endswith('.js'):
             if relative in enabled:
+                # External content may use RESOURCE_DIR; native text must be the
+                # source whose hash this entry reader just verified.
+                if not IS_COMPILED:
+                    return (ROOT / relative).read_text(encoding='utf8')
                 return original_resource_text(relative)
             if relative in disabled:
                 return '// Native feature unavailable in reviewed matching773919 scope: ' + relative + '\n'
             raise ValueError('Unreviewed native module requested: ' + relative)
         return original_resource_text(relative)
     return read, {'scope': manifest['scope'], 'enabled_modules': sorted(enabled),
-                  'unavailable_modules': sorted(disabled), 'native_gameplay_verified': False}
+                  'unavailable_modules': sorted(disabled), 'native_gameplay_verified': False,
+                  'controlled_validation_only': validation_only,
+                  'preview_entry_approved': preview_entry_approved(manifest)}
 
 
 def game_arguments(exe, login_port, local_appdata=None):
@@ -183,7 +286,7 @@ def emit(event, **values):
     print(json.dumps({'event': event, **values}, ensure_ascii=False), flush=True)
 
 
-async def connect_multiplayer(service, data_root, account_id, status):
+async def connect_multiplayer(service, data_root, account_id, status, *, client_identity=None):
     """Bind the optional room service before any game process can connect."""
     from multiplayer_config import load
     settings = load(data_root, account_id)
@@ -193,12 +296,36 @@ async def connect_multiplayer(service, data_root, account_id, status):
     session = MultiplayerSession(settings, service.account_uid, service=service,
         presence=lambda: saved_presence(service.store, service.account_uid), status=status)
     status('正在连接已配对的联机服务…')
-    config = await session.start(CLIENT_SHA256 + ':' + OFFLINE_REVISION)
+    config = await session.start(client_identity or CLIENT_SHA256 + ':' + OFFLINE_REVISION)
     return session, config
 
 
-async def run(config, stop, *, visible=True, deadline=None, observer=None):
-    resource_text, entry_scope = entry_bridge_reader(config)
+def world_profile_type(client_sha256):
+    """Select two explicit reviewed profile identities; no default or subclass registry."""
+    if client_sha256 == CLIENT_SHA256:
+        from world_compat_773919 import FreshWorldProfile773919
+        return FreshWorldProfile773919
+    if client_sha256 == BUILD27255315_CLIENT_SHA256:
+        from world_compat_782063 import FreshWorldProfile782063
+        return FreshWorldProfile782063
+    raise ProtocolError('Unsupported explicit world profile client identity')
+
+
+async def run(config, stop, *, visible=True, deadline=None, observer=None, owned_process=None):
+    # Identify the executable before any selected account or local license is opened.
+    exe = Path(config['exe']).resolve(strict=True)
+    if exe.name.lower() != 'm1-win64-shipping.exe':
+        raise ValueError('请选择 M1-Win64-Shipping.exe。')
+    emit('status', text='正在检查客户端版本…')
+    with exe.open('rb') as f:
+        digest = hashlib.file_digest(f, 'sha256').hexdigest()
+    if owned_process is not None:
+        owned_process.validate(exe, config['data'], deadline)
+    resource_text, entry_scope = entry_bridge_reader(config, client_sha256=digest, controlled_validation=owned_process)
+    if digest == BUILD27255315_CLIENT_SHA256 and owned_process is None and not entry_scope['preview_entry_approved']:
+        raise ProtocolError('Revision782063 requires the reviewed independent owned-process context')
+    profile_type = world_profile_type(digest)
+    runtime_label = 'build27255315-782063-entry-candidate' if digest == BUILD27255315_CLIENT_SHA256 else OFFLINE_REVISION
     offsets_path = Path(config['data']) / 'offsets.json'
     if offsets_path.exists() or offsets_path.is_symlink():
         raise ValueError('First-world native modules already target this client; offsets.json is forbidden')
@@ -214,14 +341,6 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
         link=license_db.execute('SELECT local_account_id FROM online_account_links WHERE remote_identity=?',(identity,)).fetchone()
     if not link or link[0]!=config['account_id']: raise LicenseError('授权账号与本地存档不匹配。')
     import frida
-    exe = Path(config['exe']).resolve(strict=True)
-    if exe.name.lower() != 'm1-win64-shipping.exe':
-        raise ValueError('请选择 M1-Win64-Shipping.exe。')
-    emit('status', text='正在检查客户端版本…')
-    with exe.open('rb') as f:
-        digest = hashlib.file_digest(f, 'sha256').hexdigest()
-    if digest != CLIENT_SHA256:
-        raise ValueError('当前独立候选只接受已核定的773919客户端。')
     accounts = Accounts(config['data'])
     account = Account(config['account_id'], config['username'])
     store = accounts.open_save(account)
@@ -246,14 +365,15 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
     runtime_loop = asyncio.get_running_loop()
     content_capture = None
     trace_lock = threading.Lock()
-    report = {'source_sha256': digest, 'offline_revision': OFFLINE_REVISION, 'account_id': account.account_id,
+    report = {'source_sha256': digest, 'offline_revision': runtime_label,
+              'backend_offline_revision': OFFLINE_REVISION, 'client_revision': profile_type.protocol_revision, 'account_id': account.account_id,
               'persistent_save': str(store.path), 'backup': str(backup) if backup else None,
               'visible': visible, 'character_creation_bypassed': False,
               'offline_play_verified': False, 'window_content_observed': False,
               'steam_launch_used': False, 'fully_steam_independent_verified': False}
     import platform
     report['diagnostic_context']={'event':'diagnostic_context','client_sha256':digest,
-        'revision':OFFLINE_REVISION,'os_version':platform.platform(),'elapsed':0}
+        'revision':runtime_label,'client_revision':profile_type.protocol_revision,'os_version':platform.platform(),'elapsed':0}
     from runtime_event_log import RuntimeEventLog
     event_file = RuntimeEventLog(out / 'events.jsonl')
     waypoint_file = None
@@ -540,11 +660,10 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
         except (ValueError,OSError):pass
 
     try:
-        from world_compat_773919 import FreshWorldProfile773919
         profile_manifest = config.get('world_profile_manifest')
         if not profile_manifest:
             raise ValueError('新版入世要求独立新账号的明确来源。')
-        world_profile = FreshWorldProfile773919(store, profile_manifest, verified_game_sha256=digest)
+        world_profile = profile_type(store, profile_manifest, verified_game_sha256=digest)
         service = LauncherService(store, ticket, log=record, world_profile=world_profile)
         from launcher_diagnostics import CharacterContextCache
         context_reader=CharacterContextCache(store)
@@ -558,7 +677,7 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
         service.on_axium_drop_zone_c_claimed = notify_axium_drop_zone_c_claim
         await service.start(0, 0)
         multiplayer, multiplayer_config = await connect_multiplayer(service, accounts.root,
-            account.account_id, lambda text: emit('status', text=text))
+            account.account_id, lambda text: emit('status', text=text), client_identity=digest + ':' + runtime_label)
         # Account binding can change the game UID while preserving this save.
         report['diagnostic_context'].update(context_reader.read(service.account_uid))
         loot_delivery=FieldLootDelivery(store,service,run_id,lambda m:script.post(m),record)
@@ -566,7 +685,9 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
         report['initial_character_count'] = len(store.list_characters(service.account_uid))
         si = subprocess.STARTUPINFO(); si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
         si.wShowWindow = 5 if visible else 0
-        argv = game_arguments(exe, service.login_port)
+        argv = game_arguments(exe, service.login_port, owned_process.local_appdata if owned_process else None)
+        if owned_process is not None:
+            argv = owned_process.arguments(argv)
         # Finish remote content reads before the client starts its native setup.
         # Doing this after Popen missed platform initialization on real networks.
         emit('status', text='正在读取内置游戏数据，请稍候…')
@@ -613,7 +734,7 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
                     }) + '\n')
             except (OSError, ValueError):
                 record({'event':'native_waypoint_gate_observation', 'stage':'destination_unavailable'})
-        source = 'const LAUNCH = ' + json.dumps({'ticket': ticket, 'existing_character': has_character, 'account_uid': str(service.account_uid),'run_id':run_id,
+        source = 'const LAUNCH = ' + json.dumps({'ticket': ticket, 'existing_character': has_character, 'account_uid': str(service.account_uid),'run_id':run_id,'client_revision':profile_type.protocol_revision,
             'waypoint_diagnostic':waypoint_file is not None,
             'field_map_ids':field_map_ids,'default_weapon_skins':weapon_paint_defaults,'multiplayer':multiplayer_config,'solo_recruitment':solo_recruitment,'rotation_shop':rotation_catalog,'shop_visibility':shop_visibility,'period_reward_binding':weekly_binding,'recommendation_rules':recommendation_rules,'infiltration_presets':infiltration_presets(),'field_boxes':field_boxes,'field_vaults':field_vaults,'crash_log':str(out/'native-crash.bin')}) + ';\n'
         source += resource_text('tools/launcher_exception_observer.js')
@@ -657,7 +778,7 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
         if observer is not None:
             raise ValueError('First-world target does not accept an unreviewed observer script')
         source += '\nLauncherEventRouter.start();\nsend({event:"native_bridge_bundle_ready"});\n'
-        record({'event': 'target_native_addresses_ready', 'client_sha256': CLIENT_SHA256,
+        record({'event': 'target_native_addresses_ready', 'client_sha256': digest,
                 'offset_overrides_applied': 0})
         del recommendation_rules
         del rotation_catalog
@@ -666,17 +787,25 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
         record({'event':'startup_bridge_source_ready'})
         if stop.is_set():
             report['termination_reason']='launcher_stop'; return
+        if owned_process is not None and deadline is not None and time.monotonic() - started >= deadline:
+            report['termination_reason'] = 'authorized_deadline_before_spawn'
+            return
         authorization.validate_local()
         license_task=asyncio.create_task(watch_authorization())
         emit('status', text='数据已就绪，正在启动游戏…')
         with (out / 'client.log').open('wb') as log:
-            proc = subprocess.Popen(argv, cwd=exe.parent, stdout=log, stderr=subprocess.STDOUT,
-                                    startupinfo=si, creationflags=0 if visible else subprocess.CREATE_NO_WINDOW)
+            if owned_process is None:
+                proc = subprocess.Popen(argv, cwd=exe.parent, stdout=log, stderr=subprocess.STDOUT,
+                                        startupinfo=si, creationflags=0 if visible else subprocess.CREATE_NO_WINDOW)
+            else:
+                # Reuse this run's audited paused process/Job and guarded child chain.
+                proc, session = owned_process.spawn(argv, record, on_detached)
             report['pid'] = proc.pid
             game_started = time.monotonic()
             record({'event':'game_process_started','pid':proc.pid})
-            session = frida.attach(proc.pid)
-            session.on('detached',on_detached)
+            if owned_process is None:
+                session = frida.attach(proc.pid)
+                session.on('detached',on_detached)
             script = session.create_script(source); script.on('message', on_message)
             from void_vessel_delivery import VesselDelivery
             vessel_delivery=VesselDelivery(service,script,run_id,record)
@@ -690,9 +819,16 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
                 raise RuntimeError('客户端接入初始化失败：' + detail)
             if multiplayer is not None:
                 multiplayer.attach(script)
+            if owned_process is not None:
+                if deadline is not None and time.monotonic() - started >= deadline:
+                    report['termination_reason'] = 'authorized_deadline_before_resume'
+                    raise RuntimeError('Authorized deadline reached before resume')
+                owned_process.resume()
             report['bridge_load_seconds'] = round(time.monotonic()-game_started,3)
             record({'event':'startup_bridge_loaded','seconds_after_process_start':report['bridge_load_seconds']})
-            record(runtime_revision_event())
+            revision_record = runtime_revision_event()
+            revision_record.update(revision=runtime_label, backend_offline_revision=OFFLINE_REVISION, client_revision=profile_type.protocol_revision)
+            record(revision_record)
             try:
                 from launcher_diagnostics import start_requested_capture
                 content_capture=start_requested_capture(session,accounts.root,out,proc.pid)
@@ -702,7 +838,11 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
             emit('started', pid=proc.pid, save=str(store.path), log=str(out), new_character=not has_character)
             context_next=time.monotonic()+5
             while proc.poll() is None and not stop.is_set():
+                if owned_process is not None and owned_process.violation.is_set():
+                    report['termination_reason'] = 'protected_file_access_blocked'
+                    break
                 if deadline is not None and time.monotonic() - started >= deadline:
+                    report['termination_reason'] = 'authorized_deadline'
                     break
                 if content_capture:
                     try:
@@ -726,7 +866,7 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
                     except Exception:pass
                     context_next=time.monotonic()+5
                 await asyncio.sleep(0.2)
-            report['termination_reason'] = 'client_exited' if proc.poll() is not None else 'launcher_stop'
+            report.setdefault('termination_reason', 'client_exited' if proc.poll() is not None else 'launcher_stop')
     except Exception as exc:
         report['error'] = str(exc)
         raise
@@ -742,7 +882,20 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None):
             try:content_capture.close()
             except Exception as exc:record({'event':'content_capture_error','description':str(exc)})
         # The loopback service stays alive while the owned client shuts down.
-        if proc and proc.poll() is None:
+        if owned_process is not None:
+            try:
+                cleanup = await asyncio.to_thread(owned_process.close, report.get('termination_reason','launcher_error'))
+                if cleanup is not None:
+                    report['owned_process_cleanup'] = cleanup
+                    record({'event':'owned_process_cleanup','ended_by_host':cleanup['ended_by_host'],
+                            'owned_exit_verified':cleanup['owned_exit_verified'],
+                            'job_active':cleanup['owned_job_final_active_processes'],
+                            'normal_save_or_crash_inferred':False})
+            except Exception as cleanup_error:
+                report['owned_process_cleanup_error'] = str(cleanup_error)
+                record({'event':'owned_process_cleanup_unconfirmed','description':str(cleanup_error),
+                        'normal_save_or_crash_inferred':False})
+        elif proc and proc.poll() is None:
             requested=await asyncio.to_thread(request_game_close,proc.pid)
             record({'event':'native_game_close_requested','posted':requested})
             try:

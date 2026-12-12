@@ -7,7 +7,7 @@ function fixture(opts={}){
  class P{
   constructor(n){this.n=n;}add(n){return new P(this.n+n);}isNull(){return !this.n;}equals(p){return this.n===p.n;}
   readU8(){return bytes.readUInt8(this.n);}readU32(){return bytes.readUInt32LE(this.n);}readS32(){return bytes.readInt32LE(this.n);}
-  readS64(){return bytes.readBigInt64LE(this.n);}readPointer(){if(this.n===0x140000000+0xbcdee40)return opts.noClass?new P(0):klass;if(this.n===0x140000000+0xa0f6c40+0x188)return new P(0x140000000+(opts.componentWorldGetter?0x1372150:0x6b1d350));return new P(Number(bytes.readBigUInt64LE(this.n)));}
+  readS64(){return bytes.readBigInt64LE(this.n);}readPointer(){if(this.n===0x140000000+0xbe547f0)return opts.noClass?new P(0):klass;if(this.n===0x140000000+0xa0f6c40+0x188)return new P(0x140000000+(opts.componentWorldGetter?0x13a0050:0x6c15dc0));return new P(Number(bytes.readBigUInt64LE(this.n)));}
   writePointer(p){bytes.writeBigUInt64LE(BigInt(p.n),this.n);return this;}writeS32(n){bytes.writeInt32LE(n,this.n);return this;}
   readUtf16String(n){return bytes.subarray(this.n,this.n+n*2).toString('utf16le');}
  }
@@ -26,11 +26,11 @@ function fixture(opts={}){
  vm.runInNewContext(source,{LauncherEntrySignatures:opts.gate===null?undefined:{characterExtrasVerified:opts.gate??true},Process:{mainModule:{base}},LAUNCH:{account_uid:'9007199254740993'},send:e=>events.push(e),
   Memory:{alloc,allocUtf16String:text,copy(dst,src,n){bytes.copy(bytes,dst.n,src.n,src.n+n);}},
   Interceptor:{attach(p,h){hooks.set(p.n-base.n,h);}},NativeFunction:function(p){switch(p.n-base.n){
-   case 0x6b1d350:return p=>{assert(p.equals(view));return world;};case 0x7a1a800:return ()=>pc;case 0x44c0f20:return ()=>account;case 0x6ebefd0:return ()=>opts.mode??0;
+   case 0x6c15dc0:return p=>{assert(p.equals(view));return world;};case 0x7b12400:return ()=>pc;case 0x456bbb0:return ()=>account;case 0x6fb7b60:return ()=>opts.mode??0;
    default:throw Error('Unexpected native function '+p.n.toString(16));
   }} });
- assert.deepEqual([...hooks.keys()],[0x4819e80,0x48197f0]);
- const ui=hooks.get(0x4819e80),format=hooks.get(0x48197f0);
+ assert.deepEqual([...hooks.keys()],[0x48e5c90,0x48e5600]);
+ const ui=hooks.get(0x48e5c90),format=hooks.get(0x48e5600);
  function enter(thread=1){const c={threadId:thread};ui.onEnter.call(c,[view,data]);return c;}
  function leave(c){ui.onLeave.call(c);}
  function invoke(thread=1,object=toast){const c={threadId:thread},args=[object,new P(0xc000)];format.onEnter.call(c,args);const ptr=args[0],value=ptr.add(0x38).readPointer().readUtf16String(ptr.add(0x40).readS32()-1);format.onLeave.call(c);return {changed:!ptr.equals(object),value,ptr};}

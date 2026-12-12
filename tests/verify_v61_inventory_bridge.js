@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const source=fs.readFileSync(process.argv[2]||process.env.TFD_INVENTORY_BRIDGE||path.join(__dirname,'../source/backend/tools/launcher_inventory_bridge.js'),'utf8');
-const specs=[['rune_select_ack',0x37246b0,0x4534a10,0x9b8c280],['rune_rename_ack',0x3723a40,0x4536390,0x9b8c280]];
+const specs=[['rune_select_ack',0x37772e0,0x45de660,0x9caac00],['rune_rename_ack',0x3776670,0x45dff80,0x9caac00]];
 function run(spec,options={}){
  const mem=new Map(),hooks=new Map(),routes=new Map(),events=[],calls=[];let next=0x10000;
  class P{
@@ -19,7 +19,7 @@ function run(spec,options={}){
   Interceptor:{attach(p,h){hooks.set(p.n,h);}},
   LauncherEventRouter:{register(pairs,h){for(const [vt,entry] of pairs){const k=vt+':'+entry;assert(!routes.has(k));routes.set(k,h);}}},
   NativeFunction:function(p){return(...args)=>{
-   if(p.n===base.n+0x455cda0)return service;if(p.n===base.n+0x44c0f20)return account;if(p.n===base.n+0x6ebefd0)return options.mode??0;
+   if(p.n===base.n+0x4606d90)return service;if(p.n===base.n+0x456bbb0)return account;if(p.n===base.n+0x6fb7b60)return options.mode??0;
    assert.equal(p.n,base.n+spec[2]);assert.equal(args[0].n,self.n);assert.equal(args[1].n,payload.n);
    hooks.get(p.n)?.onEnter.call({threadId:7},args);calls.push(spec[0]);
   };}};

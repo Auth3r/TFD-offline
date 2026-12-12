@@ -8,17 +8,17 @@
  if(Process.platform!=='windows'||Process.arch!=='x64')return;
  if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.wallcrasherModeBridgeVerified!==true)throw Error('Required Wallcrasher mode entry proof missing');
  const b=Process.mainModule.base;
- for(const [rva,hex] of [[0x44fc046,'488d55c0488bcee87edaffff41c68588'],[0x79b9680,'48894c24085355565741574883ec3048']]){
+ for(const [rva,hex] of [[0x45a4b36,'488d55c0488bcee87edaffff41c68588'],[0x7ab1280,'48894c24085355565741574883ec3048']]){
   const bytes=Array.from(new Uint8Array(b.add(rva).readByteArray(hex.length/2))).map(v=>v.toString(16).padStart(2,'0')).join('');if(bytes!==hex)throw Error('Wallcrasher join signature mismatch: '+rva.toString(16));
  }
- const componentOf=new NativeFunction(b.add(0x455cda0),'pointer',['pointer']),accountOf=new NativeFunction(b.add(0x44c0f20),'pointer',['pointer']),netMode=new NativeFunction(b.add(0x6ebefd0),'int',['pointer']);
- const addOption=new NativeFunction(b.add(0x79b9680),'void',['pointer','pointer']);
+ const componentOf=new NativeFunction(b.add(0x4606d90),'pointer',['pointer']),accountOf=new NativeFunction(b.add(0x456bbb0),'pointer',['pointer']),netMode=new NativeFunction(b.add(0x6fb7b60),'int',['pointer']);
+ const addOption=new NativeFunction(b.add(0x7ab1280),'void',['pointer','pointer']);
  const mode='/Game/Blueprints/Game/BP_VoidBattleMode.BP_VoidBattleMode_C',option=Memory.allocUtf16String('game='+mode);
  function fs(p){const n=p.add(8).readS32();if(n<0||n>16384)throw Error('Invalid FString bounds');return n?p.readPointer().readUtf16String(n-1):'';}
  function gateReport(observed){try{send({event:'native_wallcrasher_mode_gate',...observed});}catch(_){}}
  function eligible(self,url,observed){
   const deny=reason=>{observed.reason=reason;return false;};
-  if(self.isNull()||!self.readPointer().equals(b.add(0x9b6fdf0)))return deny('instruction_class');
+  if(self.isNull()||!self.readPointer().equals(b.add(0x9c95248)))return deny('instruction_class');
   if(self.add(0x145).readU8()!==1)return deny('instruction_inactive');
   if(self.add(0x64).readS32()!==610003010)return deny('map_mismatch');
   observed.instance_id=self.add(0x68).readS32();if(observed.instance_id!==654000001)return deny('instance_mismatch');
@@ -34,7 +34,7 @@
   if(!(opts.has('standalone')&&opts.get('maptemplateid')==='610003010'&&opts.get('mapsubtype')==='1'&&opts.get('mapsubdataid')==='654000001'))return deny('url_options_mismatch');
   observed.reason='eligible';return true;
  }
- Interceptor.attach(b.add(0x44fc046),function(){let observed=null;try{
+ Interceptor.attach(b.add(0x45a4b36),function(){let observed=null;try{
   const self=this.context.rsi,url=this.context.rbp.sub(0x40);
   if(self.add(0x64).readS32()!==610003010)return;
   observed={reason:'unknown',map_template_id:610003010,instance_id:null,instance_type:null,standalone:null,has_game:null};

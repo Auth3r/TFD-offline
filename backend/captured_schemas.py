@@ -1,13 +1,13 @@
 """Build-pinned wire descriptors used by the offline server's protocol families."""
 from functools import lru_cache
 import json
-from pathlib import Path
+from app_paths import resource_text
 
 from build_info import CLIENT_SHA256
 
 
 def load_contract(filename, mismatch_message):
-    data = json.loads((Path(__file__).parent / 'assets' / filename).read_text(encoding='utf8'))
+    data = json.loads(resource_text('assets/'+filename))
     if data['source_sha256'] != CLIENT_SHA256:
         raise ValueError(mismatch_message)
     names = {int(key): name for key, name in data['procedures'].items()}

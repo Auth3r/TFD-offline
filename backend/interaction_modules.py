@@ -82,6 +82,15 @@ def apply(tx,proc,req):
             if changed:notices.append(loadout_notice(o))
         item['EquipCount']=0;tx.updated.append(box(4,dict(item,Tid=group['Tid'])))
         return True,notices
+    if proc==422:
+        module=req['RuneUid'];owners=[];seen=set()
+        if module['Type']!=4 or module['Uid']<=0:raise Reject(3,'Invalid module identifier')
+        for o in tx.read('rune_loadouts')['Values']:
+            key=(o['OwnerTid']['Type'],o['OwnerTid']['TemplateId'])
+            if key in seen:continue
+            if any(r['RuneUid']==module['Uid'] for slot in o['LoadoutSlots'] for r in slot['RuneEquips']):
+                owners.append(dict(o['OwnerTid']));seen.add(key)
+        return dict(OwnerList=owners),[]
     if proc==139:return exp(tx,req),getattr(tx,'progress_notices',[])
     if proc==3508:
         t=tid(req['VehicleTid']);inv=tx.read('support_inventory')
@@ -125,7 +134,9 @@ def apply(tx,proc,req):
         if o['bOpenTriggerSlot']:return 1,[loadout_notice(o)]
         rule=singleton('M1TriggerRuneMiscData')['TriggerUnlockCondition']
         group=by_id('M1PlayerData')[t]['Group']['TemplateId']
-        level=next((v['Level'] for v in tx.read('eigenfactor_progress')['Infos'] if v['PlayerGroupId']==group),1)
+        from arche_progress import normalize as normalize_arche
+        row=next((v for v in tx.read('eigenfactor_progress')['Infos'] if v['PlayerGroupId']==group),None)
+        level=normalize_arche(dict(row))['Level'] if row is not None else 1
         if socket_grant_count(o)<rule['RuneSocketGrantCount'] or (rule['RuneCapacityIncrease'] and not o['HasAdditionalCapacity']) or level<rule['EigenfactorLevel']:
             raise Reject(54,'Trigger unlock requires catalysts, capacity expansion and adaptation level')
         for cost in rule['RequiredItemDatas']:

@@ -5,15 +5,15 @@
 // loaded zones. Original out-of-bounds volumes and countdown logic still run.
 (() => {
  'use strict';const base=Process.mainModule.base;
- const worldOf=new NativeFunction(base.add(0x6ea33b0),'pointer',['pointer']);
- const settingsOf=new NativeFunction(base.add(0x7a1af20),'pointer',['pointer','uint8']);
+ const worldOf=new NativeFunction(base.add(0x6f9bf40),'pointer',['pointer']);
+ const settingsOf=new NativeFunction(base.add(0x7b12b20),'pointer',['pointer','uint8']);
  const ceilings=new Map();
- Interceptor.attach(base.add(0x4047f30),{
+ Interceptor.attach(base.add(0x40b9fc0),{
   onEnter(args){this.actor=args[0];},
   onLeave(){
    try{
     const actor=this.actor;
-    if(!actor.readPointer().equals(base.add(0x974b720)))return;
+    if(!actor.readPointer().equals(base.add(0x984f0d0)))return;
     const limit=actor.add(0x258).readFloat();
     if(!Number.isFinite(limit)||Math.abs(limit)<=1e-8)return;
     const world=worldOf(actor);if(world.isNull())return;

@@ -29,13 +29,13 @@
  }
  const retryDelay=e=>Math.min(1000*e.attempts,8000);
  const native=(r,type,args)=>new NativeFunction(b.add(r),type,args);
- const worldOf=native(0x6ea33b0,'pointer',['pointer']),netMode=native(0x6ebefd0,'int',['pointer']);
- const releaseArray=native(0x1125360,'void',['pointer']);
- const finish=native(0x433cd70,'void',['pointer','pointer']);
+ const worldOf=native(0x6f9bf40,'pointer',['pointer']),netMode=native(0x6fb7b60,'int',['pointer']);
+ const releaseArray=native(0x11474a0,'void',['pointer']);
+ const finish=native(0x43fa330,'void',['pointer','pointer']);
  const report=(event,v={})=>send({event,...v});
  function actor(index,serial){
-  if(index<0||index>=b.add(0xb8a1394).readS32()||!serial)return null;
-  const chunks=b.add(0xb8a1380).readPointer();if(chunks.isNull())return null;
+  if(index<0||index>=b.add(0xba14d14).readS32()||!serial)return null;
+  const chunks=b.add(0xba14d00).readPointer();if(chunks.isNull())return null;
   const chunk=chunks.add((index>>>16)*8).readPointer();if(chunk.isNull())return null;
   const e=chunk.add((index&65535)*24);
   if(e.add(16).readU32()!==serial||(e.add(8).readU32()&0x30200000))return null;
@@ -57,8 +57,8 @@
  const replacement=new NativeCallback((self,accounts,remain,delegate)=>{
   let handled=false;
   try{
-   if(delegate.isNull()||!delegate.readPointer().equals(b.add(0x433cd70))||
-      !delegate.add(16).readPointer().isNull()||!delegate.add(32).readPointer().equals(b.add(0xa1e8b90)))return original(self,accounts,remain,delegate);
+   if(delegate.isNull()||!delegate.readPointer().equals(b.add(0x43fa330))||
+      !delegate.add(16).readPointer().isNull()||!delegate.add(32).readPointer().equals(b.add(0xa33f938)))return original(self,accounts,remain,delegate);
    const index=delegate.add(40).readS32(),serial=delegate.add(44).readU32(),owner=actor(index,serial);
    if(owner===null)return original(self,accounts,remain,delegate);
    const mission=owner.add(0x98).readPointer();
@@ -82,7 +82,7 @@
    }
   }catch(err){report('native_vessel_completion_error',{phase:'capture',error:String(err)});if(!handled)return original(self,accounts,remain,delegate);}
  },'void',['pointer','pointer','int','pointer']);
- original=new NativeFunction(Interceptor.replaceFast(b.add(0x4567fa0),replacement),'void',['pointer','pointer','int','pointer']);
+ original=new NativeFunction(Interceptor.replaceFast(b.add(0x46123a0),replacement),'void',['pointer','pointer','int','pointer']);
  function validResult(result){
   if(!result||!Array.isArray(result.Tids)||!result.Tids.length||result.Tids.length>16||
      result.Tids.some(v=>!v||!Number.isInteger(v.Id)||v.Id<=0||v.Id>2147483647))return false;
@@ -153,6 +153,6 @@
    }
   }
  }};
- Interceptor.attach(b.add(0x449e690),tick);
+ Interceptor.attach(b.add(0x4549260),tick);
  report('native_vessel_bridge_ready',{scope:'owned-vessel-completion-only'});
 })();

@@ -10,21 +10,21 @@
  let explosionVerified=LauncherEntrySignatures.outpostExplosionMarkerVerified===true;
  const base=Process.mainModule.base;
  const native=(r,t,a)=>new NativeFunction(base.add(r),t,a);
- const taskClass=native(0x35ef110,'pointer',[]);
- const destructionClass=native(0x35b6490,'pointer',[]);
- const stealClass=native(0x35b86f0,'pointer',[]);
- const targetClass=native(0x35b8b70,'pointer',[]);
- const interactionClass=native(0x35cb870,'pointer',[]);
- const explosionClass=explosionVerified?native(0x35c9280,'pointer',[]):null;
- const explosionComponentClass=explosionVerified?native(0x35fca10,'pointer',[]):null;
- const explosionTaskClass=explosionVerified?native(0x35e46c0,'pointer',[]):null;
- const pairedSubtask=native(0x43c4f20,'pointer',['pointer','pointer']);
- const markerIndex=native(0x435ca00,'int',['pointer']);
- const interactionIndex=native(0x43704f0,'int',['pointer']);
- const worldOf=native(0x6ea33b0,'pointer',['pointer']);
- const netMode=native(0x6ebefd0,'int',['pointer']);
+ const taskClass=native(0x3639280,'pointer',[]);
+ const destructionClass=native(0x35ff820,'pointer',[]);
+ const stealClass=native(0x3601ae0,'pointer',[]);
+ const targetClass=native(0x3606cf0,'pointer',[]);
+ const interactionClass=native(0x3614760,'pointer',[]);
+ const explosionClass=explosionVerified?native(0x3612090,'pointer',[]):null;
+ const explosionComponentClass=explosionVerified?native(0x3645ef0,'pointer',[]):null;
+ const explosionTaskClass=explosionVerified?native(0x362d4d0,'pointer',[]):null;
+ const pairedSubtask=native(0x4466eb0,'pointer',['pointer','pointer']);
+ const markerIndex=native(0x43f2780,'int',['pointer']);
+ const interactionIndex=native(0x4414130,'int',['pointer']);
+ const worldOf=native(0x6f9bf40,'pointer',['pointer']);
+ const netMode=native(0x6fb7b60,'int',['pointer']);
  const listeners=[];
- const markerGetter=base.add(0x435ca00),interactionGetter=base.add(0x43704f0);
+ const markerGetter=base.add(0x43f2780),interactionGetter=base.add(0x4414130);
  let enabled=true,repairing=false,errors=0,reports=0,explosionErrors=0,cached=null,cachedErrors=0;
  const markerBindings=new Map();
  function publish(value){try{send(value);}catch(_){}}
@@ -49,9 +49,9 @@
  }
  function currentIdentity(object){
   if(!live(object))return null;
-  const index=object.add(0xc).readS32(),count=base.add(0xb8a1394).readS32();
+  const index=object.add(0xc).readS32(),count=base.add(0xba14d14).readS32();
   if(index<0||index>=count)return null;
-  const chunks=base.add(0xb8a1380).readPointer();if(chunks.isNull())return null;
+  const chunks=base.add(0xba14d00).readPointer();if(chunks.isNull())return null;
   const chunk=chunks.add((index>>>16)*8).readPointer();if(chunk.isNull())return null;
   const entry=chunk.add((index&65535)*24);
   if(!entry.readPointer().equals(object)||(entry.add(8).readU32()&0x30200000))return null;
@@ -112,7 +112,7 @@
   // A valid owner may arrive after the first native bind. The same-actor
   // native branch does not rebuild its key, so synchronize only this newly
   // authenticated binding to the current original getter (never change it).
-  const index=(before.kind===2?interactionIndex:markerIndex)(target.add(0x380));
+  const index=(before.kind===2?interactionIndex:markerIndex)(target.add(0x398));
   if(index>=0)refreshMarkers(target,index,before.kind,binding);
  }
  function liveBinding(binding){
@@ -134,7 +134,7 @@
  }
  function validBinding(binding,target,index,kind){
   if(!liveBinding(binding)||!binding.target.object.equals(target)||binding.kind!==kind)return false;
-  return (kind===2?interactionIndex:markerIndex)(target.add(0x380))===index;
+  return (kind===2?interactionIndex:markerIndex)(target.add(0x398))===index;
  }
  function cachedFailure(phase){
   if(cachedErrors++<3)publish({event:'native_outpost_marker_text_error',phase,game_lifetime_action:false});
@@ -152,9 +152,9 @@
     prefix=Memory.alloc(16);prefix.writeByteArray(new Uint8Array(16));
     key=Memory.alloc(16);key.writeByteArray(new Uint8Array(16));
     const settings=cached.settings();if(!live(settings))continue;
-    cached.nameToString(settings.add(0x1278),prefix);
+    cached.nameToString(settings.add(0x12a8),prefix);
     const data=prefix.readPointer();if(data.isNull()||prefix.add(8).readS32()<=0)continue;
-    cached.format(key,base.add(0x9256288),data,index+1);
+    cached.format(key,base.add(0x93596d0),data,index+1);
     const keyData=key.readPointer(),length=key.add(8).readS32();if(keyData.isNull()||length<=0)continue;
     if(!validBinding(binding,target,index,kind))continue;
     const current=binding.label.object.add(0x300),currentData=current.readPointer();
@@ -172,14 +172,14 @@
  function installCachedMarkers(){
   if(LauncherEntrySignatures.outpostCachedMarkerVerified!==true)return;
   try{
-   cached={goalClass:native(0x396d740,'pointer',[]),textClass:native(0x368b1a0,'pointer',[]),
-    playerOf:native(0x4ad1a20,'pointer',['pointer']),accountOf:native(0x44c0f20,'pointer',['pointer']),
-    allocateSerial:native(0x52d3380,'uint32',['pointer','int']),settings:native(0x3c60e40,'pointer',[]),
-    nameToString:native(0x50f0b50,'pointer',['pointer','pointer']),
-    format:native(0x4f7f240,'pointer',['pointer','pointer','pointer','int']),
-    setKey:native(0x4d836b0,'void',['pointer','pointer','uint8']),release:native(0x1125360,'void',['pointer'])};
-   if(base.add(0x9256288).readUtf16String(6)!=='%s_%d')throw Error('Unreviewed marker formatter');
-   listeners.push(Interceptor.attach(base.add(0x4b29460),{
+   cached={goalClass:native(0x39ceb60,'pointer',[]),textClass:native(0x36dc1b0,'pointer',[]),
+    playerOf:native(0x4baf5c0,'pointer',['pointer']),accountOf:native(0x456bbb0,'pointer',['pointer']),
+    allocateSerial:native(0x53cc720,'uint32',['pointer','int']),settings:native(0x3cc9ed0,'pointer',[]),
+    nameToString:native(0x51e9e60,'pointer',['pointer','pointer']),
+    format:native(0x50785a0,'pointer',['pointer','pointer','pointer','int']),
+    setKey:native(0x4e6ec60,'void',['pointer','pointer','uint8']),release:native(0x11474a0,'void',['pointer'])};
+   if(base.add(0x93596d0).readUtf16String(6)!=='%s_%d')throw Error('Unreviewed marker formatter');
+   listeners.push(Interceptor.attach(base.add(0x4c07aa0),{
     onEnter(args){
      this.marker=null;this.widget=args[0];this.target=args[1];
      try{
@@ -231,11 +231,11 @@
  }
  function pairMapReady(task){
   // Native 43c3dd0 uses this TMap, including its native weak-pointer checks.
-  const count=task.add(0xa38).readS32(),free=task.add(0xa64).readS32();
-  const hashes=task.add(0xa78).readS32();
+  const count=task.add(0xa40).readS32(),free=task.add(0xa6c).readS32();
+  const hashes=task.add(0xa80).readS32();
   return count>0&&count<=4096&&free>=0&&free<count&&
    hashes>0&&hashes<=16384&&(hashes&(hashes-1))===0&&
-   !task.add(0xa30).readPointer().isNull();
+   !task.add(0xa38).readPointer().isNull();
  }
  function context(task){
   if(!isA(task,taskClass()))return null;
@@ -243,13 +243,13 @@
   // Native target registration assigns this index before marker consumption.
   // It needs no player/account/map metadata. Those can still be pending
   // at either lifecycle callback, so do not gate target identity on them.
-  const subtasks=arrayOf(task,0x9f8),rows=arrayOf(task,0xa20);
+  const subtasks=arrayOf(task,0xa00),rows=arrayOf(task,0xa28);
   if(!subtasks||!subtasks.count||!rows||!rows.count||!pairMapReady(task))return null;
   return {task,world,subtasks,rowCount:rows.count};
  }
  function markerKind(target,world){
   if(!isA(target,targetClass())||!worldOf(target).equals(world))return 0;
-  const vtable=target.add(0x380).readPointer();if(vtable.isNull())return 0;
+  const vtable=target.add(0x398).readPointer();if(vtable.isNull())return 0;
   const getter=vtable.add(0x10).readPointer();
   // Resolve the actual interface implementation before reading or writing.
   // Unknown overrides must not be treated as either known storage layout.
@@ -302,17 +302,17 @@
     const targets=arrayOf(destruction,0x758);
     if(!targets||!contains(targets,target))continue;
     const getter=kind===2?interactionIndex:markerIndex;
-    if(getter(target.add(0x380))!==-1)continue;
+    if(getter(target.add(0x398))!==-1)continue;
     // The row index is the verified paired SubTaskScheduleIndex, never the
     // position of an actor in an array. Keep already initialized indices.
     if(kind===2){
      // Interaction ctor 436fc66 initializes this int to -1; 43704f0 reads it.
      // Native 43aba01 also assigns this int directly, without a UI callback.
-     target.add(0x838).writeS32(index);
+     target.add(0x850).writeS32(index);
     }else{
      // Base implementation: same optional assignment as 434c28d..434c2a7.
-     target.add(0x7e0).writeS32(index);
-     target.add(0x7e4).writeU8(1);
+     target.add(0x7f8).writeS32(index);
+     target.add(0x7fc).writeU8(1);
     }
     refreshMarkers(target,index,kind);
     report('native_outpost_marker_index_restored',target,index,kind);
@@ -322,38 +322,38 @@
  try{
   // Check all called native functions and the copied assignment before hooks.
   for(const [r,hex] of [
-   [0x35ef110,'4c8bdc4883ec78488b0532a26c084885c00f859200000048'],
-   [0x35b6490,'4c8bdc4883ec78488b05b21270084885c00f859200000048'],
-   [0x35b86f0,'4c8bdc4883ec78488b0592f66f084885c00f859200000048'],
-   [0x35b8b70,'4c8bdc4883ec78488b052aef6f084885c00f859200000048'],
-   [0x35cb870,'4c8bdc4883ec78488b0502cc6e084885c00f859200000048'],
-   [0x43c4f20,'48895c2408574883ec20488bfa4c8bc14885d274608b8138'],
-   [0x435ca00,'4883ec2880b96404000000740b8b81600400004883c428c3'],
-   [0x43704f0,'8b81b8040000c3'],
-   [0x436fcbd,'488d05cc40670548898780030000'],
-   [0x43aba01,'898238080000'],
-   [0x6ea33b0,'4883ec288b41084c8bc1c1e804a8017561488b51204885d2'],
-   [0x6ebefd0,'48895c2408574883ec20488bd9e8ce43feff4c8b83000100'],
-   [0x43c47b0,'40555356574154415541564157488bec4883ec588bb9280a'],
-   [0x43c2ee0,'48895c2420555657488dac24b0fcffff4881ec5004000048'],
-   [0x434c28d,'418b8638070000488d4c24484881c6e0070000483bce74068906c6460401']]){
+   [0x3639280,'4c8bdc4883ec78488b05e2537f084885c00f859200000048'],
+   [0x35ff820,'4c8bdc4883ec78488b05aacd82084885c00f859200000048'],
+   [0x3601ae0,'4c8bdc4883ec78488b05dab082084885c00f859200000048'],
+   [0x3606cf0,'4c8bdc4883ec78488b05326182084885c00f859200000048'],
+   [0x3614760,'4c8bdc4883ec78488b05da8881084885c00f859200000048'],
+   [0x4466eb0,'48895c2408574883ec20488bfa4c8bc14885d274608b8140'],
+   [0x43f2780,'4883ec2880b96404000000740b8b81600400004883c428c3'],
+   [0x4414130,'8b81b8040000c3'],
+   [0x44138fd,'488d055cb36d0548898798030000'],
+   [0x4448d71,'898250080000'],
+   [0x6f9bf40,'4883ec288b41084c8bc1c1e804a8017561488b51204885d2'],
+   [0x6fb7b60,'48895c2408574883ec20488bd9e8ce43feff4c8b83000100'],
+   [0x4466740,'40555356574154415541564157488bec4883ec588bb9300a'],
+   [0x4464e70,'48895c2420555657488dac24b0fcffff4881ec5004000048'],
+   [0x43e192d,'418b8638070000488d4c24484881c6f8070000483bce74068906c6460401']]){
    const bytes=new Uint8Array(base.add(r).readByteArray(hex.length/2));
    if(Array.from(bytes,v=>v.toString(16).padStart(2,'0')).join('')!==hex)
     throw Error('Outpost marker native signature mismatch: '+r.toString(16));
   }
   if(explosionVerified)try{
    for(const [r,hex] of [
-   [0x35c9280,'4c8bdc4883ec78488b0582f26e084885'],
-   [0x35fca10,'4c8bdc4883ec78488b057ad36b084885'],
-   [0x35e46c0,'4c8bdc4883ec78488b05ba496d084885'],
-   [0x43e60a0,'4885d20f84c901000056574883ec3848'],
-   [0x43e60e0,'4839380f84f10000004883c008483bc2'],
-   [0x43e61a9,'8b86900100008987b804000048636b08'],
-   [0x43e61da,'488bd6488d8f68040000e8b78ad5fc48'],
-   [0x436ba6c,'c783b8040000ffffffff4088b3d80400'],
-   [0x436d60c,'448b8eb80400004c8d050649be0441ff'],
-   [0x43b2026,'488bb1f80900004885f60f84ab000000'],
-   [0x43da8ea,'488b9998000000488bf94885db0f84a8']]){
+   [0x3612090,'4c8bdc4883ec78488b0512b081084885'],
+   [0x3645ef0,'4c8bdc4883ec78488b05228b7e084885'],
+   [0x362d4d0,'4c8bdc4883ec78488b05420680084885'],
+   [0x4481ec0,'4885d20f84c901000056574883ec3848'],
+   [0x4481f00,'4839380f84f10000004883c008483bc2'],
+   [0x4481fc9,'8b86900100008987b804000048636b08'],
+   [0x4481ffa,'488bd6488d8f68040000e8d7edcdfc48'],
+   [0x440f7ac,'c783b8040000ffffffff4088b3d80400'],
+   [0x441134c,'448b8eb80400004c8d05c694c30441ff'],
+   [0x444f386,'488bb1000a00004885f60f84ab000000'],
+   [0x447682a,'488b9998000000488bf94885db0f84a8']]){
     const bytes=new Uint8Array(base.add(r).readByteArray(hex.length/2));
     if(Array.from(bytes,v=>v.toString(16).padStart(2,'0')).join('')!==hex)
      throw Error('Explosion marker native signature mismatch: '+r.toString(16));
@@ -364,12 +364,12 @@
   }
   // Base initialization visits the subtasks before Steal builds the pair map.
   // This pass covers registrations made while that map was not ready yet.
-  listeners.push(Interceptor.attach(base.add(0x43c47b0),{
+  listeners.push(Interceptor.attach(base.add(0x4466740),{
    onEnter(args){this.task=args[0];},
    onLeave(){if(enabled)repair(this.task,null);}
   }));
   // A later target notification visits all subtasks before returning here.
-  listeners.push(Interceptor.attach(base.add(0x43c2ee0),{
+  listeners.push(Interceptor.attach(base.add(0x4464e70),{
    onEnter(args){this.task=args[0];this.target=args[1];},
    onLeave(){if(enabled)repair(this.task,this.target);}
   }));

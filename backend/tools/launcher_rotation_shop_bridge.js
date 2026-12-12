@@ -6,20 +6,20 @@
  if(!cfg)return;
  if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.scheduledExtrasVerified!==true)throw Error('Scheduled native signatures were not verified');
  const nf=(r,ret,args)=>new NativeFunction(base.add(r),ret,args);
- const worldOf=nf(0x1372150,'pointer',['pointer']);
- const playerOf=nf(0x72cd890,'pointer',['pointer','int']);
- const controllerClass=nf(0x3385c10,'pointer',[]);
- const isChildOf=nf(0x1147170,'uint8',['pointer','pointer']);
- const accountOf=nf(0x44c0f20,'pointer',['pointer']);
- const netMode=nf(0x6ebefd0,'int',['pointer']);
- const makeName=nf(0x50f0300,'pointer',['pointer','pointer','int']);
- const copyShops=nf(0x1283ec0,'void',['pointer','pointer','int','int']);
- const copySchedules=nf(0x1283d90,'void',['pointer','pointer','int','int']);
- const sizeProducts=nf(0x1284420,'void',['pointer','int','int']);
- const copyProduct=nf(0x1284630,'pointer',['pointer','pointer']);
- const destroyData=nf(0x1282410,'void',['pointer']);
- const setSchedule=nf(0x4634ff0,'void',['pointer','int','int']);
- const registerShops=nf(0x4636a90,'void',['pointer']);
+ const worldOf=nf(0x13a0050,'pointer',['pointer']);
+ const playerOf=nf(0x73c6050,'pointer',['pointer','int']);
+ const controllerClass=nf(0x33bf750,'pointer',[]);
+ const isChildOf=nf(0x11692b0,'uint8',['pointer','pointer']);
+ const accountOf=nf(0x456bbb0,'pointer',['pointer']);
+ const netMode=nf(0x6fb7b60,'int',['pointer']);
+ const makeName=nf(0x51e9610,'pointer',['pointer','pointer','int']);
+ const copyShops=nf(0x12ad940,'void',['pointer','pointer','int','int']);
+ const copySchedules=nf(0x12ad810,'void',['pointer','pointer','int','int']);
+ const sizeProducts=nf(0x12adee0,'void',['pointer','int','int']);
+ const copyProduct=nf(0x12ae0f0,'pointer',['pointer','pointer']);
+ const destroyData=nf(0x12abe30,'void',['pointer']);
+ const setSchedule=nf(0x46e3500,'void',['pointer','int','int']);
+ const registerShops=nf(0x46e4fa0,'void',['pointer']);
  let source=null,arena=[],lastError=0,installing=false,bootstrapSamples=0;
  const bootstrapStages=new Map();
  function notify(event){try{send(event);}catch(_){}}
@@ -55,7 +55,7 @@
  function localComponent(context){
   if(context.isNull()||(context.add(8).readU32()&0x60000030))return ptr(0);
   // Both request and refresh owners must expose the audited component GetWorld ABI.
-  if(!context.readPointer().add(0x188).readPointer().equals(base.add(0x1372150)))return ptr(0);
+  if(!context.readPointer().add(0x188).readPointer().equals(base.add(0x13a0050)))return ptr(0);
   const world=worldOf(context);if(world.isNull())return ptr(0);
   const pc=playerOf(world,0);if(pc.isNull()||!isChildOf(pc.add(0x10).readPointer(),controllerClass())||pc.add(0x108).readU8()!==3||netMode(pc)!==0)return ptr(0);
   const online=pc.add(0x830).readPointer();if(online.isNull())return ptr(0);
@@ -63,7 +63,7 @@
   const state=world.add(0x158).readPointer();if(state.isNull())return ptr(0);
   const rules=state.add(0x2b8).readPointer();if(rules.isNull())return ptr(0);
   const comp=rules.add(0x3c0).readPointer();
-  return !comp.isNull()&&comp.readPointer().equals(base.add(0x9bdc618))?comp:ptr(0);
+  return !comp.isNull()&&comp.readPointer().equals(base.add(0x9cfeae0))?comp:ptr(0);
  }
  function install(comp){
   // setSchedule -> 4635b10 -> IsOpen is synchronous. A nested native query
@@ -135,7 +135,7 @@
  }
  // These two private-world requests normally require the absent live catalog
  // service. Preserve other contexts and use native owned copies in local play.
- for(const rva of [0x4567a20,0x4567590]){
+ for(const rva of [0x4611e20,0x4611990]){
   const address=base.add(rva),original=new NativeFunction(address,'void',['pointer']);
   Interceptor.replace(address,new NativeCallback(function(self){
    let comp=ptr(0);try{comp=localComponent(self);}catch(error){failure(error);}
@@ -145,12 +145,12 @@
  }
  // Original schedule refresh first clears the selection. Restore it after
  // that native request, including opening/closing boundaries and map reloads.
- Interceptor.attach(base.add(0x4637520),{onEnter(a){this.etaComponent=a[0];},onLeave(){try{const comp=localComponent(this.etaComponent);if(!comp.isNull())install(comp);}catch(error){failure(error);}}});
+ Interceptor.attach(base.add(0x46e5a30),{onEnter(a){this.etaComponent=a[0];},onLeave(){try{const comp=localComponent(this.etaComponent);if(!comp.isNull())install(comp);}catch(error){failure(error);}}});
  // NPC service42 and native shop/map UI can ask IsOpen before any live-service
  // request occurs. This exact consumer only initializes its own current,
  // authenticated component. Attach preserves the original query on every path.
  if(LauncherEntrySignatures.etaScheduleBootstrapVerified===true)try{
-  Interceptor.attach(base.add(0x4635630),{onEnter(a){
+  Interceptor.attach(base.add(0x46e3b40),{onEnter(a){
    if(installing)return;
    bootstrapStage('entered');
    try{

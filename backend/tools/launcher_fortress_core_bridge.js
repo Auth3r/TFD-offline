@@ -7,34 +7,34 @@
  if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.fortressBridgeVerified!==true)throw Error('Fortress native signatures were not verified');
  const base=Process.mainModule.base, nil=ptr(0), records=new Map(), inputs=new Map();
  const native=(r,ret,args)=>new NativeFunction(base.add(r),ret,args);
- const netMode=native(0x6ebefd0,'int',['pointer']);
- const playerOf=native(0x72cd890,'pointer',['pointer','int']);
- const accountOf=native(0x44c0f20,'pointer',['pointer']);
- const mapOf=native(0x424cd00,'pointer',['pointer','pointer']);
- const missionOf=native(0x438ab30,'pointer',['pointer']);
- const missionId=native(0x42b3720,'pointer',['pointer','pointer']);
- const worldOf=native(0x6ea33b0,'pointer',['pointer']);
+ const netMode=native(0x6fb7b60,'int',['pointer']);
+ const playerOf=native(0x73c6050,'pointer',['pointer','int']);
+ const accountOf=native(0x456bbb0,'pointer',['pointer']);
+ const mapOf=native(0x42ee280,'pointer',['pointer','pointer']);
+ const missionOf=native(0x4424150,'pointer',['pointer']);
+ const missionId=native(0x434d140,'pointer',['pointer','pointer']);
+ const worldOf=native(0x6f9bf40,'pointer',['pointer']);
  function authority(task){const mode=netMode(task);return mode===0||(mode===2&&typeof LauncherMultiplayerRoom!=='undefined'&&LauncherMultiplayerRoom&&LauncherMultiplayerRoom.authority(worldOf(task)));}
- const serialFor=native(0x52d3380,'uint32',['pointer','int']);
- const classType=native(0x11471a0,'pointer',[]);
- const actorType=native(0x1169890,'pointer',[]);
- const isChildOf=native(0x1147170,'uint8',['pointer','pointer']);
- const loadObject=native(0x52dd9e0,'pointer',['pointer','pointer','pointer','pointer','uint32','pointer']);
- const spawnDeferred=native(0x415b5b0,'pointer',['pointer','pointer','pointer','pointer','pointer','uint8','uint8']);
- const finishSpawning=native(0x6ebb600,'void',['pointer','pointer','uint8','pointer','uint8']);
- const actorHidden=native(0x6ebec90,'void',['pointer','uint8']);
- const actorCollision=native(0x6ebecc0,'void',['pointer','uint8']);
- const sceneVisible=native(0x7139670,'void',['pointer','uint8','uint8']);
- const sceneHidden=native(0x71398f0,'void',['pointer','uint8','uint8']);
- const capsuleSize=native(0x70aff70,'void',['pointer','float','float','uint8']);
- const destroyFunction=native(0x6eb97c0,'pointer',[]);
- const processEvent=native(0x52bab30,'void',['pointer','pointer','pointer']);
+ const serialFor=native(0x53cc720,'uint32',['pointer','int']);
+ const classType=native(0x11692e0,'pointer',[]);
+ const actorType=native(0x1183be0,'pointer',[]);
+ const isChildOf=native(0x11692b0,'uint8',['pointer','pointer']);
+ const loadObject=native(0x53d6d80,'pointer',['pointer','pointer','pointer','pointer','uint32','pointer']);
+ const spawnDeferred=native(0x41ce290,'pointer',['pointer','pointer','pointer','pointer','pointer','uint8','uint8']);
+ const finishSpawning=native(0x6fb4190,'void',['pointer','pointer','uint8','pointer','uint8']);
+ const actorHidden=native(0x6fb7820,'void',['pointer','uint8']);
+ const actorCollision=native(0x6fb7850,'void',['pointer','uint8']);
+ const sceneVisible=native(0x72320d0,'void',['pointer','uint8','uint8']);
+ const sceneHidden=native(0x7232350,'void',['pointer','uint8','uint8']);
+ const capsuleSize=native(0x71a89d0,'void',['pointer','float','float','uint8']);
+ const destroyFunction=native(0x6fb2350,'pointer',[]);
+ const processEvent=native(0x53b3ed0,'void',['pointer','pointer','pointer']);
  const visualPath=Memory.allocUtf16String('/Game/VisualEffect_Cinematic/06_BluePrint/IronHeart/BP_new_IronHeart.BP_new_IronHeart_C');
- const moveVtable=base.add(0x9a08908), missionVtable=base.add(0x995ebe0);
+ const moveVtable=base.add(0x9b302e0), missionVtable=base.add(0x9a814f0);
  function live(p){return !p.isNull()&&!(p.add(8).readU32()&0x60000000);}
  function objectEntry(index){
-  if(index<0||index>=base.add(0xb8a1394).readS32())return null;
-  const chunks=base.add(0xb8a1380).readPointer();if(chunks.isNull())return null;
+  if(index<0||index>=base.add(0xba14d14).readS32())return null;
+  const chunks=base.add(0xba14d00).readPointer();if(chunks.isNull())return null;
   const chunk=chunks.add((index>>>16)*8).readPointer();
   return chunk.isNull()?null:chunk.add((index&65535)*24);
  }
@@ -53,7 +53,7 @@
    !(entry.add(8).readU32()&0x30200000)&&entry.readPointer().equals(ref.p)&&live(ref.p);
  }
  function target(task){
-  if(!live(task)||(task.add(8).readU32()&0x30)||!task.readPointer().equals(moveVtable)||task.add(0x668).readS32()!==24||
+  if(!live(task)||(task.add(8).readU32()&0x30)||!task.readPointer().equals(moveVtable)||task.add(0x670).readS32()!==24||
      task.add(0x108).readU8()!==3||!authority(task))return null;
   const pc=playerOf(task,0);if(!live(pc))return null;
   const service=pc.add(0x830).readPointer();if(!live(service))return null;
@@ -66,7 +66,7 @@
   const definition=mission.add(0x298).readPointer();if(!live(definition))return null;
   out.writeS32(0);missionId(definition,out);
   if(out.readS32()!==620530100)return null;
-  const def=task.add(0x660).readPointer(),invoker=task.add(0x468).readPointer(),world=worldOf(task);
+  const def=task.add(0x668).readPointer(),invoker=task.add(0x468).readPointer(),world=worldOf(task);
   if(!live(def)||!live(invoker)||!live(world)||def.add(0xa8).readS32()!==24)return null;
   return {mission,def,invoker,world};
  }
@@ -144,7 +144,7 @@
   capsuleSize(c.invoker,160,180,0);
   return r;
  }
- Interceptor.attach(base.add(0x4387df0),{
+ Interceptor.attach(base.add(0x44213d0),{
   onEnter(a){
    this.core=null;this.active=!!(a[1].toInt32()&255);
    try{
@@ -163,7 +163,7 @@
  // Input-complete invokes RequestStartTask only after the native mission
  // service accepts this interaction. Observing that call is the completion
  // permit; overlap, elapsed time and a server acknowledgement cannot grant it.
- Interceptor.attach(base.add(0x4389830),{
+ Interceptor.attach(base.add(0x4422e10),{
   onEnter(a){
    this.input=null;
    try{
@@ -180,7 +180,7 @@
    if(frame.started)send({event:'native_fortress_core_interacted',mission_id:620530100,task_index:24});
   }
  });
- Interceptor.attach(base.add(0x42e83e0),{onEnter(a){
+ Interceptor.attach(base.add(0x4382dd0),{onEnter(a){
   try{
    const stack=inputs.get(this.threadId)||[],frame=stack[stack.length-1];
    if(frame&&a[1].equals(frame.r.task.p)&&same(frame.r.visual)&&current(a[1])===frame.r){
@@ -188,11 +188,11 @@
    }
   }catch(e){report(null,'start',e);}
  }});
- Interceptor.attach(base.add(0x345a1c0),{
+ Interceptor.attach(base.add(0x34982f0),{
   onEnter(a){
    this.hold=false;this.out=null;
    try{
-    if(!live(a[0])||!a[0].readPointer().equals(moveVtable)||a[0].add(0x668).readS32()!==24)return;
+    if(!live(a[0])||!a[0].readPointer().equals(moveVtable)||a[0].add(0x670).readS32()!==24)return;
     const r=current(a[0]);
     if(!r&&!target(a[0]))return;
     this.out=a[1];this.hold=!r||!r.accepted;
@@ -200,7 +200,7 @@
   },
   onLeave(){if(this.hold&&this.out&&!this.out.isNull()&&this.out.readU8()===3)this.out.writeU8(1);}
  });
- Interceptor.attach(base.add(0x401eb20),{
+ Interceptor.attach(base.add(0x4090e30),{
   onEnter(a){this.core=current(a[0]);},
   onLeave(){
    const r=this.core;if(!r||r.completed||!r.accepted||!same(r.task)||r.task.p.add(0x460).readU8()!==3)return;
@@ -210,7 +210,7 @@
   }
  });
  // AM1MissionTaskActor::EndPlay, including travel and streamed level removal.
- Interceptor.attach(base.add(0x4385580),{onEnter(a){
+ Interceptor.attach(base.add(0x441eb10),{onEnter(a){
   try{
    const r=records.get(a[0].toString());if(!r)return;
    // During world teardown UE destroys its actors; don't spawn or send RPCs.

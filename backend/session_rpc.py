@@ -78,7 +78,9 @@ def handle(service,account,proc,body,context=None):
             response['Notification']['BuyInfoList']=[dict(AccountUid=uid,ShopId=r['ShopTemplateId'],
                 ProductId=r['ProductTid'],Result=exc.reason,BuyTime=0,BuyCount=0,AcquireList=[]) for r in req['Bundle']['DataList']]
         else:raise
-        service.event('GameService','session_request_rejected',procedure=proc,reason=exc.reason,detail=str(exc))
+        extra={'items':[{'shop_id':r['ShopTemplateId']['Id'],'product_id':r['ProductTid']['Id']}
+                        for r in req['Bundle']['DataList'][:8]]} if proc==602 else {}
+        service.event('GameService','session_request_rejected',procedure=proc,reason=exc.reason,detail=str(exc),**extra)
         return GameReply(encode(response_schema(proc),response))
     if proc==1329:context['hot_join_closed']=True
     service.event('GameService','session_request_handled',procedure=proc,replayed=replayed,notifications=[p for p,_ in notices])

@@ -37,7 +37,7 @@ def _copy_missing(source,destination,copied):
 def prepare_client_state(root,profile):
     root=_checked(root);old=_checked(profile['directory']);aid=profile['account_id']
     if not re.fullmatch('[0-9a-f]{32}',aid):raise ValueError('客户端设置的账号标识无效。')
-    base=_checked(root/'data/client/773919')
+    base=_checked(root/'data/client/782063')
     user=_checked(base/'accounts'/aid)
     windows=_checked(base/'profile')
     temp=_checked(base/'temp')
@@ -63,7 +63,7 @@ def prepare_client_state(root,profile):
     for folder in (user,windows/'AppData/Local',windows/'AppData/Roaming',temp):folder.mkdir(parents=True,exist_ok=True)
     receipt=base/'client-state-layout.json'
     if not receipt.exists():
-        receipt.write_text(json.dumps({'version':1,'client_revision':773919,'account_data_separate':True},indent=2)+'\n',encoding='utf8')
+        receipt.write_text(json.dumps({'version':1,'client_revision':782063,'account_data_separate':True},indent=2)+'\n',encoding='utf8')
     return dict(user=user,profile=windows,local=windows/'AppData/Local',roaming=windows/'AppData/Roaming',temp=temp,adopted_files=copied)
 
 def environment(state):
@@ -110,7 +110,7 @@ def rename_profile(root, request, *, local_path, inspect_profile):
 
     from launcher_accounts import InstanceLock, LoginError
     from local_licensing import LocalLicenseClient
-    from world_compat_773919 import FreshWorldProfile773919, CLIENT_SHA256
+    from world_compat_782063 import FreshWorldProfile782063, CLIENT_SHA256
     from gm_bulk import rename
     from gm_safety import backup, validate_login
     from runtime_content import bind_authorized, unbind
@@ -134,7 +134,7 @@ def rename_profile(root, request, *, local_path, inspect_profile):
 
         store = _nickname_existing_store(save)
         protected = {path: path.read_bytes() for path in (
-            directory/'world-profile-773919.json', directory/'migration-receipt.json',
+            directory/'world-profile-782063.json', directory/'migration-receipt.json',
             directory/'licensing/local-session.json', directory/'licensing/local-device.json')
             if path.is_file()}
         client = LocalLicenseClient(Path(root)/'backend', directory)
@@ -157,7 +157,7 @@ def rename_profile(root, request, *, local_path, inspect_profile):
                 raise ValueError('所选存档的归属已变化，未改名。')
             if any(not path.is_file() or path.read_bytes() != raw for path, raw in protected.items()):
                 raise ValueError('存档归属或导入记录已变化，未改名。')
-            FreshWorldProfile773919(store, directory/'world-profile-773919.json',
+            FreshWorldProfile782063(store, directory/'world-profile-782063.json',
                                    verified_game_sha256=CLIENT_SHA256)
 
         guard()

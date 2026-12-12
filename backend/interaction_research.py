@@ -1,12 +1,88 @@
 """Persisted research jobs with material debit, cancellation and one-time claim."""
+from datetime import datetime, timedelta, timezone
 from protocol import utc_ticks as ticks, saved_utc_ticks
 import math
 from inventory_transactions import InsufficientBalance
-from runtime_content import by_id
+from runtime_content import by_id, rows as table_rows
 from interaction_inventory import consume,tid,Reject,singleton
 from wire_schemas import encode
 from shop_research_schemas import RESEARCH_STATUS
 from session_state import read as feature_read,write as feature_write
+
+
+def _event_research_bucket(reset_type, now):
+    if reset_type == 0:
+        return 'permanent'
+    from offline_calendar import day_key
+    day = day_key(now)
+    if reset_type == 1:
+        return f'day:{day}'
+    if reset_type == 2:
+        weekday = table_rows('M1EventMiscData', False)[0]['WeeklyResetDate']
+        if not 0 <= weekday < 7:
+            raise ValueError('Invalid weekly event reset day')
+        return f'week:{day - (day + 1 - weekday) % 7}'
+    if reset_type == 3:
+        ym = (datetime(1, 1, 1, tzinfo=timezone.utc) + timedelta(days=day)).strftime('%Y-%m')
+        return f'month:{ym}'
+    raise ValueError(f'Unsupported event research reset type: {reset_type}')
+
+
+def _event_research_completed(tx, schedule_tid, research_tid, reset_type, now):
+    state = feature_read(tx.db, tx.uid, 'event-research-count', schedule_tid, {})
+    rec = state.get(str(research_tid))
+    bucket = _event_research_bucket(reset_type, now)
+    if not isinstance(rec, dict) or rec.get('period') != bucket:
+        return 0
+    return int(rec.get('count', 0))
+
+
+def _record_event_research_completion(tx, schedule_tid, research_tid, reset_type, count, now):
+    state = dict(feature_read(tx.db, tx.uid, 'event-research-count', schedule_tid, {}))
+    bucket = _event_research_bucket(reset_type, now)
+    prev = state.get(str(research_tid))
+    old_count = int(prev.get('count', 0)) if isinstance(prev, dict) and prev.get('period') == bucket else 0
+    state[str(research_tid)] = {'period': bucket, 'count': old_count + count}
+    feature_write(tx.db, tx.uid, 'event-research-count', schedule_tid, state)
+
+
+def _find_active_event_research(research_tid, now):
+    from offline_calendar import enabled as events_ended, event_active
+    if events_ended():
+        return None, None
+    for sched in by_id('M1EventResearchScheduleData').values():
+        if not event_active(sched, now):
+            continue
+        for entry in sched.get('ResearchList', ()):
+            ref = entry.get('Research')
+            if isinstance(ref, dict) and ref.get('TemplateId') == research_tid:
+                return sched, entry
+    return None, None
+
+
+def active_event_research_infos(tx, now):
+    from offline_calendar import enabled as events_ended, event_active
+    if events_ended():
+        return []
+    user_type = tx.read('active_user_type')['ActiveUserType']
+    infos = []
+    for sched in sorted(by_id('M1EventResearchScheduleData').values(), key=lambda r: (r.get('SortId', 0), r['TemplateId'])):
+        if not event_active(sched, now):
+            continue
+        matched = sched['UserType'] in (4, user_type)
+        for entry in sched.get('ResearchList', ()):
+            ref = entry.get('Research')
+            if not isinstance(ref, dict) or ref.get('TemplateId') is None:
+                continue
+            rtid = ref['TemplateId']
+            completed = _event_research_completed(tx, sched['TemplateId'], rtid, entry['ResetType'], now)
+            infos.append(dict(
+                ResearchTid=dict(Id=rtid),
+                CompleteCount=completed,
+                IsUserTypeMatched=matched,
+                ScheduleTid=dict(Id=sched['TemplateId']),
+            ))
+    return infos
 
 def repeatable_result(data):
     return data['Repeatable'] and data['ResearchResultItem']['Item']['Type'] in (2,3)
@@ -108,6 +184,7 @@ def refresh(tx,now=None,*,accelerate_by=0):
 def apply(tx,proc,req):
     now=ticks();status=refresh(tx,now)
     if proc==701:return status,[]
+    if proc==713:return dict(Infos=active_event_research_infos(tx,now)),[]
     t=tid(req['ResearchTemplateId']);data=by_id('M1ResearchData').get(t)
     if not data:raise Reject(3,'Unknown research recipe')
     if proc in (707,708):
@@ -128,11 +205,23 @@ def apply(tx,proc,req):
         count=req.get('RepeatCount',1)
         if not 1<=count<=100:raise Reject(24,'Invalid repeat count')
         if not data['Repeatable'] and count!=1:raise Reject(24,'Recipe is not repeatable')
+        cond = data.get('Condition')
+        if isinstance(cond, dict) and cond.get('Type') == 2:
+            sched, entry = _find_active_event_research(t, now)
+            if sched is None or entry is None:
+                raise Reject(27, 'Event research is not in active period')
+            user_type = tx.read('active_user_type')['ActiveUserType']
+            if sched['UserType'] not in (4, user_type):
+                raise Reject(29, 'Event research condition not met')
+            if entry['MaxPeriodCount'] > 0:
+                done = _event_research_completed(tx, sched['TemplateId'], t, entry['ResetType'], now)
+                if done + count > entry['MaxPeriodCount']:
+                    raise Reject(28, 'Event research limit reached')
         reward=data['ResearchResultItem'];ref=reward['Item']['Reference'];kind=reward['Item']['Type']
         if kind==5 and tx.db.execute('SELECT 1 FROM characters WHERE account_uid=? AND template_id=?',(tx.uid,ref['TemplateId'])).fetchone():raise Reject(13,'Character already owned')
         for material in data['ResearchResourceItems']:consume(tx,material['ItemId']['TemplateId'],material['Amount']*count)
         pay(tx,data['ResearchCurrency']['Type'],data['ResearchCurrency']['Price']*count,4)
-        seconds=max(0,data['ResearchTime']*count)
+        seconds=max(0,int(round(data['ResearchTime']*count)))
         job=dict(Tid=t,EndTicks=now+seconds*10000000,Count=count);jobs.append(job)
         if row is None:row=dict(TemplateId=t,RemainTicks=0,ResearchStatus=0,RepeatCount=count,RemainAccelerationTime=0);status['ResearchDataTypeList'].append(row)
         row.update(ResearchStatus=1 if seconds else 2,RepeatCount=count,RemainTicks=seconds*10000000)
@@ -171,6 +260,11 @@ def apply(tx,proc,req):
         if job['EndTicks']>now:raise Reject(11,'Research not complete')
         reward=data['ResearchResultItem'];ref=reward['Item']['Reference'];kind=reward['Item']['Type']
         grant_result(tx,kind,ref['TemplateId'],reward['Amount']*job['Count'],reward['Level'])
+        cond = data.get('Condition')
+        if isinstance(cond, dict) and cond.get('Type') == 2:
+            sched, entry = _find_active_event_research(t, now)
+            if sched is not None and entry is not None:
+                _record_event_research_completion(tx, sched['TemplateId'], t, entry['ResetType'], job['Count'], now)
         jobs.remove(job);row.update(ResearchStatus=0 if repeatable_result(data) else 3,RemainTicks=0,RemainAccelerationTime=0)
         feature_write(tx.db,tx.uid,'research-claimed',t,True)
     else:raise ValueError('Unhandled research operation')

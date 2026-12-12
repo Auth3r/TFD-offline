@@ -125,7 +125,7 @@ def verify_world_copy(staging,save,uid,name):
     """Run mutating runtime preparation only on a disposable compatibility copy."""
     from storage import Store
     from world_snapshot import build_world_snapshot
-    from world_compat_773919 import FreshWorldProfile773919,CLIENT_SHA256
+    from world_compat_782063 import FreshWorldProfile782063,CLIENT_SHA256
     with tempfile.TemporaryDirectory(prefix='import-check-',dir=staging.parent) as directory:
         probe=Path(directory)
         probe_save=probe/save.relative_to(staging)
@@ -134,10 +134,10 @@ def verify_world_copy(staging,save,uid,name):
             src.backup(dst)
         # Both records bind relative paths. Preserve their bytes and evidence;
         # the regular profile validator must still accept the independent copy.
-        for filename in ('migration-receipt.json','world-profile-773919.json'):
+        for filename in ('migration-receipt.json','world-profile-782063.json'):
             shutil.copyfile(staging/filename,probe/filename)
         store=Store(probe_save)
-        profile=FreshWorldProfile773919(store,probe/'world-profile-773919.json',verified_game_sha256=CLIENT_SHA256)
+        profile=FreshWorldProfile782063(store,probe/'world-profile-782063.json',verified_game_sha256=CLIENT_SHA256)
         snapshot=build_world_snapshot(store,{'AccountUid':uid,'Name':name},610000001,entered=False)
         profile.project(snapshot,{'AccountUid':uid,'Name':name})
 
@@ -212,7 +212,7 @@ def candidates(value):
 def migrate(value,expected_game_name='',source_fingerprint=''):
     from offline_entry import preferences,verified_game,inspect_profile,save_launcher_settings
     from local_licensing import LocalLicenseClient
-    from world_compat_773919 import CLIENT_SHA256
+    from world_compat_782063 import CLIENT_SHA256
     source=source_file(value)
     if source.is_relative_to(ROOT/'data'):
         raise ValueError('请选择本包存档目录以外的角色文件；原档不会被移动或覆盖。')
@@ -251,14 +251,14 @@ def migrate(value,expected_game_name='',source_fingerprint=''):
         confirmed_game_name=name,source_file=source.name,selected_level=chosen['selected_level'],gold=chosen['gold'])
     receipt_path=staging/'migration-receipt.json'
     receipt_path.write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
-    record=dict(schema='tfd.imported-world-profile773919.v1',purpose='v71-single-file-import',
-        path_format='relative-to-manifest-parent-v1',data_root='.',protocol_revision=773919,
+    record=dict(schema='tfd.imported-world-profile782063.v1',purpose='v71-single-file-import',
+        path_format='relative-to-manifest-parent-v1',data_root='.',protocol_revision=782063,
         client_sha256=CLIENT_SHA256,prepared_by='V71.single-file-selection/sqlite-backup',
         account_id=aid,username=username,game_username=name,game_uid=uid,account_created_at=created,
         store_path='saves/'+aid+'/characters.sqlite3',initial_character_count=count,
         initial_schema_user_version=23,original_account_imported=True,password_or_ticket_recorded=False,
         migration_receipt_sha256=digest(receipt_path))
-    manifest=staging/'world-profile-773919.json'
+    manifest=staging/'world-profile-782063.json'
     manifest.write_text(json.dumps(record,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     client=LocalLicenseClient(ROOT/'backend',staging)
     try:

@@ -45,11 +45,14 @@ def research_limit(tx,now):
 
 
 def research_allowed(tx,data,now):
-    rule=data['BattlePassPremium'];grade=rule['PremiumGrade']
+    cond=data.get('Condition')
+    rule=cond.get('BattlePass') if isinstance(cond,dict) else data.get('BattlePassPremium')
+    if not rule:return True
+    grade=rule['PremiumGrade']
     if not grade:return True
     seasons={r['TemplateId'] for r in rule['BattlePassId']}
-    return any(state['PremiumGrade']>=grade and (not seasons or data['TemplateId'] in seasons)
-               for state,data in active_passes(tx,now))
+    return any(state['PremiumGrade']>=grade and (not seasons or bp['TemplateId'] in seasons)
+               for state,bp in active_passes(tx,now))
 
 
 def refresh_slots(store,uid):

@@ -13,7 +13,7 @@ def request_schema(proc, *, protocol_revision=None):
     legacy = schema('M1Request_'+NAMES[proc])
     if protocol_revision is None:
         return legacy
-    if protocol_revision != 773919:
+    if protocol_revision not in (773919, 782063):
         raise ValueError('Unsupported matching protocol revision')
     if proc not in (1310, 3300):
         return legacy

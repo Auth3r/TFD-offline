@@ -57,7 +57,7 @@ def handle(service,account,proc,body):
                 try:checks.validate(entry,True,1);allowed=True
                 except EntryRejected as exc:
                     allowed=False
-                    if entry['id'] in (653000008,653000009,654000001):
+                    if entry['id'] in (653000004,653000008,653000009,654000001):
                         service.event('GameService','void_entrance_gate',procedure=proc,instance_id=entry['id'],
                                       map_template_id=entry['map_id'],difficulty=entry['difficulty'],reason=exc.reason,detail=str(exc))
                 tid=entry['id'];entrances.append(dict(Tid=dict(Id=tid),Entrance=allowed))

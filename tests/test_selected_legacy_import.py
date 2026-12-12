@@ -16,7 +16,11 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'backend'))
 sys.path.insert(0,str(ROOT))
 from world_compat_773919 import FreshWorldProfile773919,CLIENT_SHA256
+from world_compat_782063 import FreshWorldProfile782063,CLIENT_SHA256 as CLIENT_SHA256_782063
 from protocol import ProtocolError
+if 'offline_entry' not in sys.modules:
+    with patch.object(sys, 'addaudithook'):
+        import offline_entry  # noqa: F401
 
 
 class SelectedImportTests(unittest.TestCase):
@@ -270,18 +274,18 @@ class WorldCopyValidationTests(unittest.TestCase):
             account_id=self.aid,game_uid=self.uid,initial_character_count=1,confirmed_game_name=self.name,
             source_launcher_account_imported=False,local_launcher_account_created=True)
         raw=json.dumps(receipt).encode();(self.stage/'migration-receipt.json').write_bytes(raw)
-        record=dict(schema='tfd.imported-world-profile773919.v1',purpose='v71-single-file-import',
-            path_format='relative-to-manifest-parent-v1',data_root='.',protocol_revision=773919,
-            client_sha256=CLIENT_SHA256,prepared_by='V71.single-file-selection/sqlite-backup',
+        record=dict(schema='tfd.imported-world-profile782063.v1',purpose='v71-single-file-import',
+            path_format='relative-to-manifest-parent-v1',data_root='.',protocol_revision=782063,
+            client_sha256=CLIENT_SHA256_782063,prepared_by='V71.single-file-selection/sqlite-backup',
             account_id=self.aid,username='ImportedSynthetic',game_username=self.name,game_uid=self.uid,
             account_created_at=created,store_path='saves/'+self.aid+'/characters.sqlite3',
             initial_character_count=1,initial_schema_user_version=23,original_account_imported=True,
             password_or_ticket_recorded=False,migration_receipt_sha256=hashlib.sha256(raw).hexdigest())
-        (self.stage/'world-profile-773919.json').write_text(json.dumps(record),encoding='utf8')
+        (self.stage/'world-profile-782063.json').write_text(json.dumps(record),encoding='utf8')
 
     def state(self):
         return (self.importer.rows(self.save),
-                {name:(self.stage/name).read_bytes() for name in ('migration-receipt.json','world-profile-773919.json')})
+                {name:(self.stage/name).read_bytes() for name in ('migration-receipt.json','world-profile-782063.json')})
 
     def test_lazy_world_preparation_preserves_promoted_rows_and_evidence(self):
         before=self.state();siblings=set(self.root.iterdir())
@@ -293,7 +297,7 @@ class WorldCopyValidationTests(unittest.TestCase):
         from storage import Store
         from world_snapshot import build_world_snapshot
         store=Store(self.save)
-        profile=FreshWorldProfile773919(store,self.stage/'world-profile-773919.json',verified_game_sha256=CLIENT_SHA256)
+        profile=FreshWorldProfile782063(store,self.stage/'world-profile-782063.json',verified_game_sha256=CLIENT_SHA256_782063)
         snapshot=build_world_snapshot(store,{'AccountUid':self.uid,'Name':self.name},610000001,entered=False)
         profile.project(snapshot,{'AccountUid':self.uid,'Name':self.name})
         after=self.importer.rows(self.save)
@@ -302,7 +306,7 @@ class WorldCopyValidationTests(unittest.TestCase):
         self.assertTrue(any(row[1]=='grappling_hook' for row in after['account_collections']))
 
     def test_wrong_uid_is_rejected_without_changing_stage_or_leaking_copy(self):
-        path=self.stage/'world-profile-773919.json';record=json.loads(path.read_bytes())
+        path=self.stage/'world-profile-782063.json';record=json.loads(path.read_bytes())
         receipt_path=self.stage/'migration-receipt.json';receipt=json.loads(receipt_path.read_bytes())
         record['game_uid']=receipt['game_uid']=self.uid+1
         raw=json.dumps(receipt).encode();receipt_path.write_bytes(raw)

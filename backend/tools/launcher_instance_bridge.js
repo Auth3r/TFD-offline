@@ -7,36 +7,36 @@
  if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.instanceBridgeVerified!==true)
    throw Error('773919 instance signatures were not verified before hooks');
  const image=Process.mainModule.base;
- const componentOf=new NativeFunction(image.add(0x455cda0),'pointer',['pointer']);
- const accountOf=new NativeFunction(image.add(0x44c0f20),'pointer',['pointer']);
- const started=new NativeFunction(image.add(0x45161a0),'void',['pointer','pointer']);
- const succeeded=new NativeFunction(image.add(0x45162d0),'void',['pointer','pointer']);
+ const componentOf=new NativeFunction(image.add(0x4606d90),'pointer',['pointer']);
+ const accountOf=new NativeFunction(image.add(0x456bbb0),'pointer',['pointer']);
+ const started=new NativeFunction(image.add(0x45beb30),'void',['pointer','pointer']);
+ const succeeded=new NativeFunction(image.add(0x45bec60),'void',['pointer','pointer']);
  const seen=new Set(),outbound=new Map(),restarts=new Map();let pendingPreset=null,pendingRisk=null;
- const applyPreset=new NativeFunction(image.add(0x4266d20),'void',['pointer','uint8','int','int']);
- const copyRisk=new NativeFunction(image.add(0x1283d10),'pointer',['pointer','pointer']);
- const resolveRisk=new NativeFunction(image.add(0x3d2cad0),'pointer',['pointer','pointer','pointer']);
- const applyRisk=new NativeFunction(image.add(0x425fe50),'void',['pointer','pointer']);
- const freeArray=new NativeFunction(image.add(0x1125360),'void',['pointer']);
- const receive=new NativeFunction(image.add(0x4515210),'void',['pointer','pointer','pointer']);
- const netMode=new NativeFunction(image.add(0x6ebefd0),'int',['pointer']);
- const joinControllerOf=new NativeFunction(image.add(0x3c26bb0),'pointer',['pointer']);
- const requestJoin=new NativeFunction(image.add(0x44f8a50),'void',['pointer','pointer']);
+ const applyPreset=new NativeFunction(image.add(0x4300f80),'void',['pointer','uint8','int','int']);
+ const copyRisk=new NativeFunction(image.add(0x12ad790),'pointer',['pointer','pointer']);
+ const resolveRisk=new NativeFunction(image.add(0x3d96210),'pointer',['pointer','pointer','pointer']);
+ const applyRisk=new NativeFunction(image.add(0x42f9ff0),'void',['pointer','pointer']);
+ const freeArray=new NativeFunction(image.add(0x11474a0),'void',['pointer']);
+ const receive=new NativeFunction(image.add(0x45bdb70),'void',['pointer','pointer','pointer']);
+ const netMode=new NativeFunction(image.add(0x6fb7b60),'int',['pointer']);
+ const joinControllerOf=new NativeFunction(image.add(0x3c8bbd0),'pointer',['pointer']);
+ const requestJoin=new NativeFunction(image.add(0x45a1540),'void',['pointer','pointer']);
  function installWhiteNightReturnPoint(){
   const report=value=>{try{send(value);}catch(_){}};
   try{
    // Pin the original automatic ReturnMap call and its city preference reader.
-   const signatures=[[0x44c2cca,'488b4c2440488d5580e8785d0300488b'],
-                     [0x3d42230,'48895c24184889742420574883ec6048']];
+   const signatures=[[0x456d8aa,'488b4c2440488d5580e8883c0300488b'],
+                     [0x3dabc30,'48895c24184889742420574883ec6048']];
    for(const [offset,expected] of signatures){
     const actual=Array.from(new Uint8Array(image.add(offset).readByteArray(16)))
       .map(value=>value.toString(16).padStart(2,'0')).join('');
     if(actual!==expected)throw Error('White Night auto-return signature mismatch');
    }
-   const fromReturn=image.add(0x44c2cd8),joinVtable=image.add(0x9b6fdf0);
-   const defaultCityCamp=new NativeFunction(image.add(0x3d42230),'pointer',['pointer','pointer']);
+   const fromReturn=image.add(0x456d8b8),joinVtable=image.add(0x9c95248);
+   const defaultCityCamp=new NativeFunction(image.add(0x3dabc30),'pointer',['pointer','pointer']);
    const live=p=>!p.isNull()&&!(p.add(8).readU32()&0x60000030);
    const destination=610001001,mission=620810122,fallback='City_Start1';
-   Interceptor.attach(image.add(0x44f8a50),{
+   Interceptor.attach(image.add(0x45a1540),{
     onEnter(args){
      if(!this.returnAddress.equals(fromReturn))return;
      try{
@@ -84,7 +84,7 @@
  }
  installWhiteNightReturnPoint();
  function owner(self){
-    if(!self.readPointer().equals(image.add(0x9b7d6c8)))return;
+    if(!self.readPointer().equals(image.add(0x9c9eb18)))return;
     const component=componentOf(self);if(component.isNull())return;
     const pc=component.add(0x98).readPointer();if(pc.isNull()||netMode(pc)!==0)return;
     const account=accountOf(component);
@@ -97,14 +97,14 @@
  function sameRequest(a,b){return ['map','type','id','difficulty','privateMode','random'].every(k=>a[k]===b[k]);}
  function serverValue(p){return {map:p.add(4).readS32(),type:p.add(12).readU8(),id:p.add(8).readS32(),
    difficulty:p.add(24).readS32(),privateMode:p.add(80).readU8(),random:p.add(81).readU8()};}
- Interceptor.attach(image.add(0x4515210),{onEnter(a){
+ Interceptor.attach(image.add(0x45bdb70),{onEnter(a){
    const pending=outbound.get(a[0].toString());if(pending)pending.delivered=true;
  }});
- // The mission-context rematch path calls ServerRequestMatching directly. Unlike
+ // The mission-context rematch path calls ServerRequestRequestMatching directly. Unlike
  // the entry UI, it does not put the local matching manager in Requesting (3).
  // Keep a scoped marker; only its exact outgoing request may deliver a reply
  // while the manager still holds the old Idle/Success (0/6) state.
- Interceptor.attach(image.add(0x45127f0),{
+ Interceptor.attach(image.add(0x45bb2b0),{
   onEnter(a){this.key=null;try{
     if(!owner(a[0])||a[2].add(8).readS32()!==1||a[2].readPointer().isNull()||
        a[2].readPointer().readS64().toString()!==LAUNCH.account_uid)return;
@@ -115,7 +115,7 @@
  });
  // 144512600 receives the resolved server request, whose closure captures these
  // exact fields. Void-battle UI pending subtype/difficulty can still be zero.
- Interceptor.attach(image.add(0x4513930),{
+ Interceptor.attach(image.add(0x45bc290),{
   onEnter(a){
    try{
     const self=a[0],p=a[1],accounts=a[2];if(!owner(self))return;
@@ -141,7 +141,7 @@
  function localTicket(self,res){
     const privateMode=res.add(4).readU8();
     if(res.readS32()!==1||privateMode>1||res.add(5).readU8()!==0)return;
-    if(!self.readPointer().equals(image.add(0x9b7d6c8)))return;
+    if(!self.readPointer().equals(image.add(0x9c9eb18)))return;
     const n=res.add(0x18).readS32(),p=res.add(0x10).readPointer();
     if(n<1||n>200||p.isNull())return;
     const ticket=p.readUtf16String(n-1);
@@ -171,7 +171,7 @@
   if(!v)return;
     if(v.self.add(0x230).readU8()!==4)return;
     const controller=joinControllerOf(v.component);
-    if(controller.isNull()||!controller.readPointer().equals(image.add(0x9b6fdf0)))throw Error('Native join controller is unavailable');
+    if(controller.isNull()||!controller.readPointer().equals(image.add(0x9c95248)))throw Error('Native join controller is unavailable');
     if(controller.add(0x150).readU8()||controller.add(0x170).readU8())throw Error('Another native world transition is pending');
     const text=Memory.allocUtf16String(v.ticket),start=Memory.alloc(56),success=Memory.alloc(16);
     start.writeByteArray(new Uint8Array(56));success.writeByteArray(new Uint8Array(16));
@@ -198,7 +198,7 @@
     if(controller.add(0x150).readU8()!==1)throw Error('Native world request was not accepted');
     send({event:'native_local_instance_join_requested',map_template_id:v.map,instance_id:v.id,private:v.privateMode===1});
  }
- Interceptor.attach(image.add(0x45150f0),{
+ Interceptor.attach(image.add(0x45bda50),{
   onEnter(a){
    this.local=null;
    try{this.local=localTicket(a[0],a[1]);}
@@ -213,12 +213,12 @@
  // account list before entering this function. Its stock delivery then requires
  // a dedicated-server proxy class, absent in the local client backend. Forward
  // only that still-undelivered response to the same owner's original callback.
- Interceptor.attach(image.add(0x45149f0),{
+ Interceptor.attach(image.add(0x45bd350),{
   onEnter(a){
    this.reply=null;
    try{
     const self=a[0],res=a[1],accounts=a[2],info=a[3];
-    if(!self.readPointer().equals(image.add(0x9b7d6c8)))return;
+    if(!self.readPointer().equals(image.add(0x9c9eb18)))return;
     const requested=outbound.get(self.toString()),state=self.add(0x230).readU8();
     if(state!==3&&!(requested&&requested.restartState===state&&[0,6].includes(state)))return;
     if(accounts.add(8).readS32()!==1)return;
@@ -257,10 +257,10 @@
  });
  // Original instance-object initialization, on the game thread. Preserve the
  // preset selected at the entry UI until its destination object exists.
- Interceptor.attach(image.add(0x4265f40),{
+ Interceptor.attach(image.add(0x4300100),{
   onEnter(a){this.instance=null;try{
     if(!pendingPreset||a[1].toInt32()!==pendingPreset.id||(a[2].toInt32()&255)!==1)return;
-    if(!a[0].readPointer().equals(image.add(0x9906ca0)))return;
+    if(!a[0].readPointer().equals(image.add(0x9a17f10)))return;
     this.instance={self:a[0],pending:pendingPreset};
   }catch(e){send({event:'native_instance_preset_error',phase:'capture',error:String(e)});}},
   onLeave(){const c=this.instance;if(!c||pendingPreset!==c.pending)return;try{
@@ -276,14 +276,14 @@
     send({event:'native_instance_preset_applied',instance_id:c.pending.id,preset:c.pending.preset});
   }catch(e){pendingPreset=null;send({event:'native_instance_preset_error',phase:'apply',error:String(e)});}}
  });
- // The stock dedicated notification (0x456b370) copies the selected groups,
+ // The stock dedicated notification (0x4615830) copies the selected groups,
  // resolves their slot IDs, then calls the gameplay-rule initializer. In a local
  // world there is no dedicated notification. InitGame has created +0x518 and
  // resolved +0x5f0 here, before player/monster initialization consumes the rules.
  // All property routing, stat math, actor registration and cleanup remain native.
- Interceptor.attach(image.add(0x424bf70),{
+ Interceptor.attach(image.add(0x42ed4f0),{
   onEnter(a){this.gameMode=null;try{
-    if(pendingRisk&&a[0].readPointer().equals(image.add(0x98bd100)))this.gameMode=a[0];
+    if(pendingRisk&&a[0].readPointer().equals(image.add(0x99cc650)))this.gameMode=a[0];
   }catch(e){send({event:'native_instance_bridge_error',phase:'risk_capture',error:String(e)});}},
   onLeave(){
     const gm=this.gameMode,pending=pendingRisk;if(!gm||!pending)return;
@@ -293,7 +293,7 @@
       if(Date.now()>pending.expires||netMode(gm)!==0||gm.add(0x5f0).readS32()!==pending.id)
         throw Error('Risk destination does not match the local reservation');
       const rule=gm.add(0x518).readPointer();
-      if(rule.isNull()||!rule.readPointer().equals(image.add(0x98cdce0)))
+      if(rule.isNull()||!rule.readPointer().equals(image.add(0x99dc488)))
         throw Error('Native gameplay rule system is unavailable');
       const offsets=[0xa8,0xb8,0xc8,0xd8,0xe8,0xf8,0x108];
       if(offsets.some(o=>rule.add(o+8).readS32()!==0))throw Error('Gameplay rules were already initialized');

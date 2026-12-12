@@ -10,24 +10,24 @@ function fixture(o={}){
  const task=object(),destruction=object(),steal=object(),target=object(),otherTarget=object(),world=object(),otherWorld=object();
  const isa=(p,c)=>p.add(0x10).writePointer(c);
  isa(task,o.wrongTask?types.foreign:types.task);isa(destruction,types.destruction);isa(steal,o.wrongSteal?types.foreign:types.steal);isa(target,o.unknownClass?types.foreign:o.base?types.target:types.interaction);
- const taskData=array(task.add(0x9f8),o.missingSteal?[destruction]:[destruction,steal]);
- array(task.add(0xa20),[alloc(),alloc(),alloc()]);task.add(0xa30).writePointer(alloc());task.add(0xa38).writeS32(o.emptyPair?0:2);task.add(0xa64).writeS32(0);task.add(0xa78).writeS32(o.badHash?3:4);
+ const taskData=array(task.add(0xa00),o.missingSteal?[destruction]:[destruction,steal]);
+ array(task.add(0xa28),[alloc(),alloc(),alloc()]);task.add(0xa38).writePointer(alloc());task.add(0xa40).writeS32(o.emptyPair?0:2);task.add(0xa6c).writeS32(0);task.add(0xa80).writeS32(o.badHash?3:4);
  destruction.add(0x738).writeS32(o.index??2);steal.add(0x738).writeS32(o.mismatchedIndex?1:o.index??2);
  array(destruction.add(0x758),[target]);
- const ifaceVtable=alloc(32);target.add(0x380).writePointer(ifaceVtable);ifaceVtable.add(0x10).writePointer(base.add(o.unknownOverride?0x4370500:o.base?0x435ca00:0x43704f0));
- target.add(0x838).writeS32(o.alreadySet?5:-1);target.add(0x7e0).writeS32(o.alreadySet?5:91);target.add(0x7e4).writeU8(o.alreadySet?1:0);
+ const ifaceVtable=alloc(32);target.add(0x398).writePointer(ifaceVtable);ifaceVtable.add(0x10).writePointer(base.add(o.unknownOverride?0x4414140:o.base?0x43f2780:0x4414130));
+ target.add(0x850).writeS32(o.alreadySet?5:-1);target.add(0x7f8).writeS32(o.alreadySet?5:91);target.add(0x7fc).writeU8(o.alreadySet?1:0);
  task.add(0x460).writeU8(2);const beforeState=task.add(0x460).readU8();
  if(o.destroyedTarget)target.add(8).writeU32(0x20000000);
- if(o.conflictingTarget){const other=object(),mate=object();isa(other,types.destruction);isa(mate,types.steal);other.add(0x738).writeS32(1);mate.add(0x738).writeS32(1);array(other.add(0x758),[target]);array(task.add(0x9f8),[destruction,steal,other,mate]);o.extra=[other,mate];}
+ if(o.conflictingTarget){const other=object(),mate=object();isa(other,types.destruction);isa(mate,types.steal);other.add(0x738).writeS32(1);mate.add(0x738).writeS32(1);array(other.add(0x758),[target]);array(task.add(0xa00),[destruction,steal,other,mate]);o.extra=[other,mate];}
  const env=m.context((r,ret,args)=>{
-  const classes={0x35ef110:types.task,0x35b6490:types.destruction,0x35b86f0:types.steal,0x35b8b70:types.target,0x35cb870:types.interaction,0x35c9280:types.explosion,0x35fca10:types.component,0x35e46c0:types.explosionTask};
+  const classes={0x3639280:types.task,0x35ff820:types.destruction,0x3601ae0:types.steal,0x3606cf0:types.target,0x3614760:types.interaction,0x3612090:types.explosion,0x3645ef0:types.component,0x362d4d0:types.explosionTask};
   if(classes[r])return()=>classes[r];
   switch(r){
-   case 0x6ea33b0:return p=>o.worldFor?o.worldFor(p,{world,otherWorld,target,steal}):o.foreignWorld&&p.equals(target)||o.foreignStealWorld&&p.equals(steal)?otherWorld:world;
-   case 0x6ebefd0:return()=>o.mode??0;
-   case 0x43c4f20:return(t,p)=>{assert(t.equals(task));if(o.extra){if(p.equals(o.extra[0]))return o.extra[1];if(p.equals(o.extra[1]))return o.extra[0];}return p.equals(destruction)?steal:p.equals(steal)&&!o.asymmetric?destruction:ptr(0);};
-   case 0x435ca00:return p=>{assert(p.equals(target.add(0x380)));return target.add(0x7e4).readU8()?target.add(0x7e0).readS32():-1;};
-   case 0x43704f0:return p=>{assert(p.equals(target.add(0x380)));return target.add(0x838).readS32();};
+   case 0x6f9bf40:return p=>o.worldFor?o.worldFor(p,{world,otherWorld,target,steal}):o.foreignWorld&&p.equals(target)||o.foreignStealWorld&&p.equals(steal)?otherWorld:world;
+   case 0x6fb7b60:return()=>o.mode??0;
+   case 0x4466eb0:return(t,p)=>{assert(t.equals(task));if(o.extra){if(p.equals(o.extra[0]))return o.extra[1];if(p.equals(o.extra[1]))return o.extra[0];}return p.equals(destruction)?steal:p.equals(steal)&&!o.asymmetric?destruction:ptr(0);};
+   case 0x43f2780:return p=>{assert(p.equals(target.add(0x398)));return target.add(0x7fc).readU8()?target.add(0x7f8).readS32():-1;};
+   case 0x4414130:return p=>{assert(p.equals(target.add(0x398)));return target.add(0x850).readS32();};
    default:if(o.extraNative)return o.extraNative(r,ret,args);throw Error('Unexpected native function '+r.toString(16));
   }
  });
@@ -37,11 +37,11 @@ function fixture(o={}){
  if(o.gate===null)delete env.LauncherEntrySignatures;else if(o.gate!==undefined)env.LauncherEntrySignatures.characterExtrasVerified=o.gate;
  vm.runInNewContext(source,env,{timeout:1000});
  function run(){
-  assert(!hooks.has(0x43e61da),'The withdrawn Explosion registration point must not install any listener');
-  assert.deepEqual([...hooks.keys()],[0x43c47b0,0x43c2ee0]);
-  const c=m.enter(o.notify?0x43c2ee0:0x43c47b0,o.notify?[task,o.wrongNotifyTarget?otherTarget:target]:[task]);m.leave(c);
+  assert(!hooks.has(0x4481ffa),'The withdrawn Explosion registration point must not install any listener');
+  assert.deepEqual([...hooks.keys()],[0x4466740,0x4464e70]);
+  const c=m.enter(o.notify?0x4464e70:0x4466740,o.notify?[task,o.wrongNotifyTarget?otherTarget:target]:[task]);m.leave(c);
   assert.equal(task.add(0x460).readU8(),beforeState,'A marker repair must not complete the task');
-  return {value:o.base?target.add(0x7e4).readU8()?target.add(0x7e0).readS32():-1:target.add(0x838).readS32(),events};
+  return {value:o.base?target.add(0x7fc).readU8()?target.add(0x7f8).readS32():-1:target.add(0x850).readS32(),events};
  }
  return {run,hooks,events,m,target,task};
 }
@@ -52,14 +52,14 @@ if(process.argv.includes('--cache-counterexample')){
 if(process.argv.includes('--late-owner-counterexample')){
  const options={noOwner:true},f=cachedMarkerFixture(options);f.bind();f.repair();options.noOwner=false;f.bind();
  const key=f.state.label.add(0x300).readPointer().readUtf16String();
- console.log(JSON.stringify({key,index:f.state.target.add(0x838).readS32(),native_setters:f.state.setCalls,original_bridge_callbacks_executed:true,native_calls_substituted:true,game_started:false}));
+ console.log(JSON.stringify({key,index:f.state.target.add(0x850).readS32(),native_setters:f.state.setCalls,original_bridge_callbacks_executed:true,native_calls_substituted:true,game_started:false}));
  assert.equal(key,'Key_UI_MissionTask_TargetMarker_3','A later authenticated same-actor binding must synchronize the current native marker key');process.exit(0);
 }
 if(process.argv.includes('--retired-hook-counterexample')){
  const r=explosionFixture().run();
  console.log(JSON.stringify({scope:'Actual module installation and untouched native ordinal',actual_index:r.value,
-  retired_listener_installed:r.hooks.has(0x43e61da),native_calls_substituted:true,game_started:false}));
- assert(!r.hooks.has(0x43e61da),'The withdrawn Explosion registration point must not install any listener');
+  retired_listener_installed:r.hooks.has(0x4481ffa),native_calls_substituted:true,game_started:false}));
+ assert(!r.hooks.has(0x4481ffa),'The withdrawn Explosion registration point must not install any listener');
  assert.equal(r.value,-1,'Withdrawal must leave an existing native ordinal unchanged');
  process.exit(0);
 }
@@ -78,14 +78,14 @@ for(const explosionGate of [false,null,1]){const r=fixture({explosionGate}).run(
 function explosionFixture(o={}){
  const m=memory(),{base,ptr,object,alloc,array,cells,hooks,events}=m;
  function type(){const c=object(),chain=alloc(8);c.add(0x30).writePointer(chain);c.add(0x38).writeS32(0);chain.writePointer(c.add(0x30));return c;}
- const classes={};for(const r of [0x35ef110,0x35b6490,0x35b86f0,0x35b8b70,0x35cb870,0x35c9280,0x35fca10,0x35e46c0])classes[r]=type();
+ const classes={};for(const r of [0x3639280,0x35ff820,0x3601ae0,0x3606cf0,0x3614760,0x3612090,0x3645ef0,0x362d4d0])classes[r]=type();
  const foreign=type(),task=object(),component=object(),target=object(),other=object(),world=object(),otherWorld=object();
- task.add(0x10).writePointer(o.wrongTask?foreign:classes[0x35e46c0]);
- component.add(0x10).writePointer(o.wrongComponent?foreign:classes[0x35fca10]);
- target.add(0x10).writePointer(o.wrongTarget?classes[0x35cb870]:classes[0x35c9280]);
+ task.add(0x10).writePointer(o.wrongTask?foreign:classes[0x362d4d0]);
+ component.add(0x10).writePointer(o.wrongComponent?foreign:classes[0x3645ef0]);
+ target.add(0x10).writePointer(o.wrongTarget?classes[0x3614760]:classes[0x3612090]);
  task.add(0x9f8).writePointer(o.unbound?ptr(0):component);component.add(0x98).writePointer(task);
  task.add(0x108).writeU8(o.role??3);task.add(0x460).writeU8(2);
- target.add(0x4b8).writeS32(o.initial??-1);target.add(0x838).writeS32(67);target.add(0x7e0).writeS32(83);
+ target.add(0x4b8).writeS32(o.initial??-1);target.add(0x850).writeS32(67);target.add(0x7f8).writeS32(83);
  let list=o.missing?[]:o.duplicate?[target,other,target]:o.position===0?[target,other]:[other,target];
  array(component.add(0x188),list);
  if(o.badCount)component.add(0x190).writeS32(4097);
@@ -98,46 +98,46 @@ function explosionFixture(o={}){
  const nativeCalls=[];let changed=false;
  const env=m.context(r=>{
   if(classes[r])return()=>{nativeCalls.push(r);return classes[r];};
-  if(r===0x6ea33b0)return p=>{
+  if(r===0x6f9bf40)return p=>{
    if(!changed&&o.changedSerial){m.entry(target).add(16).writeU32(99999);changed=true;}
    return o.foreignWorld&&p.equals(target)?otherWorld:world;
   };
-  if(r===0x6ebefd0)return()=>o.mode??0;
-  if([0x43c4f20,0x435ca00,0x43704f0].includes(r))return()=>{throw Error('Explosion repair must not call Steal schedule/getters');};
+  if(r===0x6fb7b60)return()=>o.mode??0;
+  if([0x4466eb0,0x43f2780,0x4414130].includes(r))return()=>{throw Error('Explosion repair must not call Steal schedule/getters');};
   throw Error('Unexpected native '+r.toString(16));
  });
  env.LauncherEntrySignatures.outpostExplosionMarkerVerified=o.gate===undefined?true:o.gate;
  const readCode=m.P.prototype.readByteArray;
- m.P.prototype.readByteArray=function(n){const bytes=readCode.call(this,n);if(o.badSignature&&this.n===base.n+0x43e61da){new Uint8Array(bytes)[0]^=1;}return bytes;};
+ m.P.prototype.readByteArray=function(n){const bytes=readCode.call(this,n);if(o.badSignature&&this.n===base.n+0x4481ffa){new Uint8Array(bytes)[0]^=1;}return bytes;};
  const attach=env.Interceptor.attach;
- env.Interceptor.attach=(p,h)=>{if(o.attachFailure&&p.equals(base.add(0x43e61da)))throw Error('Injected optional hook installation failure');return attach(p,h);};
+ env.Interceptor.attach=(p,h)=>{if(o.attachFailure&&p.equals(base.add(0x4481ffa)))throw Error('Injected optional hook installation failure');return attach(p,h);};
  vm.runInNewContext(source,env,{timeout:1000});
  function run(){
   // Reproduce only the PE-confirmed registration branch before our hook:
   // new members receive Num and are appended; existing members skip the write.
   if(o.fresh){assert(!list.includes(target));target.add(0x4b8).writeS32(list.length);list=[...list,target];array(component.add(0x188),list);}
-  const before=new Map(cells),h=hooks.get(0x43e61da);
+  const before=new Map(cells),h=hooks.get(0x4481ffa);
   if(h)h.onEnter.call({context:{rsi:component,rdi:target}},[]);
   const differences=[...cells].filter(([k,v])=>before.get(k)!==v).map(([k])=>k);
   assert(differences.every(k=>k===target.n+0x4b8||(o.changedSerial&&k===m.entry(target).n+16)), 'Only the native display ordinal may change');
-  assert.equal(task.add(0x460).readU8(),2);assert.equal(target.add(0x838).readS32(),67);assert.equal(target.add(0x7e0).readS32(),83);
+  assert.equal(task.add(0x460).readU8(),2);assert.equal(target.add(0x850).readS32(),67);assert.equal(target.add(0x7f8).readS32(),83);
   return {value:target.add(0x4b8).readS32(),key:'key_ui_missiontask_targetmarker_'+(target.add(0x4b8).readS32()+1),events,hooks,nativeCalls};
  }
  return {run};
 }
 for(const o of [{},{position:0},{zeroSerial:true}]){
- const r=explosionFixture(o).run();assert(!r.hooks.has(0x43e61da));assert.equal(r.value,-1);
+ const r=explosionFixture(o).run();assert(!r.hooks.has(0x4481ffa));assert.equal(r.value,-1);
  assert(!r.events.some(e=>e.event==='native_outpost_explosion_marker_index_restored'));
- assert(!r.nativeCalls.some(r=>[0x35c9280,0x35fca10,0x35e46c0].includes(r)));cases++;
+ assert(!r.nativeCalls.some(r=>[0x3612090,0x3645ef0,0x362d4d0].includes(r)));cases++;
 }
 for(const o of [{wrongTask:true},{wrongComponent:true},{wrongTarget:true},{unbound:true},{role:2},{foreignWorld:true},{mode:1},{mode:2},{mode:3},
  {missing:true},{duplicate:true},{badCount:true},{badCapacity:true},{nullData:true},{destroyed:true},{staleEntry:true},{entryFlags:true},{changedSerial:true},
  {initial:-2},{initial:0},{initial:4},{missing:true,fresh:true}]){
  const r=explosionFixture(o).run();assert.equal(r.value,o.fresh?0:o.initial??-1,JSON.stringify(o));assert(!r.events.some(e=>e.event==='native_outpost_explosion_marker_index_restored'));cases++;
 }
-for(const gate of [false,null,1]){const r=explosionFixture({gate}).run();assert.equal(r.value,-1);assert(!r.hooks.has(0x43e61da));assert(!r.nativeCalls.some(r=>[0x35c9280,0x35fca10,0x35e46c0].includes(r)));cases++;}
-{const r=explosionFixture({badSignature:true}).run();assert.equal(r.value,-1);assert.deepEqual([...r.hooks.keys()],[0x43c47b0,0x43c2ee0]);assert(r.events.some(e=>e.event==='native_outpost_explosion_marker_unavailable'));cases++;}
-{const r=explosionFixture({attachFailure:true}).run();assert.equal(r.value,-1);assert.deepEqual([...r.hooks.keys()],[0x43c47b0,0x43c2ee0]);assert(!r.events.some(e=>e.event==='native_outpost_explosion_marker_unavailable'));cases++;}
+for(const gate of [false,null,1]){const r=explosionFixture({gate}).run();assert.equal(r.value,-1);assert(!r.hooks.has(0x4481ffa));assert(!r.nativeCalls.some(r=>[0x3612090,0x3645ef0,0x362d4d0].includes(r)));cases++;}
+{const r=explosionFixture({badSignature:true}).run();assert.equal(r.value,-1);assert.deepEqual([...r.hooks.keys()],[0x4466740,0x4464e70]);assert(r.events.some(e=>e.event==='native_outpost_explosion_marker_unavailable'));cases++;}
+{const r=explosionFixture({attachFailure:true}).run();assert.equal(r.value,-1);assert.deepEqual([...r.hooks.keys()],[0x4466740,0x4464e70]);assert(!r.events.some(e=>e.event==='native_outpost_explosion_marker_unavailable'));cases++;}
 
 function cachedMarkerFixture(options={}){
  const o={cachedMarker:true,explosionGate:false,notify:true,...options};let state;
@@ -148,47 +148,47 @@ function cachedMarkerFixture(options={}){
   const goal=type(),text=type();widget.add(0x10).writePointer(options.wrongWidget?types.foreign:goal);label.add(0x10).writePointer(options.wrongLabel?types.foreign:text);
   pc.add(0x10).writePointer(types.foreign);component.add(0x10).writePointer(types.foreign);account.add(0x10).writePointer(types.foreign);settings.add(0x10).writePointer(types.foreign);
   widget.add(0x738).writePointer(label);pc.add(0x108).writeU8(3);pc.add(0x830).writePointer(component);m.cells.set(account.n+0x28,options.wrongAccount?'2':'9007199254740993');
-  m.strings.set(m.base.n+0x9256288,'%s_%d');
+  m.strings.set(m.base.n+0x93596d0,'%s_%d');
   state={...c,widget,label,pc,component,account,settings,goal,text,currentWorld:c.world,buffers:new Set(),setCalls:0,frees:0,invalidFrees:0,originalSets:0};
   if(options.zeroSerial)for(const v of [widget,label,pc,component,account,c.world,c.target])m.entry(v).add(16).writeU32(0);
   if(options.cachedGate===false)env.LauncherEntrySignatures.outpostCachedMarkerVerified=false;
   if(options.sendThrows)env.send=()=>{throw Error('Observation unavailable');};
   if(options.allocFailure){const alloc=env.Memory.alloc;let n=0;env.Memory.alloc=size=>{if(++n===2)throw Error('Owned allocation failed');return alloc(size);};}
-  if(options.cachedAttachFailure){const attach=env.Interceptor.attach;env.Interceptor.attach=(p,h)=>{if(p.equals(m.base.add(0x4b29460)))throw Error('New hook unavailable');return attach(p,h);};}
+  if(options.cachedAttachFailure){const attach=env.Interceptor.attach;env.Interceptor.attach=(p,h)=>{if(p.equals(m.base.add(0x4c07aa0)))throw Error('New hook unavailable');return attach(p,h);};}
  };
  o.worldFor=(p,c)=>state&&p.equals(state.pc)?state.currentWorld:o.foreignWorld&&p.equals(c.target)?c.otherWorld:c.world;
  o.extraNative=r=>{
   const st=()=>state;
-  if(r===0x396d740)return()=>st().goal;
-  if(r===0x368b1a0)return()=>st().text;
-  if(r===0x4ad1a20)return()=>options.noOwner?state.m.ptr(0):state.pc;
-  if(r===0x44c0f20)return()=>state.account;
-  if(r===0x3c60e40)return()=>state.settings;
-  if(r===0x52d3380)return(zero,index)=>{assert(zero.isNull());const m=state.m,chunks=m.base.add(0xb8a1380).readPointer(),entry=chunks.add((index>>>16)*8).readPointer().add((index&65535)*24);const serial=options.serialFailure?0:70000+index;entry.add(16).writeU32(serial);return serial;};
-  if(r===0x50f0b50)return(name,out)=>{assert(name.equals(state.settings.add(0x1278)));putString(out,'Key_UI_MissionTask_TargetMarker',true);return out;};
-  if(r===0x4f7f240)return(out,format,prefix,index)=>{assert(format.equals(state.m.base.add(0x9256288)));putString(out,prefix.readUtf16String()+'_'+index,true);if(options.inFormat)options.inFormat(state);return out;};
-  if(r===0x4d836b0)return(label,key,fallback)=>{assert(label.equals(state.label));assert.equal(fallback,0);state.setCalls++;putString(label.add(0x300),readString(key));if(options.setterReentry)state.bind();};
-  if(r===0x1125360)return value=>{const data=value.readPointer();if(!data.isNull()){if(!state.buffers.delete(data.n)){state.invalidFrees++;throw Error('Unowned or repeated native free');}state.m.strings.delete(data.n);state.frees++;}};
+  if(r===0x39ceb60)return()=>st().goal;
+  if(r===0x36dc1b0)return()=>st().text;
+  if(r===0x4baf5c0)return()=>options.noOwner?state.m.ptr(0):state.pc;
+  if(r===0x456bbb0)return()=>state.account;
+  if(r===0x3cc9ed0)return()=>state.settings;
+  if(r===0x53cc720)return(zero,index)=>{assert(zero.isNull());const m=state.m,chunks=m.base.add(0xba14d00).readPointer(),entry=chunks.add((index>>>16)*8).readPointer().add((index&65535)*24);const serial=options.serialFailure?0:70000+index;entry.add(16).writeU32(serial);return serial;};
+  if(r===0x51e9e60)return(name,out)=>{assert(name.equals(state.settings.add(0x12a8)));putString(out,'Key_UI_MissionTask_TargetMarker',true);return out;};
+  if(r===0x50785a0)return(out,format,prefix,index)=>{assert(format.equals(state.m.base.add(0x93596d0)));putString(out,prefix.readUtf16String()+'_'+index,true);if(options.inFormat)options.inFormat(state);return out;};
+  if(r===0x4e6ec60)return(label,key,fallback)=>{assert(label.equals(state.label));assert.equal(fallback,0);state.setCalls++;putString(label.add(0x300),readString(key));if(options.setterReentry)state.bind();};
+  if(r===0x11474a0)return value=>{const data=value.readPointer();if(!data.isNull()){if(!state.buffers.delete(data.n)){state.invalidFrees++;throw Error('Unowned or repeated native free');}state.m.strings.delete(data.n);state.frees++;}};
   throw Error('Unexpected cached native helper '+r.toString(16));
  };
  const f=fixture(o);state.f=f;
  function bind(nextTarget=f.target){
-  const h=f.hooks.get(0x4b29460),frame={threadId:7};if(h)h.onEnter.call(frame,[state.widget,nextTarget]);
+  const h=f.hooks.get(0x4c07aa0),frame={threadId:7};if(h)h.onEnter.call(frame,[state.widget,nextTarget]);
   // 4b295a5 skips rebuilding the label for an already-bound same actor.
   const index=f.target.add(12).readS32(),serial=f.m.entry(f.target).add(16).readU32();
   if(nextTarget.equals(f.target)&&(state.widget.add(0x720).readS32()!==index||state.widget.add(0x724).readU32()!==serial)){
    state.widget.add(0x720).writeS32(index);state.widget.add(0x724).writeU32(serial);
-   putString(state.label.add(0x300),'Key_UI_MissionTask_TargetMarker_'+(o.base?(f.target.add(0x7e4).readU8()?f.target.add(0x7e0).readS32():-1)+1:f.target.add(0x838).readS32()+1));state.originalSets++;
+   putString(state.label.add(0x300),'Key_UI_MissionTask_TargetMarker_'+(o.base?(f.target.add(0x7fc).readU8()?f.target.add(0x7f8).readS32():-1)+1:f.target.add(0x850).readS32()+1));state.originalSets++;
   }
   if(h)h.onLeave.call(frame);
  }
  state.bind=bind;
- function repair(){const c=f.m.enter(0x43c2ee0,[f.task,f.target]);f.m.leave(c);}
+ function repair(){const c=f.m.enter(0x4464e70,[f.task,f.target]);f.m.leave(c);}
  function run(){
   if(options.repairFirst){repair();bind();}
   else{bind();if(options.beforeRepair)options.beforeRepair(state);repair();}
   if(options.repeatBind)bind();
-  return {key:readString(state.label.add(0x300)),index:o.base?f.target.add(0x7e0).readS32():f.target.add(0x838).readS32(),originalSets:state.originalSets,
+  return {key:readString(state.label.add(0x300)),index:o.base?f.target.add(0x7f8).readS32():f.target.add(0x850).readS32(),originalSets:state.originalSets,
    extraNativeSetters:state.setCalls,ownedNativeBuffersRemaining:state.buffers.size,nativeBufferFrees:state.frees,
    original_bridge_callbacks_executed:true,conditional_native_order:'HUD bind before or after paired-task repair; native task-to-focus scheduling is not asserted',
    native_calls_substituted:true,native_UMG_or_FText_executed:false,game_started:false};

@@ -64,7 +64,7 @@ void on_leave(GumInvocationContext *ic){
  if(frame->route)deliver_leave(frame);
 }
 `,{deliver_enter:enter,deliver_leave:leave});
-  listener=Interceptor.attach(Process.mainModule.base.add(0x52bab30),{onEnter:native.on_enter,onLeave:native.on_leave});
+  listener=Interceptor.attach(Process.mainModule.base.add(0x53b3ed0),{onEnter:native.on_enter,onLeave:native.on_leave});
   send({event:'native_event_router_ready',handlers:handlers.length,routes:[...rules.values()].reduce((n,r)=>n+r.size,0)});
  }
  // Retain module, callbacks and listener for the entire script lifetime.

@@ -177,7 +177,13 @@ class InventoryTransaction:
             try:grant_result(self,kind,tid,count,level)
             finally:self.shop_purchase=paid
             return
-        table={1:'M1CurrencyData',2:'M1EquipmentData',3:'M1ConsumableItemData',4:'M1RuneData',7:'M1CustomizingItemData',8:'M1TitleData',9:'M1RecordData',13:'M1MedalData',15:'M1CollectibleItemData',16:'M1VehicleData'}.get(kind)
+        if kind==4:
+            # Ordinary, trigger and ancestor runes live in three client tables
+            # but share one inventory collection; resolve the actual owning table.
+            table=next((t for t in ('M1RuneData','M1TriggerRuneData','M1AncestorRuneData')
+                        if tid in by_id(t)),'M1RuneData')
+        else:
+            table={1:'M1CurrencyData',2:'M1EquipmentData',3:'M1ConsumableItemData',4:'M1RuneData',7:'M1CustomizingItemData',8:'M1TitleData',9:'M1RecordData',13:'M1MedalData',15:'M1CollectibleItemData',16:'M1VehicleData'}.get(kind)
         if table is None or tid not in by_id(table):raise ValueError('Missing reward template')
         if type(enchant) is not int or enchant<0 or (enchant and kind!=4):
             raise ValueError('Unsupported reward enhancement')

@@ -387,7 +387,12 @@ def set_rune_positions(db, uid, inv, loadouts, owner, slot, positions):
         # Detail.RequiredMasteryLevel gates enhancement; ownership can come from
         # a quest or GM grant above that rank. Equipment uses the item threshold.
         from runtime_content import by_id
-        if by_id('M1RuneData')[module_tid]['MasteryLevel']>mastery:raise Rejected(8,'Insufficient mastery')
+        # Ordinary, trigger and ancestor modules live in separate client tables.
+        # Look up whichever table owns this template before checking mastery.
+        definition_row=(by_id('M1RuneData').get(module_tid)
+                        or by_id('M1TriggerRuneData').get(module_tid)
+                        or by_id('M1AncestorRuneData').get(module_tid))
+        if definition_row and definition_row.get('MasteryLevel',0)>mastery:raise Rejected(8,'Insufficient mastery')
         if definition['Kind']=='ancestor':
             ancestors+=1
             if ancestors>1:raise Rejected(58,'Too many ancestor modules')
@@ -475,7 +480,13 @@ def apply(store,uid,proc,request):
     if len(name.encode('utf-16le'))//2>spec['rune_rules']['LoadoutNameLimitLength'] or any(ord(c)<32 for c in name):raise Rejected(45,'Invalid loadout name')
     owner['LoadoutSlotNames']=[v for v in owner['LoadoutSlotNames'] if v['LoadoutSlotIndex']!=request['LoadoutSlotIndex']]+[dict(LoadoutSlotIndex=request['LoadoutSlotIndex'],Name=name)]
    elif proc==401:
-    set_rune_positions(db, uid, inv, loadouts, owner, slot, request['PositionBundle']['RunePositionList'])
+    updated_runes=set_rune_positions(db, uid, inv, loadouts, owner, slot, request['PositionBundle']['RunePositionList'])
+    if updated_runes:
+     from inventory_transactions import InventoryTransaction
+     from item_box_schemas import box
+     tx=InventoryTransaction(db,uid)
+     for rune_tid,rune_item in updated_runes.values():tx.updated.append(box(4,dict(rune_item,Tid=rune_tid)))
+     notices.extend(tx.flush())
    if proc in (401,413):
     changed=write('rune_loadouts',loadouts)
     # A success ACK completes the pending request but does not refresh the

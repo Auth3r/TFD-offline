@@ -16,7 +16,7 @@ function memory(options={}){
   readByteArray(n){const rva=this.n-base.n,hex=targetBytes[String(rva)];if(!hex||hex.length<n*2)throw Error('Unreviewed code read '+rva.toString(16));const b=Buffer.from(hex.slice(0,n*2),'hex');if(options.badSignature)b[0]^=1;return Uint8Array.from(b).buffer;}
  }
  const ptr=n=>new P(n),base=ptr(0x140000000),chunks=ptr(0x7000000),objects=ptr(0x7100000);
- base.add(0xb8a1380).writePointer(chunks);chunks.writePointer(objects);base.add(0xb8a1394).writeS32(10000);
+ base.add(0xba14d00).writePointer(chunks);chunks.writePointer(objects);base.add(0xba14d14).writeS32(10000);
  function alloc(n=0x1000){const p=ptr(heap);heap+=(n+15)&~15;return p;}
  function text(s){const p=alloc((s.length+1)*2);strings.set(p.n,s);return p;}
  function object(){const p=alloc(0x2000),id=++index;p.add(12).writeS32(id);objects.add(id*24).writePointer(p);objects.add(id*24+16).writeU32(100+id);return p;}

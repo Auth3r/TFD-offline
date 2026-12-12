@@ -8,9 +8,9 @@ M1_XOR_KEY=bytes.fromhex('2140235466644b65794b6a684b6a795369684c68774a736a4a6a68
 
 # Historical wire/capture identity remains separate from the target executable.
 CLIENT_SHA256='a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316'
-TARGET_CLIENT_SHA256='59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896'
-TARGET_CLIENT_REVISION='773919'
-OFFLINE_REVISION='20261130-773919-entry-candidate'
+TARGET_CLIENT_SHA256='afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919'
+TARGET_CLIENT_REVISION='782063'
+OFFLINE_REVISION='0.6.3-preview.4-782063'
 
 
 # The packaged build replaces this mapping with hashes of the compiled inputs.
@@ -46,7 +46,7 @@ RUNTIME_SOURCE_FILES = (
     'gm_service.py', 'gm_tool.py', 'gm_images.py', 'save_migration.py', 'save_migration_ui.py', 'launcher_accounts.py', 'custom_affixes.py', 'affix_editor.py', 'gm_affix_extensions.py', 'gm_labels_zh.py',
     'field_loot.py', 'field_loot_delivery.py', 'monster_loot.py', 'infiltration_operations.py',
     'sqlite_diagnostics.py', 'interaction_cosmetics.py',
-    'launcher_runtime.py', 'login_server.py', 'world_compat_773919.py', 'trial_cycles.py',
+    'launcher_runtime.py', 'login_server.py', 'world_compat_773919.py', 'world_compat_782063.py', 'trial_cycles.py',
     'player_feedback_actions.py', 'tools/launcher_instance_bridge.js',
     'tools/launcher_session_bridge.js', 'tools/launcher_name_display_bridge.js', 'feedback_actions.py',
     'account_feedback_actions.py', 'attendance_progress.py', 'interaction_presets.py', 'event_dice_actions.py',

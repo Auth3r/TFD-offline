@@ -15,6 +15,17 @@ ACCOUNT_GRADE = [('AccountUid','i64'),('MissionGrade','i32'),
 SUCCESS_REQUEST = [('MissionId','raw32'),('AccountMissionGradePairs',('array',ACCOUNT_GRADE)),
                    ('ControllerType','string'),('ClearScore','i32'),
                    ('ClearTimeMs','i32'),('UniqueEntryCount','u8')]
+# 782063 sender 1450083c0 appends BoardScore (M1LeaderBoardScoreInfo @14b807860):
+# ClearScore(i64 via 14348e260), ClearTimeMs(i32 via 141308f10),
+# UniqueEntryCount(s8), PersonalScore(145015050), Meta(144fb3eb0 -> 144fb4d30).
+LEADERBOARD_PERSONAL_SCORE = [('AccountUid','i64'),('ClearScore','i64'),('ClearTimeMs','i32')]
+LEADERBOARD_META_DATA = [('Id','i64'),('Value1','i32'),('Array1',('array',[('Value','i32')])),
+                         ('Score','i64'),('ClearTime','i32')]
+LEADERBOARD_META_INFO = [('MetaData',('array',LEADERBOARD_META_DATA))]
+LEADERBOARD_SCORE_INFO = [('ClearScore','i64'),('ClearTimeMs','i32'),('UniqueEntryCount','s8'),
+                          ('PersonalScore',('array',LEADERBOARD_PERSONAL_SCORE)),
+                          ('Meta',LEADERBOARD_META_INFO)]
+SUCCESS_REQUEST_782063 = SUCCESS_REQUEST + [('BoardScore',LEADERBOARD_SCORE_INFO)]
 # 144e357c0: currency boost and rotation reward UID arrays both use 144ddb410.
 SUCCESS_ACCOUNT = [('AccountUid','i64'),('CurrencyBoost',('array',[('Type','u8'),('Value','i64')])),
                    ('ExpBoost','i32'),('ExpBoostByEvent','i32'),('MasteryBoost','i32'),
@@ -23,8 +34,17 @@ SUCCESS_RESPONSE = [('PlayerCount','i32'),('AccountList',('array',SUCCESS_ACCOUN
                     ('RotationMissionId','raw32')]
 
 
+def request_schema(*, protocol_revision=None):
+    if protocol_revision in (None, 770349, 773919):
+        return SUCCESS_REQUEST
+    if protocol_revision == 782063:
+        return SUCCESS_REQUEST_782063
+    raise ValueError('Unsupported mission protocol revision')
+
+
 def handle(service, account, body, receipt, *, map_id=None):
-    request=parse(SUCCESS_REQUEST,body)
+    revision = getattr(getattr(service, 'world_profile', None), 'protocol_revision', None)
+    request = parse(request_schema(protocol_revision=revision), body)
     players=request['AccountMissionGradePairs'];uid=account['AccountUid']
     if len(players)!=1 or players[0]['AccountUid']!=uid:
         raise ProtocolError('Mission result must contain the authenticated local player')
@@ -44,7 +64,18 @@ def handle(service, account, body, receipt, *, map_id=None):
     # committed inventory notices before that callback, without pre-completing quests.
     reply.notices_before_reply=True
     reply.mission_id=result['MissionId'];reply.mission_receipt=receipt
+    extra = {}
+    board = request.get('BoardScore')
+    if board is not None:
+        extra['board_score'] = {
+            'clear_score': board['ClearScore'],
+            'clear_time_ms': board['ClearTimeMs'],
+            'unique_entry_count': board['UniqueEntryCount'],
+            'personal_score_count': len(board['PersonalScore']),
+            'meta_data_count': len(board['Meta']['MetaData']),
+        }
     service.event('GameService','mission_rpc_committed',mission_id=result['MissionId'],
         complete_count=result['CompleteCnt'],replayed=result['Replayed'],
-        deferred_reward_kinds=[r['Kind'] for r in result.get('DeferredRewards',[])])
+        deferred_reward_kinds=[r['Kind'] for r in result.get('DeferredRewards',[])],
+        **extra)
     return reply

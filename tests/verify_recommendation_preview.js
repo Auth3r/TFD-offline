@@ -25,13 +25,13 @@ function fixture(options={}){
   Process:{mainModule:{base},getCurrentThreadId:()=>thread},send:e=>events.push(JSON.parse(JSON.stringify(e))),
   Memory:{alloc,allocUtf16String(text){const p=alloc(text.length*2+2);cells.set(p.n,text);return p;}},
   Interceptor:{attach(p,h){hooks.set(p.n-base.n,h);}},NativeFunction:function(p){const r=p.n-base.n;
-   if(r===0x72cd890)return()=>pc;
-   if(r===0x3385c10)return()=>klass;
-   if(r===0x1147170)return()=>options.wrongClass?0:1;
-   if(r===0x44c0f20)return()=>account;
-   if(r===0x6ebefd0)return()=>options.netMode??0;
-   if(r===0x4135790)return()=>owner;
-   if(r===0x415af90)return(str,out)=>{
+   if(r===0x73c6050)return()=>pc;
+   if(r===0x33bf750)return()=>klass;
+   if(r===0x11692b0)return()=>options.wrongClass?0:1;
+   if(r===0x456bbb0)return()=>account;
+   if(r===0x6fb7b60)return()=>options.netMode??0;
+   if(r===0x41ab120)return()=>owner;
+   if(r===0x41cdc70)return(str,out)=>{
     if(options.decoderReject)return false;
     const value=JSON.parse(str.readPointer().readUtf16String(str.add(8).readS32()-1));
     assert.equal(typeof value.description,'string');assert(Array.isArray(value.results));
@@ -43,19 +43,19 @@ function fixture(options={}){
   }};
  vm.runInNewContext(source,context,{filename:'launcher_gameplay_observer.js',timeout:1000});
  // Passive mission/HTTP probes must never be installed in the functional module.
- assert.deepEqual([...hooks.keys()].sort((a,b)=>a-b),[0x4137850,0x4138336,0x4138b6b,0x4138b9c]);
+ assert.deepEqual([...hooks.keys()].sort((a,b)=>a-b),[0x41ad1e0,0x41adcc6,0x41ae4fb,0x41ae52c]);
  function enter(input=request(),settings={}){
   const rbp=alloc(1024).add(256),rsp=alloc(512),frame={};thread=settings.thread??thread;
-  hooks.get(0x4137850).onEnter.call(frame,[self,new P(settings.ownerType??1),new P(settings.ownerTid??123)]);
+  hooks.get(0x41ad1e0).onEnter.call(frame,[self,new P(settings.ownerType??1),new P(settings.ownerTid??123)]);
   const json=typeof input==='string'?input:JSON.stringify(input),chars=alloc(json.length*2+2);cells.set(chars.n,json);
   rbp.add(0x48).writePointer(chars);rbp.add(0x50).writeS32(json.length+1);rbp.add(0x54).writeS32(json.length+1);
   return {frame,context:{rbp,rsp},thread,settings};
  }
- function input(frame){thread=frame.thread;hooks.get(0x4138336).call({context:frame.context});}
+ function input(frame){thread=frame.thread;hooks.get(0x41adcc6).call({context:frame.context});}
  function finish(frame,missing=true){thread=frame.thread;
-  if(missing)hooks.get(0x4138b6b).call({context:frame.context});
-  hooks.get(0x4138b9c).call({context:frame.context});
-  const success=frame.context.rsp.add(0x30).readU8();hooks.get(0x4137850).onLeave.call(frame.frame);return success;
+  if(missing)hooks.get(0x41ae4fb).call({context:frame.context});
+  hooks.get(0x41ae52c).call({context:frame.context});
+  const success=frame.context.rsp.add(0x30).readU8();hooks.get(0x41ad1e0).onLeave.call(frame.frame);return success;
  }
  function run(value=request(),settings={}){const frame=enter(value,settings);input(frame);return finish(frame,settings.missing!==false);}
  return {run,enter,input,finish,events,responses,cells,account,owner};

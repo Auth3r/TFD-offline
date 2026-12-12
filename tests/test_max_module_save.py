@@ -12,7 +12,6 @@ from storage import Store
 from initial_profile import ensure_owner
 from inventory_transactions import InventoryTransaction,settle_items
 from gameplay_catalog import quests
-from gm_service import GMService
 from login_server import LocalService
 from protocol import ProtocolError,Reader
 from rune_schemas import RUNE_LOADOUT
@@ -44,6 +43,7 @@ class MaxModuleSaveTests(unittest.TestCase):
             if origin=='quest':
                 settle_items(db,self.uid,quests()[630500223])
             else:
+                from gm_service import GMService
                 tx=InventoryTransaction(db,self.uid)
                 GMService(self.store,self.uid,lambda:True)._grant(tx,4,self.module,1,enhance=True)
                 tx.flush(notify=False)

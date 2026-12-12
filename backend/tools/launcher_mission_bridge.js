@@ -9,7 +9,7 @@
  if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.missionBridgeVerified!==true)
   throw Error('Mission bridge signatures were not verified');
  const image=Process.mainModule.base;
- const finish=new NativeFunction(image.add(0x42c8cc0),'void',['pointer','pointer']);
+ const finish=new NativeFunction(image.add(0x436a070),'void',['pointer','pointer']);
  const pending=new Map();
  // One indexed deadline per retained receipt; ACKs use an intrusive FIFO.
  // No per-frame map traversal, shift(), or stale timer nodes on repeated replies.
@@ -34,25 +34,25 @@
  }
 
  const retryDelay=e=>Math.min(1000*e.attempts,8000);
- const worldOf=new NativeFunction(image.add(0x6ea33b0),'pointer',['pointer']);
- const netMode=new NativeFunction(image.add(0x6ebefd0),'int',['pointer']);
+ const worldOf=new NativeFunction(image.add(0x6f9bf40),'pointer',['pointer']);
+ const netMode=new NativeFunction(image.add(0x6fb7b60),'int',['pointer']);
  function sharedRoom(owner){
   if(typeof LauncherMultiplayerRoom==='undefined'||!LauncherMultiplayerRoom||netMode(owner)!==2)return null;
   return LauncherMultiplayerRoom.authority(worldOf(owner))?LauncherMultiplayerRoom.status().room:null;
  }
  function actor(index,serial){
-  if(!Number.isInteger(index)||index<0||index>=image.add(0xb8a1394).readS32()||!serial)return null;
-  const chunks=image.add(0xb8a1380).readPointer();if(chunks.isNull())return null;
+  if(!Number.isInteger(index)||index<0||index>=image.add(0xba14d14).readS32()||!serial)return null;
+  const chunks=image.add(0xba14d00).readPointer();if(chunks.isNull())return null;
   const chunk=chunks.add((index>>>16)*8).readPointer();if(chunk.isNull())return null;
   const entry=chunk.add((index&65535)*24);
   if(entry.add(16).readU32()!==serial||(entry.add(8).readU32()&0x30200000))return null;
   const value=entry.readPointer();return value.isNull()?null:value;
  }
- Interceptor.attach(image.add(0x4564fd0),{onEnter(a){try{
+ Interceptor.attach(image.add(0x460f230),{onEnter(a){try{
   const backend=a[0].add(0x188).readPointer();if(backend.isNull()||!backend.add(0x30).readPointer().isNull())return;
   const d=a[2];
-  if(!d.readPointer().equals(image.add(0x42d0740))||!d.add(16).readPointer().isNull()||
-     !d.add(32).readPointer().equals(image.add(0x90b0158)))return;
+  if(!d.readPointer().equals(image.add(0x438fb10))||!d.add(16).readPointer().isNull()||
+     !d.add(32).readPointer().equals(image.add(0x91b0ae0)))return;
   const index=d.add(40).readS32(),serial=d.add(44).readU32(),owner=actor(index,serial);if(owner===null)return;
   const q=a[1],n=q.add(8).readS32(),accounts=q.readPointer();
   const room=sharedRoom(owner);
@@ -98,24 +98,24 @@
   const report=(event,values={})=>{try{send({event,mission_id:missionId,...values});}catch(_){}};
   try{
    for(const [offset,expected] of [
-    [0x44f3ca0,'4c894424185541564881eca800000048'],[0x370372a,'ff90f8020000488b5c2450488b6c2458'],
-    [0x3533330,'4c8bdc4883ec78488b0522f877084885'],[0x357e540,'4c8bdc4883ec78488b05027573084885'],
-    [0x3385c10,'4c8bdc4883ec78488b05baa093084885'],[0x42b3720,'48895c24084889742410574883ec2048'],
-    [0x455cea0,'48895c2408574883ec20488bd9e8be19'],[0x44c0f20,'48895c2408574883ec20448b812c0200'],
-    [0x52d3380,'40534883ec203b1508e05c067d1e0fb7'],[0x4015600,'4c8bdc5556498d6ba14881ecf8000000'],
-    [0x4eb6ad0,'405355565741564883ec70488b412849'],[0x4eb3513,'418bd6498bcfe8b2e3e2fc488b472048']
+    [0x459c740,'4c894424185541564881eca800000048'],[0x375573a,'ff90f8020000488b5c2450488b6c2458'],
+    [0x3578be0,'4c8bdc4883ec78488b05d2ec8a084885'],[0x35c6890,'4c8bdc4883ec78488b05d24386084885'],
+    [0x33bf750,'4c8bdc4883ec78488b050a57a7084885'],[0x434d140,'48895c24084889742410574883ec2048'],
+    [0x4606e90,'48895c2408574883ec20488bd9e87eae'],[0x456bbb0,'48895c2408574883ec20448b812c0200'],
+    [0x53cc720,'40534883ec203b15e88564067d1e0fb7'],[0x4087910,'4c8bdc5556498d6ba14881ecf8000000'],
+    [0x4fab4d0,'405355565741564883ec70488b412849'],[0x4fa7f03,'418bd6498bcfe8f28bd6fc488b472048']
    ]){
     const actual=Array.from(new Uint8Array(image.add(offset).readByteArray(16)),b=>b.toString(16).padStart(2,'0')).join('');
     if(actual!==expected)throw Error('Unexpected Axium instruction at '+image.add(offset));
    }
-   const serviceVtable=image.add(0x9b71a60);
-   if(!serviceVtable.add(0x2f8).readPointer().equals(image.add(0x44f3ca0)))
+   const serviceVtable=image.add(0x9c96ae0);
+   if(!serviceVtable.add(0x2f8).readPointer().equals(image.add(0x459c740)))
     throw Error('Unexpected Axium reward dispatch');
    const fn=(r,result,args)=>new NativeFunction(image.add(r),result,args);
-   const providerClass=fn(0x3533330,'pointer',[]),missionClass=fn(0x357e540,'pointer',[]),
-         playerClass=fn(0x3385c10,'pointer',[]),playerOf=fn(0x455cea0,'pointer',['pointer']),
-         accountOf=fn(0x44c0f20,'pointer',['pointer']),missionTid=fn(0x42b3720,'pointer',['pointer','pointer']),
-         serialFor=fn(0x52d3380,'uint',['pointer','int']),scheduleDespawn=fn(0x4015600,'void',['pointer']);
+   const providerClass=fn(0x3578be0,'pointer',[]),missionClass=fn(0x35c6890,'pointer',[]),
+         playerClass=fn(0x33bf750,'pointer',[]),playerOf=fn(0x4606e90,'pointer',['pointer']),
+         accountOf=fn(0x456bbb0,'pointer',['pointer']),missionTid=fn(0x434d140,'pointer',['pointer','pointer']),
+         serialFor=fn(0x53cc720,'uint',['pointer','int']),scheduleDespawn=fn(0x4087910,'void',['pointer']);
    const live=object=>!object.isNull()&&!(object.add(8).readU32()&0x60000030);
    function isA(object,klass){
     if(!live(object)||klass.isNull())return false;
@@ -126,7 +126,7 @@
    }
    function bind(object){
     const index=object.add(12).readS32();
-    if(index<0||index>=image.add(0xb8a1394).readS32())return null;
+    if(index<0||index>=image.add(0xba14d14).readS32())return null;
     const serial=serialFor(ptr(0),index);
     return actor(index,serial)?.equals(object)?{index,serial}:null;
    }
@@ -148,9 +148,9 @@
     const tid=Memory.alloc(4);
     return missionTid(data,tid).equals(tid)&&tid.readS32()===missionId;
    }
-   hooks.push(Interceptor.attach(image.add(0x44f3ca0),{
+   hooks.push(Interceptor.attach(image.add(0x459c740),{
     onEnter(args){try{
-     if(!enabled||!worldEntry||!this.returnAddress.equals(image.add(0x3703730)))return;
+     if(!enabled||!worldEntry||!this.returnAddress.equals(image.add(0x3755740)))return;
      const service=args[0],provider=args[1],group=args[2];
      if(!live(service)||!service.readPointer().equals(serviceVtable)||group.isNull()||group.readS32()!==rewardTid)return;
      const pc=playerOf(service),world=localWorld(pc);
@@ -163,7 +163,7 @@
     onLeave(){if(this.scoped){if(this.previous)sending.set(this.threadId,this.previous);else sending.delete(this.threadId);}}
    }));
    // The original broker returns the exact request id stored in its pending table.
-   hooks.push(Interceptor.attach(image.add(0x4eb6ad0),{
+   hooks.push(Interceptor.attach(image.add(0x4fab4d0),{
     onEnter(args){if(enabled&&(args[1].toUInt32()&65535)===160)this.claim=sending.get(this.threadId);},
     onLeave(result){
      const claim=this.claim,id=result.toUInt32();
@@ -172,14 +172,14 @@
    }));
    // This instruction follows the native request/procedure match, immediately
    // before dispatch. It does not change the native response or its callback.
-   hooks.push(Interceptor.attach(image.add(0x4eb3513),function(){try{
+   hooks.push(Interceptor.attach(image.add(0x4fa7f03),function(){try{
     if(!enabled)return;
     const c=this.context;
     if(c.rdi.isNull()||c.r15.isNull()||c.r12.isNull())return;
     const procedure=c.rdi.add(8).readU32()&65535;
     if(procedure!==1400&&procedure!==1401&&(procedure!==20000||!activeClaims.size))return;
     const vtable=c.r15.add(-0x38).readPointer();
-    if(vtable.isNull()||!vtable.add(0x10).readPointer().equals(image.add(0x4eb1210)))return;
+    if(vtable.isNull()||!vtable.add(0x10).readPointer().equals(image.add(0x4fa5c00)))return;
     const id=c.r14.toUInt32();if(id>0x7fffffff)return;
     if(procedure===20000){
      const attempt=activeClaims.get(id);
@@ -267,24 +267,24 @@
    }
   }
  }};
- Interceptor.attach(image.add(0x449e690),tick);
+ Interceptor.attach(image.add(0x4549260),tick);
 })();
 
 // CASE16: keep a live local PlayerState's dynamic map entity out of the
 // loaded-actor spatial fallback. All other matching and registration stay native.
 (() => {
  'use strict';
- const base=Process.mainModule.base,caller=base.add(0x3cd952e);
- const classCells={ps:0xbcc0508,entity:0xbce2f60,inGamePC:0xbcbfcd8};
+ const base=Process.mainModule.base,caller=base.add(0x3d442f6);
+ const classCells={ps:0xbe356b8,entity:0xbe58f28,inGamePC:0xbe34e68};
  const signatures=[
-  [0x3ce3c80,'48895c24184889742420555741544156'],
-  [0x3cd9529,'e852a7000084c0'],
-  [0x36bac60,'4c8bdc4883ec78488b059a5860084885'],
-  [0x3a902f0,'4c8bdc4883ec78488b05622c25084885'],
-  [0x3385c10,'4c8bdc4883ec78488b05baa093084885'],
-  [0x41f15e8,'488bbbf8000000'],
-  [0x4566c35,'4839bd60020000'],
-  [0x4566cac,'488b85b8080000']
+  [0x3d4f320,'48895c24184889742420555741544156'],
+  [0x3d442f1,'e82ab0000084c0'],
+  [0x370bba0,'4c8bdc4883ec78488b050a9b72084885'],
+  [0x3afae70,'4c8bdc4883ec78488b05aae035084885'],
+  [0x33bf750,'4c8bdc4883ec78488b050a57a7084885'],
+  [0x4282ad8,'488bbbf8000000'],
+  [0x4267056,'4883b96002000000'],
+  [0x42dd158,'488b86b8080000']
  ];
  let listener=null,disabled=false,blocked=0;
  function report(event,fields){try{send({event,...fields});}catch(_){} }
@@ -294,8 +294,8 @@
    affects:'case16_spatial_match_hook_only',result:'unknown',game_lifetime_action:false});
  }
  function slot(index){
-  const count=base.add(0xb8a1394).readS32();if(index<0||index>=count)return null;
-  const chunks=base.add(0xb8a1380).readPointer();if(chunks.isNull())return null;
+  const count=base.add(0xba14d14).readS32();if(index<0||index>=count)return null;
+  const chunks=base.add(0xba14d00).readPointer();if(chunks.isNull())return null;
   const chunk=chunks.add((index>>>16)*8).readPointer();
   return chunk.isNull()?null:chunk.add((index&65535)*24);
  }
@@ -334,7 +334,7 @@
    const actual=new Uint8Array(base.add(rva).readByteArray(expected.length));
    if(expected.some((value,index)=>value!==actual[index]))throw Error('Self entity signature '+rva.toString(16));
   }
-  listener=Interceptor.attach(base.add(0x3ce3c80),{
+  listener=Interceptor.attach(base.add(0x3d4f320),{
    onEnter(args){
     if(disabled)return;
     try{if(!this.returnAddress.equals(caller))return;
@@ -347,17 +347,17 @@
      const entity=this.entity,incoming=this.incoming;
      if(!type(entity,'entity')||!entity.add(0x28).readPointer().isNull()||!live(incoming)||type(incoming,'ps'))return;
      const state=boundActor(entity);
-     if(state===null||!type(state,'ps')||state.equals(incoming)||state.add(0x3b0).readS32()<0)return;
+     if(state===null||!type(state,'ps')||state.equals(incoming)||state.add(0x3b8).readS32()<0)return;
      // Native A-producer reads this PC UID before it writes State.AccountUid.
      // Level/mastery/State UID may still be pending while loaded NPCs register.
      const owner=state.add(0xf8).readPointer();
      if(!type(owner,'inGamePC')||!owner.add(0x260).readPointer().equals(state)||
         owner.add(0x8b8).readS64().toString()!==String(LAUNCH.account_uid))return;
      const evidence={
-      caller_rva:'0x3cd952e',entity:identity(entity),state:identity(state),owner:identity(owner),incoming:identity(incoming),
-      player_index:state.add(0x3b0).readS32(),character_level:state.add(0x3b4).readS32(),
-      mastery_rank:state.add(0x3b8).readS32(),team_id:state.add(0x41c).readS32(),
-      state_account_sentinel:state.add(0x410).readS64().toString()==='-1',
+      caller_rva:'0x3d442f6',entity:identity(entity),state:identity(state),owner:identity(owner),incoming:identity(incoming),
+      player_index:state.add(0x3b8).readS32(),character_level:null,
+      mastery_rank:null,team_id:null,diagnostic_fields_unverified:['character_level','mastery_rank','team_id'],
+      state_account_sentinel:state.add(0x440).readS64().toString()==='-1',
       owner_account_matches_launch:true,original_match:true,replacement_match:false,
       preserved:'Native caller continues matching or creates the incoming actor entity'};
      result.replace(0);blocked++;

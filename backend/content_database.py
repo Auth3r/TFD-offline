@@ -14,9 +14,14 @@ DATABASE = Path(__file__).parent/'evidence/client-update-20261117/content-catalo
 
 
 class ContentDatabase:
-    def __init__(self, database=DATABASE, assets=None):
+    def __init__(self, database=None, assets=None):
+        # Reuse the selected read-only resource root after source relocation.
+        # Explicit database/assets parameters retain their existing meaning.
+        from app_paths import RESOURCE_DIR
+        if database is None:
+            database=RESOURCE_DIR/'evidence/client-update-20261117/content-catalog.sqlite3'
         self.database=Path(database).resolve(strict=True)
-        self.assets=Path(assets) if assets is not None else Path(__file__).parent
+        self.assets=Path(assets) if assets is not None else RESOURCE_DIR
         with self.connect() as db:
             build=json.loads(db.execute("SELECT value_json FROM metadata WHERE key='build'").fetchone()[0])
             if build['source_sha256']!=CLIENT_SHA256:raise LicenseError('服务器内容数据库与客户端版本不匹配。')

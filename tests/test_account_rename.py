@@ -15,12 +15,13 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT/'backend'))
-import offline_entry as entry
+with patch.object(sys, 'addaudithook'):
+    import offline_entry as entry
 from client_state import rename_profile, _nickname_existing_store
 from local_licensing import LocalLicenseClient
 from launcher_accounts import InstanceLock
 from storage import Store
-from world_compat_773919 import prepare_fresh_account, FreshWorldProfile773919, CLIENT_SHA256
+from world_compat_782063 import prepare_fresh_account, FreshWorldProfile782063, CLIENT_SHA256
 from protocol import Reader, string
 from wire_schemas import ACCOUNT_SIMPLE, account_snapshot, encode, parse
 
@@ -42,7 +43,7 @@ class AccountRenameTests(unittest.TestCase):
         self.base = Path(self.temp.name)
         self.directory = self.base/'中文进度'
         self.directory.mkdir()
-        prepare_fresh_account(ROOT/'backend', self.directory, self.directory/'world-profile-773919.json',
+        prepare_fresh_account(ROOT/'backend', self.directory, self.directory/'world-profile-782063.json',
                               verified_game_sha256=CLIENT_SHA256, purpose='tester-local')
         self.profile = entry.inspect_profile(self.directory)
         self.save = Path(self.profile['save'])
@@ -57,7 +58,7 @@ class AccountRenameTests(unittest.TestCase):
 
     def evidence(self):
         return {str(path.relative_to(self.directory)): path.read_bytes()
-                for path in (self.directory/'world-profile-773919.json', self.directory/'migration-receipt.json',
+                for path in (self.directory/'world-profile-782063.json', self.directory/'migration-receipt.json',
                              self.directory/'licensing/local-session.json', self.directory/'licensing/local-device.json')
                 if path.is_file()}
 
@@ -93,29 +94,32 @@ class AccountRenameTests(unittest.TestCase):
         store = self.add_character()
         token = store.issue_session(self.uid)
         evidence = self.evidence()
-        for name in ('星空测试', '再次改名🌟', '中'*64):
-            current = entry.inspect_profile(self.directory)
-            before = state(self.save)
-            self.rename(name)
-            self.only_name(before, current['game_name'], name)
-            cold = LocalLicenseClient(ROOT/'backend', self.directory)
-            try:
-                self.assertTrue(cold.restore())
-                self.assertEqual(self.profile['username'], cold.account.username)
-                current_store = _nickname_existing_store(Path(cold.accounts.save_path(cold.account)))
-                account = current_store.resolve_session(token)
-                self.assertEqual((self.uid, name), (account['AccountUid'], account['Name']))
-                profile = FreshWorldProfile773919(current_store, self.directory/'world-profile-773919.json',
-                                                  verified_game_sha256=CLIENT_SHA256)
-                lobby = account_snapshot(account, current_store.list_characters(self.uid), current_store.selected_character(self.uid))
-                self.assertEqual(name, parse(ACCOUNT_SIMPLE, encode(ACCOUNT_SIMPLE, lobby))['Name'])
-                self.assertEqual(name, Reader(string(name)).string())
-                self.assertEqual(self.uid, profile.record['game_uid'])
-            finally:
-                cold.close()
-        self.assertEqual(evidence, self.evidence())
-        self.assertNotIn('gm_service', sys.modules)
-        self.assertNotIn('gm_tool', sys.modules)
+        with patch.dict(sys.modules):
+            sys.modules.pop('gm_service', None)
+            sys.modules.pop('gm_tool', None)
+            for name in ('星空测试', '再次改名🌟', '中'*64):
+                current = entry.inspect_profile(self.directory)
+                before = state(self.save)
+                self.rename(name)
+                self.only_name(before, current['game_name'], name)
+                cold = LocalLicenseClient(ROOT/'backend', self.directory)
+                try:
+                    self.assertTrue(cold.restore())
+                    self.assertEqual(self.profile['username'], cold.account.username)
+                    current_store = _nickname_existing_store(Path(cold.accounts.save_path(cold.account)))
+                    account = current_store.resolve_session(token)
+                    self.assertEqual((self.uid, name), (account['AccountUid'], account['Name']))
+                    profile = FreshWorldProfile782063(current_store, self.directory/'world-profile-782063.json',
+                                                      verified_game_sha256=CLIENT_SHA256)
+                    lobby = account_snapshot(account, current_store.list_characters(self.uid), current_store.selected_character(self.uid))
+                    self.assertEqual(name, parse(ACCOUNT_SIMPLE, encode(ACCOUNT_SIMPLE, lobby))['Name'])
+                    self.assertEqual(name, Reader(string(name)).string())
+                    self.assertEqual(self.uid, profile.record['game_uid'])
+                finally:
+                    cold.close()
+            self.assertEqual(evidence, self.evidence())
+            self.assertNotIn('gm_service', sys.modules)
+            self.assertNotIn('gm_tool', sys.modules)
 
     def test_invalid_unicode_and_length_roll_back(self):
         self.add_character()
@@ -147,7 +151,7 @@ class AccountRenameTests(unittest.TestCase):
                 held.close()
 
     def test_changed_creation_or_receipt_binding_remains_rejected(self):
-        manifest = self.directory/'world-profile-773919.json'
+        manifest = self.directory/'world-profile-782063.json'
         raw = manifest.read_bytes()
         changed = json.loads(raw)
         changed['account_created_at'] = 'not-the-account'

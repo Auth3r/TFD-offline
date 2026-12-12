@@ -8,6 +8,8 @@ RUNE_LOADOUT=[('AccountUid','i64'),('OwnerTid',RUNE_OWNER),('MaxCapacityBase','i
  ('HasAdditionalCapacity','bool'),('LoadoutSlotNames',('array',RUNE_SLOT_NAME)),
  ('LoadoutSlots',('array',RUNE_SLOT)),('RuneSockets',('array',RUNE_SOCKET)),('bOpenTriggerSlot','bool')]
 RUNE_BUNDLE=[('AccountUid','i64'),('Values',('array',RUNE_LOADOUT))]
+RUNE_EQUIPPED_OWNER_REQ=[('AccountUid','i64'),('RuneUid',[('Type','u8'),('Uid','i64')])]
+RUNE_EQUIPPED_OWNER_RES=[('OwnerList',('array',RUNE_OWNER))]
 RUNE_LOADOUT_NOTICE=450
 
 
