@@ -16,8 +16,8 @@
   },
   "desktop": {
     "path": "app/bin/GPW.Client.exe",
-    "bytes": 1816576,
-    "sha256": "a9d704bbba4f8c3d120b77d126130a6056ee7875a3f447601828f365ade38f54",
+    "bytes": 1827328,
+    "sha256": "358ec70443898d283951ba4d7d72d7b92a54f423a67b06fc7f542d56fe059647",
     "managedTargetFramework": ".NETFramework,Version=v4.8",
     "interface": "modern WebView2 with classic WinForms fallback",
     "webView2Sdk": {

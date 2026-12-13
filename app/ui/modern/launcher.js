@@ -2,6 +2,74 @@
 (() => {
   "use strict";
   const names = { home: "开始游戏", saves: "存档管理", versions: "版本管理", logs: "运行日志", settings: "设置", about: "关于" };
+  const EN = {
+    "导航": "Navigation", "开始游戏": "Play", "存档管理": "Saves", "版本管理": "Updates", "运行日志": "Logs", "设置": "Settings", "关于": "About",
+    " · 本地版": " · Local", "原始源码作者 呵": "Original Author: 呵", "维护者 狗屁王": "Maintainer: 狗屁王", "贡献者 星⭐空、~": "Contributors: 星⭐空、~", "免费分享": "Free Share",
+    "待检测": "Checking", "更换背景": "Change Background", "选择自己的离线存档，检查本机环境，继续你的旅程。": "Select your offline save, check your local environment, and continue your journey.",
+    "环境 ": "Env ", "账号库 ": "Save ", "启动游戏": "Launch Game", "运行前检查": "Preflight Check", "停止本局": "Stop Session", "正在读取启动器状态…": "Loading launcher state...",
+    "运行状态": "Runtime Status", "游戏文件校验": "Verify Game Files", "游戏本体程序 ": "Game Executable ", "未选择": "Not selected", "已选择": "Selected", "选择游戏程序": "Select Game EXE", "重新选择": "Change EXE",
+    "请选择上面路径中的 M1 程序，请勿选择游戏根目录的启动器。": "Select M1-Win64-Shipping.exe at the path above, not the root launcher.",
+    "启动前将核对所选程序的指纹。": "Selected executable fingerprint will be verified before launch.",
+    "离线账号进度库": "Offline Account Database", "本局状态": "Session Status", "文件校验检查客户端指纹与必需组件；运行前检查不代表已进入可操作世界。": "Verification checks client fingerprint and required components; preflight does not equal playable world entry.",
+    "存档与工具": "Saves & Tools", "查看当前存档与切换目录": "View current save and switch directory", "导入旧存档": "Import Legacy Save", "读取自己的旧档，结果独立保存": "Import your legacy save into an isolated copy", "查看本局启动记录与错误": "View session launch logs and errors",
+    "硬件实时状态": "Hardware Monitor", "等待采样": "Waiting", "等待两次采样": "Waiting for 2 samples", "传感器未提供": "Sensor unavailable", "CPU 占用": "CPU Usage", "内存占用": "Memory Usage", "GPU 温度": "GPU Temp", "磁盘空间占用": "Disk Usage", "每 2 秒采样 · 曲线显示最近约 1 分钟": "Sampled every 2s · ~1 min history",
+    "本机环境": "System Info", "复制": "Copy", "系统": "OS", "内存": "Memory", "总内存": "Total RAM",
+    "换个心情": "Appearance", "深色与浅色，即点即换。": "Switch between dark and light themes instantly.", "深色": "Dark", "浅色": "Light", "外观与主题包": "Appearance & Themes",
+    "游戏昵称": "In-Game Nickname", "读取当前存档后显示昵称": "Nickname loads from current save", "保存昵称": "Save Nickname", "重新读取当前存档": "Reload Save", "选择存档后可直接修改游戏昵称。": "Select a save to edit your in-game nickname.",
+    "当前存档": "Current Save", "正在读取当前存档状态…": "Loading save status...", "选择存档目录": "Select Save Folder", "打开存档位置": "Open Save Folder", "只切换到自己选择的存档；旧档导入和目录准备沿用现有流程。本局运行或正在确认退出时暂停修改。": "Switches only to your selected save; disabled while a session is active.",
+    "独立测试存档": "Isolated Test Save", "从自己的存档建立一致性副本，测试进度单独保存。": "Create a consistent test copy; progress is saved separately.", "建立测试副本": "Create Test Copy", "使用已有测试档": "Use Existing Test Save", "正在读取测试副本状态…": "Loading test copy status...",
+    "本局运行日志": "Session Log", "暂无本局运行日志。": "No session log yet.", "这里显示启动器收到的实际输出。观察中断、连接断开与游戏退出分别由运行记录说明。": "Shows actual launcher output. Observation, disconnect, and exit events are recorded separately.",
+    "游戏本体程序": "Game Executable", "界面": "Interface", "界面样式": "UI Style", "新版或经典，保留当前页面与本局状态": "Modern or Classic, keeping current page and session", "新版": "Modern", "经典": "Classic",
+    "主题": "Theme", "切换深色或浅色": "Toggle dark or light", "界面缩放": "UI Scale", "调整新界面的文字与控件大小": "Adjust text and control scaling",
+    "背景图": "Background", "原版海报": "Default Poster", "自选图片": "Custom Image", "选择图片…": "Choose Image...", "恢复原版海报": "Reset Poster",
+    "高级与测试选项": "Advanced & Testing", "Echo 兼容模式（测试用）": "Echo Compatibility Mode (Testing)", "默认关闭，仅供连接兼容测试；不代表尚未接入的功能已恢复。本局运行时暂停修改。": "Off by default, for connection compatibility testing only.",
+    "定时截图": "Periodic Screenshots", "每10秒保存图片，不操作游戏。": "Save screenshot every 10s without game input.", "基础连接兼容（临时应答）": "Basic Connection Compat", "仅提供临时观察应答，不代表对应功能已恢复。": "Temporary observation replies only.", "交互连接兼容（临时应答）": "Interaction Compat", "世界资料版本": "World Data Variant", "默认": "Default", "历史回退": "Legacy Fallback", "历史回退仅供对照，不能通用修复。": "For comparison only.",
+    "空间清理": "Cleanup", "清理启动器临时文件、历史日志和过期更新缓存。账号、存档、配置及回退备份保留。": "Clean temp files, old logs, and stale update cache. Saves, configs, and rollback backups are preserved.", "一键清理": "Clean Now",
+    "第一后裔本地离线客户端。免费分享。": "The First Descendant Local Offline Client. Free Share.", "启动器 ": "Launcher ", "原始源码作者": "Original Author", "维护者": "Maintainer", "贡献者": "Contributors",
+    "本项目与游戏权利方无隶属或授权关系。原有署名与许可声明保持有效。": "Not affiliated with or endorsed by the game's rights holders. Original credits and licenses remain in effect.",
+    "GitHub 项目地址": "GitHub Repository", "正在读取项目地址…": "Loading URL...", "维护者 Bilibili 主页": "Maintainer Bilibili",
+    "当前版本 ": "Version ", "更新渠道": "Channel", "稳定版": "Stable", "测试版": "Preview", "启动时检查更新": "Check updates on startup", "正在读取更新源…": "Loading update source...",
+    "检查更新": "Check Updates", "导入本地更新包": "Import Local Update", "下载更新包": "Download Update", "取消": "Cancel", "正在读取更新状态…": "Loading update status...",
+    "尚未选择更新版本": "No update selected", "检查更新，或导入已经下载的程序更新包。": "Check for updates or import a downloaded program update package.", "安装并重开启动器": "Install & Restart", "切回上一版程序": "Rollback Previous", "管理测试存档": "Manage Test Saves",
+    "安装只处理程序文件。请先正常结束本局操作；更新不会关闭游戏，切回程序版本不回滚存档。": "Updates modify program files only and never roll back your saves.",
+    "更新源设置": "Update Source Settings", "GitHub 仓库（owner/repository）": "GitHub Repo (owner/repository)", "稳定版清单地址（留空使用 GitHub）": "Stable Index URL (blank = GitHub)", "测试版清单地址（留空使用 GitHub）": "Preview Index URL (blank = GitHub)",
+    "保存更新源": "Save Source", "可信发布公钥：—": "Trusted Keys: —", "公钥编号": "Key ID", "导入发布公钥…": "Import Public Key...", "内置发布公钥继续有效；其它公钥须来自你信任的发布者。保存更新源只修改查询设置，不安装程序。": "Built-in keys remain active; saving only updates query settings.",
+    "处理中": "Busy", "本局会话运行中": "Session Running", "本局未运行": "Idle", "会话运行中": "Running", "未运行": "Idle",
+    "已配置": "Ready", "未配置": "Unconfigured", "文件存在": "Found", "缺少账号库": "Missing Save", "未找到": "Not Found", "账号库已选择": "Save Selected", "账号库待准备": "Save Pending",
+    "使用运行前检查确认启动条件。": "Use Preflight Check to verify launch readiness.", "正在处理，请稍候。": "Working, please wait...", "本局会话运行中。": "Game session is running.",
+    "请先选择游戏本体 M1-Win64-Shipping.exe。": "Select M1-Win64-Shipping.exe first.", "请先在存档管理中配置游戏环境。": "Configure your environment in Saves first.",
+    "请在存档管理中选择自己的兼容账号库。": "Select a compatible save database in Saves.", "启动环境尚未就绪，请检查配置。": "Environment not ready; check settings."
+  };
+  let currentLang = "zh";
+  try { if (localStorage.getItem("tfd.ui.lang") === "en") currentLang = "en"; } catch (_) {}
+  const origText = new WeakMap();
+  const skipTags = { SCRIPT: 1, STYLE: 1, SVG: 1, CODE: 1, PRE: 1 };
+  function applyLanguage(lang) {
+    currentLang = lang === "en" ? "en" : "zh";
+    try { localStorage.setItem("tfd.ui.lang", currentLang); } catch (_) {}
+    document.documentElement.lang = currentLang === "en" ? "en" : "zh-CN";
+    const btn = document.getElementById("btn-lang");
+    if (btn) btn.textContent = currentLang === "en" ? "中文" : "EN";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent || skipTags[parent.tagName] || parent.id === "btn-lang") continue;
+      if (!origText.has(node)) origText.set(node, node.nodeValue);
+      const raw = origText.get(node);
+      if (currentLang === "zh") {
+        if (node.nodeValue !== raw) node.nodeValue = raw;
+      } else {
+        const hit = EN[raw] !== undefined ? EN[raw] : EN[raw.trim()];
+        if (hit !== undefined) node.nodeValue = hit;
+      }
+    }
+    all("input[placeholder]").forEach((el) => {
+      if (el.dataset.zhPlaceholder === undefined) el.dataset.zhPlaceholder = el.placeholder;
+      const zh = el.dataset.zhPlaceholder;
+      el.placeholder = currentLang === "en" && EN[zh] ? EN[zh] : zh;
+    });
+  }
   let currentPage = "home";
   let hostPageRevision = null;
   const host = window.chrome && window.chrome.webview;
@@ -41,7 +109,7 @@
       if (item.dataset.page === name) item.setAttribute("aria-current", "page");
       else item.removeAttribute("aria-current");
     });
-    setText("page-title", names[name]);
+    setText("page-title", currentLang === "en" && EN[names[name]] ? EN[names[name]] : names[name]);
     document.getElementById("view").scrollTop = 0;
     currentPage = name;
     if (notify) send("page", name);
@@ -278,7 +346,12 @@
       if (follow) log.scrollTop = log.scrollHeight;
     }
     all("[data-action]").forEach((button) => { button.disabled = !allowed(button.dataset.action); });
+    if (currentLang === "en") applyLanguage("en");
   }
+  document.getElementById("btn-lang").addEventListener("click", () => {
+    applyLanguage(currentLang === "en" ? "zh" : "en");
+    if (receivedState) render(state);
+  });
   document.addEventListener("click", (event) => {
     const page = event.target.closest("[data-page]");
     if (page) { showPage(page.dataset.page); return; }
@@ -314,5 +387,6 @@
   window.TFD = Object.freeze({ render, showPage, setTheme, errors });
   if (host) host.addEventListener("message", (event) => render(event.data));
   applyTheme("dark");
+  applyLanguage(currentLang);
   send("ready");
 })();
