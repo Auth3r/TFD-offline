@@ -9,7 +9,6 @@ PERMANENT_COLLECTIONS = {
     9: ('material_inventory', 'RecordInfos', 'Tid'),
     12: ('support_inventory', 'FellowInfos', 'Tid'),
     13: ('medal_inventory', 'MedalInfos', 'Tid'),
-    15: ('material_inventory', 'Collectibles', 'Tid'),
     16: ('support_inventory', 'Vehicles', 'Tid'),
 }
 
@@ -22,6 +21,10 @@ def owns_permanent(tx,kind,tid):
         definition=by_id('M1CustomizingItemData').get(tid)
         return bool(definition and definition['MaxStackCount']==1 and
             any(r['Tid']==tid and r['StackCount']>0 for r in tx.read('customize_inventory')['GainItems']))
+    if kind==15:
+        definition=by_id('M1CollectibleItemData').get(tid)
+        return bool(definition and definition['MaxCapacity']==1 and
+            any(r['Tid']==tid for r in tx.read('material_inventory')['Collectibles']))
     if kind not in PERMANENT_COLLECTIONS:return False
     collection,key,field=PERMANENT_COLLECTIONS[kind]
     return any(r[field]==tid for r in tx.read(collection)[key])
@@ -63,6 +66,11 @@ def check_purchase_reward(tx,kind,tid,count):
         definition=by_id('M1CustomizingItemData').get(tid)
         if definition is None:raise Reject(3,'Unknown cosmetic')
         if tx.cosmetic_count(tid)+count>definition['MaxStackCount']:raise Reject(17,'Cosmetic already owned or stack limit exceeded')
+    elif kind==15:
+        definition=by_id('M1CollectibleItemData').get(tid)
+        if definition is None:raise Reject(3,'Unknown collectible')
+        owned=sum(1 for r in tx.read('material_inventory')['Collectibles'] if r['Tid']==tid)
+        if owned+count>definition['MaxCapacity']:raise Reject(17,'Collectible already owned or capacity limit exceeded')
     elif kind in PERMANENT_COLLECTIONS:
         if count!=1 or owns_permanent(tx,kind,tid):
             raise Reject(17,'Permanent item already owned or invalid purchase count')

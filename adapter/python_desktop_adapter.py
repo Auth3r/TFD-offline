@@ -29,9 +29,9 @@ SOURCE = CASE / "backend"
 PYTHON = CASE / "runtime/python.exe"
 CLIENT_SHA = "afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919"
 CATALOG_SHA = "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316"
-CONTENT_SHA = "ac04a030a30be179879ddfca94ae9bb4fef9c6fcd7ef97017f0c7a91e6823946"
+CONTENT_SHA = "9ebb6e531619fdca5ea1b7911ba4e20d71c1b44342e1ccf921684b4ac7654254"
 NATIVE_MANIFEST = SOURCE / "assets/native-entry-manifest-782063.json"
-SOURCE_ID = "7250deb77b8579e92d080fc1fda370cc070e230557575c6e2c17f646983e0294"
+SOURCE_ID = "321b9f4ad0cd4f6a63bd14fbea901ba78b5d227bda578f9d10fd36dc0ea66421"
 FIELDS = {"SourceRoot", "PythonExecutable", "DataRoot", "GameExecutable",
           "ExpectedGameSha256", "AdapterPath"}
 sys.dont_write_bytecode = True

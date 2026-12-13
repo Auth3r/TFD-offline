@@ -20,7 +20,7 @@ Download reviewed programs from **[GitHub Releases](https://github.com/Auth3r/TF
 
 | Item | Version or requirement |
 | --- | --- |
-| Test release | **0.6.3 p5** (`0.6.3-preview.5`) · Build **20261212.4** |
+| Stable release | **0.7.0** (`stable`) · Build **20261212.6** |
 | Target client | **Revision 782063** · Steam Build **27255315** |
 | System | Windows x64 · .NET Framework 4.8 |
 | Python | CPython 3.14.2 x64; see [requirements-runtime.txt](requirements-runtime.txt) |
@@ -28,7 +28,7 @@ Download reviewed programs from **[GitHub Releases](https://github.com/Auth3r/TF
 
 Supply your own matching game files and compatible save. Game assets and personal saves are not distributed in this source repository. Client fingerprints and component identities are recorded in [member-components.json](member-components.json).
 
-## What is included in 0.6.3 p5
+## What is included in 0.7.0
 
 This test release adapts the existing WinForms launcher and complete Python backend to the exact client SHA-256 `afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919` (230568928 bytes). All 30 enabled native modules, 341 required central signatures, 203 unique slots, authentication and save-ownership checks are retained.
 

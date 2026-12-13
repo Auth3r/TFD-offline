@@ -2388,7 +2388,7 @@
   "wire_verified": false,
   "ready_to_launch": false,
   "adaptation_status": "unapproved inherited source references; target native sources not installed",
-  "candidate_status": "0.6.3-preview.5 exact782063 finite entry scope approved; all30 existing modules retained; broad native/wire/gameplay claims remain unapproved",
+  "candidate_status": "0.7.0 exact782063 finite entry scope approved; all30 existing modules retained; broad native/wire/gameplay claims remain unapproved",
   "unresolved_source_literals": [],
   "source_baseline_identity": "b06c05b07980b1406747b72467ac67e27382c07c24df5207a335015e51556b55",
   "inherited_baseline_provenance": {
@@ -2399,8 +2399,8 @@
   "current_validation_scope": "Preview entry verified: native zero-character create and normal Skip, same tester restore, and selected old-save entry/equipment/movement/weapon switching through the existing WinForms launcher. Full mission settlement, two-map reuse and every feature remain unverified.",
   "test_release_entry_approval": {
     "schema": "tfd.preview-entry-approval.v1",
-    "version": "0.6.3-preview.5",
-    "channel": "test",
+    "version": "0.7.0",
+    "channel": "stable",
     "client_revision": 782063,
     "client_sha256": "afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919",
     "scope": "login-native-create-skip-world-selected-save-equipment-controls",

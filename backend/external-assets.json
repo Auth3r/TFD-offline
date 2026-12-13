@@ -1,9 +1,9 @@
 {
   "schema": "tfd.external-runtime-assets.v1",
   "source_manifest": "backend/source-manifest.json",
-  "source_identity_sha256": "7250deb77b8579e92d080fc1fda370cc070e230557575c6e2c17f646983e0294",
+  "source_identity_sha256": "321b9f4ad0cd4f6a63bd14fbea901ba78b5d227bda578f9d10fd36dc0ea66421",
   "source_code_only": true,
-  "release_page": "https://github.com/Auth3r/TFD-offline/releases/tag/v0.6.3-preview.5",
+  "release_page": "https://github.com/Auth3r/TFD-offline/releases/tag/v0.7.0",
   "instruction": "Use a reviewed full runtime Release. Source checkout alone omits these files and must fail runtime preflight until exact assets are supplied. Do not copy any account or personal data.",
   "files": [
     {
@@ -78,8 +78,8 @@
     },
     {
       "path": "backend/evidence/client-update-20261117/content-catalog.sqlite3",
-      "bytes": 572375040,
-      "sha256": "ac04a030a30be179879ddfca94ae9bb4fef9c6fcd7ef97017f0c7a91e6823946"
+      "bytes": 572420096,
+      "sha256": "9ebb6e531619fdca5ea1b7911ba4e20d71c1b44342e1ccf921684b4ac7654254"
     },
     {
       "path": "backend/evidence/map-catalog.json",

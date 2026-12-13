@@ -82,7 +82,7 @@ def preview_entry_approved(manifest):
     """
     record = manifest.get('test_release_entry_approval')
     expected = {'schema': 'tfd.preview-entry-approval.v1',
-        'version': '0.6.3-preview.5', 'channel': 'test',
+        'version': '0.7.0', 'channel': 'stable',
         'client_revision': BUILD27255315_REVISION,
         'client_sha256': BUILD27255315_CLIENT_SHA256,
         'scope': 'login-native-create-skip-world-selected-save-equipment-controls',

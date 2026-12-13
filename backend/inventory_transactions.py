@@ -206,8 +206,14 @@ class InventoryTransaction:
                 row=dict(Tid=tid,Level=min(r['Level'] for r in data['Medal']),bPeriod=duration>0,RemainTimeSec=duration,ExpireTime=now+duration*10000000 if duration else 0)
                 medals.append(row);self.created.append(box(13,row))
             return
-        if kind in (3,9,15):
-            inv=self.read('material_inventory');key={3:'Consumables',9:'RecordInfos',15:'Collectibles'}[kind]
+        if kind==15:
+            inv=self.read('material_inventory');cap=by_id(table)[tid]['MaxCapacity']
+            owned=sum(1 for x in inv['Collectibles'] if x['Tid']==tid)
+            for _ in range(min(count,max(0,cap-owned))):
+                row=dict(Uid=self.allocate(),Tid=tid)
+                inv['Collectibles'].append(row);self.created.append(box(15,row))
+        elif kind in (3,9):
+            inv=self.read('material_inventory');key={3:'Consumables',9:'RecordInfos'}[kind]
             row=next((x for x in inv[key] if x['Tid']==tid),None)
             if kind==3:
                 created=row is None
@@ -217,7 +223,6 @@ class InventoryTransaction:
                 (self.created if created else self.updated).append(box(kind,row))
             elif row is None:
                 row=dict(Tid=tid)
-                if kind==15:row['Uid']=self.allocate()
                 inv[key].append(row);self.created.append(box(kind,row))
         elif kind==4:
             from support_items import catalog,initialize_special_rune
