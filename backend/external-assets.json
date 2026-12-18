@@ -1,15 +1,15 @@
 {
   "schema": "tfd.external-runtime-assets.v1",
   "source_manifest": "backend/source-manifest.json",
-  "source_identity_sha256": "321b9f4ad0cd4f6a63bd14fbea901ba78b5d227bda578f9d10fd36dc0ea66421",
+  "source_identity_sha256": "fef2bf81f1ee37ba011bda21497eb629b430c801c230dee58d53b3206d4b3ba8",
   "source_code_only": true,
   "release_page": "https://github.com/Auth3r/TFD-offline/releases/tag/v0.7.0",
   "instruction": "Use a reviewed full runtime Release. Source checkout alone omits these files and must fail runtime preflight until exact assets are supplied. Do not copy any account or personal data.",
   "files": [
     {
       "path": "backend/assets/client-labels-zh.json",
-      "bytes": 6625291,
-      "sha256": "bfb03a2ee00667a533261b13428e8b28b4a71fb0db01fc2661cdc48571515c26"
+      "bytes": 6626742,
+      "sha256": "682cbb88cba2fb6cf82144e5c62d7b57a466528b762c38a08ceaa16f2c685139"
     },
     {
       "path": "backend/assets/feedback-20261107.json",
@@ -58,8 +58,8 @@
     },
     {
       "path": "backend/assets/switching-catalog.json",
-      "bytes": 1397950,
-      "sha256": "09dcb47773a2c07d1154c8655a8f6eff21c5acac13761a9184de55cb1afdb59e"
+      "bytes": 1415338,
+      "sha256": "dee7f98f3b63ab17d9598ff6f5e225abd733c8354fd15f3126af3aa65eb0572f"
     },
     {
       "path": "backend/assets/trial-cycles-20261103.json",
@@ -78,8 +78,8 @@
     },
     {
       "path": "backend/evidence/client-update-20261117/content-catalog.sqlite3",
-      "bytes": 572420096,
-      "sha256": "9ebb6e531619fdca5ea1b7911ba4e20d71c1b44342e1ccf921684b4ac7654254"
+      "bytes": 572723200,
+      "sha256": "845de1063e9a1a9b0212a3f9fb7813aea331844fc4c3fa8b519138a7df81534a"
     },
     {
       "path": "backend/evidence/map-catalog.json",

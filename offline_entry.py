@@ -14,8 +14,8 @@ from contextlib import closing
 from types import SimpleNamespace
 
 ROOT=Path(__file__).resolve().parent
-NATIVE_MANIFEST=ROOT/'backend/assets/native-entry-manifest-782063.json'
-TARGET_SHA='afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919'
+NATIVE_MANIFEST=ROOT/'backend/assets/native-entry-manifest-785335.json'
+TARGET_SHA='f1a9fa4b17c133f404cbaffa8f9499e343104472e08186ede3aa023e27509b43'
 PRIVATE_CONTROL_FACTORY_SHA256='50ce398852a31a9bdf783f7ed75628a78dc192325316160ecd0386ecd0bf50d5'
 sys.dont_write_bytecode=True
 sys.path.insert(0,str(ROOT/'backend'))
@@ -58,7 +58,7 @@ def verified_game(exe):
     from build_info import TARGET_CLIENT_SHA256
     if TARGET_CLIENT_SHA256!=TARGET_SHA:raise ValueError('后台与新版客户端登记不一致。')
     with exe.open('rb') as stream:
-        if hashlib.file_digest(stream,'sha256').hexdigest()!=TARGET_SHA:raise ValueError('客户端版本不匹配，请选择已适配的 782063 版本。')
+        if hashlib.file_digest(stream,'sha256').hexdigest()!=TARGET_SHA:raise ValueError('客户端版本不匹配，请选择已适配的 785335 版本。')
     return TARGET_SHA
 
 
@@ -66,8 +66,11 @@ def inspect_profile(directory):
     """Read-only admission; never invoke constructors that recreate a missing DB."""
     directory=local_path(directory)
     if not directory.is_dir():raise ValueError('所选存档目录不存在；不会重新建档或回退到其他目录。')
-    manifest=directory/'world-profile-782063.json'
-    if not manifest.is_file():raise ValueError('此目录缺少新版存档归属记录；不会把旧档标记为新档。')
+    manifest=directory/'world-profile-785335.json'
+    if not manifest.is_file():
+        if (directory/'world-profile-782063.json').is_file():
+            raise ValueError('已选择 782063 来源，请先创建并切换到独立测试档。')
+        raise ValueError('此目录缺少新版存档归属记录；不会把旧档标记为新档。')
     account_db=directory/'launcher-accounts.sqlite3'
     if not account_db.is_file():raise ValueError('这不是兼容的离线存档目录；旧格式或不完整存档不会被覆盖。')
     def read_db(path,version,query):
@@ -92,8 +95,8 @@ def inspect_profile(directory):
     if len(game_accounts)!=1:raise ValueError('角色进度归属不唯一。')
     with closing(sqlite3.connect(save.as_uri()+'?mode=ro',uri=True)) as db:
         chars=db.execute('SELECT COUNT(*) FROM characters WHERE account_uid=?',(game_accounts[0][0],)).fetchone()[0]
-    from world_compat_782063 import FreshWorldProfile782063
-    try:FreshWorldProfile782063(SimpleNamespace(path=save),manifest,verified_game_sha256=TARGET_SHA)
+    from world_compat_785335 import FreshWorldProfile785335
+    try:FreshWorldProfile785335(SimpleNamespace(path=save),manifest,verified_game_sha256=TARGET_SHA)
     except Exception as exc:raise ValueError('新版存档归属或格式校验未通过；没有改建或覆盖。') from exc
     return dict(directory=str(directory),account_id=aid,username=name,save=str(save),uid=game_accounts[0][0],
                 game_name=game_accounts[0][1],characters=chars)
@@ -104,16 +107,20 @@ def prepare_profile(directory):
     if not directory.is_dir():raise ValueError('请先在目录选择器中创建并选择存档文件夹。')
     contents=list(directory.iterdir())
     if contents:
-        if not (directory/'world-profile-782063.json').is_file():
+        if not (directory/'world-profile-785335.json').exists():
+            if (directory/'world-profile-782063.json').is_file():
+                from test_profile_copy import source_layout
+                source_layout(directory, local_path)
+                return dict(directory=str(directory),requires_test_copy=True)
             raise ValueError('所选文件夹非空，且不是已创建的新版存档。新建存档请进入空文件夹后再点“选择此目录”；原文件未改动。实际选择：'+str(directory))
         result=inspect_profile(directory)
         save_launcher_settings(result,preferences(require_save=False)['game'])
         return result
     game=preferences(require_save=False)['game']
     game_sha=verified_game(game)
-    from world_compat_782063 import prepare_fresh_account
+    from world_compat_785335 import prepare_fresh_account
     # The API owns its lock and requires a still-empty root; never wrap it in a second lock.
-    prepare_fresh_account(ROOT/'backend',directory,directory/'world-profile-782063.json',
+    prepare_fresh_account(ROOT/'backend',directory,directory/'world-profile-785335.json',
                           verified_game_sha256=game_sha,purpose='tester-local')
     result=inspect_profile(directory)
     if result['characters']!=0:raise ValueError('新建存档没有保持原生零角色起点。')
@@ -199,7 +206,7 @@ def launch_config():
         config=dict(exe=settings['exe'],data=str(prefs['save']),account_id=profile['account_id'],username=settings['username'],
             ticket=secrets.token_urlsafe(36),authorization=client.runtime_session(),
             native_entry_manifest=str(NATIVE_MANIFEST),
-            world_profile_manifest=str(prefs['save']/'world-profile-782063.json'))
+            world_profile_manifest=str(prefs['save']/'world-profile-785335.json'))
         return config,prefs,profile
     finally:client.close()
 
@@ -291,7 +298,7 @@ def main(action,run_directory,directory=''):
                     arguments=(runtime.game_arguments(prefs['game'],17001)+(['-UserDir='+str(client_state['user'])+os.sep] if prepared_control else [])),native_runtime='launcher_runtime.run',
                     native_entry_manifest=config['native_entry_manifest'],
                     world_profile_manifest=config['world_profile_manifest'],
-                    target_protocol_revision=782063,target_game_sha256=TARGET_SHA)
+                    target_protocol_revision=785335,target_game_sha256=TARGET_SHA)
                 result['client_user_dir']=str(client_state['user'])
                 result['client_local_appdata']=str(client_state['local'])
             else:

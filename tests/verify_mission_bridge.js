@@ -3,16 +3,16 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const source=fs.readFileSync(process.argv[2]||path.join(__dirname,'launcher_mission_bridge.js'),'utf8');
 const axiumSignatures=new Map([
- [0x459c740,'4c894424185541564881eca800000048'],[0x375573a,'ff90f8020000488b5c2450488b6c2458'],
- [0x3578be0,'4c8bdc4883ec78488b05d2ec8a084885'],[0x35c6890,'4c8bdc4883ec78488b05d24386084885'],
- [0x33bf750,'4c8bdc4883ec78488b050a57a7084885'],[0x434d140,'48895c24084889742410574883ec2048'],
- [0x4606e90,'48895c2408574883ec20488bd9e87eae'],[0x456bbb0,'48895c2408574883ec20448b812c0200'],
- [0x53cc720,'40534883ec203b15e88564067d1e0fb7'],[0x4087910,'4c8bdc5556498d6ba14881ecf8000000'],
- [0x4fab4d0,'405355565741564883ec70488b412849'],[0x4fa7f03,'418bd6498bcfe8f28bd6fc488b472048']
+ [0x45a7d70,'4c894424185541564881eca800000048'],[0x3758dca,'ff90f8020000488b5c2450488b6c2458'],
+ [0x357c400,'4c8bdc4883ec78488b05c2cc8b084885'],[0x35ca060,'4c8bdc4883ec78488b053a2487084885'],
+ [0x33c1930,'4c8bdc4883ec78488b05ca4da8084885'],[0x43587b0,'48895c24084889742410574883ec2048'],
+ [0x46124e0,'48895c2408574883ec20488bd9e89e31'],[0x45771a0,'48895c2408574883ec20448b812c0200'],
+ [0x53d9f40,'40534883ec203b15c8c364067d1e0fb7'],[0x4090560,'4c8bdc5556498d6ba14881ecf8000000'],
+ [0x4fb8be0,'405355565741564883ec70488b412849'],[0x4fb5613,'418bd6498bcfe8f2d1d5fc488b472048']
 ]);
 const multiAssassinationSignatures=new Map([
- [0x3614d50,'4c8bdc4883ec78488b059a8281084885'],[0x4415340,'40574881ec80000000488bf9e8af0d00'],
- [0x43a1c70,'48895c2408574883ec20488bfa488bd9'],[0x44150c0,'48895c2418565741564883ec300fb602']
+ [0x3618490,'4c8bdc4883ec78488b05926382084885'],[0x4420ab0,'40574881ec80000000488bf9e8af0d00'],
+ [0x43ad3e0,'48895c2408574883ec20488bfa488bd9'],[0x4420830,'48895c2418565741564883ec300fb602']
 ]);
 function fixture(options={}) {
  const memory=new Map(),hooks=new Map(),events=[],calls=[];
@@ -45,11 +45,11 @@ function fixture(options={}) {
  const base=new P(0x140000000),component=new P(0x10000),backend=new P(0x11000),
        delegate=new P(0x12000),request=new P(0x13000),accounts=new P(0x14000),
        chunks=new P(0x15000),chunk=new P(0x16000),owner=new P(0x17000);
- base.add(0xba14d00).writePointer(chunks);base.add(0xba14d14).writeS32(2);
+ base.add(0xba26300).writePointer(chunks);base.add(0xba26314).writeS32(2);
  chunks.writePointer(chunk);chunk.add(24).writePointer(owner);chunk.add(40).writeU32(77);
  component.add(0x188).writePointer(backend);
  if(options.online)backend.add(0x30).writePointer(new P(0x20000));
- delegate.writePointer(base.add(0x438fb10));delegate.add(32).writePointer(base.add(0x91b0ae0));
+ delegate.writePointer(base.add(0x439b280));delegate.add(32).writePointer(base.add(0x91bf5b8));
  delegate.add(40).writeS32(1);delegate.add(44).writeU32(77);
  request.writePointer(accounts);request.add(8).writeS32(1);request.add(16).writeS32(620210101);
  request.add(20).writeS32(123456);accounts.writeS64(options.otherAccount?2:1);accounts.add(8).writeS32(-1);
@@ -58,7 +58,7 @@ function fixture(options={}) {
        missionData=new P(0x24000),rewardService=new P(0x25000),playerComponent=new P(0x26000),
        playerAccount=new P(0x27000),group=new P(0x28000),providerType=new P(0x29000),
        missionType=new P(0x2a000),pcType=new P(0x2b000),ancestry=new P(0x2c000),receiverObject=new P(0x2d000),
-       receiverTable=new P(0x2e000),callback=new P(0x2f000),payload=new P(0x30000),serviceTable=base.add(0x9c96ae0);
+       receiverTable=new P(0x2e000),callback=new P(0x2f000),payload=new P(0x30000),serviceTable=base.add(0x9ca6c28);
  const retired=[],heightCalls=[];
  const maTarget=new P(0x31000),maComp=new P(0x32000),maTargetType=new P(0x33000),maForeignType=new P(0x34000),maAncestry=new P(0x35000),maActivatedBuf=new P(0x36000);
  if(options.multiAssassination){
@@ -74,7 +74,7 @@ function fixture(options={}) {
    chunk.add(index*24).writePointer(object);chunk.add(index*24+16).writeU32(200+index);
    object.add(12).writeS32(index);
   }
-  base.add(0xba14d14).writeS32(5);
+  base.add(0xba26314).writeS32(5);
   for(const [index,object,type] of [[0,claimProvider,providerType],[1,missionActor,missionType],[2,pc,pcType]]){
    object.add(0x10).writePointer(type);type.add(0x38).writeS32(index);
    type.add(0x30).writePointer(ancestry);ancestry.add(index*8).writePointer(type.add(0x30));
@@ -84,9 +84,9 @@ function fixture(options={}) {
   missionActor.add(0x298).writePointer(missionData);missionData.add(0x40).writeS32(options.missionId||621500115);
   pc.add(0x108).writeU32(3);pc.add(0x830).writePointer(playerComponent);
   playerAccount.add(0x28).writeS64(options.localAccount||1);
-  rewardService.writePointer(serviceTable);serviceTable.add(0x2f8).writePointer(base.add(options.invalidAxiumSlot?0x459c741:0x459c740));
+  rewardService.writePointer(serviceTable);serviceTable.add(0x2f8).writePointer(base.add(options.invalidAxiumSlot?0x459c741:0x45a7d70));
   group.writeS32(options.group||1000001);receiverObject.writePointer(receiverTable);
-  receiverTable.add(0x10).writePointer(base.add(0x4fa5c00));
+  receiverTable.add(0x10).writePointer(base.add(0x4fb3310));
  }
  const context={
   LauncherEntrySignatures:{missionBridgeVerified:options.signaturesVerified!==false},
@@ -95,23 +95,23 @@ function fixture(options={}) {
   ptr:n=>new P(n),
   Interceptor:{attach(p,hook){const rva=p.n-base.n;hooks.set(rva,hook);return {detach:()=>hooks.delete(rva)};}},
   NativeFunction:function(p){
-   if(p.n-base.n===0x6f9bf40)return object=>object.equals(claimProvider)&&options.wrongWorld?new P(0x3f000):world;
-   if(p.n-base.n===0x6fb7b60)return ()=>options.netMode||0;
+   if(p.n-base.n===0x6fa9d40)return object=>object.equals(claimProvider)&&options.wrongWorld?new P(0x3f000):world;
+   if(p.n-base.n===0x6fc5960)return ()=>options.netMode||0;
    if(options.multiAssassination){
-    if(p.n-base.n===0x3614d50)return ()=>maTargetType;
-    if(p.n-base.n===0x4415340)return target=>{assert(target.equals(maTarget));heightCalls.push(target);};
+    if(p.n-base.n===0x3618490)return ()=>maTargetType;
+    if(p.n-base.n===0x4420ab0)return target=>{assert(target.equals(maTarget));heightCalls.push(target);};
    }
    if(options.axium)switch(p.n-base.n){
-    case 0x3578be0:return ()=>providerType;
-    case 0x35c6890:return ()=>missionType;
-    case 0x33bf750:return ()=>pcType;
-    case 0x4606e90:return ()=>pc;
-    case 0x456bbb0:return ()=>playerAccount;
-    case 0x434d140:return (data,out)=>{out.writeS32(data.add(0x40).readS32());return out;};
-    case 0x53cc720:return (_,index)=>chunk.add(index*24+16).readU32();
-    case 0x4087910:return provider=>{assert(provider.equals(claimProvider));retired.push(now);provider.add(0x298).writeS64(1);};
+    case 0x357c400:return ()=>providerType;
+    case 0x35ca060:return ()=>missionType;
+    case 0x33c1930:return ()=>pcType;
+    case 0x46124e0:return ()=>pc;
+    case 0x45771a0:return ()=>playerAccount;
+    case 0x43587b0:return (data,out)=>{out.writeS32(data.add(0x40).readS32());return out;};
+    case 0x53d9f40:return (_,index)=>chunk.add(index*24+16).readU32();
+    case 0x4090560:return provider=>{assert(provider.equals(claimProvider));retired.push(now);provider.add(0x298).writeS64(1);};
    }
-   assert.equal(p.n-base.n,0x436a070);return (weak,res)=>{
+   assert.equal(p.n-base.n,0x43757e0);return (weak,res)=>{
    finishAttempts++;if(options.failFinish)throw Error('fixture native callback failure');
    assert.equal(weak.readS32(),1);assert.equal(weak.add(4).readU32(),77);
    assert.equal(res.readS32(),1);assert.equal(res.add(16).readS32(),1);
@@ -122,26 +122,26 @@ function fixture(options={}) {
   recv(type,fn){if(type==='axium-drop-zone-c-claimed')axiumReceiver=fn;else{assert.equal(type,'mission-settlement');receiver=fn;}}
  };
  vm.runInNewContext(source,context,{timeout:1000,filename:'launcher_mission_bridge.js'});
- const capture=()=>hooks.get(0x460f230).onEnter([component,request,delegate]);
- const tick=(ms,threadId=8)=>{now+=ms;hooks.get(0x4549260).onLeave.call({threadId});};
+ const capture=()=>hooks.get(0x461a880).onEnter([component,request,delegate]);
+ const tick=(ms,threadId=8)=>{now+=ms;hooks.get(0x4554850).onLeave.call({threadId});};
  const requests=()=>events.filter(e=>e.event==='native_mission_settlement_requested');
  const reply=(params={})=>receiver({payload:{account_uid:'1',receipt:requests()[0].receipt,...params}});
  const receiveNative=(proc,id,ticks=123)=>{
   callback.add(8).writeU32(proc);payload.writeU32(1);payload.add(0x28).writeS64(ticks);payload.add(0x38).writeS64(1);
-  const hook=hooks.get(0x4fa7f03);
+  const hook=hooks.get(0x4fb5613);
   if(hook)hook.call({context:{rdi:callback,r12:payload,r15:receiverObject.add(0x38),r14:new P(id)}});
  };
  const sendClaim=(id=30,threadId=8,nested=160)=>{
-  const server=hooks.get(0x459c740),broker=hooks.get(0x4fab4d0);
+  const server=hooks.get(0x45a7d70),broker=hooks.get(0x4fb8be0);
   if(!server||!broker)return;
-  const call={threadId,returnAddress:base.add(0x3755740)},wire={threadId};
+  const call={threadId,returnAddress:base.add(0x3758dd0)},wire={threadId};
   server.onEnter.call(call,[rewardService,claimProvider,group]);
   broker.onEnter.call(wire,[rewardService,new P(nested)]);broker.onLeave.call(wire,new P(id));
   server.onLeave.call(call);
  };
  const committed=(overrides={})=>axiumReceiver?.({payload:{run_id:'fixture',account_uid:'1',entry:'5:123',request_id:30,...overrides}});
- const setOwnerMission=(comp=maComp,mission=missionActor)=>{const h=hooks.get(0x43a1c70);if(h){const c={};h.onEnter.call(c,[comp,mission]);h.onLeave.call(c);}};
- const setActivated=(flag,target=maTarget)=>{const h=hooks.get(0x44150c0);if(h){maActivatedBuf.writeU32(flag?1:0);const c={};h.onEnter.call(c,[target,maActivatedBuf]);h.onLeave.call(c);}};
+ const setOwnerMission=(comp=maComp,mission=missionActor)=>{const h=hooks.get(0x43ad3e0);if(h){const c={};h.onEnter.call(c,[comp,mission]);h.onLeave.call(c);}};
+ const setActivated=(flag,target=maTarget)=>{const h=hooks.get(0x4420830);if(h){maActivatedBuf.writeU32(flag?1:0);const c={};h.onEnter.call(c,[target,maActivatedBuf]);h.onLeave.call(c);}};
  return {capture,tick,reply,requests,events,calls,owner,chunk,finishAttempts:()=>finishAttempts,
          receiveNative,sendClaim,committed,retired,claimProvider,missionData,
          setOwnerMission,setActivated,heightCalls};
@@ -215,7 +215,7 @@ for(const wireFirst of [true,false]){
  f.committed();f.receiveNative(20000,30);f.tick(0);assert.equal(f.retired.length,1);checks++;
 }
 for(const options of [{missionId:621500110},{missionId:621500116},{group:1000002},{netMode:2},
-                     {localAccount:2},{multiplayer:true},{wrongWorld:true},{invalidAxiumPrefix:0x4087910},
+                     {localAccount:2},{multiplayer:true},{wrongWorld:true},{invalidAxiumPrefix:0x4090560},
                      {invalidAxiumSlot:true}]){
  const f=fixture({axium:true,...options});f.receiveNative(1400,5);f.sendClaim();f.committed();
  f.receiveNative(20000,30);f.tick(0);assert.equal(f.retired.length,0);checks++;
@@ -249,7 +249,7 @@ for(const options of [{maForeign:true},{maRole:2},{netMode:2},{maDestroyed:true}
  checks++;
 }
 {
- const f=fixture({multiAssassination:true,invalidMultiAssassinationPrefix:0x4415340});
+ const f=fixture({multiAssassination:true,invalidMultiAssassinationPrefix:0x4420ab0});
  f.setOwnerMission();f.setActivated(true);
  assert.equal(f.heightCalls.length,0);
  assert(f.events.some(e=>e.event==='native_multi_assassination_height_unavailable'));

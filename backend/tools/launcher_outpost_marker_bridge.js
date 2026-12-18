@@ -10,22 +10,22 @@
  let explosionVerified=LauncherEntrySignatures.outpostExplosionMarkerVerified===true;
  const base=Process.mainModule.base;
  const native=(r,t,a)=>new NativeFunction(base.add(r),t,a);
- const taskClass=native(0x3639280,'pointer',[]);
- const destructionClass=native(0x35ff820,'pointer',[]);
- const stealClass=native(0x3601ae0,'pointer',[]);
- const targetClass=native(0x3606cf0,'pointer',[]);
- const interactionClass=native(0x3614760,'pointer',[]);
- const explosionClass=explosionVerified?native(0x3612090,'pointer',[]):null;
- const explosionComponentClass=explosionVerified?native(0x3645ef0,'pointer',[]):null;
- const explosionTaskClass=explosionVerified?native(0x362d4d0,'pointer',[]):null;
+ const taskClass=native(0x363c930,'pointer',[]);
+ const destructionClass=native(0x3602f60,'pointer',[]);
+ const stealClass=native(0x3605220,'pointer',[]);
+ const targetClass=native(0x360a430,'pointer',[]);
+ const interactionClass=native(0x3617ea0,'pointer',[]);
+ const explosionClass=explosionVerified?native(0x36157d0,'pointer',[]):null;
+ const explosionComponentClass=explosionVerified?native(0x3649670,'pointer',[]):null;
+ const explosionTaskClass=explosionVerified?native(0x3630b80,'pointer',[]):null;
  let destructionVulgusPostClass=null,vulgusPostVerified=false,vulgusPostErrors=0;
- const pairedSubtask=native(0x4466eb0,'pointer',['pointer','pointer']);
- const markerIndex=native(0x43f2780,'int',['pointer']);
- const interactionIndex=native(0x4414130,'int',['pointer']);
- const worldOf=native(0x6f9bf40,'pointer',['pointer']);
- const netMode=native(0x6fb7b60,'int',['pointer']);
+ const pairedSubtask=native(0x4472620,'pointer',['pointer','pointer']);
+ const markerIndex=native(0x43fdef0,'int',['pointer']);
+ const interactionIndex=native(0x441f8a0,'int',['pointer']);
+ const worldOf=native(0x6fa9d40,'pointer',['pointer']);
+ const netMode=native(0x6fc5960,'int',['pointer']);
  const listeners=[];
- const markerGetter=base.add(0x43f2780),interactionGetter=base.add(0x4414130);
+ const markerGetter=base.add(0x43fdef0),interactionGetter=base.add(0x441f8a0);
  let enabled=true,repairing=false,errors=0,reports=0,explosionErrors=0,cached=null,cachedErrors=0;
  const markerBindings=new Map();
  function publish(value){try{send(value);}catch(_){}}
@@ -50,9 +50,9 @@
  }
  function currentIdentity(object){
   if(!live(object))return null;
-  const index=object.add(0xc).readS32(),count=base.add(0xba14d14).readS32();
+  const index=object.add(0xc).readS32(),count=base.add(0xba26314).readS32();
   if(index<0||index>=count)return null;
-  const chunks=base.add(0xba14d00).readPointer();if(chunks.isNull())return null;
+  const chunks=base.add(0xba26300).readPointer();if(chunks.isNull())return null;
   const chunk=chunks.add((index>>>16)*8).readPointer();if(chunk.isNull())return null;
   const entry=chunk.add((index&65535)*24);
   if(!entry.readPointer().equals(object)||(entry.add(8).readU32()&0x30200000))return null;
@@ -155,7 +155,7 @@
     const settings=cached.settings();if(!live(settings))continue;
     cached.nameToString(settings.add(0x12a8),prefix);
     const data=prefix.readPointer();if(data.isNull()||prefix.add(8).readS32()<=0)continue;
-    cached.format(key,base.add(0x93596d0),data,index+1);
+    cached.format(key,base.add(0x9368e68),data,index+1);
     const keyData=key.readPointer(),length=key.add(8).readS32();if(keyData.isNull()||length<=0)continue;
     if(!validBinding(binding,target,index,kind))continue;
     const current=binding.label.object.add(0x300),currentData=current.readPointer();
@@ -173,14 +173,14 @@
  function installCachedMarkers(){
   if(LauncherEntrySignatures.outpostCachedMarkerVerified!==true)return;
   try{
-   cached={goalClass:native(0x39ceb60,'pointer',[]),textClass:native(0x36dc1b0,'pointer',[]),
-    playerOf:native(0x4baf5c0,'pointer',['pointer']),accountOf:native(0x456bbb0,'pointer',['pointer']),
-    allocateSerial:native(0x53cc720,'uint32',['pointer','int']),settings:native(0x3cc9ed0,'pointer',[]),
-    nameToString:native(0x51e9e60,'pointer',['pointer','pointer']),
-    format:native(0x50785a0,'pointer',['pointer','pointer','pointer','int']),
-    setKey:native(0x4e6ec60,'void',['pointer','pointer','uint8']),release:native(0x11474a0,'void',['pointer'])};
-   if(base.add(0x93596d0).readUtf16String(6)!=='%s_%d')throw Error('Unreviewed marker formatter');
-   listeners.push(Interceptor.attach(base.add(0x4c07aa0),{
+   cached={goalClass:native(0x39d29a0,'pointer',[]),textClass:native(0x36df9e0,'pointer',[]),
+    playerOf:native(0x4bbb950,'pointer',['pointer']),accountOf:native(0x45771a0,'pointer',['pointer']),
+    allocateSerial:native(0x53d9f40,'uint32',['pointer','int']),settings:native(0x3cd1ca0,'pointer',[]),
+    nameToString:native(0x51f7610,'pointer',['pointer','pointer']),
+    format:native(0x5085cb0,'pointer',['pointer','pointer','pointer','int']),
+    setKey:native(0x4e7beb0,'void',['pointer','pointer','uint8']),release:native(0x1148ba0,'void',['pointer'])};
+   if(base.add(0x9368e68).readUtf16String(6)!=='%s_%d')throw Error('Unreviewed marker formatter');
+   listeners.push(Interceptor.attach(base.add(0x4c13e60),{
     onEnter(args){
      this.marker=null;this.widget=args[0];this.target=args[1];
      try{
@@ -345,38 +345,38 @@
  try{
   // Check all called native functions and the copied assignment before hooks.
   for(const [r,hex] of [
-   [0x3639280,'4c8bdc4883ec78488b05e2537f084885c00f859200000048'],
-   [0x35ff820,'4c8bdc4883ec78488b05aacd82084885c00f859200000048'],
-   [0x3601ae0,'4c8bdc4883ec78488b05dab082084885c00f859200000048'],
-   [0x3606cf0,'4c8bdc4883ec78488b05326182084885c00f859200000048'],
-   [0x3614760,'4c8bdc4883ec78488b05da8881084885c00f859200000048'],
-   [0x4466eb0,'48895c2408574883ec20488bfa4c8bc14885d274608b8140'],
-   [0x43f2780,'4883ec2880b96404000000740b8b81600400004883c428c3'],
-   [0x4414130,'8b81b8040000c3'],
-   [0x44138fd,'488d055cb36d0548898798030000'],
-   [0x4448d71,'898250080000'],
-   [0x6f9bf40,'4883ec288b41084c8bc1c1e804a8017561488b51204885d2'],
-   [0x6fb7b60,'48895c2408574883ec20488bd9e8ce43feff4c8b83000100'],
-   [0x4466740,'40555356574154415541564157488bec4883ec588bb9300a'],
-   [0x4464e70,'48895c2420555657488dac24b0fcffff4881ec5004000048'],
-   [0x43e192d,'418b8638070000488d4c24484881c6f8070000483bce74068906c6460401']]){
+   [0x363c930,'4c8bdc4883ec78488b05323680084885c00f859200000048'],
+   [0x3602f60,'4c8bdc4883ec78488b057aae83084885c00f859200000048'],
+   [0x3605220,'4c8bdc4883ec78488b05f29183084885c00f859200000048'],
+   [0x360a430,'4c8bdc4883ec78488b053a4283084885c00f859200000048'],
+   [0x3617ea0,'4c8bdc4883ec78488b056a6982084885c00f859200000048'],
+   [0x4472620,'48895c2408574883ec20488bfa4c8bc14885d274608b8140'],
+   [0x43fdef0,'4883ec2880b96404000000740b8b81600400004883c428c3'],
+   [0x441f8a0,'8b81b8040000c3'],
+   [0x441f06d,'488d05ccf86d0548898798030000'],
+   [0x44544e1,'898250080000'],
+   [0x6fa9d40,'4883ec288b41084c8bc1c1e804a8017561488b51204885d2'],
+   [0x6fc5960,'48895c2408574883ec20488bd9e8ce43feff4c8b83000100'],
+   [0x4471eb0,'40555356574154415541564157488bec4883ec588bb9300a'],
+   [0x44705e0,'48895c2420555657488dac24b0fcffff4881ec5004000048'],
+   [0x43ed09d,'418b8638070000488d4c24484881c6f8070000483bce74068906c6460401']]){
    const bytes=new Uint8Array(base.add(r).readByteArray(hex.length/2));
    if(Array.from(bytes,v=>v.toString(16).padStart(2,'0')).join('')!==hex)
     throw Error('Outpost marker native signature mismatch: '+r.toString(16));
   }
   if(explosionVerified)try{
    for(const [r,hex] of [
-   [0x3612090,'4c8bdc4883ec78488b0512b081084885'],
-   [0x3645ef0,'4c8bdc4883ec78488b05228b7e084885'],
-   [0x362d4d0,'4c8bdc4883ec78488b05420680084885'],
-   [0x4481ec0,'4885d20f84c901000056574883ec3848'],
-   [0x4481f00,'4839380f84f10000004883c008483bc2'],
-   [0x4481fc9,'8b86900100008987b804000048636b08'],
-   [0x4481ffa,'488bd6488d8f68040000e8d7edcdfc48'],
-   [0x440f7ac,'c783b8040000ffffffff4088b3d80400'],
-   [0x441134c,'448b8eb80400004c8d05c694c30441ff'],
-   [0x444f386,'488bb1000a00004885f60f84ab000000'],
-   [0x447682a,'488b9998000000488bf94885db0f84a8']]){
+   [0x36157d0,'4c8bdc4883ec78488b050a9182084885'],
+   [0x3649670,'4c8bdc4883ec78488b05326b7f084885'],
+   [0x3630b80,'4c8bdc4883ec78488b0592e780084885'],
+   [0x448d630,'4885d20f84c901000056574883ec3848'],
+   [0x448d670,'4839380f84f10000004883c008483bc2'],
+   [0x448d739,'8b86900100008987b804000048636b08'],
+   [0x448d76a,'488bd6488d8f68040000e8674dcdfc48'],
+   [0x441af1c,'c783b8040000ffffffff4088b3d80400'],
+   [0x441cabc,'448b8eb80400004c8d055ebfc30441ff'],
+   [0x445aaf6,'488bb1000a00004885f60f84ab000000'],
+   [0x4481f9a,'488b9998000000488bf94885db0f84a8']]){
     const bytes=new Uint8Array(base.add(r).readByteArray(hex.length/2));
     if(Array.from(bytes,v=>v.toString(16).padStart(2,'0')).join('')!==hex)
      throw Error('Explosion marker native signature mismatch: '+r.toString(16));
@@ -387,27 +387,27 @@
   }
   // Base initialization visits the subtasks before Steal builds the pair map.
   // This pass covers registrations made while that map was not ready yet.
-  listeners.push(Interceptor.attach(base.add(0x4466740),{
+  listeners.push(Interceptor.attach(base.add(0x4471eb0),{
    onEnter(args){this.task=args[0];},
    onLeave(){if(enabled)repair(this.task,null);}
   }));
   // A later target notification visits all subtasks before returning here.
-  listeners.push(Interceptor.attach(base.add(0x4464e70),{
+  listeners.push(Interceptor.attach(base.add(0x44705e0),{
    onEnter(args){this.task=args[0];this.target=args[1];},
    onLeave(){if(enabled)repair(this.task,this.target);}
   }));
   // Standalone AM1MissionTaskActorDestructionVulgusPost skips client ordinal assignment on Authority BeginPlay.
   try{
    for(const [r,hex] of [
-    [0x362a5c0,'4c8bdc4883ec78488b05c23680084885'],
-    [0x4448cd0,'40574883ec20488bf9e8c25bfdff488b']]){
+    [0x362dd30,'4c8bdc4883ec78488b053a1881084885'],
+    [0x4454440,'40574883ec20488bf9e8c25bfdff488b']]){
     const bytes=new Uint8Array(base.add(r).readByteArray(hex.length/2));
     if(Array.from(bytes,v=>v.toString(16).padStart(2,'0')).join('')!==hex)
      throw Error('Vulgus post marker native signature mismatch: '+r.toString(16));
    }
-   destructionVulgusPostClass=native(0x362a5c0,'pointer',[]);
+   destructionVulgusPostClass=native(0x362dd30,'pointer',[]);
    vulgusPostVerified=true;
-   listeners.push(Interceptor.attach(base.add(0x4448cd0),{
+   listeners.push(Interceptor.attach(base.add(0x4454440),{
     onEnter(args){this.task=args[0];},
     onLeave(){if(enabled)repairVulgusPost(this.task);}
    }));
@@ -415,9 +415,9 @@
    vulgusPostVerified=false;
    publish({event:'native_outpost_vulgus_post_marker_unavailable',error:String(error),game_lifetime_action:false});
   }
-  // Attach at RegisterExplosionTarget function entry (never mid-function 0x4481ffa) to avoid frame corruption.
+  // Attach at RegisterExplosionTarget function entry (never mid-function 0x448d76a) to avoid frame corruption.
   if(explosionVerified)try{
-   listeners.push(Interceptor.attach(base.add(0x4481ec0),{
+   listeners.push(Interceptor.attach(base.add(0x448d630),{
     onEnter(args){this.component=args[0];this.target=args[1];},
     onLeave(){if(enabled&&explosionVerified&&this.component&&this.target&&!this.component.isNull()&&!this.target.isNull())repairExplosion(this.component,this.target);}
    }));

@@ -96,7 +96,7 @@ class NativeDifficultyAndErosionBootstrapTests(unittest.TestCase):
 
     def test_withdrawn_preview033_midpoint_call_listener_objects_are_rejected(self):
         source = self.git_sources(PREVIEW, PREVIEW_HASHES, self.old_root / 'preview033')
-        report = self.run_js('candidate', source, 'listener', expected_failure=True)
+        report = self.run_js('previous', source, 'listener', expected_failure=True)
         self.assertEqual(len(report['tests']), 2)
         self.assertTrue(all(not row['passed'] and 'MIDPOINT_CALL_LISTENER_FORBIDDEN' in row['error']
                             for row in report['tests']))

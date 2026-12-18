@@ -3,7 +3,7 @@
 // below are explicit substitutes; no Frida/native/game/UI/network API runs.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const [mode,difficultyFile,sessionFile,part='all',only='']=process.argv.slice(2);
-assert(['baseline','candidate'].includes(mode));
+assert(['baseline','previous','candidate'].includes(mode));
 const PROFILES={
  baseline:{
   difficulty:{
@@ -41,7 +41,7 @@ const PROFILES={
    timeTrialPins:[],timeTrialBindings:[],
   },
  },
- candidate:{
+ previous:{
   difficulty:{
    playerOf:0x7b12400,accountOf:0x456bbb0,netMode:0x6fb7b60,
    history:0x42c6310,historyServiceMidpoint:0x42c63e0,
@@ -81,6 +81,48 @@ const PROFILES={
     [0x4714500,'40554883ec30488be9e852368a0283f8'],
    ],
    timeTrialBindings:[0x47154a0,0x4714500,0x7b12400,0x6f9bf40],
+  },
+ },
+ candidate:{
+  difficulty:{
+   playerOf:0x7b205f0,accountOf:0x45771a0,netMode:0x6fc5960,
+   history:0x42d1870,historyServiceMidpoint:0x42d1940,
+   select:0x42d1770,get:0x42d0170,
+   gmapCmp:0x4f19518,mapInitialRead:0x4f1952e,mapInitialSelect:0x4f19538,
+   worldSelectionReturns:[0x4f10e40,0x48faa90,0x48fb8e2],
+   instanceSelectionReturn:0x4f2b6ae,
+   currentWriteCached:0x42d0275,currentWriteDirect:0x42d02a9,currentWriteSites:[0x42d0275,0x42d02a9],
+   waypointPins:[
+    [0x4f07470,'40574883ec20488bf9e8d244cbff4885'],[0x4efa550,'48895c2408574883ec30488bf9e8ee13'],
+    [0x4efaf46,'e825c5000084c00f847205000048899c'],[0x4efafc7,'e884f5ffff84c00f84e1040000498bce'],
+    [0x4ef731c,'e84f01010084c00f84db030000488bcf'],[0x4ef732c,'e81f32000084c00f84cb030000488bcf'],
+    [0x4efb08e,'398a600300000f851b040000488bcee8'],[0x4ef7646,'3999600300000f85bc000000488b5d30'],
+    [0x42d1a71,'e8fae6ffff8b08e89328aeff33f64885'],[0x42d1a9d,'e8cee6ffff8b08e86728aeff4885c074'],
+    [0x42d01bc,'84c0751d38436874188b43648907488b'],
+    [0x42d0275,'8937488bc7488b5c2438488b74244048'],[0x42d02a9,'890f488b5c2438488b7424404883c420'],
+    [0x42f9740,'48895c2408574883ec20c70100000000'],[0x39150c0,'4c8bdc4883ec78488b05724154084885'],
+    [0x4bbb950,'48895c2408574883ec20488b01488bd9'],[0x3c8fa00,'48895c24084889742410574883ec2048'],
+    [0x6fa9d40,'4883ec288b41084c8bc1c1e804a80175'],
+   ],
+   mapWidgetClass:0x39150c0,mapOwner:0x4bbb950,ownerWorld:0x6fa9d40,joinControllerOf:0x3c8fa00,mapOf:0x42f9740,
+   waypointCompare:0x4efa550,selectedReturn:0x42d1a76,currentReturn:0x42d1aa2,
+   zoneHint:0x4efb08e,zoneAction:0x4ef7646,difficultyHint:0x4efafcc,difficultyAction:0x4ef7331,
+  },
+  session:{
+   componentVtableSlot:0x4572bb0,erosionVtable:0x9cc7bb8,
+   componentOf:0x46123e0,accountOf:0x45771a0,netMode:0x6fc5960,
+   sessionOf:0x4577020,invasionServiceOf:0x4152c30,requestInvasion:0x45ab620,
+   erosionServiceOf:0x43ff580,erosionStep:0x41b17b0,requestErosion:0x4608ba0,
+   erosionRequestEntry:0x37888b0,erosionRequestImpl:0x4608c00,
+   erosionEntranceEntry:0x3788740,erosionEntranceImpl:0x4608ff0,
+   otherSpecImpls:[0x45cd3e0,0x45cda10,0x45aaab0,0x45aae70,0x45ab670,0x45aba70,0x459a520,0x4599f90],
+   tick:0x4554850,
+   timeTrialPins:[
+    [0x4720fa0,'4055574883ec38488b81b8000000488b'],[0x4721190,'40534883ec20488bd9448bc2488bd348'],
+    [0x4721690,'48896c2420564883ec20488b81b80000'],[0x4721210,'48895c24184889742420574883ec4048'],
+    [0x4720270,'40554883ec30488be9e8e2568a0283f8'],
+   ],
+   timeTrialBindings:[0x4721210,0x4720270,0x7b205f0,0x6fa9d40],
   },
  },
 };

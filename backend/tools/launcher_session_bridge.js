@@ -17,18 +17,18 @@
  if(typeof LauncherEventRouter==='undefined'||typeof LauncherEventRouter.register!=='function')
   throw Error('Instance session event router is unavailable');
  const base=Process.mainModule.base,active=new Map(),listeners=[];
- const componentOf=new NativeFunction(base.add(0x4606d90),'pointer',['pointer']);
- const accountOf=new NativeFunction(base.add(0x456bbb0),'pointer',['pointer']);
- const netMode=new NativeFunction(base.add(0x6fb7b60),'int',['pointer']);
- const vtable=base.add(0x9c9d048);
- const limitVtable=base.add(0x9c94d10),invasionVtable=base.add(0x9c943f0);
- const vesselVtable=base.add(0x9c8e270),erosionVtable=base.add(0x9cba228);
- const sessionOf=new NativeFunction(base.add(0x456ba30),'pointer',['pointer']);
- const invasionServiceOf=new NativeFunction(base.add(0x4149f50),'pointer',['pointer']);
- const requestInvasion=new NativeFunction(base.add(0x459fff0),'void',['pointer']);
- const erosionServiceOf=new NativeFunction(base.add(0x43f3e10),'pointer',['pointer']);
- const requestErosion=new NativeFunction(base.add(0x45fd550),'void',['pointer','pointer']);
- const erosionStep=new NativeFunction(base.add(0x41a8aa0),'int',['pointer','pointer']);
+ const componentOf=new NativeFunction(base.add(0x46123e0),'pointer',['pointer']);
+ const accountOf=new NativeFunction(base.add(0x45771a0),'pointer',['pointer']);
+ const netMode=new NativeFunction(base.add(0x6fc5960),'int',['pointer']);
+ const vtable=base.add(0x9cac010);
+ const limitVtable=base.add(0x9ca5b60),invasionVtable=base.add(0x9ca41f8);
+ const vesselVtable=base.add(0x9c9de08),erosionVtable=base.add(0x9cc7bb8);
+ const sessionOf=new NativeFunction(base.add(0x4577020),'pointer',['pointer']);
+ const invasionServiceOf=new NativeFunction(base.add(0x4152c30),'pointer',['pointer']);
+ const requestInvasion=new NativeFunction(base.add(0x45ab620),'void',['pointer']);
+ const erosionServiceOf=new NativeFunction(base.add(0x43ff580),'pointer',['pointer']);
+ const requestErosion=new NativeFunction(base.add(0x4608ba0),'void',['pointer','pointer']);
+ const erosionStep=new NativeFunction(base.add(0x41b17b0),'int',['pointer','pointer']);
  const erosionDifficulties=[1,2].map(difficulty=>{const argument=Memory.alloc(1);argument.writeU8(difficulty);return {difficulty,argument};});
  let errors=0;
  function fail(phase,error,procedure){
@@ -38,20 +38,20 @@
  function installTimeTrialLifecycle(){
   if(LAUNCH.multiplayer)return;
   const hooks=[],frames=new Map();let ready=false;
-  const phases=[[0x4715230,'4055574883ec38488b81b8000000488b','start'],
-   [0x4715420,'40534883ec20488bd9448bc2488bd348','success'],
-   [0x4715920,'48896c2420564883ec20488b81b80000','fail']];
-  const onRep=0x47154a0,refresh=0x4714500;
+  const phases=[[0x4720fa0,'4055574883ec38488b81b8000000488b','start'],
+   [0x4721190,'40534883ec20488bd9448bc2488bd348','success'],
+   [0x4721690,'48896c2420564883ec20488b81b80000','fail']];
+  const onRep=0x4721210,refresh=0x4720270;
   try{
    for(const [offset,expected] of [...phases,[onRep,'48895c24184889742420574883ec4048'],
-    [refresh,'40554883ec30488be9e852368a0283f8']]){
+    [refresh,'40554883ec30488be9e8e2568a0283f8']]){
     const actual=Array.from(new Uint8Array(base.add(offset).readByteArray(16)),x=>x.toString(16).padStart(2,'0')).join('');
     if(actual!==expected)throw Error('Unexpected time trial instruction at '+base.add(offset));
    }
    const publish=new NativeFunction(base.add(onRep),'void',['pointer']);
    const refreshPoints=new NativeFunction(base.add(refresh),'void',['pointer']);
-   const firstPlayer=new NativeFunction(base.add(0x7b12400),'pointer',['pointer']);
-   const worldOf=new NativeFunction(base.add(0x6f9bf40),'pointer',['pointer']);
+   const firstPlayer=new NativeFunction(base.add(0x7b205f0),'pointer',['pointer']);
+   const worldOf=new NativeFunction(base.add(0x6fa9d40),'pointer',['pointer']);
    function localWorld(control){
     if(!live(control))return null;
     const pc=control.add(0xb8).readPointer();
@@ -130,22 +130,22 @@
  // Bounds are inherited callback-read budgets. A skipped callback does not
  // classify a game record as illegal, close its connection or stop its process.
  const specs=[
-  {name:'void_complete',procedure:11304,entry:base.add(0x3763280),impl:0x45c1db0,
+  {name:'void_complete',procedure:11304,entry:base.add(0x3766910),impl:0x45cd3e0,
    check:p=>p.readS32()>0&&p.add(4).readU8()<=1&&array(p.add(56),4096)},
-  {name:'instance_complete',procedure:11322,entry:base.add(0x37630a0),impl:0x45c23e0,
+  {name:'instance_complete',procedure:11322,entry:base.add(0x3766730),impl:0x45cda10,
    check:p=>p.add(24).readS32()>=0&&p.add(24).readS32()<=4&&array(p.add(8),256)&&array(p.add(32),256)},
-  {name:'dungeon_limit_request',procedure:1322,vtable:limitVtable,entry:base.add(0x1a8a320),impl:0x459f480,noArgs:true,check:()=>true},
-  {name:'dungeon_limit',procedure:1322,vtable:limitVtable,entry:base.add(0x3757310),impl:0x459f840,
+  {name:'dungeon_limit_request',procedure:1322,vtable:limitVtable,entry:base.add(0x1a8c090),impl:0x45aaab0,noArgs:true,check:()=>true},
+  {name:'dungeon_limit',procedure:1322,vtable:limitVtable,entry:base.add(0x375a9a0),impl:0x45aae70,
    check:p=>p.readS32()>=0&&array(p.add(8),64)},
-  {name:'invasion_entrance_request',procedure:1323,vtable:invasionVtable,entry:base.add(0x3428aa0),impl:0x45a0040,noArgs:true,check:()=>true},
-  {name:'invasion_entrance',procedure:1323,vtable:invasionVtable,entry:base.add(0x3757920),impl:0x45a0440,check:invasionEntrance},
-  {name:'vessel_open',procedure:11326,vtable:vesselVtable,entry:base.add(0x374b9e0),impl:0x458eef0,kind:'split24int',
+  {name:'invasion_entrance_request',procedure:1323,vtable:invasionVtable,entry:base.add(0x342b6b0),impl:0x45ab670,noArgs:true,check:()=>true},
+  {name:'invasion_entrance',procedure:1323,vtable:invasionVtable,entry:base.add(0x375afb0),impl:0x45aba70,check:invasionEntrance},
+  {name:'vessel_open',procedure:11326,vtable:vesselVtable,entry:base.add(0x374f070),impl:0x459a520,kind:'split24int',
    check:p=>reason(p)&&array(p.add(8),4096)&&p.add(24).readS32()>0},
-  {name:'vessel_offer',procedure:0,vtable:vesselVtable,entry:base.add(0x374bd00),impl:0x458e960,kind:'split16struct',
+  {name:'vessel_offer',procedure:0,vtable:vesselVtable,entry:base.add(0x374f390),impl:0x4599f90,kind:'split16struct',
    check:p=>array(p,16,1)&&array(p.add(24),256)},
-  {name:'erosion_request',procedure:1327,vtable:erosionVtable,entry:base.add(0x3785220),impl:0x45fd5b0,
+  {name:'erosion_request',procedure:1327,vtable:erosionVtable,entry:base.add(0x37888b0),impl:0x4608c00,
    check:p=>[1,2].includes(p.readU8())},
-  {name:'erosion_entrance',procedure:1327,vtable:erosionVtable,entry:base.add(0x37850b0),impl:0x45fd9a0,check:erosionEntrance}
+  {name:'erosion_entrance',procedure:1327,vtable:erosionVtable,entry:base.add(0x3788740),impl:0x4608ff0,check:erosionEntrance}
  ];
  for(const spec of specs){
   spec.vtable=spec.vtable||vtable;
@@ -165,7 +165,7 @@
  }
  function ownedErosion(component,hint){
   const unavailable=()=>{forgetErosion(component);return null;};
-  if(!component||!live(component)||!component.readPointer().add(0x6c0).readPointer().equals(base.add(0x45675c0)))return unavailable();
+  if(!component||!live(component)||!component.readPointer().add(0x6c0).readPointer().equals(base.add(0x4572bb0)))return unavailable();
   const pc=component.add(0x98).readPointer();
   if(!live(pc)||pc.add(0x108).readU8()!==3||netMode(pc)!==0)return unavailable();
   const account=accountOf(component);
@@ -278,7 +278,7 @@
   // Target 1444f7470 requests this only for NM_DedicatedServer (2).
   // Wait for the existing owned component/session tick in Standalone (0).
   // No quest flags, calendar, availability return values or rewards are edited.
-  listeners.push(Interceptor.attach(base.add(0x4549260),{
+  listeners.push(Interceptor.attach(base.add(0x4554850),{
    onEnter(a){this.invasionComponent=a[0];},
    onLeave(){
     refreshErosion(this.invasionComponent);
@@ -286,7 +286,7 @@
     invasionCheckAt=now+1000;
     try{
      const component=this.invasionComponent;
-     if(!component||!live(component)||!component.readPointer().add(0x6c0).readPointer().equals(base.add(0x45675c0)))return;
+     if(!component||!live(component)||!component.readPointer().add(0x6c0).readPointer().equals(base.add(0x4572bb0)))return;
      const pc=component.add(0x98).readPointer();
      if(!live(pc)||pc.add(0x108).readU8()!==3||netMode(pc)!==0)return;
      const account=accountOf(component);

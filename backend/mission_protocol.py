@@ -35,9 +35,9 @@ SUCCESS_RESPONSE = [('PlayerCount','i32'),('AccountList',('array',SUCCESS_ACCOUN
 
 
 def request_schema(*, protocol_revision=None):
-    if protocol_revision in (None, 770349, 773919):
+    if protocol_revision is None or (type(protocol_revision) is int and protocol_revision in (770349, 773919)):
         return SUCCESS_REQUEST
-    if protocol_revision == 782063:
+    if type(protocol_revision) is int and protocol_revision in (782063, 785335):
         return SUCCESS_REQUEST_782063
     raise ValueError('Unsupported mission protocol revision')
 

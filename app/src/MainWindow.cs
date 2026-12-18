@@ -96,7 +96,7 @@ namespace Gpw.Client
         internal async Task SelectOfflineSaveDirectory(string folder)
         {
             runtimeBusy=true;runtimeError="";RenderRuntime();
-            try { await Task.Run(()=>app.LocalRuntime.PrepareOfflineProfile(folder)); footer.Text="存档："+app.LocalRuntime.SelectedSave; }
+            try { await Task.Run(()=>app.LocalRuntime.PrepareOfflineProfile(folder)); footer.Text=app.LocalRuntime.Stage+"  "+app.LocalRuntime.SelectedSave; }
             catch(Exception error) { runtimeError=error.Message; footer.Text=error.Message; }
             finally { runtimeBusy=false;RenderRuntime(); }
         }

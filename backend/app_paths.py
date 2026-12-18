@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
+import re
 import stat
 import sys
 
@@ -18,28 +19,59 @@ AUTH_DATA = APP_DIR/'authorization-data' if IS_COMPILED else SOURCE_DIR/'authori
 # Source-only, opt-in reference to the21 omitted resources. Installation files,
 # native bridge text and authorization state always remain in the local source.
 RESOURCE_ROOT_ENV = 'TFD_OFFLINE_RESOURCE_ROOT'
-EXTERNAL_SOURCE_IDENTITY = 'b06c05b07980b1406747b72467ac67e27382c07c24df5207a335015e51556b55'
-EXTERNAL_MANIFEST_SHA256 = '6edd3cde75957a7d7b7beb33f3ba3d1aeb098fb94099c5dd8ef361696fe75fae'
-SOURCE_MANIFEST_SHA256 = 'd7510b8bca17c7f268c98857d22f4a6078fceadb1c13052832c78fbb98ea193b'
 EXTERNAL_RESOURCE_FILES = frozenset()
 RESOURCE_BINDING = None
+
+
+def _reviewed_resources(source, external):
+    # app_paths.py is itself sealed. Use the same sorted pairs and independent
+    # identity anchors as check-repository.py, without importing the adapter.
+    project = SOURCE_DIR.parent
+    member = json.loads((project/'member-components.json').read_bytes())
+    components = member['backend']
+    if (source.get('target_client_sha256') != member['release']['ClientSha256']
+            or source.get('catalog_source_sha256') != components['catalogSourceSha256']
+            or components['sourceManifest'] != external['source_manifest']
+            or components['externalAssetManifest'] != 'backend/external-assets.json'):
+        raise ValueError('External resource source identity metadata differs')
+    adapter = (project/'adapter/python_desktop_adapter.py').read_text(encoding='utf-8-sig')
+    pins = re.findall(r'^SOURCE_ID\s*=\s*"([0-9a-f]{64})"\s*$', adapter, re.M)
+    files = source.get('files')
+    if not isinstance(files, list) or len(files) != components['sourceRosterCount'] or any(
+            not isinstance(row, dict) or not isinstance(row.get('relative'), str)
+            or not isinstance(row.get('sha256'), str) or type(row.get('bytes')) is not int
+            for row in files):
+        raise ValueError('Invalid source manifest roster')
+    pairs = sorted((r['relative'], r['sha256']) for r in files)
+    identity = hashlib.sha256(json.dumps(pairs, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
+    if (pins != [identity] or components.get('sourceIdentity') != identity
+            or source.get('final_source_identity_sha256') != identity
+            or external.get('source_identity_sha256') != identity):
+        raise ValueError('External resource source identity differs')
+    members = set(json.loads((project/'repository-files.json').read_bytes())['files'])
+    roster = {'backend/' + r['relative']: (r['bytes'], r['sha256']) for r in files}
+    omitted = set(roster) - members
+    if (len(roster) != len(files) or len(omitted) != components['externalAssetCount']
+            or len(roster) - len(omitted) != components['gitCodeAndContractCount']
+            or any(not isinstance(r, dict) or not isinstance(r.get('path'), str)
+                   or r['path'] not in omitted or roster[r['path']] != (r.get('bytes'), r.get('sha256'))
+                   for r in external['files'])
+            or {r['path'] for r in external['files']} != omitted):
+        raise ValueError('External resource roster differs from sealed source')
+    return identity
 
 
 def _source_resource_binding(value):
     manifest_path=SOURCE_DIR/'external-assets.json'
     raw=manifest_path.read_bytes()
-    if hashlib.sha256(raw).hexdigest()!=EXTERNAL_MANIFEST_SHA256:
-        raise ValueError('Reviewed external resource manifest changed')
     doc=json.loads(raw)
     source_raw=(SOURCE_DIR/'source-manifest.json').read_bytes()
-    if (hashlib.sha256(source_raw).hexdigest()!=SOURCE_MANIFEST_SHA256
-        or json.loads(source_raw).get('final_source_identity_sha256')!=EXTERNAL_SOURCE_IDENTITY
-        or doc.get('schema')!='tfd.external-runtime-assets.v1'
-        or doc.get('source_identity_sha256')!=EXTERNAL_SOURCE_IDENTITY
+    if (doc.get('schema')!='tfd.external-runtime-assets.v1'
         or doc.get('source_manifest')!='backend/source-manifest.json'
         or doc.get('source_code_only') is not True
         or not isinstance(doc.get('files'),list) or len(doc['files'])!=21):
         raise ValueError('External resource manifest identity or complete21-member contract differs')
+    identity = _reviewed_resources(json.loads(source_raw), doc)
     root=Path(value) if value is not None else SOURCE_DIR
     if not root.is_absolute() or '..' in root.parts:
         raise ValueError('TFD_OFFLINE_RESOURCE_ROOT requires an explicit absolute resource directory')
@@ -76,8 +108,9 @@ def _source_resource_binding(value):
         with path.open('rb') as stream:actual=hashlib.file_digest(stream,'sha256').hexdigest()
         if actual!=row['sha256']:raise ValueError('External resource SHA256 differs: '+local)
         verified.append(dict(relative=local,bytes=metadata.st_size,sha256=actual))
-    return root,frozenset(names),dict(root=str(root),source_identity_sha256=EXTERNAL_SOURCE_IDENTITY,
-        external_manifest_sha256=EXTERNAL_MANIFEST_SHA256,members=verified,read_only=True)
+    return root,frozenset(names),dict(root=str(root),source_identity_sha256=identity,
+        source_manifest_sha256=hashlib.sha256(source_raw).hexdigest(),
+        external_manifest_sha256=hashlib.sha256(raw).hexdigest(),members=verified,read_only=True)
 
 
 _resource_root=os.environ.get(RESOURCE_ROOT_ENV)

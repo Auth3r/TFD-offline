@@ -27,9 +27,10 @@ PARTICIPANTS = {
 GROUP_ONEWAY = frozenset((10133, 10807, 10808, 11312, 11313))
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=None, typed=True)
 def contracts(protocol_revision=None):
-    if protocol_revision not in (None, 770349, 773919, 782063):
+    if protocol_revision is not None and (
+            type(protocol_revision) is not int or protocol_revision not in (770349, 773919, 782063, 785335)):
         raise ValueError('Unsupported multiplayer protocol revision')
     result = {}
     def add(proc, name, layout):
@@ -57,7 +58,7 @@ def contracts(protocol_revision=None):
         for proc, name in source.NAMES.items():
             if module == 'observed_rpc_schemas':
                 add(proc, name, source.request_schema(proc, protocol_revision=protocol_revision))
-            elif module == 'matching_schemas' and protocol_revision in (773919, 782063):
+            elif module == 'matching_schemas' and protocol_revision in (773919, 782063, 785335):
                 add(proc, name, source.request_schema(proc, protocol_revision=protocol_revision))
             else:
                 add(proc, name, source.request_schema(proc))

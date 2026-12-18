@@ -1,5 +1,5 @@
 {
-  "final_source_identity_sha256": "321b9f4ad0cd4f6a63bd14fbea901ba78b5d227bda578f9d10fd36dc0ea66421",
+  "final_source_identity_sha256": "fef2bf81f1ee37ba011bda21497eb629b430c801c230dee58d53b3206d4b3ba8",
   "files": [
     {
       "relative": "account_feedback_actions.py",
@@ -23,8 +23,8 @@
     },
     {
       "relative": "app_paths.py",
-      "sha256": "056f9f7fe1de9f39b9c0c0c06d86a589111a181b26d3ed6a5b2d1f08dc866cce",
-      "bytes": 5471
+      "sha256": "27fdfd130f520f496b118b6142771bb7e32fc529218617dbc15314ea77a83680",
+      "bytes": 7493
     },
     {
       "relative": "app_process.py",
@@ -43,8 +43,8 @@
     },
     {
       "relative": "assets/client-labels-zh.json",
-      "sha256": "bfb03a2ee00667a533261b13428e8b28b4a71fb0db01fc2661cdc48571515c26",
-      "bytes": 6625291
+      "sha256": "682cbb88cba2fb6cf82144e5c62d7b57a466528b762c38a08ceaa16f2c685139",
+      "bytes": 6626742
     },
     {
       "relative": "assets/feedback-20261107.json",
@@ -107,6 +107,11 @@
       "bytes": 73610
     },
     {
+      "relative": "assets/native-entry-manifest-785335.json",
+      "sha256": "4be42882c0cf70ffb3906737a7737189325d91a12aae0e8f9e792af20d81cf10",
+      "bytes": 55011
+    },
+    {
       "relative": "assets/native-entry-manifest.json",
       "sha256": "2a94881af6b70651ed60c9b703af4f91f07aa3d9753dedeca30faf7c738e91cf",
       "bytes": 71908
@@ -138,8 +143,8 @@
     },
     {
       "relative": "assets/switching-catalog.json",
-      "sha256": "09dcb47773a2c07d1154c8655a8f6eff21c5acac13761a9184de55cb1afdb59e",
-      "bytes": 1397950
+      "sha256": "dee7f98f3b63ab17d9598ff6f5e225abd733c8354fd15f3126af3aa65eb0572f",
+      "bytes": 1415338
     },
     {
       "relative": "assets/trial-cycles-20261103.json",
@@ -178,8 +183,8 @@
     },
     {
       "relative": "build_info.py",
-      "sha256": "14cc0599f57074439cebaf9d18f7e79177b1a03d4be64f41495f617a58204add",
-      "bytes": 6832
+      "sha256": "6c94ee2c0fee1062ec02ff6d30798e71ee075a9d6a35a60e3db411f6c2984694",
+      "bytes": 6868
     },
     {
       "relative": "captured_schemas.py",
@@ -348,8 +353,8 @@
     },
     {
       "relative": "evidence/client-update-20261117/content-catalog.sqlite3",
-      "sha256": "9ebb6e531619fdca5ea1b7911ba4e20d71c1b44342e1ccf921684b4ac7654254",
-      "bytes": 572420096
+      "sha256": "845de1063e9a1a9b0212a3f9fb7813aea331844fc4c3fa8b519138a7df81534a",
+      "bytes": 572723200
     },
     {
       "relative": "evidence/map-catalog.json",
@@ -563,8 +568,8 @@
     },
     {
       "relative": "instance_matching.py",
-      "sha256": "a48850d71086aa4b5a361bf2c6825165b1dd5fad8d101f83ad081cb3e962c90e",
-      "bytes": 14566
+      "sha256": "0b8eef3d1524a37552682886312fb548d96bc93d94adccde3d2a966e37d6042e",
+      "bytes": 14997
     },
     {
       "relative": "instance_queries.py",
@@ -678,8 +683,8 @@
     },
     {
       "relative": "launcher_runtime.py",
-      "sha256": "12040d17c3990541970c3f423b581bfd45639f6b8891c86968850a8c9f9d07df",
-      "bytes": 57753
+      "sha256": "0d3c79803bd1c989338c725b92c5b717e27dbd809f1ed6a8b100e857e540af80",
+      "bytes": 58891
     },
     {
       "relative": "launcher_ui.py",
@@ -718,8 +723,8 @@
     },
     {
       "relative": "login_server.py",
-      "sha256": "901dee1e623bbb4308a7c100c49fd1c54fc6ac2487912146fa54c2a746210b99",
-      "bytes": 61949
+      "sha256": "e967b679c3f4a5f340b0726651ce3bf3b4d4bfca44cc2c12f23b30030fb73a04",
+      "bytes": 62042
     },
     {
       "relative": "mailbox_actions.py",
@@ -733,8 +738,8 @@
     },
     {
       "relative": "matching_schemas.py",
-      "sha256": "f54b8501eb69c441104f993a453910b3dab86b146b7e55c93f9c6171e7f4df92",
-      "bytes": 1307
+      "sha256": "4ed7124dbd6e40a9d5e239b4a9104f9c19a5dc40d7153cfa0fb18ccf910232cf",
+      "bytes": 1365
     },
     {
       "relative": "migration_002.sql",
@@ -848,8 +853,8 @@
     },
     {
       "relative": "mission_protocol.py",
-      "sha256": "e1cfbe15ff1ac15c91c90caac07437f7ff43217f3cfe96c923cb1d64bb734962",
-      "bytes": 4918
+      "sha256": "56dcea83bd5401646625cbf8c4db5f68bd7b006df0d1ffbfc51677e88747d5f3",
+      "bytes": 5023
     },
     {
       "relative": "mission_settlement.py",
@@ -933,8 +938,8 @@
     },
     {
       "relative": "multiplayer_rpc.py",
-      "sha256": "c27d96f0b4c9423725b696a0389e5906fd0d7f6763ae12b6e11cd6c6072fe62e",
-      "bytes": 10337
+      "sha256": "bc10ccff12eed4df5197b163acbc279a35a17466322709ca9c08b43bf5af3428",
+      "bytes": 10446
     },
     {
       "relative": "multiplayer_runtime.py",
@@ -978,13 +983,13 @@
     },
     {
       "relative": "network_expansion.py",
-      "sha256": "c5d7f467b9cb580b9af88ecc4d65b384ab9e10167531de507f5b4182b5cc554a",
-      "bytes": 22894
+      "sha256": "f232f67676816b11f4286c1702a8026a335334cf90cca4c4bcf1d9edc0b990f7",
+      "bytes": 23169
     },
     {
       "relative": "network_expansion_schemas.py",
-      "sha256": "43d6f402b7f3c0dc315da1e35f4c95198a634003cc0f13dc9a9dfd884cbc4470",
-      "bytes": 3441
+      "sha256": "ed642c7def270f600e64e7e13e6f446cb0914cc8223b56db7d59f4b9fa0f4df5",
+      "bytes": 3726
     },
     {
       "relative": "observed_rpc.py",
@@ -993,8 +998,8 @@
     },
     {
       "relative": "observed_rpc_schemas.py",
-      "sha256": "03849c563e6efb15bca5eda5c38c7ca5e773d0c8ac17ae7240bddf2ab54da0a3",
-      "bytes": 1496
+      "sha256": "7362a956d500e8333b01a1efc69fef2ac5646c4dd5e5d48bd584e2f8f08fa26d",
+      "bytes": 1620
     },
     {
       "relative": "offline_calendar.py",
@@ -1153,8 +1158,8 @@
     },
     {
       "relative": "session_inventory.py",
-      "sha256": "8a87b09b86ac777dc2ab2b1d84f2028732729f1a4071ebb16c809458dd222e5b",
-      "bytes": 17294
+      "sha256": "af495b8e233b401391adebcedbe89b36d33c15a88083d03990650a9ee80b64e5",
+      "bytes": 17338
     },
     {
       "relative": "session_rpc.py",
@@ -1233,12 +1238,12 @@
     },
     {
       "relative": "tools/launcher_boundary_bridge.js",
-      "sha256": "be52e8d3fb7b7096f9dc2ba66650465ea1f6033db745a3289841a044d824752c",
+      "sha256": "ea29e5600f205b0d6eb100629b90ebf626cbe609c9898c57bec0254cf0a6c899",
       "bytes": 1789
     },
     {
       "relative": "tools/launcher_bridge.js",
-      "sha256": "4df901a01eab8363980b7dbbfb1ae8cab3e3fdc11b6d13a0e77d9cd7a86fa130",
+      "sha256": "fc4cc099349410fcee3e17f8da4dd64c25aa7bf66fe3891ce5e0f63b5502ac7b",
       "bytes": 35745
     },
     {
@@ -1253,12 +1258,12 @@
     },
     {
       "relative": "tools/launcher_difficulty_bridge.js",
-      "sha256": "b6882e0901d7611d2296d77c87839008c58a7b4056b8b49892afe2ea9284b2c2",
+      "sha256": "f0c92f7cb727e00514b92249228f3b11bfe60704559ff6094707cbafe4931070",
       "bytes": 33687
     },
     {
       "relative": "tools/launcher_event_router.js",
-      "sha256": "35bf923610a14a66e4ab6d6adab12b4a0b9a6fc9d441a9fcaa584aada2c270fa",
+      "sha256": "0cb93b529d0eb1adfe60af2f4f6b23a027873c431d6966a92c89c490a4f0df26",
       "bytes": 3660
     },
     {
@@ -1268,27 +1273,27 @@
     },
     {
       "relative": "tools/launcher_field_boss_bridge.js",
-      "sha256": "0c939ad4cc620b36fdc28a20238d34570fa77f54c4bd6c4c9e63ef1b48b0542b",
+      "sha256": "9f8da2b430283c2b472669d781d31198e5a9605e383c108aff1153243bd01230",
       "bytes": 8957
     },
     {
       "relative": "tools/launcher_field_loot_bridge.js",
-      "sha256": "b2e6c381f3ec8a6fb3605f2024930141f92f65ac256c3c8f74cb26c40ef00a05",
+      "sha256": "f147289cdf7546a58a9a351e219d140cdb3b42ea64ff590cf24a39bc6db783d0",
       "bytes": 37094
     },
     {
       "relative": "tools/launcher_fortress_bridge.js",
-      "sha256": "aa95a046e58a3b33fe466fcaa91731c76df10b08675c150ea1bcb87c3be12aba",
+      "sha256": "ae858c4eca7bbb73cd94d9e3bf26914bad78e607018117aa2075d5168d6346a7",
       "bytes": 4435
     },
     {
       "relative": "tools/launcher_fortress_core_bridge.js",
-      "sha256": "2f52664e819245ff746e6c05c985f454eb51b80084d4daa27433bbfb62af20d3",
+      "sha256": "955adf228d995a81e648fa525558815e24160e9f4e0105266fbc75c5620c1dea",
       "bytes": 11335
     },
     {
       "relative": "tools/launcher_gameplay_observer.js",
-      "sha256": "981465c72b94c58d4270a1cf74211d7fe3ab8ee01687aa079efd86a6f40a8a41",
+      "sha256": "85c710bab2db266d0cc9d567c946533d3e0114687a562a3a75a1670ab090e1ba",
       "bytes": 8458
     },
     {
@@ -1298,22 +1303,22 @@
     },
     {
       "relative": "tools/launcher_instance_bridge.js",
-      "sha256": "b924cdb3cbd4abffefc4ba191fa4a22a4d987a26ec23c24c124df945f38edf41",
+      "sha256": "b1a0102f07dfea458a80bd2a7e2808a4adcd2cb6f40ecd39131455d1aa5dc74e",
       "bytes": 20930
     },
     {
       "relative": "tools/launcher_instance_query_bridge.js",
-      "sha256": "4d773db682e6535bc0c04929e2e30a70bfd6bbdc32f9a9997c30ccd4e4a38ca7",
+      "sha256": "8c04c64c3ef3c258ccec0b3898bb25ce892ec2c4c8600e2d57092d87dd8053c8",
       "bytes": 2853
     },
     {
       "relative": "tools/launcher_inventory_bridge.js",
-      "sha256": "849dbfed0272a1fbf765bb724213c07dc742c6a38c764362c3a10e2669776b69",
+      "sha256": "21e6a1910d15a18766bc181503ac6fc54451bf4d3eafe4ad89899ee9bbf8d40a",
       "bytes": 28197
     },
     {
       "relative": "tools/launcher_luna_bridge.js",
-      "sha256": "f69fdac73af24135cff335de9ee19b2700f6c22a69302d9b6ae747d0ac47eb4d",
+      "sha256": "ddd1a70140693935fa0d9fe568882d6e550de414c6b6ac6c141f767ef3c9ac72",
       "bytes": 11082
     },
     {
@@ -1323,12 +1328,12 @@
     },
     {
       "relative": "tools/launcher_mission_bridge.js",
-      "sha256": "68a3703b59c0cf17cd65e160e2258813a5dfade75605311848d2b5f1272bb977",
+      "sha256": "9e002724a0429c5cf7025141e4706e87b24117190f9c9de66960e73654b07f62",
       "bytes": 24868
     },
     {
       "relative": "tools/launcher_monet_bridge.js",
-      "sha256": "2f33f1d80acabbdf5d55ed4fa243f202ddc71f6b247892c658a79574869167a9",
+      "sha256": "24e255dc5bfb204fe5581bf7cb74fe0996972b4ebc67e67afb0125c6940dfcc5",
       "bytes": 4235
     },
     {
@@ -1353,72 +1358,72 @@
     },
     {
       "relative": "tools/launcher_name_display_bridge.js",
-      "sha256": "577ed2549f5b15fb2ba0c1bdc187b67f343570f3727d7805f4c42a6ab99bd0c6",
+      "sha256": "cc4cd35fea3c14c6820072b53a5f04eab6f89a0c60bc95d4b2983452acb64983",
       "bytes": 4965
     },
     {
       "relative": "tools/launcher_outpost_marker_bridge.js",
-      "sha256": "33556d1811ec44f920db47ffe1986be21d517d1deebf17e045402622d5ae6bc0",
+      "sha256": "a0ac22eff66b363c0199737807e7a1cc01ad541ce410f5ca0b50a38b1af58e41",
       "bytes": 23937
     },
     {
       "relative": "tools/launcher_period_rewards_bridge.js",
-      "sha256": "39c8ee89f91cafea9bc6056012146a4ca2b2b76d6643962857216acafb404690",
+      "sha256": "f2fdf90f604a78fb197c2bced247816137ca297d11f2ab77d6a36e0c9fafa2e7",
       "bytes": 5462
     },
     {
       "relative": "tools/launcher_progress_bridge.js",
-      "sha256": "54e4d4defe386a0578adeae87244f855f3e8a98200e86cdd484d597d01e68fdd",
+      "sha256": "6c1af118095d703b69e9e1226460eee2d3045de8c3b823255fb43cbcf56a0473",
       "bytes": 27244
     },
     {
       "relative": "tools/launcher_rotation_shop_bridge.js",
-      "sha256": "d62303f326dcc2cbcfe7fe37199398a77025d80ce130f0934bd5d9a6b692b246",
+      "sha256": "700bb145b188bc942f257306f664ef37d4fddc48afdebb1b15e7103cbd6310a2",
       "bytes": 10766
     },
     {
       "relative": "tools/launcher_selection_bridge.js",
-      "sha256": "1412bf2105a4f73f735685725f20456cf58d425403ffdee1f51b097f5cf2d56d",
+      "sha256": "636d575975e12f3782279296adbcb5d5fbdf7e1593528b2844d0e03afadc68d3",
       "bytes": 18185
     },
     {
       "relative": "tools/launcher_session_bridge.js",
-      "sha256": "810e6ce2895912a34246cd352472cdcbdc417e2d7013ccdc63729ac1f0790c93",
+      "sha256": "29e0865d6fd7efd270f5a2ce03fbaadc05fd59975d94efc0931c45da7ce4bc6b",
       "bytes": 18545
     },
     {
       "relative": "tools/launcher_shop_bridge.js",
-      "sha256": "da6a31764f6026b92616cfe82c148b1a677014b3ff7cd8adc69cd7031c449d35",
+      "sha256": "0c49d11f992a008967f88dd14fc66d2bcd95a6d38f9ec9b1e192550f574ea853",
       "bytes": 59584
     },
     {
       "relative": "tools/launcher_title_creation_bridge.js",
-      "sha256": "2dc497ca61ad855a7c40d09964cc906d94afc11097423b440ba9cd9051a44d90",
+      "sha256": "e1725dcfc012a17dfe2a2de96874f81b8b70ccfafdcb2b41749516dc6d091905",
       "bytes": 6142
     },
     {
       "relative": "tools/launcher_void_vessel_bridge.js",
-      "sha256": "363315a9104b2bfe7eec5ab7748398330550abb84f46ee50efacb36b716ad076",
+      "sha256": "aa0a3fcd07df1c9b07cca61850f281f8c2942f1759d3be28eda523763c12c5c3",
       "bytes": 10300
     },
     {
       "relative": "tools/launcher_wallcrasher_mode_bridge.js",
-      "sha256": "6d4ac6bea93cd6b903678ab4c804be5932fa6c0872d2248858e60445f1c95061",
+      "sha256": "9928cca953370ebaf5e26f130b438e406fdff3dbdff833b21f3bd33de8e2f5e6",
       "bytes": 4427
     },
     {
       "relative": "tools/launcher_weapon_paint_bridge.js",
-      "sha256": "0d17764659f4b389b00b5c4e3e68b94de44af3dfc50a0bf87b1205a37d0296f0",
+      "sha256": "cd942f82a4c97552ff070538bd069150d103baaaaf07be624f316b686a2557b8",
       "bytes": 4909
     },
     {
       "relative": "tools/launcher_wheel_bridge.js",
-      "sha256": "cfff6657854a9c3dd173ae33b959659dfe641e803f9f9677cef4cc375d4e5da7",
+      "sha256": "5ea049f8aa95ed530cc96daeea913150ae25d87155e111f2d5bc7873018626ae",
       "bytes": 2748
     },
     {
       "relative": "tools/launcher_world_observer.js",
-      "sha256": "2685062618ea78bce9634af5dd724242311ba5f71f35804686ae96b62fc467c9",
+      "sha256": "011def4bfc64a1d73a69ca10f3fb4ac6542f305472f8c088c6eda593ff4f4803",
       "bytes": 6334
     },
     {
@@ -1478,8 +1483,8 @@
     },
     {
       "relative": "wire_schemas.py",
-      "sha256": "35fad10998755b70604b0992eca1984802be387015db54bbd400e36ecb955e5b",
-      "bytes": 20507
+      "sha256": "d2876d495c73c265071e4a5b5d1e43673a0dea1bf54ba34daa2dbc529d60339d",
+      "bytes": 20810
     },
     {
       "relative": "world_access.py",
@@ -1502,6 +1507,11 @@
       "bytes": 1101
     },
     {
+      "relative": "world_compat_785335.py",
+      "sha256": "90496d82fcc6b880a6872cc689402e28425cc2d3754d1ee10887387f0fda8529",
+      "bytes": 936
+    },
+    {
       "relative": "world_progress.py",
       "sha256": "672791e5834d7896c4444bf6fe4eb03586291b930c3f8f722350cee2abd3f6e9",
       "bytes": 6933
@@ -1518,10 +1528,10 @@
     }
   ],
   "upstream_live_validated_source": "c6ed6aedf37806c65aafad040ab324c3597301cea6abf437d3becc0464382dca",
-  "target_client_sha256": "afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919",
+  "target_client_sha256": "f1a9fa4b17c133f404cbaffa8f9499e343104472e08186ede3aa023e27509b43",
   "catalog_source_sha256": "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316",
-  "scope": "0.6.3-preview.5-complete303-782063-entry",
-  "previous_source_identity_sha256": "5c29de68549d40dd84ec942d3478e48a1dd9a13e7ffc4c5d24a6cd5797967d1c",
+  "scope": "0.7.1-preview.1-complete305-785335-entry",
+  "previous_source_identity_sha256": "321b9f4ad0cd4f6a63bd14fbea901ba78b5d227bda578f9d10fd36dc0ea66421",
   "native_gameplay_verified": false,
-  "candidate_status": "0.6.3-preview.5 finite launcher/create/selected-save/shop/research/trigger/world-entry/perk-enchant/outpost-marker/signal-height/dye-relogin scope approved; complete303 roster sealed; all-gameplay verification remains false"
+  "candidate_status": "0.7.1-preview.1 local adaptation candidate for 785335; complete305 roster sealed; native ABI, wire and all-gameplay verification remain false"
 }

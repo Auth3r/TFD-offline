@@ -9,7 +9,7 @@ import struct
 
 from instance_catalog import EntryEligibility,EntryRejected,lookup,validate,entries
 from matching_schemas import NAMES,request_schema,response_schema
-from protocol import ProtocolError
+from protocol import ProtocolError, Reader
 from interaction_inventory import Reject
 from risk_loadouts import risk_definition, selection_cost
 from wire_schemas import defaults,encode,parse,JOIN_DEDICATED_RESULT
@@ -92,17 +92,29 @@ def attributes(req, entry, uid, db=None, *, native_risk=False):
     return normalized
 
 
+def _parse_request(proc, body, revision):
+    layout = request_schema(proc, protocol_revision=revision)
+    # The caller has already consumed the RPC header and nested procedure.
+    # Each strict parse owns its cursor, including on the legacy retry.
+    outer = body if isinstance(body, Reader) else Reader(body)
+    payload = outer.data[outer.pos:]
+    try:
+        req = parse(layout, Reader(payload, outer.dictionary))
+    except ProtocolError as first:
+        if revision not in (773919, 782063) or proc not in (1310, 3300):
+            raise
+        legacy = request_schema(proc)
+        try:
+            req = parse(legacy, Reader(payload, outer.dictionary))
+        except ProtocolError:
+            raise first from None
+    outer.pos += len(payload)  # parse() has verified finish() on the complete body.
+    return req
+
+
 def handle(service,account,proc,body):
     revision = getattr(service.world_profile, 'protocol_revision', None)
-    try:
-        req=parse(request_schema(proc, protocol_revision=revision),body)
-    except Exception as first:
-        # 782063 的匹配请求是否仍带 773919 的 PassCondition 字段未经实机确认；
-        # 按旧版结构再解析一次（旧结构能完整读完才接受），仍失败则抛原异常。
-        try:
-            req=parse(request_schema(proc, protocol_revision=None),body)
-        except Exception:
-            raise first
+    req = _parse_request(proc, body, revision)
     uid=account['AccountUid']
     if proc==1311:
         if req['AccountUid']!=uid:raise ProtocolError('Matching cancellation account mismatch')

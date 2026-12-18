@@ -16,7 +16,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'backend'))
 sys.path.insert(0,str(ROOT))
 from world_compat_773919 import FreshWorldProfile773919,CLIENT_SHA256
-from world_compat_782063 import FreshWorldProfile782063,CLIENT_SHA256 as CLIENT_SHA256_782063
+from world_compat_785335 import FreshWorldProfile785335,CLIENT_SHA256 as CLIENT_SHA256_785335
 from protocol import ProtocolError
 if 'offline_entry' not in sys.modules:
     with patch.object(sys, 'addaudithook'):
@@ -117,6 +117,100 @@ class SelectedImportTests(unittest.TestCase):
         self.receipt['source_account_sha256']='a'*64;self.write()
         with self.assertRaises(ProtocolError):self.read()
 
+
+@unittest.skipUnless(os.name=='nt','The profile copy uses Windows sharing semantics.')
+class PreviousProfileCopyTests(unittest.TestCase):
+    def setUp(self):
+        import legacy_import
+        import offline_entry
+        import test_profile_copy as copies
+        from world_compat_782063 import prepare_fresh_account, CLIENT_SHA256 as old_sha
+        self.entry=offline_entry
+        self.copies=copies
+        parent=ROOT/'.repo-review/temp';parent.mkdir(parents=True,exist_ok=True)
+        temp=tempfile.TemporaryDirectory(prefix='previous-profile-',dir=parent)
+        self.addCleanup(temp.cleanup)
+        self.root=Path(temp.name);self.source=self.root/'old';self.source.mkdir()
+        self.target=self.root/'data/test-launcher'
+        self.manifest=self.source/'world-profile-782063.json'
+        self.record=prepare_fresh_account(ROOT/'backend',self.source,self.manifest,
+                                          verified_game_sha256=old_sha,purpose='tester-local')
+        self.prefs=dict(save=self.source,game=self.root/'no-game.exe')
+        self.enterContext(patch.object(legacy_import,'ROOT',self.root))
+        self.enterContext(patch.object(self.entry,'preferences',return_value=self.prefs))
+
+    def original(self):
+        return {p.relative_to(self.source):(p.stat().st_mtime_ns,hashlib.sha256(p.read_bytes()).digest())
+                for p in self.source.rglob('*') if p.is_file()}
+
+    def copy(self):
+        with patch.object(self.entry,'verified_game',return_value=CLIENT_SHA256_785335):
+            return self.copies.prepare_test_profile(self.root,self.source,local_path=self.entry.local_path,
+                preferences=self.entry.preferences,inspect_profile=self.entry.inspect_profile)
+
+    def test_explicit_copy_preserves_source_credentials_and_uid(self):
+        import legacy_import
+        from client_state import rename_profile
+        before=self.original()
+        selection=self.entry.prepare_profile(self.source)
+        self.assertTrue(selection['requires_test_copy'])
+        self.assertFalse(self.target.exists())
+        with self.assertRaises(ValueError):self.entry.launch_config()
+        request=dict(directory=str(self.source),expected_uid=self.record['game_uid'],expected_name='old',new_name='new')
+        with self.assertRaises(ValueError):
+            rename_profile(self.root,request,local_path=self.entry.local_path,inspect_profile=self.entry.inspect_profile)
+        self.assertEqual(before,self.original())
+        result=self.copy()
+        self.assertEqual(self.record['game_uid'],result['uid'])
+        self.assertEqual(self.record['account_id'],result['account_id'])
+        self.assertEqual(str(self.target),result['directory'])
+        for name in (self.manifest.name,'licensing/local-device.json','licensing/local-session.json'):
+            self.assertEqual((self.source/name).read_bytes(),(self.target/name).read_bytes())
+        for name in ('launcher-accounts.sqlite3',self.record['store_path']):
+            with legacy_import.source_snapshot(self.source/name) as (snap,_):
+                self.assertEqual(legacy_import.rows(snap),legacy_import.rows(self.target/name))
+        self.assertEqual(result['uid'],self.entry.inspect_profile(self.target)['uid'])
+        self.copies._marker(self.target,self.entry.local_path)
+        with self.assertRaises(ValueError):self.copy()
+        self.assertEqual(before,self.original())
+
+    def test_previous_import_receipt_remains_bound_without_password_claim(self):
+        aid=self.record['account_id']
+        receipt=dict(schema='tfd.v71-selected-import-receipt.v2',password_verified=False,password_recorded=False,
+            selection_confirmed=True,selection_method='explicit-local-save',selected_account_id=aid,
+            source_account_sha256='a'*64,source_game_sha256='b'*64,original_rows_preserved=True,
+            account_id=aid,game_uid=self.record['game_uid'],initial_character_count=0,confirmed_game_name='Imported')
+        raw=json.dumps(receipt).encode()
+        record=dict(self.record,schema='tfd.imported-world-profile782063.v1',purpose='v71-selected-save-import',
+                    prepared_by='V71.explicit-selection/sqlite-backup',original_account_imported=True,
+                    game_username='Imported',migration_receipt_sha256=hashlib.sha256(raw).hexdigest())
+        self.manifest.write_text(json.dumps(record),encoding='utf8')
+        path=self.source/'migration-receipt.json'
+        path.write_bytes(raw+b' ')
+        with self.assertRaises(ProtocolError):self.copy()
+        self.assertFalse(self.target.exists())
+        path.write_bytes(raw)
+        before=self.original()
+        self.copy()
+        self.assertEqual(raw,(self.target/path.name).read_bytes())
+        new=json.loads((self.target/self.copies.PROFILE).read_bytes())
+        self.assertEqual('tfd.imported-world-profile785335.v1',new['schema'])
+        self.assertEqual(record['migration_receipt_sha256'],new['migration_receipt_sha256'])
+        self.assertEqual(before,self.original())
+
+    def test_mismatched_previous_owner_and_current_client_are_rejected(self):
+        with self.assertRaises(ValueError):
+            self.copies.prepare_test_profile(self.root,self.source,local_path=self.entry.local_path,
+                preferences=self.entry.preferences,inspect_profile=self.entry.inspect_profile)
+        self.assertFalse(self.target.exists())
+        for key,bad in (('game_uid',self.record['game_uid']+1),('account_created_at','different'),
+                        ('client_sha256',CLIENT_SHA256_785335),('username','wrong-owner')):
+            with self.subTest(key=key):
+                self.manifest.write_text(json.dumps(dict(self.record,**{key:bad})),encoding='utf8')
+                before=self.original()
+                with self.assertRaises((ProtocolError,ValueError)):self.copy()
+                self.assertFalse(self.target.exists())
+                self.assertEqual(before,self.original())
 
 @unittest.skipUnless(os.name=='nt','Source-file protection uses Windows sharing semantics.')
 class StandaloneFileSelection(unittest.TestCase):
@@ -248,7 +342,10 @@ class PreviousSchemaImportTests(unittest.TestCase):
         self.assertEqual(before,self.state())
 
 
-@unittest.skipUnless((ROOT/'backend/evidence/client-update-20261117/content-catalog.sqlite3').is_file(),
+CONTENT_ROOT = Path(os.environ.get('TFD_OFFLINE_RESOURCE_ROOT',ROOT/'backend'))
+
+
+@unittest.skipUnless((CONTENT_ROOT/'evidence/client-update-20261117/content-catalog.sqlite3').is_file(),
                      'Reviewed external content required; real world-copy checks not executed.')
 class WorldCopyValidationTests(unittest.TestCase):
     def setUp(self):
@@ -274,18 +371,18 @@ class WorldCopyValidationTests(unittest.TestCase):
             account_id=self.aid,game_uid=self.uid,initial_character_count=1,confirmed_game_name=self.name,
             source_launcher_account_imported=False,local_launcher_account_created=True)
         raw=json.dumps(receipt).encode();(self.stage/'migration-receipt.json').write_bytes(raw)
-        record=dict(schema='tfd.imported-world-profile782063.v1',purpose='v71-single-file-import',
-            path_format='relative-to-manifest-parent-v1',data_root='.',protocol_revision=782063,
-            client_sha256=CLIENT_SHA256_782063,prepared_by='V71.single-file-selection/sqlite-backup',
+        record=dict(schema='tfd.imported-world-profile785335.v1',purpose='v71-single-file-import',
+            path_format='relative-to-manifest-parent-v1',data_root='.',protocol_revision=785335,
+            client_sha256=CLIENT_SHA256_785335,prepared_by='V71.single-file-selection/sqlite-backup',
             account_id=self.aid,username='ImportedSynthetic',game_username=self.name,game_uid=self.uid,
             account_created_at=created,store_path='saves/'+self.aid+'/characters.sqlite3',
             initial_character_count=1,initial_schema_user_version=23,original_account_imported=True,
             password_or_ticket_recorded=False,migration_receipt_sha256=hashlib.sha256(raw).hexdigest())
-        (self.stage/'world-profile-782063.json').write_text(json.dumps(record),encoding='utf8')
+        (self.stage/'world-profile-785335.json').write_text(json.dumps(record),encoding='utf8')
 
     def state(self):
         return (self.importer.rows(self.save),
-                {name:(self.stage/name).read_bytes() for name in ('migration-receipt.json','world-profile-782063.json')})
+                {name:(self.stage/name).read_bytes() for name in ('migration-receipt.json','world-profile-785335.json')})
 
     def test_lazy_world_preparation_preserves_promoted_rows_and_evidence(self):
         before=self.state();siblings=set(self.root.iterdir())
@@ -297,7 +394,7 @@ class WorldCopyValidationTests(unittest.TestCase):
         from storage import Store
         from world_snapshot import build_world_snapshot
         store=Store(self.save)
-        profile=FreshWorldProfile782063(store,self.stage/'world-profile-782063.json',verified_game_sha256=CLIENT_SHA256_782063)
+        profile=FreshWorldProfile785335(store,self.stage/'world-profile-785335.json',verified_game_sha256=CLIENT_SHA256_785335)
         snapshot=build_world_snapshot(store,{'AccountUid':self.uid,'Name':self.name},610000001,entered=False)
         profile.project(snapshot,{'AccountUid':self.uid,'Name':self.name})
         after=self.importer.rows(self.save)
@@ -306,7 +403,7 @@ class WorldCopyValidationTests(unittest.TestCase):
         self.assertTrue(any(row[1]=='grappling_hook' for row in after['account_collections']))
 
     def test_wrong_uid_is_rejected_without_changing_stage_or_leaking_copy(self):
-        path=self.stage/'world-profile-782063.json';record=json.loads(path.read_bytes())
+        path=self.stage/'world-profile-785335.json';record=json.loads(path.read_bytes())
         receipt_path=self.stage/'migration-receipt.json';receipt=json.loads(receipt_path.read_bytes())
         record['game_uid']=receipt['game_uid']=self.uid+1
         raw=json.dumps(receipt).encode();receipt_path.write_bytes(raw)

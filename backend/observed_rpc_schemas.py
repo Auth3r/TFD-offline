@@ -12,12 +12,12 @@ schema, field_type = schema_resolver(DATA['schemas'])
 TEAM_RANK_ATTRIBUTE_782063 = [('teamNo', 'i32'), ('victory', 'bool')]
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=None, typed=True)
 def request_schema(proc, *, protocol_revision=None):
     legacy = schema('M1Request_'+NAMES[proc])
-    if protocol_revision in (None, 770349, 773919):
+    if protocol_revision is None or (type(protocol_revision) is int and protocol_revision in (770349, 773919)):
         return legacy
-    if protocol_revision != 782063:
+    if type(protocol_revision) is not int or protocol_revision not in (782063, 785335):
         raise ValueError('Unsupported observed RPC protocol revision')
     if proc != 11313:
         return legacy

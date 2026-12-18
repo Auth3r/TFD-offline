@@ -11,6 +11,7 @@ if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
 
 import runtime_content as rc
+from app_paths import RESOURCE_DIR
 from content_database import ContentDatabase
 from initial_profile import ensure_owner
 from interactions import layouts
@@ -22,8 +23,10 @@ from rune_schemas import RUNE_LOADOUT
 from support_schemas import SUPPORT_MUTATIONS
 from wire_schemas import encode, parse
 
-DATABASE = BACKEND / 'evidence/client-update-20261117/content-catalog.sqlite3'
-PROVIDER = ContentDatabase(DATABASE, assets=BACKEND)
+DATABASE = rc.DATABASE
+if not DATABASE.is_file():
+    raise unittest.SkipTest('Reviewed runtime assets unavailable')
+PROVIDER = ContentDatabase(DATABASE, assets=RESOURCE_DIR)
 rc.local_database = lambda ignored: PROVIDER
 
 ACTIVE_TICK = 639330000000000000  # inside 2026-12-10 .. 2027-01-21

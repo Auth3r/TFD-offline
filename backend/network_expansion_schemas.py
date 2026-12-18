@@ -17,6 +17,19 @@ SEASON_TRACK_INFO = [
     ('RewardedId', 'i64'),
 ]
 
+# Only the two Notification payloads vary. The base descriptors are also
+# SQLite schemas and must never be extended in place.
+_REPLY_TAILS = {
+    773919: {2900: [], 1328: []},
+    782063: {
+        # GetSeasonInfo 0x144fd94b0 -> 0x14500f040
+        2900: [('SeasonTrackInfos', ('array', SEASON_TRACK_INFO))],
+        # GetTrialModeEntranceInfo 0x144fd8980 -> 0x144ff5ae0
+        1328: [('TrialPresetRemainTimeSec', 'i32'), ('TrialPrestGroupTid', [('Id', 'raw32')])],
+    },
+}
+_REPLY_TAILS[785335] = _REPLY_TAILS[782063]
+
 @lru_cache(maxsize=None)
 def schema(name):
     if name=='M1TemplateId':return [('Id','raw32')]
@@ -40,7 +53,15 @@ def request_schema(proc):
     if proc==2503:return [('AccountUid','i64'),('SlotIndex','s8')]
     return [] if proc==3601 else schema('M1Request_'+NAMES[proc])
 
-def response_schema(proc):
+def response_tail(proc, revision=None):
+    if revision is None:
+        revision = 782063
+    if type(revision) is not int or revision not in _REPLY_TAILS:
+        raise ValueError('Unsupported season/trial response revision')
+    return _REPLY_TAILS[revision][proc]
+
+
+def response_schema(proc, revision=None):
     if proc in ONEWAY:return None
     if proc==603:return [('Notification','i32')]
     # 4edd35d/4edd3c3 deserialize only the bool. The native callbacks
@@ -52,17 +73,7 @@ def response_schema(proc):
     # Native mail dispatchers reconstruct the remaining fields from the pending
     # request; serializing those callback-only echoes corrupts the next packet.
     if proc in (1403,1406,1414,1415):return schema('M1Response_'+NAMES[proc])[:1]
-    # 782063 (1.4.11) M1Response_GetSeasonInfo (0x144fd94b0 -> 0x14500f040)
-    # appends SeasonTrackInfos (Array<M1SeasonTrackInfo>) after SeasonReinforceLoadoutBaseInfos.
-    if proc == 2900:
-        return [('Notification', schema('M1SeasonInfo') + [
-            ('SeasonTrackInfos', ('array', SEASON_TRACK_INFO)),
-        ])]
-    # 782063 (1.4.11) M1Response_GetTrialModeEntranceInfo (0x144fd8980 -> 0x144ff5ae0)
-    # appends TrialPresetRemainTimeSec (i32) and TrialPrestGroupTid (M1TemplateId).
-    if proc == 1328:
-        return [('Notification', schema('M1TrialModeEntranceInfoList') + [
-            ('TrialPresetRemainTimeSec', 'i32'),
-            ('TrialPrestGroupTid', [('Id', 'raw32')]),
-        ])]
+    if proc in (2900, 1328):
+        base = schema('M1SeasonInfo' if proc == 2900 else 'M1TrialModeEntranceInfoList')
+        return [('Notification', base + response_tail(proc, revision))]
     return schema('M1Response_'+NAMES[proc])

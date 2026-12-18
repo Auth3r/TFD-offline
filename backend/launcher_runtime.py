@@ -28,6 +28,8 @@ from tools.probe_standalone import DiagnosticService
 
 ROOT = Path(__file__).resolve().parent
 
+BUILD27437619_CLIENT_SHA256 = 'f1a9fa4b17c133f404cbaffa8f9499e343104472e08186ede3aa023e27509b43'
+BUILD27437619_REVISION = 785335
 BUILD27255315_CLIENT_SHA256 = 'afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919'
 BUILD27255315_REVISION = 782063
 # These preserve the existing complete source contract, not a new module framework.
@@ -81,22 +83,27 @@ def preview_entry_approved(manifest):
     flag, fixture, alternate target, or unreviewed module can grant admission.
     """
     record = manifest.get('test_release_entry_approval')
-    expected = {'schema': 'tfd.preview-entry-approval.v1',
-        'version': '0.7.0', 'channel': 'stable',
-        'client_revision': BUILD27255315_REVISION,
-        'client_sha256': BUILD27255315_CLIENT_SHA256,
+    common = {'schema': 'tfd.preview-entry-approval.v1',
         'scope': 'login-native-create-skip-world-selected-save-equipment-controls',
         'zero_character_create_skip_world': True,
         'same_test_character_restore': True,
         'selected_old_save_entry': True,
         'selected_old_save_equipment_controls': True,
         'all_gameplay_verified': False}
-    return (type(record) is dict and set(record) == set(expected)
-        and all(type(record[k]) is type(value) and record[k] == value for k, value in expected.items())
-        and manifest.get('target_client_sha256') == BUILD27255315_CLIENT_SHA256
-        and type(manifest.get('target_client_revision')) is int
-        and manifest['target_client_revision'] == BUILD27255315_REVISION
-        and manifest.get('offset_overrides_allowed') is False)
+    for version, channel, revision, sha in (
+            ('0.7.0', 'stable', BUILD27255315_REVISION, BUILD27255315_CLIENT_SHA256),
+            ('0.7.1-preview.1', 'test', BUILD27437619_REVISION, BUILD27437619_CLIENT_SHA256)):
+        expected = dict(common, version=version, channel=channel,
+            client_revision=revision, client_sha256=sha)
+        if (type(record) is dict and set(record) == set(expected)
+                and all(type(record[k]) is type(value) and record[k] == value
+                        for k, value in expected.items())
+                and manifest.get('target_client_sha256') == sha
+                and type(manifest.get('target_client_revision')) is int
+                and manifest['target_client_revision'] == revision
+                and manifest.get('offset_overrides_allowed') is False):
+            return True
+    return False
 
 
 def entry_bridge_reader(config, *, client_sha256=CLIENT_SHA256, controlled_validation=None):
@@ -105,6 +112,8 @@ def entry_bridge_reader(config, *, client_sha256=CLIENT_SHA256, controlled_valid
         manifest_name, revision = 'native-entry-manifest.json', 773919
     elif client_sha256 == BUILD27255315_CLIENT_SHA256:
         manifest_name, revision = 'native-entry-manifest-782063.json', BUILD27255315_REVISION
+    elif client_sha256 == BUILD27437619_CLIENT_SHA256:
+        manifest_name, revision = 'native-entry-manifest-785335.json', BUILD27437619_REVISION
     else:
         raise ValueError('Unsupported native entry client identity')
     expected = ROOT / 'assets' / manifest_name
@@ -116,12 +125,13 @@ def entry_bridge_reader(config, *, client_sha256=CLIENT_SHA256, controlled_valid
     if manifest.get('target_client_sha256') != client_sha256 or manifest.get('scope') != expected_scope:
         raise ValueError('Native entry scope does not match the target client')
     validation_only = False
-    if revision == BUILD27255315_REVISION:
-        if type(manifest.get('target_client_revision')) is not int or manifest['target_client_revision'] != revision:
+    if revision in (BUILD27255315_REVISION, BUILD27437619_REVISION):
+        if (type(manifest.get('target_client_revision')) is not int or manifest['target_client_revision'] != revision
+                or manifest.get('offset_overrides_allowed') is not False):
             raise ValueError('Native entry revision does not match the target client')
         if not preview_entry_approved(manifest):
             if controlled_validation is None:
-                raise ValueError('Revision782063 native ABI and wire approval are incomplete')
+                raise ValueError('Revision%d native ABI and wire approval are incomplete' % revision)
             # This case-only capability never comes from a JSON config flag.
             try:
                 from service_owned_process import ServiceOwnedProcess
@@ -133,7 +143,7 @@ def entry_bridge_reader(config, *, client_sha256=CLIENT_SHA256, controlled_valid
             validation_only = True
         if (manifest.get('disabled_modules') != list(NATIVE_DISABLED_MODULES)
                 or manifest.get('load_order') != list(NATIVE_LOAD_ORDER)):
-            raise ValueError('Revision782063 must preserve the existing disabled modules and load order')
+            raise ValueError('Revision%d must preserve the existing disabled modules and load order' % revision)
     enabled = {row['relative']: row['sha256'] for row in manifest.get('enabled_modules', [])}
     if len(enabled) != len(manifest.get('enabled_modules', [])):
         raise ValueError('Duplicate native entry module')
@@ -301,13 +311,16 @@ async def connect_multiplayer(service, data_root, account_id, status, *, client_
 
 
 def world_profile_type(client_sha256):
-    """Select two explicit reviewed profile identities; no default or subclass registry."""
+    """Select explicit reviewed profile identities; no default or subclass registry."""
     if client_sha256 == CLIENT_SHA256:
         from world_compat_773919 import FreshWorldProfile773919
         return FreshWorldProfile773919
     if client_sha256 == BUILD27255315_CLIENT_SHA256:
         from world_compat_782063 import FreshWorldProfile782063
         return FreshWorldProfile782063
+    if client_sha256 == BUILD27437619_CLIENT_SHA256:
+        from world_compat_785335 import FreshWorldProfile785335
+        return FreshWorldProfile785335
     raise ProtocolError('Unsupported explicit world profile client identity')
 
 
@@ -322,10 +335,17 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None, owned
     if owned_process is not None:
         owned_process.validate(exe, config['data'], deadline)
     resource_text, entry_scope = entry_bridge_reader(config, client_sha256=digest, controlled_validation=owned_process)
-    if digest == BUILD27255315_CLIENT_SHA256 and owned_process is None and not entry_scope['preview_entry_approved']:
-        raise ProtocolError('Revision782063 requires the reviewed independent owned-process context')
+    if (digest in (BUILD27255315_CLIENT_SHA256, BUILD27437619_CLIENT_SHA256)
+            and owned_process is None and not entry_scope['preview_entry_approved']):
+        revision = BUILD27255315_REVISION if digest == BUILD27255315_CLIENT_SHA256 else BUILD27437619_REVISION
+        raise ProtocolError('Revision%d requires the reviewed independent owned-process context' % revision)
     profile_type = world_profile_type(digest)
-    runtime_label = 'build27255315-782063-entry-candidate' if digest == BUILD27255315_CLIENT_SHA256 else OFFLINE_REVISION
+    if digest == BUILD27437619_CLIENT_SHA256:
+        runtime_label = 'build27437619-785335-entry-candidate'
+    elif digest == BUILD27255315_CLIENT_SHA256:
+        runtime_label = 'build27255315-782063-entry-candidate'
+    else:
+        runtime_label = OFFLINE_REVISION
     offsets_path = Path(config['data']) / 'offsets.json'
     if offsets_path.exists() or offsets_path.is_symlink():
         raise ValueError('First-world native modules already target this client; offsets.json is forbidden')

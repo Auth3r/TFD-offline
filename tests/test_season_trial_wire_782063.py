@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,19 +12,13 @@ BACKEND = ROOT / 'backend'
 if str(BACKEND) not in sys.path:
     sys.path.insert(0, str(BACKEND))
 
-import runtime_content as rc
 from client_state_migration import migrate
 from collection_schemas import COLLECTION_SCHEMAS
-from content_database import ContentDatabase
 from login_server import LocalService
 from network_expansion_schemas import SEASON_TRACK_INFO, request_schema, response_schema, schema
-from protocol import Reader
+from protocol import ProtocolError, Reader
 from storage import Store
 from wire_schemas import encode, parse
-
-DATABASE = BACKEND / 'evidence/client-update-20261117/content-catalog.sqlite3'
-PROVIDER = ContentDatabase(DATABASE, assets=BACKEND)
-rc.local_database = lambda ignored: PROVIDER
 
 ACTIVE_TICK = 639330000000000000  # 2026-12-12 inside active season
 
@@ -65,6 +60,46 @@ class SeasonTrialWire782063Tests(unittest.TestCase):
         )
         self.assertEqual(notif_1328[-2], ('TrialPresetRemainTimeSec', 'i32'))
         self.assertEqual(notif_1328[-1], ('TrialPrestGroupTid', [('Id', 'raw32')]))
+
+    def test_revision_specific_replies_and_persisted_keys(self):
+        for proc, key, tail in ((2900, 'season_info', b'\0'), (1328, 'trial_entrance', b'\0' * 5)):
+            body = encode(request_schema(proc), {'AccountUid': self.uid})
+            expected = {name for name, _ in COLLECTION_SCHEMAS[key]}
+            initial = self.store.load_collection(self.uid, key)
+            self.store.save_collection(self.uid, key, initial['Revision'], initial['Value'])
+            replies = {}
+            for revision in (773919, 782063, 785335, None, 773919):
+                with self.subTest(proc=proc, revision=revision), patch('network_expansion.ticks', return_value=ACTIVE_TICK):
+                    self.service.world_profile = SimpleNamespace(protocol_revision=revision)
+                    wire = bytes(self.service.game_request(self.account, proc, Reader(body)))
+                    decoded = parse(response_schema(proc, revision=revision), wire)['Notification']
+                    if revision == 773919:
+                        self.assertEqual(set(decoded), expected)
+                    self.assertEqual(replies.setdefault(revision, wire), wire)
+                    with self.store.connection() as db:
+                        row = db.execute('SELECT value_json FROM account_collections WHERE account_uid=? AND collection_key=?',
+                                         (self.uid, key)).fetchone()
+                        self.assertIsNotNone(row)
+                        self.assertEqual(set(json.loads(row[0])), expected)
+                    self.assertEqual(set(self.store.load_collection(self.uid, key)['Value']), expected)
+            self.assertEqual(replies[782063], replies[773919] + tail)
+            self.assertEqual(replies[785335], replies[782063])
+            for malformed in (replies[785335][:-1], replies[785335] + b'\0'):
+                with self.assertRaises(ProtocolError):
+                    parse(response_schema(proc, 785335), malformed)
+            self.assertEqual(replies[None], replies[782063])
+            with self.assertRaisesRegex(ProtocolError, 'trailing bytes'):
+                parse(response_schema(proc, 773919), replies[782063])
+            with self.assertRaisesRegex(ProtocolError, 'truncated payload'):
+                parse(response_schema(proc, 782063), replies[773919])
+
+    def test_unknown_revision_rejected_before_transaction(self):
+        for proc in (2900, 1328):
+            self.service.world_profile = SimpleNamespace(protocol_revision=999999)
+            body = encode(request_schema(proc), {'AccountUid': self.uid})
+            with self.assertRaisesRegex(ValueError, 'revision'):
+                self.service.game_request(self.account, proc, Reader(body))
+        self.assertEqual(response_schema(603, 773919), response_schema(603))
 
     def test_2900_wire_bytes_and_sqlite_backwards_compatibility(self):
         body = encode(request_schema(2900), {'AccountUid': self.uid})

@@ -6,29 +6,168 @@ import sys
 import tempfile
 import types
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 BACKEND = Path(os.environ.get('TFD_TEST_BACKEND', str(ROOT / 'backend'))).resolve()
-if not (BACKEND / 'evidence/client-update-20261117/content-catalog.sqlite3').is_file():
-    raise unittest.SkipTest('Reviewed external content required; 782063 offline checks not executed')
 sys.path.insert(0, str(BACKEND))
 
 from build_info import M1_XOR_KEY
 from initial_profile import ensure_owner
 from inventory_transactions import InventoryTransaction
 from login_server import LocalService
+import instance_matching
 import mission_protocol
 import multiplayer_rpc
 import network_expansion
 import observed_rpc
 import observed_rpc_schemas
 from protocol import Framer, ProtocolError, Reader, frame, read_rpc, rpc, signed
-from runtime_content import by_id
+from runtime_content import DATABASE, by_id
 from storage import Store
 from support_schemas import SUPPORT_MUTATIONS
-from wire_schemas import HANDSHAKE, LOGIN_REQUEST, defaults, encode, parse
+from wire_schemas import HANDSHAKE, LOGIN_REQUEST, defaults, encode, parse, private_world_response_schema
 
 
+class Client785335Tests(unittest.TestCase):
+    def test_private_world_pins_and_nonempty_vehicle_groups(self):
+        old = 'afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919'
+        new = 'f1a9fa4b17c133f404cbaffa8f9499e343104472e08186ede3aa023e27509b43'
+        baseline = private_world_response_schema(protocol_revision=782063, client_sha256=old)
+        current = private_world_response_schema(protocol_revision=785335, client_sha256=new)
+        for revision, digest in ((785335, old), (782063, new), (785335, None), (999999, new)):
+            with self.assertRaises(ProtocolError):
+                private_world_response_schema(protocol_revision=revision, client_sha256=digest)
+        snapshot = defaults(baseline)
+        inventory = dict(dict(baseline)['Account'])['Inventory']
+        row = defaults(dict(inventory)['VehiclePartsInfos'][1])
+        row['Native18Groups'] = [{'Native00': 1, 'Native08': 'saved', 'Native18Parts': []}]
+        snapshot['Account']['Inventory']['VehiclePartsInfos'] = [row]
+        wire = encode(baseline, snapshot)
+        self.assertEqual(encode(current, snapshot), wire)
+        self.assertEqual(parse(current, wire), snapshot)
+        for malformed in (wire[:-1], wire + b'\0'):
+            with self.assertRaises(ProtocolError):
+                parse(current, malformed)
+
+    def test_matching_requires_the_complete_785335_layout(self):
+        for proc in (1310, 3300):
+            payload = MatchingWireTests.packet(proc, 782063)
+            reader = Reader(payload, (91234,))
+            decoded = instance_matching._parse_request(proc, reader, 785335)
+            self.assertTrue(decoded['IsPrivateMatching'])
+            self.assertEqual(decoded['AccountUids']['Auids'], [{'Value': 91234}])
+            reader.finish()
+            for malformed in (payload[:-1], payload + b'\0', MatchingWireTests.packet(proc, None)):
+                reader = Reader(malformed, (91234,))
+                with self.assertRaises(ProtocolError):
+                    instance_matching._parse_request(proc, reader, 785335)
+                self.assertEqual(reader.pos, 0)
+        cancel = encode(instance_matching.request_schema(1311), {'AccountUid': 42})
+        self.assertEqual(instance_matching._parse_request(1311, cancel, 785335), {'AccountUid': 42})
+        with self.assertRaisesRegex(ProtocolError, 'account mismatch'):
+            MatchingWireTests.handle(1311, cancel, 785335)
+
+    def test_revised_mission_and_match_end_keep_strict_packet_boundaries(self):
+        for proc in (10802, 11313, 1310, 1311, 3300):
+            current = multiplayer_rpc.layout(proc, protocol_revision=785335)
+            self.assertEqual(current, multiplayer_rpc.layout(proc, protocol_revision=782063))
+            wire = encode(current, defaults(current))
+            for malformed in (wire[:-1], wire + b'\0'):
+                with self.assertRaises(ProtocolError):
+                    multiplayer_rpc.decode(proc, malformed, protocol_revision=785335)
+        for unsupported in (999999, 785335.0, '785335'):
+            with self.assertRaises(ValueError):
+                multiplayer_rpc.layout(10802, protocol_revision=unsupported)
+            with self.assertRaises(ValueError):
+                observed_rpc_schemas.request_schema(11313, protocol_revision=unsupported)
+            with self.assertRaises(ValueError):
+                instance_matching.request_schema(1310, protocol_revision=unsupported)
+            with self.assertRaises(ValueError):
+                mission_protocol.request_schema(protocol_revision=unsupported)
+
+
+class MatchingWireTests(unittest.TestCase):
+    @staticmethod
+    def packet(proc, revision):
+        layout = instance_matching.request_schema(proc, protocol_revision=revision)
+        req = defaults(layout)
+        req['IsPrivateMatching'] = True
+        # Dictionary index 1 must resolve to the account UID.
+        req['AccountUids']['Auids'] = [{'Value': 91234}]
+        return encode(layout, req, (91234,))
+
+    def nested(self, proc, payload):
+        _, _, reader = read_rpc(rpc(17, 20000, signed(proc, 16) + payload, (91234,)))
+        self.assertEqual(reader.signed(16), proc)
+        return reader
+
+    @staticmethod
+    def handle(proc, body, revision=782063):
+        service = types.SimpleNamespace(world_profile=types.SimpleNamespace(protocol_revision=revision))
+        return instance_matching.handle(service, {'AccountUid': 1}, proc, body)
+
+    def test_nested_dictionary_and_cursor_for_both_layouts(self):
+        for proc in (1310, 3300):
+            for revision in (None, 773919, 782063):
+                with self.subTest(proc=proc, revision=revision):
+                    reader = self.nested(proc, self.packet(proc, revision))
+                    decoded = instance_matching._parse_request(proc, reader, 782063)
+                    self.assertEqual(decoded['AccountUids']['Auids'], [{'Value': 91234}])
+                    self.assertTrue(decoded['IsPrivateMatching'])
+                    reader.finish()
+                    self.assertEqual(reader.dictionary, (91234,))
+
+    def test_legacy_bytes_and_new_packet_keep_outer_flags(self):
+        for proc in (1310, 3300):
+            for revision in (None, 782063):
+                layout = instance_matching.request_schema(proc, protocol_revision=revision)
+                req = defaults(layout)
+                req['IsPrivateMatching'] = True
+                reply = self.handle(proc, encode(layout, req))
+                notice = parse(instance_matching.response_schema(proc), reply)['Notification']
+                self.assertTrue(notice['isPrivateMatching'])
+                self.assertFalse(notice['isRandomMatching'])
+
+    def test_failed_decodes_keep_cursor_and_first_error(self):
+        for proc in (1310, 3300):
+            legacy = self.packet(proc, None)
+            current = self.packet(proc, 782063)
+            for payload, message in ((legacy[:-1], 'truncated payload'),
+                                     (current + b'\x00', '1 trailing bytes'),
+                                     (current[:-1] + b'\x02', 'invalid bool')):
+                with self.subTest(proc=proc, message=message):
+                    reader = self.nested(proc, payload)
+                    start = reader.pos
+                    with self.assertRaisesRegex(ProtocolError, message):
+                        self.handle(proc, reader)
+                    self.assertEqual(reader.pos, start)
+
+    def test_unknown_revision_cannot_downgrade_to_legacy(self):
+        for proc in (1310, 1311, 3300):
+            layout = instance_matching.request_schema(proc)
+            with self.subTest(proc=proc), self.assertRaisesRegex(ValueError, 'Unsupported matching'):
+                self.handle(proc, encode(layout, defaults(layout)), 999999)
+
+    def test_cancel_and_explicit_legacy_still_require_exact_length(self):
+        for proc, revision in ((1311, 782063), (1310, None), (3300, None)):
+            layout = instance_matching.request_schema(proc)
+            reader = self.nested(proc, encode(layout, defaults(layout), (91234,)) + b'\x00')
+            start = reader.pos
+            with self.assertRaisesRegex(ProtocolError, '1 trailing bytes'):
+                self.handle(proc, reader, revision)
+            self.assertEqual(reader.pos, start)
+
+    def test_unrelated_errors_propagate_from_either_attempt(self):
+        for errors in ([RuntimeError('decoder fault'), {}],
+                       [ProtocolError('truncated payload'), RuntimeError('decoder fault')]):
+            with patch.object(instance_matching, 'parse', side_effect=errors):
+                with self.assertRaisesRegex(RuntimeError, 'decoder fault'):
+                    self.handle(1310, b'')
+
+
+@unittest.skipUnless(DATABASE.is_file(),
+                     'Reviewed external content required for 782063 integration tests')
 class Protocol782063Tests(unittest.TestCase):
     def setUp(self):
         parent = ROOT / '.repo-review/temp'
@@ -202,10 +341,22 @@ class Protocol782063Tests(unittest.TestCase):
         with self.assertRaises(ProtocolError):
             multiplayer_rpc.split(10802, body_782063, self.uid, [self.uid], protocol_revision=773919)
 
+    def test_785335_mission_commit_and_replay(self):
+        body = self._build_10802(revision=782063)
+        service = self._service(785335)
+        receipt = 'mission-rpc:synth:785335'
+        reply = mission_protocol.handle(service, self.account, body, receipt, map_id=610001006)
+        self.assertEqual(parse(mission_protocol.SUCCESS_RESPONSE, reply)['AccountList'][0]['AccountUid'], self.uid)
+        committed = self._snapshot()
+        mission_protocol.handle(service, self.account, body, receipt, map_id=610001006)
+        self.assertEqual(self._snapshot(), committed)
+
     def test_11313_782063_real_log_payload_and_enum_bounds(self):
         # Exact 16-byte payload from user log events (2).jsonl at elapsed 3675.138.
         real_hex = '0202080effffffff0ffe080000000000'
         real_bytes = bytes.fromhex(real_hex)
+        self.assertEqual(multiplayer_rpc.decode(11313, real_bytes, protocol_revision=785335),
+                         multiplayer_rpc.decode(11313, real_bytes, protocol_revision=782063))
         decoded = parse(observed_rpc_schemas.request_schema(11313, protocol_revision=782063), real_bytes)
         self.assertEqual(decoded['AccountList']['accounts'], [{'Value': 1}])
         self.assertEqual(decoded['EndType'], 4)

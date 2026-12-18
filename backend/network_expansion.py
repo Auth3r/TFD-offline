@@ -9,7 +9,7 @@ from copy import deepcopy
 import random
 from protocol import ProtocolError
 from wire_schemas import defaults,parse,encode
-from network_expansion_schemas import NAMES,ONEWAY,request_schema,response_schema
+from network_expansion_schemas import NAMES,ONEWAY,request_schema,response_schema,response_tail
 from world_progress import GameReply
 from runtime_content import by_id,rows
 from inventory_transactions import InventoryTransaction,project
@@ -295,7 +295,9 @@ def handle(service,account,proc,body):
     if proc in ONEWAY:
         service.event('GameService','account_notification_received',procedure=proc)
         return None
-    response=defaults(response_schema(proc));notices=[]
+    wire_revision = getattr(getattr(service, 'world_profile', None), 'protocol_revision', None)
+    layout = response_schema(proc, revision=wire_revision)
+    response=defaults(layout);notices=[]
     with service.store.connection() as db:
         db.execute('BEGIN IMMEDIATE');tx=InventoryTransaction(db,uid)
         if not db.execute('SELECT 1 FROM accounts WHERE uid=?',(uid,)).fetchone():raise ProtocolError('unknown account')
@@ -367,14 +369,16 @@ def handle(service,account,proc,body):
             elif proc==1328:
                 from instance_rotation import trial
                 value=dict(trial(tx,value,now))
-                value.setdefault('TrialPresetRemainTimeSec', 0)
-                value.setdefault('TrialPrestGroupTid', dict(Id=0))
             elif proc==2900:
                 from instance_completion import season_at, season_state
                 season = season_at(now)
                 if season is not None:
                     value = deepcopy(season_state(tx, season))
-                value.setdefault('SeasonTrackInfos', [])
+            if proc in (1328, 2900):
+                # Only supply defaults for the verified wire extensions. A
+                # missing storage field must still fail strict encoding.
+                for key, _ in response_tail(proc, wire_revision):
+                    value.setdefault(key, response['Notification'][key])
             response['Notification']=value
         elif proc in (1701,2101):
             state=tx.read('content_clock');now=ticks()
@@ -404,7 +408,7 @@ def handle(service,account,proc,body):
             response['Notification'].update(Result=request['RegisterName']==account['Name'],AccountUid=uid)
         notices.extend(tx.flush())
         # A codec failure must roll back consumed modules and currency too.
-        payload=encode(response_schema(proc),response)
+        payload=encode(layout,response)
     service.event('GameService','account_request_handled',procedure=proc,
         **({'result':response['Notification']['Result']} if proc in (410,601) else {'result':response['Notification']} if proc in (409,603) else {}))
     reply=GameReply(payload,notices)

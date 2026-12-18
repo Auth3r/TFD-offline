@@ -7,12 +7,12 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Web.Script.Serialization;
 
-// Run only against a freshly built candidate and synthetic files below CASE14/qa.
+// Run only against a freshly built candidate and synthetic files below the temp-owned QA root.
 // The real cleanup implementation and the real update lease/recovery reader run;
 // the tests never supply replacement deletion, recovery, or locking functions.
 internal static class MaintenanceCleanupTests
 {
-    private const string OwnedQa = @"F:\Codex\TFD-Offline\artifacts\reverse-cases\CASE-20261204-15-project-links\qa\";
+    private static readonly string OwnedQa = Path.Combine(Path.GetTempPath(), "TFD-Offline-OwnedQa") + Path.DirectorySeparatorChar;
     private static readonly DateTime Now = new DateTime(2026, 12, 4, 15, 0, 0, DateTimeKind.Utc);
     private static string suiteRoot;
     private static Assembly product;

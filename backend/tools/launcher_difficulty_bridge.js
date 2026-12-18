@@ -15,16 +15,16 @@ function readWaypointMapTemplateId(mapOf, owner) {
  if(LauncherEntrySignatures.erosionDifficultyIsolationVerified!==true)
   throw Error('773919 erosion/field isolation signatures were not verified before hooks');
  const base=Process.mainModule.base;
- const playerOf=new NativeFunction(base.add(0x7b12400),'pointer',['pointer']);
- const accountOf=new NativeFunction(base.add(0x456bbb0),'pointer',['pointer']);
- const netMode=new NativeFunction(base.add(0x6fb7b60),'int',['pointer']);
+ const playerOf=new NativeFunction(base.add(0x7b205f0),'pointer',['pointer']);
+ const accountOf=new NativeFunction(base.add(0x45771a0),'pointer',['pointer']);
+ const netMode=new NativeFunction(base.add(0x6fc5960),'int',['pointer']);
  const worldGetters=new Map(),fieldMaps=new Set(LAUNCH.field_map_ids||[]);
  const initializations=new Map(),erosionHistories=new Map(),selectedOrigins=new Map();
- const mapInitialRead=base.add(0x4f0be1e),mapInitialSelect=base.add(0x4f0be28);
+ const mapInitialRead=base.add(0x4f1952e),mapInitialSelect=base.add(0x4f19538);
  // World slot delegate and its two confirmation handlers. Instance UI's
  // separate 4e2f49e return is not an explicit world choice.
- const worldSelectionReturns=new Set([0x4f03730,0x48ee9e0,0x48ef832].map(rva=>base.add(rva).toString()));
- const instanceSelectionReturn=base.add(0x4f1df9e);
+ const worldSelectionReturns=new Set([0x4f10e40,0x48faa90,0x48fb8e2].map(rva=>base.add(rva).toString()));
+ const instanceSelectionReturn=base.add(0x4f2b6ae);
  const valid=value=>value===1||value===2;
  let reports=0,errors=0,lastFieldDifficulty=0;
  function context(model){
@@ -59,7 +59,7 @@ function readWaypointMapTemplateId(mapOf, owner) {
  function installWaypointContext(){
   if(LAUNCH.multiplayer)return null;
   const hooks=[], scopes=new Map();
-  const selectedReturn=base.add(0x42c6516),currentReturn=base.add(0x42c6542);
+  const selectedReturn=base.add(0x42d1a76),currentReturn=base.add(0x42d1aa2);
   let installed=false, observations=0;
   const scopeRejections=new Set();
   function entryUnavailable(reason){
@@ -70,26 +70,26 @@ function readWaypointMapTemplateId(mapOf, owner) {
    return null;
   }
   try{
-   const pins=[[0x4ef9d60,'40574883ec20488bf9e85258cbff4885'],[0x4eed520,'48895c2408574883ec30488bf9e88e20'],
-    [0x4eedf16,'e845be000084c00f847205000048899c'],[0x4eedf97,'e884f5ffff84c00f84e1040000498bce'],
-    [0x4eea2ec,'e86ffa000084c00f84db030000488bcf'],[0x4eea2fc,'e81f32000084c00f84cb030000488bcf'],
-    [0x4eee05e,'398a600300000f851b040000488bcee8'],[0x4eea616,'3999600300000f85bc000000488b5d30'],
-    [0x42c6511,'e8fae6ffff8b08e86352aeff33f64885'],[0x42c653d,'e8cee6ffff8b08e83752aeff4885c074'],
-    [0x42c4c5c,'84c0751d38436874188b43648907488b'],
-    [0x42ee280,'48895c2408574883ec20c70100000000'],
-    [0x39114e0,'4c8bdc4883ec78488b053a6653084885'],[0x4baf5c0,'48895c2408574883ec20488b01488bd9'],
-    [0x3c8bbd0,'48895c24084889742410574883ec2048'],[0x6f9bf40,'4883ec288b41084c8bc1c1e804a80175']];
+   const pins=[[0x4f07470,'40574883ec20488bf9e8d244cbff4885'],[0x4efa550,'48895c2408574883ec30488bf9e8ee13'],
+    [0x4efaf46,'e825c5000084c00f847205000048899c'],[0x4efafc7,'e884f5ffff84c00f84e1040000498bce'],
+    [0x4ef731c,'e84f01010084c00f84db030000488bcf'],[0x4ef732c,'e81f32000084c00f84cb030000488bcf'],
+    [0x4efb08e,'398a600300000f851b040000488bcee8'],[0x4ef7646,'3999600300000f85bc000000488b5d30'],
+    [0x42d1a71,'e8fae6ffff8b08e89328aeff33f64885'],[0x42d1a9d,'e8cee6ffff8b08e86728aeff4885c074'],
+    [0x42d01bc,'84c0751d38436874188b43648907488b'],
+    [0x42f9740,'48895c2408574883ec20c70100000000'],
+    [0x39150c0,'4c8bdc4883ec78488b05724154084885'],[0x4bbb950,'48895c2408574883ec20488b01488bd9'],
+    [0x3c8fa00,'48895c24084889742410574883ec2048'],[0x6fa9d40,'4883ec288b41084c8bc1c1e804a80175']];
    for(const [offset,expected] of pins){
     const actual=Array.from(new Uint8Array(base.add(offset).readByteArray(16)),n=>n.toString(16).padStart(2,'0')).join('');
     if(actual!==expected)throw Error('Unexpected waypoint instruction at '+offset.toString(16));
    }
-   const mapWidgetClass=new NativeFunction(base.add(0x39114e0),'pointer',[]);
-   const mapOf=new NativeFunction(base.add(0x42ee280),'pointer',['pointer','pointer']);
-   const mapOwner=new NativeFunction(base.add(0x4baf5c0),'pointer',['pointer']);
-   const ownerWorld=new NativeFunction(base.add(0x6f9bf40),'pointer',['pointer']);
-   const joinControllerOf=new NativeFunction(base.add(0x3c8bbd0),'pointer',['pointer']);
-   const mapHint=base.add(0x4eedf1b),mapAction=base.add(0x4eea2f1);
-   const difficultyHint=base.add(0x4eedf9c),difficultyAction=base.add(0x4eea301);
+   const mapWidgetClass=new NativeFunction(base.add(0x39150c0),'pointer',[]);
+   const mapOf=new NativeFunction(base.add(0x42f9740),'pointer',['pointer','pointer']);
+   const mapOwner=new NativeFunction(base.add(0x4bbb950),'pointer',['pointer']);
+   const ownerWorld=new NativeFunction(base.add(0x6fa9d40),'pointer',['pointer']);
+   const joinControllerOf=new NativeFunction(base.add(0x3c8fa00),'pointer',['pointer']);
+   const mapHint=base.add(0x4efaf4b),mapAction=base.add(0x4ef7321);
+   const difficultyHint=base.add(0x4efafcc),difficultyAction=base.add(0x4ef7331);
 
    function enteredField(c){
     if(c.subtype!==0||c.account.add(0x368).readS32()||c.pc.add(0x298).readPointer().isNull())
@@ -128,7 +128,7 @@ function readWaypointMapTemplateId(mapOf, owner) {
    function observed(phase,map,values={}){
     if(observations++<12)emit({event:'native_waypoint_context_corrected',phase,map_template_id:map,...values});
    }
-   hooks.push(Interceptor.attach(base.add(0x4ef9d60),{
+   hooks.push(Interceptor.attach(base.add(0x4f07470),{
     onEnter(args){
      if(installed&&(this.returnAddress.equals(mapHint)||this.returnAddress.equals(mapAction)))this.waypointView=args[0];
     },
@@ -140,7 +140,7 @@ function readWaypointMapTemplateId(mapOf, owner) {
      }catch(e){failure(e);}
     }
    }));
-   hooks.push(Interceptor.attach(base.add(0x4eed520),{
+   hooks.push(Interceptor.attach(base.add(0x4efa550),{
     onEnter(args){
      if(!installed)return;
      this.previousWaypointScope=scopes.get(this.threadId);
@@ -161,7 +161,7 @@ function readWaypointMapTemplateId(mapOf, owner) {
    // A standalone entry can leave Account's LastBattleZoneId at zero.
    // Use the accepted entry's zone only for this compare, without writing Account.
    for(const [offset,viewReg,accountReg,targetReg] of
-    [[0x4eee05e,'rsi','rdx','rcx'],[0x4eea616,'rdi','rcx','rbx']]){
+    [[0x4efb08e,'rsi','rdx','rcx'],[0x4ef7646,'rdi','rcx','rbx']]){
     hooks.push(Interceptor.attach(base.add(offset),function(){
      if(!installed)return;
      try{
@@ -175,8 +175,8 @@ function readWaypointMapTemplateId(mapOf, owner) {
    }
    // An active mission can make the native getter use the current cache
    // even while its selected-difficulty flag stays set.
-   // Native 782063 has cached-current and direct field-current writes.
-   for(const [offset,expected] of [[70012181,"8937488bc7488b5c2438488b74244048"],[70012233,"890f488b5c2438488b7424404883c420"]]) {
+   // Native 785335 has cached-current and direct field-current writes.
+   for(const [offset,expected] of [[70058613,"8937488bc7488b5c2438488b74244048"],[70058665,"890f488b5c2438488b7424404883c420"]]) {
     const actual=Array.from(new Uint8Array(base.add(offset).readByteArray(16)),v=>v.toString(16).padStart(2,'0')).join('');
     if(actual!==expected)throw Error('Waypoint current-output signature mismatch');
     hooks.push(Interceptor.attach(base.add(offset),function(){
@@ -227,7 +227,7 @@ function readWaypointMapTemplateId(mapOf, owner) {
  }
  // Track Initialize's own history-setter call scope; its current city/instance
  // value must not become an explicit public-field difficulty choice.
- Interceptor.attach(base.add(0x42c50f0),{
+ Interceptor.attach(base.add(0x42d0650),{
   onEnter(args){
    this.initialModel=args[0];
    const stack=initializations.get(this.threadId)||[];
@@ -240,7 +240,7 @@ function readWaypointMapTemplateId(mapOf, owner) {
  });
  // Keep the original method and type6 argument. Only its field side effect
  // (the default branch shared with type0) is isolated below.
- Interceptor.attach(base.add(0x42c6310),{
+ Interceptor.attach(base.add(0x42d1870),{
   onEnter(args){try{
    const model=args[0],incoming=args[1].toInt32();
    if(model.isNull())return;
@@ -282,7 +282,7 @@ function readWaypointMapTemplateId(mapOf, owner) {
  // Exact vcall [rax+318]. RDX is the field service's int; EBX remains the
  // original instance value used by the rest of the native history method.
  // This is an instruction probe: a call listener would also trap a return.
- Interceptor.attach(base.add(0x42c63e0),function(){try{
+ Interceptor.attach(base.add(0x42d1940),function(){try{
   const stack=erosionHistories.get(this.threadId)||[],state=stack[stack.length-1];
   if(!state||!this.context.rdi.equals(state.model)||(this.context.rbp.toInt32()&255)!==6||
      this.context.rbx.toInt32()!==state.incoming||this.context.rdx.toInt32()!==state.incoming)return;
@@ -290,7 +290,7 @@ function readWaypointMapTemplateId(mapOf, owner) {
   if(!c||!c.account.equals(state.account)||!c.world.equals(state.world))return;
   this.context.rdx=ptr(state.saved);state.serviceAdjusted=true;
  }catch(e){failure(e);}});
- Interceptor.attach(base.add(0x42c6210),{
+ Interceptor.attach(base.add(0x42d1770),{
   onEnter(args){try{
    const model=args[0],incoming=args[1].toInt32();
    if(model.isNull()||model.add(0x58).readU8()!==0||!valid(incoming))return;
@@ -313,7 +313,7 @@ function readWaypointMapTemplateId(mapOf, owner) {
  // The original G-map cmp is skipped when an instance populated shared
  // selected-valid. Clearing only this stale valid bit reuses native bootstrap.
  // Use an instruction probe here too, never a function-call listener.
- Interceptor.attach(base.add(0x4f0be08),function(){try{
+ Interceptor.attach(base.add(0x4f19518),function(){try{
   const model=this.context.rbx;
   if(model.isNull()||model.add(0x58).readU8()!==0||!model.add(0x68).readU8())return;
   const c=context(model);if(!c)return;
@@ -323,7 +323,7 @@ function readWaypointMapTemplateId(mapOf, owner) {
   model.add(0x68).writeU8(0);
   report('native_field_difficulty_map_selection_reset',selected,field);
  }catch(e){failure(e);}});
- Interceptor.attach(base.add(0x42c4c10),{
+ Interceptor.attach(base.add(0x42d0170),{
   onEnter(args){
    this.model=args[0];this.output=args[1];this.forceCurrent=!!(args[2].toInt32()&255);
    this.mapInitialRead=this.returnAddress.equals(mapInitialRead);
@@ -381,41 +381,41 @@ function readWaypointMapTemplateId(mapOf, owner) {
 
   const base = Process.mainModule.base;
   const signatures = [
-    [0x4eede90, '4885d20f841e06000055564157488dac'],
-    [0x4eea2d0, '48895424105553574156488bec4883ec'],
-    [0x4baf5c0, '48895c2408574883ec20488b01488bd9'],
-    [0x6fb7b60, '48895c2408574883ec20488bd9e8ce43'],
-    [0x456bbb0, '48895c2408574883ec20448b812c0200'],
-    [0x456ba30, '48895c2408574883ec20488bf9e89e41'],
-    [0x3c8bbd0, '48895c24084889742410574883ec2048'],
-    [0x42ee280, '48895c2408574883ec20c70100000000'],
-    [0x4eedec5, '4c8bfa4c8bb2c0030000488bf14d85f6'],
-    [0x4eedf06, '4d8b76384d85f60f8482050000488bce'],
-    [0x4eedf13, '488bcee845be000084c00f8472050000'],
-    [0x4eedf1b, '84c00f847205000048899c24b0040000'],
-    [0x4eedf87, '80b86c030000020f84f1040000488bce'],
-    [0x4eedf9c, '84c00f84e1040000498bcee8a4fee5fe'],
-    [0x4eedfac, '84c00f84d1040000488bcee86475e5fe'],
-    [0x4eee042, '41387e3c7406418b4e38eb10498b4628'],
-    [0x4eee06a, '488bcee84e15ccff488bc8e8b60a37ff'],
-    [0x4eee436, '488bd84885c0743d488bc8e84a94ce01'],
-    [0x4eee46e, 'ba48060000488bcbe8a597a0ff488d4c'],
-    [0x4eee47b, '488d4c2450e81b9025fc488bbc247804'],
-    [0x4eea2f1, '84c00f84db030000488bcfe81f320000'],
-    [0x4eea301, '84c00f84cb030000488bcfe8af52ccff'],
-    [0x4eea311, '4885c00f84ba030000488bcfe89e52cc'],
-    [0x4eea32a, '4885c00f84a10300004889b424900000'],
-    [0x4eea37f, '4084f60f8526030000498bd6e8d07400'],
-    [0x4eea390, '488bf04885c00f8412030000488bd04c'],
-    [0x4eea563, '488bcee8e538e6fe84c00f846b010000'],
-    [0x4eea56b, '84c00f846b010000488bcfe8a5afe5fe'],
-    [0x4eea600, '385e3c74058b5e38eb0c488b46284885'],
-    [0x4eea622, '488b5d304885db7431e8f04abcfe488b'],
-    [0x4eea666, 'e84513e6fe488b5dd84885db743a488b'],
-    [0x4eea66b, '488b5dd84885db743a488b0d0ddff906'],
-    [0x4ef9e11, '3bc3488b5c24307508b0014883c4205f'],
-    [0x42c6516, '8b08e86352aeff33f64885c07406488b'],
-    [0x42c6542, '8b08e83752aeff4885c07406488b4008'],
+    [0x4efaec0, '4885d20f841e06000055564157488dac'],
+    [0x4ef7300, '48895424105553574156488bec4883ec'],
+    [0x4bbb950, '48895c2408574883ec20488b01488bd9'],
+    [0x6fc5960, '48895c2408574883ec20488bd9e8ce43'],
+    [0x45771a0, '48895c2408574883ec20448b812c0200'],
+    [0x4577020, '48895c2408574883ec20488bf9e8dec3'],
+    [0x3c8fa00, '48895c24084889742410574883ec2048'],
+    [0x42f9740, '48895c2408574883ec20c70100000000'],
+    [0x4efaef5, '4c8bfa4c8bb2c0030000488bf14d85f6'],
+    [0x4efaf36, '4d8b76384d85f60f8482050000488bce'],
+    [0x4efaf43, '488bcee825c5000084c00f8472050000'],
+    [0x4efaf4b, '84c00f847205000048899c24b0040000'],
+    [0x4efafb7, '80b86c030000020f84f1040000488bce'],
+    [0x4efafcc, '84c00f84e1040000498bcee8d4b6e5fe'],
+    [0x4efafdc, '84c00f84d1040000488bcee8942de5fe'],
+    [0x4efb072, '41387e3c7406418b4e38eb10498b4628'],
+    [0x4efb09a, '488bcee8ae08ccff488bc8e806f236ff'],
+    [0x4efb466, '488bd84885c0743d488bc8e8eaa1ce01'],
+    [0x4efb49e, 'ba48060000488bcbe82588a0ff488d4c'],
+    [0x4efb4ab, '488d4c2450e8ebd624fc488bbc247804'],
+    [0x4ef7321, '84c00f84db030000488bcfe81f320000'],
+    [0x4ef7331, '84c00f84cb030000488bcfe80f46ccff'],
+    [0x4ef7341, '4885c00f84ba030000488bcfe8fe45cc'],
+    [0x4ef735a, '4885c00f84a10300004889b424900000'],
+    [0x4ef73af, '4084f60f8526030000498bd6e8d07400'],
+    [0x4ef73c0, '488bf04885c00f8412030000488bd04c'],
+    [0x4ef7593, '488bcee815f1e5fe84c00f846b010000'],
+    [0x4ef759b, '84c00f846b010000488bcfe8d567e5fe'],
+    [0x4ef7630, '385e3c74058b5e38eb0c488b46284885'],
+    [0x4ef7652, '488b5d304885db7431e800b9bbfe488b'],
+    [0x4ef7696, 'e875cbe5fe488b5dd84885db743a488b'],
+    [0x4ef769b, '488b5dd84885db743a488b0ded26fa06'],
+    [0x4f07521, '3bc3488b5c24307508b0014883c4205f'],
+    [0x42d1a76, '8b08e89328aeff33f64885c07406488b'],
+    [0x42d1aa2, '8b08e86728aeff4885c07406488b4008'],
   ];
   const fieldMaps = new Set(LAUNCH.field_map_ids || []);
   const allowedMap = id => id === 610001001 || fieldMaps.has(id);
@@ -466,13 +466,13 @@ function readWaypointMapTemplateId(mapOf, owner) {
       setupRva = rva;
       hooks.push(Interceptor.attach(base.add(rva), callbacks));
     }
-    const ownerOf = fn(0x4baf5c0, 'pointer', ['pointer']);
-    const netModeOf = fn(0x6fb7b60, 'int', ['pointer']);
-    const accountOf = fn(0x456bbb0, 'pointer', ['pointer']);
-    const sessionOf = fn(0x456ba30, 'pointer', ['pointer']);
-    const mapOf = fn(0x42ee280, 'pointer', ['pointer', 'pointer']);
-    const joinOf = fn(0x3c8bbd0, 'pointer', ['pointer']);
-    const joinVtable = base.add(0x9c95248);
+    const ownerOf = fn(0x4bbb950, 'pointer', ['pointer']);
+    const netModeOf = fn(0x6fc5960, 'int', ['pointer']);
+    const accountOf = fn(0x45771a0, 'pointer', ['pointer']);
+    const sessionOf = fn(0x4577020, 'pointer', ['pointer']);
+    const mapOf = fn(0x42f9740, 'pointer', ['pointer', 'pointer']);
+    const joinOf = fn(0x3c8fa00, 'pointer', ['pointer']);
+    const joinVtable = base.add(0x9ca4e98);
 
     function joinEvidence(system) {
       try {
@@ -504,7 +504,7 @@ function readWaypointMapTemplateId(mapOf, owner) {
       const accountMap = account.add(0x360).readS32();
       if (!allowedMap(accountMap) && !allowedMap(worldMap)) return {reason:'outside_world_map_catalog'};
       const session = sessionOf(system);
-      const cachedRow = base.add(0xbe59be8).readPointer();
+      const cachedRow = base.add(0xbe6b418).readPointer();
       return {account, data:{world_map:worldMap, account_map:accountMap,
         cached_map:present(cachedRow) ? cachedRow.add(8).readS32() : null,
         online_state:live(session) ? session.add(0x70).readS32() : null,
@@ -606,48 +606,48 @@ function readWaypointMapTemplateId(mapOf, owner) {
       d.target_map_matches = true;
     }
 
-    begin(0x4eede90, 'hint', 0x498);
-    begin(0x4eea2d0, 'toggle', 0x88);
+    begin(0x4efaec0, 'hint', 0x498);
+    begin(0x4ef7300, 'toggle', 0x88);
 
-    mark(0x4eedec5, 'hint', 0, (d, cpu) => {d.widget_present = present(cpu.rdx.add(0x3c0).readPointer());});
-    mark(0x4eedf06, 'hint', 0, d => {d.entity_widget_type_accepted = true;});
-    mark(0x4eedf13, 'hint', 0, (d, cpu) => {d.target = entityEvidence(cpu.r14);});
-    mark(0x4eedf1b, 'hint', 0, (d, cpu) => {d.map_matches = lowByte(cpu.rax);});
-    mark(0x4eedf87, 'hint', 0, (d, cpu) => {d.hint_subtype_allowed = cpu.rax.add(0x36c).readU8() !== 2;});
-    mark(0x4eedf9c, 'hint', 0, (d, cpu) => {d.difficulty_matches = lowByte(cpu.rax);});
-    mark(0x4eedfac, 'hint', 0, (d, cpu) => {d.entity_eligible = lowByte(cpu.rax);});
-    mark(0x4eee042, 'hint', 0, (d, cpu, account) => {beforeTargetMap(d, cpu, account, 'rdx', 'r14');});
-    mark(0x4eee06a, 'hint', 0, (d, cpu) => {afterTargetMap(d, cpu, 'rcx');});
-    mark(0x4eee436, 'hint', 0, (d, cpu) => {d.prompt_panel_present = present(cpu.rax);});
-    mark(0x4eee46e, 'hint', 0, d => {d.prompt_registration_called = true;});
-    mark(0x4eee47b, 'hint', 0, (d, cpu) => {
+    mark(0x4efaef5, 'hint', 0, (d, cpu) => {d.widget_present = present(cpu.rdx.add(0x3c0).readPointer());});
+    mark(0x4efaf36, 'hint', 0, d => {d.entity_widget_type_accepted = true;});
+    mark(0x4efaf43, 'hint', 0, (d, cpu) => {d.target = entityEvidence(cpu.r14);});
+    mark(0x4efaf4b, 'hint', 0, (d, cpu) => {d.map_matches = lowByte(cpu.rax);});
+    mark(0x4efafb7, 'hint', 0, (d, cpu) => {d.hint_subtype_allowed = cpu.rax.add(0x36c).readU8() !== 2;});
+    mark(0x4efafcc, 'hint', 0, (d, cpu) => {d.difficulty_matches = lowByte(cpu.rax);});
+    mark(0x4efafdc, 'hint', 0, (d, cpu) => {d.entity_eligible = lowByte(cpu.rax);});
+    mark(0x4efb072, 'hint', 0, (d, cpu, account) => {beforeTargetMap(d, cpu, account, 'rdx', 'r14');});
+    mark(0x4efb09a, 'hint', 0, (d, cpu) => {afterTargetMap(d, cpu, 'rcx');});
+    mark(0x4efb466, 'hint', 0, (d, cpu) => {d.prompt_panel_present = present(cpu.rax);});
+    mark(0x4efb49e, 'hint', 0, d => {d.prompt_registration_called = true;});
+    mark(0x4efb4ab, 'hint', 0, (d, cpu) => {
       if (d.prompt_registration_called) d.prompt_widget_returned = present(cpu.rax);
     });
 
-    mark(0x4eea2f1, 'toggle', 0, (d, cpu) => {d.map_matches = lowByte(cpu.rax);});
-    mark(0x4eea301, 'toggle', 0, (d, cpu) => {d.difficulty_matches = lowByte(cpu.rax);});
-    mark(0x4eea311, 'toggle', 0, (d, cpu) => {d.map_owner_present = present(cpu.rax);});
-    mark(0x4eea32a, 'toggle', 0, (d, cpu) => {d.waypoint_manager_present = present(cpu.rax);});
-    mark(0x4eea37f, 'toggle', 0, (d, cpu) => {d.cancelled_same_target = lowByte(cpu.rsi);});
-    mark(0x4eea390, 'toggle', 0, (d, cpu) => {d.resolved_target_present = present(cpu.rax);});
-    mark(0x4eea563, 'toggle', 0, (d, cpu) => {d.target = entityEvidence(cpu.rsi);});
-    mark(0x4eea56b, 'toggle', 0, (d, cpu) => {d.entity_eligible = lowByte(cpu.rax);});
-    mark(0x4eea600, 'toggle', 0, (d, cpu, account) => {beforeTargetMap(d, cpu, account, 'rcx', 'rsi');});
-    mark(0x4eea622, 'toggle', 0, (d, cpu) => {afterTargetMap(d, cpu, 'rbx');});
-    mark(0x4eea666, 'toggle', 0, d => {d.placement_called = true;});
-    mark(0x4eea66b, 'toggle', 0, (d, cpu) => {
+    mark(0x4ef7321, 'toggle', 0, (d, cpu) => {d.map_matches = lowByte(cpu.rax);});
+    mark(0x4ef7331, 'toggle', 0, (d, cpu) => {d.difficulty_matches = lowByte(cpu.rax);});
+    mark(0x4ef7341, 'toggle', 0, (d, cpu) => {d.map_owner_present = present(cpu.rax);});
+    mark(0x4ef735a, 'toggle', 0, (d, cpu) => {d.waypoint_manager_present = present(cpu.rax);});
+    mark(0x4ef73af, 'toggle', 0, (d, cpu) => {d.cancelled_same_target = lowByte(cpu.rsi);});
+    mark(0x4ef73c0, 'toggle', 0, (d, cpu) => {d.resolved_target_present = present(cpu.rax);});
+    mark(0x4ef7593, 'toggle', 0, (d, cpu) => {d.target = entityEvidence(cpu.rsi);});
+    mark(0x4ef759b, 'toggle', 0, (d, cpu) => {d.entity_eligible = lowByte(cpu.rax);});
+    mark(0x4ef7630, 'toggle', 0, (d, cpu, account) => {beforeTargetMap(d, cpu, account, 'rcx', 'rsi');});
+    mark(0x4ef7652, 'toggle', 0, (d, cpu) => {afterTargetMap(d, cpu, 'rbx');});
+    mark(0x4ef7696, 'toggle', 0, d => {d.placement_called = true;});
+    mark(0x4ef769b, 'toggle', 0, (d, cpu) => {
       const manager = cpu.rbp.add(0x40).readPointer();
       if (d.placement_called && live(manager)) d.manager_marker_present = present(manager.add(0x90).readPointer());
     });
 
     // Map comparator adds a call return slot, push RDI and 0x20 stack.
-    mark(0x4ef9e11, null, 0x30, (d, cpu) => {
+    mark(0x4f07521, null, 0x30, (d, cpu) => {
       d.native_current_map = cpu.rax.toInt32();
       d.native_view_map = cpu.rbx.toInt32();
     });
     // The difficulty wrapper tail-jumps after restoring its original stack.
-    mark(0x42c6516, null, 0x30, (d, cpu) => {d.native_selected_difficulty = cpu.rax.readS32();});
-    mark(0x42c6542, null, 0x30, (d, cpu) => {d.native_current_difficulty = cpu.rax.readS32();});
+    mark(0x42d1a76, null, 0x30, (d, cpu) => {d.native_selected_difficulty = cpu.rax.readS32();});
+    mark(0x42d1aa2, null, 0x30, (d, cpu) => {d.native_current_difficulty = cpu.rax.readS32();});
 
     active = true;
     emit({stage:'ready', maximum_unique_rows:remaining, maximum_entry_rejections:rejectionLimit});

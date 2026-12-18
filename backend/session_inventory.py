@@ -16,7 +16,7 @@ def shop_visibility_config():
     purchase checks. Rotation shops keep their separate, disabled native scope.
     """
     import hashlib,json
-    from build_info import TARGET_CLIENT_SHA256,CATALOG_SHA256
+    from build_info import TARGET_CLIENT_REVISION,TARGET_CLIENT_SHA256,CATALOG_SHA256
     from local_settings import SHOP_COUNTRY_CODE
     products=by_id('M1ProductData');pairs=[];seen=set();windows={};excluded_recharge_count=0;slot_bundles=[]
     slot_items=by_id('M1SlotExpansionItemData');balance=singleton('M1BalanceData')
@@ -64,7 +64,7 @@ def shop_visibility_config():
     if not 0<len(pairs)<=10000:raise ValueError('Invalid ordinary shop visibility catalog size')
     pairs.sort();slot_bundles.sort()
     raw=json.dumps(pairs,separators=(',',':'),ensure_ascii=True).encode('ascii')
-    return dict(enabled=True,protocol_revision=782063,client_sha256=TARGET_CLIENT_SHA256,
+    return dict(enabled=True,protocol_revision=int(TARGET_CLIENT_REVISION),client_sha256=TARGET_CLIENT_SHA256,
         pairs=pairs,catalog_sha256=hashlib.sha256(raw).hexdigest(),
         catalog_source='M1CommonShopData/M1ProductData',catalog_source_sha256=CATALOG_SHA256,
         character_slot_bundles=slot_bundles,character_slot_limit=character_slot_limit,

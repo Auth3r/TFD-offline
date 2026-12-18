@@ -120,6 +120,8 @@ ACCOUNT_FULL_782063=[(name,INVENTORY_782063 if name=='Inventory' else deepcopy(k
 PRIVATE_WORLD_RESPONSE_782063=[(name,ACCOUNT_FULL_782063 if name=='Account' else deepcopy(kind))
                              for name,kind in PRIVATE_WORLD_RESPONSE]
 PRIVATE_WORLD_782063_CLIENT_SHA256='afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919'
+PRIVATE_WORLD_785335_CLIENT_SHA256='f1a9fa4b17c133f404cbaffa8f9499e343104472e08186ede3aa023e27509b43'
+PRIVATE_WORLD_RESPONSE_785335=deepcopy(PRIVATE_WORLD_RESPONSE_782063)
 PRIVATE_WORLD_770349_CLIENT_SHA256='a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316'
 PRIVATE_WORLD_773919_CLIENT_SHA256='59784c80eb90f47e13e72469a293d2fc9ff3d3e5c309e1896c838060f62ac896'
 
@@ -135,6 +137,8 @@ def private_world_response_schema(*, protocol_revision=770349, client_sha256=Non
         return PRIVATE_WORLD_RESPONSE_773919
     if protocol_revision==782063 and fingerprint==PRIVATE_WORLD_782063_CLIENT_SHA256:
         return PRIVATE_WORLD_RESPONSE_782063
+    if protocol_revision==785335 and fingerprint==PRIVATE_WORLD_785335_CLIENT_SHA256:
+        return PRIVATE_WORLD_RESPONSE_785335
     raise ProtocolError('unsupported private-world client profile')
 
 

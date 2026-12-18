@@ -29,6 +29,14 @@ sys.path.append(str(ROOT))
 from client_state_migration import migrate
 from session_state import read,write
 
+
+def decode_773919_season(body):
+    # This fixture is pinned to 773919, including on frozen backends.
+    from network_expansion_schemas import schema
+    from wire_schemas import parse
+    return parse(schema('M1SeasonInfo'), body)
+
+
 class SeasonMigrationTests(unittest.TestCase):
     def setUp(self):
         self.db=sqlite3.connect(':memory:');self.addCleanup(self.db.close)
@@ -39,6 +47,16 @@ class SeasonMigrationTests(unittest.TestCase):
     def migrated(self,value,season):
         with patch('instance_completion.season_at',return_value=season):
             return migrate('season_info',value,db=self.db,uid=7)
+
+    def test_startup_reader_preserves_progress_and_rejects_extra_tail(self):
+        from network_expansion_schemas import schema
+        from protocol import ProtocolError, Reader
+        from wire_schemas import encode
+        state=self.migrated(self.old,{'TemplateId':673000009})
+        wire=encode(schema('M1SeasonInfo'),state)
+        self.assertEqual(decode_773919_season(Reader(wire)),state)
+        with self.assertRaisesRegex(ProtocolError,'1 trailing bytes'):
+            decode_773919_season(Reader(wire+b'\x00'))
 
     def test_exact_old_progress_binds_without_reset_or_input_mutation(self):
         original=deepcopy(self.old)
@@ -108,7 +126,7 @@ class ConvertedV15StartupTests(unittest.TestCase):
         import login_server as login
         from storage import Store
         from protocol import Framer,frame,rpc,read_rpc,signed
-        from network_expansion_schemas import NAMES,ONEWAY,request_schema,response_schema
+        from network_expansion_schemas import NAMES,ONEWAY,request_schema
         import session_rpc_schemas as session_schemas
         import observed_rpc_schemas as observed_schemas
         import instance_query_schemas as instance_schemas
@@ -182,7 +200,7 @@ class ConvertedV15StartupTests(unittest.TestCase):
                 if proc==20000:
                     nested=body.signed(16)
                     if req>=0:answers[req]=nested
-                    if nested==2900:season_response=parse(response_schema(2900),body)['Notification']
+                    if nested==2900:season_response=decode_773919_season(body)
                 elif req==3:lobby=parse(ACCOUNT_SIMPLE,body)
                 elif req==6:world=parse(profile.schema,body)
         with store.connection() as db:

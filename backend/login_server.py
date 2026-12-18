@@ -40,7 +40,8 @@ class LocalService:
         if world_profile is not None:
             from world_compat_773919 import FreshWorldProfile773919
             from world_compat_782063 import FreshWorldProfile782063
-            if type(world_profile) not in (FreshWorldProfile773919, FreshWorldProfile782063):
+            from world_compat_785335 import FreshWorldProfile785335
+            if type(world_profile) not in (FreshWorldProfile773919, FreshWorldProfile782063, FreshWorldProfile785335):
                 raise ProtocolError('Unsupported explicit world profile')
             world_profile.bind(store)
             self.private_world_response_schema = world_profile.schema

@@ -8,12 +8,12 @@ DATA, NAMES = load_contract('matching-schemas.json', 'Matching schema build mism
 META.update(DATA['schemas'])
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=None, typed=True)
 def request_schema(proc, *, protocol_revision=None):
     legacy = schema('M1Request_'+NAMES[proc])
     if protocol_revision is None:
         return legacy
-    if protocol_revision not in (773919, 782063):
+    if type(protocol_revision) is not int or protocol_revision not in (773919, 782063, 785335):
         raise ValueError('Unsupported matching protocol revision')
     if proc not in (1310, 3300):
         return legacy

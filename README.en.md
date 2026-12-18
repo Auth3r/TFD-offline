@@ -1,5 +1,7 @@
 <h1 align="center">TFD Offline</h1>
 
+> Local 0.7.1-preview.1 candidate for 1.4.12.785335. In-game validation and the content update are pending. The published 0.7.0 downloads and results below apply only to 782063.
+
 
 
 <p align="center">The First Descendant · Game preservation and offline play</p>
