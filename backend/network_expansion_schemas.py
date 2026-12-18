@@ -29,6 +29,7 @@ _REPLY_TAILS = {
     },
 }
 _REPLY_TAILS[785335] = _REPLY_TAILS[782063]
+_REPLY_TAILS[786341] = _REPLY_TAILS[782063]
 
 @lru_cache(maxsize=None)
 def schema(name):

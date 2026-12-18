@@ -21,7 +21,7 @@ from client_state import rename_profile, _nickname_existing_store
 from local_licensing import LocalLicenseClient
 from launcher_accounts import InstanceLock
 from storage import Store
-from world_compat_785335 import prepare_fresh_account, FreshWorldProfile785335, CLIENT_SHA256
+from world_compat_786341 import prepare_fresh_account, FreshWorldProfile786341, CLIENT_SHA256
 from protocol import Reader, string
 from wire_schemas import ACCOUNT_SIMPLE, account_snapshot, encode, parse
 
@@ -43,7 +43,7 @@ class AccountRenameTests(unittest.TestCase):
         self.base = Path(self.temp.name)
         self.directory = self.base/'中文进度'
         self.directory.mkdir()
-        prepare_fresh_account(ROOT/'backend', self.directory, self.directory/'world-profile-785335.json',
+        prepare_fresh_account(ROOT/'backend', self.directory, self.directory/'world-profile-786341.json',
                               verified_game_sha256=CLIENT_SHA256, purpose='tester-local')
         self.profile = entry.inspect_profile(self.directory)
         self.save = Path(self.profile['save'])
@@ -58,7 +58,7 @@ class AccountRenameTests(unittest.TestCase):
 
     def evidence(self):
         return {str(path.relative_to(self.directory)): path.read_bytes()
-                for path in (self.directory/'world-profile-785335.json', self.directory/'migration-receipt.json',
+                for path in (self.directory/'world-profile-786341.json', self.directory/'migration-receipt.json',
                              self.directory/'licensing/local-session.json', self.directory/'licensing/local-device.json')
                 if path.is_file()}
 
@@ -109,7 +109,7 @@ class AccountRenameTests(unittest.TestCase):
                     current_store = _nickname_existing_store(Path(cold.accounts.save_path(cold.account)))
                     account = current_store.resolve_session(token)
                     self.assertEqual((self.uid, name), (account['AccountUid'], account['Name']))
-                    profile = FreshWorldProfile785335(current_store, self.directory/'world-profile-785335.json',
+                    profile = FreshWorldProfile786341(current_store, self.directory/'world-profile-786341.json',
                                                       verified_game_sha256=CLIENT_SHA256)
                     lobby = account_snapshot(account, current_store.list_characters(self.uid), current_store.selected_character(self.uid))
                     self.assertEqual(name, parse(ACCOUNT_SIMPLE, encode(ACCOUNT_SIMPLE, lobby))['Name'])
@@ -151,7 +151,7 @@ class AccountRenameTests(unittest.TestCase):
                 held.close()
 
     def test_changed_creation_or_receipt_binding_remains_rejected(self):
-        manifest = self.directory/'world-profile-785335.json'
+        manifest = self.directory/'world-profile-786341.json'
         raw = manifest.read_bytes()
         changed = json.loads(raw)
         changed['account_created_at'] = 'not-the-account'

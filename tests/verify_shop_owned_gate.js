@@ -3,8 +3,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const source=fs.readFileSync(process.argv[2]||path.join(__dirname,'../source/backend/tools/launcher_shop_bridge.js'),'utf8');
 // All addresses and field offsets are fixed by the independently reviewed
 // target contract, not extracted from the implementation under test.
-const SIG={0x3e1a360:'48896c24184889742420574883ec6048',0x46f3770:'48895c2408574883ec20488b01488bd9',
- 0x46f78ab:'e8c0beffff84c0755b',0x46f747b:'e8f0c2ffff84c07559',0x46f707a:'e8f1c6ffff84c07514'};
+const SIG={0x3e19b80:'48896c24184889742420574883ec6048',0x46f2f20:'48895c2408574883ec20488b01488bd9',
+ 0x46f705b:'e8c0beffff84c0755b',0x46f6c2b:'e8f0c2ffff84c07559',0x46f682a:'e8f1c6ffff84c07514'};
 function run(o={}){
  const mem=new Map(),hooks=new Map(),events=[],native=[];let next=0x100000;
  class P{
@@ -27,7 +27,7 @@ function run(o={}){
  put(char1,0x30,o.uid??9007199254740993n);put(char2,0x30,o.secondUnowned?0:2);
  if(o.deadCharacter)put(char1,8,0x60000000);
  const chars=o.multiple?[101000010,101000011]:[101000010];
- const cfg={enabled:true,protocol_revision:785335,client_sha256:'f1a9fa4b17c133f404cbaffa8f9499e343104472e08186ede3aa023e27509b43',
+ const cfg={enabled:true,protocol_revision:786341,client_sha256:'efd81d886e972ab4f2275d4d56b38f13790f18e9dd93d753463c831c948923a9',
   catalog_source_sha256:'a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316',utc_sale_window:true,
   pairs:[[103020960,103958017,'0','0']],catalog_sha256:'a'.repeat(64),character_slot_limit:60,
   character_slot_bundles:o.noBundle?[]:[[103020960,103958017,chars,o.noGift?0:1,o.noOther?0:4]]};
@@ -36,33 +36,33 @@ function run(o={}){
   Interceptor:{attach(p,h){assert(!hooks.has(p.n),'duplicate hook');hooks.set(p.n,h);return {detach(){hooks.delete(p.n);}};},flush(){}},
   NativeFunction:function(p){native.push(p.n-base.n);return(...args)=>{
    switch(p.n-base.n){
-    case 0x73d3f80:return o.noPlayer?ptr(0):pc;
-    case 0x45771a0:return account;
-    case 0x6fc5960:return o.mode??0;
-    case 0x17ba180:assert(args[0].equals(ui.add(0x718)));return ptr(mem.get(ui.n+0x718)||0);
-    case 0x41772f0:assert(args[0].equals(account));return o.nullCharacter?ptr(0):args[1]===101000010?char1:char2;
+    case 0x73d2dd0:return o.noPlayer?ptr(0):pc;
+    case 0x45769c0:return account;
+    case 0x6fc4840:return o.mode??0;
+    case 0x17ba2c0:assert(args[0].equals(ui.add(0x718)));return ptr(mem.get(ui.n+0x718)||0);
+    case 0x4176a70:assert(args[0].equals(account));return o.nullCharacter?ptr(0):args[1]===101000010?char1:char2;
     default:throw Error('unreviewed NativeFunction '+(p.n-base.n).toString(16));
    }
   };}};
  vm.runInNewContext(source,context,{timeout:1000});
- if(o.unverified||o.noGift||o.noOther){assert(!hooks.has(base.n+0x4df8e70));return {result:0,events,native};}
- for(const r of [0x4df8e70,0x4177580,0x4176d10,0x418ea30])assert(hooks.has(base.n+r),'missing owned-character hook '+r.toString(16));
+ if(o.unverified||o.noGift||o.noOther){assert(!hooks.has(base.n+0x4df8560));return {result:0,events,native};}
+ for(const r of [0x4df8560,0x4176d00,0x4176490,0x418e1b0])assert(hooks.has(base.n+r),'missing owned-character hook '+r.toString(16));
  function room(thread=7,wrongCaller=false){
-  const h=hooks.get(base.n+0x4177580),f={threadId:thread,returnAddress:base.add(wrongCaller?0x4dec5c7:0x4df9406)};
+  const h=hooks.get(base.n+0x4176d00),f={threadId:thread,returnAddress:base.add(wrongCaller?0x4dec5c7:0x4df8af6)};
   h.onEnter.call(f,[o.wrongAccountPointer?otherAccount:account]);
   if(!o.skipCount){
-   const a=hooks.get(base.n+0x4176d10),cf={threadId:thread,returnAddress:base.add(o.wrongCountCaller?0x416e898:0x41775a7)};
+   const a=hooks.get(base.n+0x4176490),cf={threadId:thread,returnAddress:base.add(o.wrongCountCaller?0x416e898:0x4176d27)};
    a.onEnter.call(cf,[account,out]);a.onLeave.call(cf,o.wrongOutReturn?ptr(1):out);
   }
   if(!o.skipCapacity){
-   const a=hooks.get(base.n+0x418ea30),cf={threadId:thread,returnAddress:base.add(o.wrongCapacityCaller?0x416e8a5:0x41775b4)};
+   const a=hooks.get(base.n+0x418e1b0),cf={threadId:thread,returnAddress:base.add(o.wrongCapacityCaller?0x416e8a5:0x4176d34)};
    a.onEnter.call(cf,[o.wrongInventory?ptr(9):inventory,ptr(o.wrongInventoryType?2:3)]);a.onLeave.call(cf,ptr(o.capacity??60));
   }
   if(o.switchAccount)put(account,0x28,2);
   if(o.switchProduct)put(row,8,99999999);
   let value=o.original??0;const ret={toInt32:()=>value,replace:n=>value=n};h.onLeave.call(f,ret);return value;
  }
- const buy=hooks.get(base.n+0x4df8e70),bf={threadId:7};buy.onEnter.call(bf,[ui]);
+ const buy=hooks.get(base.n+0x4df8560),bf={threadId:7};buy.onEnter.call(bf,[ui]);
  if(o.nestedInvalid){
   put(row,8,99999999);const nf={threadId:7};buy.onEnter.call(nf,[ui]);assert.equal(room(),0,'invalid nested purchase inherited outer permission');buy.onLeave.call(nf);put(row,8,103958017);
  }
@@ -70,9 +70,9 @@ function run(o={}){
  const result=room(7,o.wrongCaller);buy.onLeave.call(bf);
  if(o.afterLeave)assert.equal(room(),0,'completed purchase leaked permission');
  // Original category scope and caller distinctions remain independently live.
- for(const caller of [0x46f78b0,0x46f7480,0x46f707f,0x46ebb41]){
+ for(const caller of [0x46f7060,0x46f6c30,0x46f682f,0x46ebb41]){
   put(account,0x28,o.foreignAccount?2:1);put(row,8,103958017);
-  const h=hooks.get(base.n+0x46f3770),f={returnAddress:base.add(caller)};let value=1;
+  const h=hooks.get(base.n+0x46f2f20),f={returnAddress:base.add(caller)};let value=1;
   h.onEnter.call(f,[product]);h.onLeave.call(f,{toInt32:()=>value,replace:v=>value=v});
   assert.equal(value,o.foreignAccount||o.mode||o.role===2||o.noPlayer?1:caller===0x46ebb41?1:0,'category visibility scope changed');
  }
@@ -89,7 +89,7 @@ for(const o of [{uid:0},{uid:-1},{multiple:true,secondUnowned:true},{deadCharact
  const r=run(o);assert.equal(r.result,0,JSON.stringify(o));assert.equal(r.events.filter(e=>e.event==='native_shop_owned_character_purchase_continued').length,0);checks.push(o);
 }
 for(const o of [{unverified:true},{noGift:true},{noOther:true}]){
- const r=run(o);assert.equal(r.result,0);assert(!r.native.includes(0x17ba180)&&!r.native.includes(0x41772f0));checks.push(o);
+ const r=run(o);assert.equal(r.result,0);assert(!r.native.includes(0x17ba2c0)&&!r.native.includes(0x4176a70));checks.push(o);
 }
 const unchanged=run({original:1});assert.equal(unchanged.result,1);assert(!unchanged.events.some(e=>e.event==='native_shop_owned_character_purchase_continued'));checks.push({original:1});
 console.log(JSON.stringify({passed:true,cases:checks.length,old_visibility_callers_retained:true,all_characters_live_owned_only:true,

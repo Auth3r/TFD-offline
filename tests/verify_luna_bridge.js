@@ -11,12 +11,12 @@ function fixture(o={}){
  ability.add(0x10).writePointer(klass);setName(klass.add(0x18),o.skill||'Skill_Luna_Rune01_Active02_C');
  setName(asset.add(0x18),o.asset||'NS_Luna_Rune01_AOE');
  const keyAt=alloc(8),keyId=setName(keyAt,o.key||'Damage');
- iface.writePointer(ifaceVtable);ifaceVtable.add(0x258).writePointer(base.add(o.wrongRemove?0x4754c30:0x4760990));
+ iface.writePointer(ifaceVtable);ifaceVtable.add(0x258).writePointer(base.add(o.wrongRemove?0x4754c30:0x4760140));
  pc.add(0x108).writeU8(o.role??3);pc.add(0x298).writePointer(o.foreignPawn?otherWorld:owner);pc.add(0x830).writePointer(service);
  cells.set(account.n+0x28,o.foreignUid?9007199254740992n:9007199254740993n);
  world.add(0x1c0).writePointer(o.worldTimers?ptr(0):gameInstance);world.add(0x410).writePointer(o.noTimers?ptr(0):timers);gameInstance.add(0xf0).writePointer(o.noTimers?ptr(0):timers);
  ability.add(0x1b2).writeU8(o.inactiveAbility?0:1);if(o.deadAbility)ability.add(8).writeU32(0x20000000);
- particle.writePointer(base.add(o.wrongVtable?0x91e5528:0x91f4128));particle.add(0x5a0).writeU8(o.pool??0);particle.add(0x92).writeU8(o.inactiveParticle?0:4);
+ particle.writePointer(base.add(o.wrongVtable?0x91e5528:0x91f3028));particle.add(0x5a0).writeU8(o.pool??0);particle.add(0x92).writeU8(o.inactiveParticle?0:4);
  particle.add(0x568).writePointer(o.noController?ptr(0):alloc());particle.add(0x5d4).writeU32(o.badState?0x80:0);particle.add(0x598).writeU32(0x20);
  const cfg=alloc(0x100);cfg.add(0x10).writePointer(asset);cfg.add(0x18).writeFloat(o.delay??0);cfg.add(0x80).writeU8(o.notWithAbility?0:1);cfg.add(0x81).writeU8(o.immediate?1:0);cfg.add(0x83).writeU8(o.cfgPooled?1:0);
  const outerOut=alloc(16),innerOut=alloc(16);array(outerOut,[particle]);array(innerOut,[particle]);
@@ -24,31 +24,31 @@ function fixture(o={}){
  rows.writeU8(o.wrongKind?2:1);rows.add(1).writeU8(o.force?1:0);rows.add(4).writeS32(particle.add(12).readS32());rows.add(8).writeU32(entry(particle).add(16).readU32());
  const env=m.context((r,ret,args)=>{
   switch(r){
-   case 0x51f7610:return(at,out)=>{const name=names.get(Number(cells.get(at.n)))||'';out.writePointer(m.text(name));out.add(8).writeS32(name.length+1);out.add(12).writeS32(name.length+1);return out;};
+   case 0x51f6c30:return(at,out)=>{const name=names.get(Number(cells.get(at.n)))||'';out.writePointer(m.text(name));out.add(8).writeS32(name.length+1);out.add(12).writeS32(name.length+1);return out;};
    case 0x1148ba0:return out=>{calls.push({kind:'string_destructor',struct:out.n});};
-   case 0x53d9f40:return(nil,index)=>{assert(nil.isNull());const serial=999+index;m.entry(ability).add(16).writeU32(serial);return serial;};
-   case 0x3b1e0d0:return p=>{assert(p.equals(iface));return owner;};
-   case 0x13a2260:return p=>p.equals(particle)&&o.foreignWorld?otherWorld:world;
-   case 0x6fa9d40:return()=>world;
-   case 0x7b205f0:return()=>o.noPlayer?ptr(0):pc;
-   case 0x45771a0:return()=>account;
-   case 0x6fc5960:return()=>o.mode??0;
-   case 0x4760990:return(p,fx)=>{assert(p.equals(iface)&&fx.equals(particle));if(o.removeError)throw Error('native cleanup observation failed');calls.push({kind:'remove_aoe'});};
-   case 0x7a79270:return(t,fx)=>{assert(t.equals(timers)&&fx.equals(particle));calls.push({kind:'clear_timers'});};
+   case 0x53d94f0:return(nil,index)=>{assert(nil.isNull());const serial=999+index;m.entry(ability).add(16).writeU32(serial);return serial;};
+   case 0x3b1d8f0:return p=>{assert(p.equals(iface));return owner;};
+   case 0x13a2230:return p=>p.equals(particle)&&o.foreignWorld?otherWorld:world;
+   case 0x6fa8c20:return()=>world;
+   case 0x7b1ef10:return()=>o.noPlayer?ptr(0):pc;
+   case 0x45769c0:return()=>account;
+   case 0x6fc4840:return()=>o.mode??0;
+   case 0x4760140:return(p,fx)=>{assert(p.equals(iface)&&fx.equals(particle));if(o.removeError)throw Error('native cleanup observation failed');calls.push({kind:'remove_aoe'});};
+   case 0x7a77c90:return(t,fx)=>{assert(t.equals(timers)&&fx.equals(particle));calls.push({kind:'clear_timers'});};
    default:throw Error('Unexpected native function '+r.toString(16));
   }
  });
  if(o.gate===null)delete env.LauncherEntrySignatures;else if(o.gate!==undefined)env.LauncherEntrySignatures.characterExtrasVerified=o.gate;
  vm.runInNewContext(source,env,{timeout:1000});
  function run(){
-  assert.deepEqual([...hooks.keys()],[0x3b41920,0x3b44b50,0x3b1eae0,0x3b460d0]);
+  assert.deepEqual([...hooks.keys()],[0x3b41140,0x3b44370,0x3b1e300,0x3b458f0]);
   if(o.zeroAbilitySerial)entry(ability).add(16).writeU32(0);
-  const outer=m.enter(0x3b41920,[iface,outerOut,ptr(0),ptr(keyId)]);
-  const inner=m.enter(0x3b44b50,[iface,innerOut,ptr(0),ptr(0),cfg],o.spawnOtherThread?8:7);m.leave(inner);m.leave(outer);
+  const outer=m.enter(0x3b41140,[iface,outerOut,ptr(0),ptr(keyId)]);
+  const inner=m.enter(0x3b44370,[iface,innerOut,ptr(0),ptr(0),cfg],o.spawnOtherThread?8:7);m.leave(inner);m.leave(outer);
   if(o.recycleParticle)entry(particle).add(16).writeU32(123456);
-  const end=m.enter(0x3b1eae0,[ability,ptr(o.cancelled?1:0)]);
-  let nested=null;if(o.invalidNestedEnd)nested=m.enter(0x3b1eae0,[ability,ptr(1)]);
-  const clear=m.enter(0x3b460d0,[iface,cleanup,ptr(1)],o.cleanupOtherThread?8:7);m.leave(clear);
+  const end=m.enter(0x3b1e300,[ability,ptr(o.cancelled?1:0)]);
+  let nested=null;if(o.invalidNestedEnd)nested=m.enter(0x3b1e300,[ability,ptr(1)]);
+  const clear=m.enter(0x3b458f0,[iface,cleanup,ptr(1)],o.cleanupOtherThread?8:7);m.leave(clear);
   if(nested)m.leave(nested);m.leave(end);
   return {changed:rows.readU8()===0,autoDestroy:particle.add(0x598).readU32(),calls:calls.filter(c=>c.kind!=='string_destructor'),events};
  }

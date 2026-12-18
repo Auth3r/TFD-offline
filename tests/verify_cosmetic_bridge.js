@@ -2,10 +2,10 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const source=fs.readFileSync(process.argv[2]||process.env.TFD_INVENTORY_BRIDGE||path.join(__dirname,'../source/backend/tools/launcher_inventory_bridge.js'),'utf8');
 const kinds=[
- ['character_cosmetic_loadout',0x3747de0,0x4596080],['fellow_cosmetic_loadout',0x3747cf0,0x45963b0],
- ['skin_paints',0x37481a0,0x4595330],['character_paints',0x3748040,0x4596e10],
- ['cosmetic_inventory',0x3747ed0,0x4597100],['skin_bound_dyes',0x3748760,0x4595150],
- ['character_bound_dyes',0x3748600,0x4595270]
+ ['character_cosmetic_loadout',0x3747a00,0x4595860],['fellow_cosmetic_loadout',0x3747910,0x4595b90],
+ ['skin_paints',0x3747dc0,0x4594b10],['character_paints',0x3747c60,0x45965f0],
+ ['cosmetic_inventory',0x3747af0,0x45968e0],['skin_bound_dyes',0x3748380,0x4594930],
+ ['character_bound_dyes',0x3748220,0x4594a50]
 ];
 function run(kind,options={}){
  const memory=new Map(),hooks=new Map(),events=[],calls=[];let next=0x100000;
@@ -22,7 +22,7 @@ function run(kind,options={}){
  const base=ptr(0x140000000),self=alloc(),comp=alloc(),pc=alloc(),account=alloc(),fn=alloc(),payload=alloc(),innerPayload=alloc();
  const payloadSize={character_cosmetic_loadout:24,fellow_cosmetic_loadout:24,skin_paints:120,
   character_paints:24,cosmetic_inventory:32,skin_bound_dyes:48,character_bound_dyes:32}[kind[0]];
- put(self,0,base.add(options.badClass?0x9c983d0:0x9c93c58));put(comp,0x98,pc);
+ put(self,0,base.add(options.badClass?0x9c973f0:0x9c92c78));put(comp,0x98,pc);
  put(pc,0x108,options.role??3);put(account,0x28,options.otherAccount?2:1);
  put(fn,0xd8,base.add(options.unknownFunction?0x36bb421:kind[1]));
  function init(p){
@@ -38,16 +38,16 @@ function run(kind,options={}){
  init(payload);init(innerPayload);
  const context={Process:{mainModule:{base}},LauncherEntrySignatures:{inventoryBridgeVerified:true},LAUNCH:{account_uid:'1'},send:e=>events.push(e),
   Interceptor:{attach(p,h){hooks.set(p.n,h);}},NativeFunction:function(p){return(...args)=>{
-   if(p.n===base.n+0x46123e0)return options.noComponent?ptr(0):comp;
-   if(p.n===base.n+0x45771a0)return account;
-   if(p.n===base.n+0x6fc5960)return options.netMode??0;
+   if(p.n===base.n+0x4611bc0)return options.noComponent?ptr(0):comp;
+   if(p.n===base.n+0x45769c0)return account;
+   if(p.n===base.n+0x6fc4840)return options.netMode??0;
    assert.equal(p.n,base.n+kind[2]);assert.equal(args[0].n,self.n);assert.equal(args[1].n,payload.n);
    calls.push(kind[0]);hooks.get(p.n).onEnter.call({threadId:7},args);
   };}};
  P.prototype.toString=function(){return '0x'+this.n.toString(16);};
- context.LauncherEventRouter={register(pairs,callbacks){context.Interceptor.attach(base.add(0x53c16f0),callbacks);}};
+ context.LauncherEventRouter={register(pairs,callbacks){context.Interceptor.attach(base.add(0x53c0ca0),callbacks);}};
  vm.runInNewContext(source,context,{timeout:1000});
- const args=[self,fn,options.nullPayload?ptr(0):payload],hook=hooks.get(base.n+0x53c16f0),call={threadId:7};
+ const args=[self,fn,options.nullPayload?ptr(0):payload],hook=hooks.get(base.n+0x53c0ca0),call={threadId:7};
  hook.onEnter.call(call,args);
  if(options.nested){
   const nested={threadId:7};hook.onEnter.call(nested,[self,fn,innerPayload]);

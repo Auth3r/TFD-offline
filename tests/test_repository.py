@@ -126,14 +126,14 @@ class RepositoryChecks(unittest.TestCase):
         # Keep the source/adapter locks coherent so a missing native proof is
         # rejected by its precise profile gate rather than an unrelated hash.
         blobs = dict(self.blobs)
-        native = json.loads(blobs["backend/assets/native-entry-manifest-785335.json"])
+        native = json.loads(blobs["backend/assets/native-entry-manifest-786341.json"])
         components = json.loads(blobs["member-components.json"])
         mutate(native, components)
-        blobs["backend/assets/native-entry-manifest-785335.json"] = json.dumps(native).encode()
+        blobs["backend/assets/native-entry-manifest-786341.json"] = json.dumps(native).encode()
         source = json.loads(blobs["backend/source-manifest.json"])
         for entry in source["files"]:
-            if entry["relative"] == "assets/native-entry-manifest-785335.json":
-                entry["sha256"] = hashlib.sha256(blobs["backend/assets/native-entry-manifest-785335.json"]).hexdigest()
+            if entry["relative"] == "assets/native-entry-manifest-786341.json":
+                entry["sha256"] = hashlib.sha256(blobs["backend/assets/native-entry-manifest-786341.json"]).hexdigest()
         pairs = sorted((entry["relative"], entry["sha256"]) for entry in source["files"])
         identity = hashlib.sha256(json.dumps(pairs, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()
         source["final_source_identity_sha256"] = identity

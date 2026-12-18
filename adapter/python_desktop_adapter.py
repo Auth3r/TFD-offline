@@ -27,11 +27,11 @@ HERE = Path(__file__).absolute().parent
 CASE = HERE.parent
 SOURCE = CASE / "backend"
 PYTHON = CASE / "runtime/python.exe"
-CLIENT_SHA = "f1a9fa4b17c133f404cbaffa8f9499e343104472e08186ede3aa023e27509b43"
+CLIENT_SHA = "efd81d886e972ab4f2275d4d56b38f13790f18e9dd93d753463c831c948923a9"
 CATALOG_SHA = "a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316"
 CONTENT_SHA = "845de1063e9a1a9b0212a3f9fb7813aea331844fc4c3fa8b519138a7df81534a"
-NATIVE_MANIFEST = SOURCE / "assets/native-entry-manifest-785335.json"
-SOURCE_ID = "fef2bf81f1ee37ba011bda21497eb629b430c801c230dee58d53b3206d4b3ba8"
+NATIVE_MANIFEST = SOURCE / "assets/native-entry-manifest-786341.json"
+SOURCE_ID = "26f3ac37f6cc22111e0065734042a3cf66387f7d81210066cf7057b98a302b0e"
 FIELDS = {"SourceRoot", "PythonExecutable", "DataRoot", "GameExecutable",
           "ExpectedGameSha256", "AdapterPath"}
 sys.dont_write_bytecode = True
@@ -150,8 +150,8 @@ def validate_inputs(config):
     if manifest.get("final_source_identity_sha256") != SOURCE_ID:
         raise AdapterError("source_manifest_identity_mismatch")
     source_files = manifest.get("files", [])
-    if (not isinstance(source_files, list) or len(source_files) != 305
-            or len({row.get("relative") for row in source_files}) != 305):
+    if (not isinstance(source_files, list) or len(source_files) != 307
+            or len({row.get("relative") for row in source_files}) != 307):
         raise AdapterError("source_manifest_member_contract_mismatch")
     pairs = []
     for entry in source_files:
@@ -170,13 +170,13 @@ def validate_inputs(config):
     sys.path.insert(0, str(config.source))
     from launcher_runtime import NATIVE_LOAD_ORDER, NATIVE_DISABLED_MODULES
     native = json.loads(checked_path(NATIVE_MANIFEST, must_file=True).read_text(encoding="utf-8-sig"))
-    expected_scope = "785335-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin-missions-inventory-fortress-offline-extras"
+    expected_scope = "786341-local-matching-loot-fieldboss-shop-wallmode-activities-vessel-erosion-difficulty-relogin-missions-inventory-fortress-offline-extras"
     modules = native.get("enabled_modules", [])
     enabled = {row["relative"]: row["sha256"] for row in modules}
     # Profile management verifies source-locked bytes without claiming native
     # admission. The real run still executes entry_bridge_reader in full.
     if (native.get("target_client_sha256") != CLIENT_SHA
-            or type(native.get("target_client_revision")) is not int or native["target_client_revision"] != 785335
+            or type(native.get("target_client_revision")) is not int or native["target_client_revision"] != 786341
             or native.get("scope") != expected_scope
             or len(modules) != 30 or len(enabled) != 30
             or native.get("load_order") != list(NATIVE_LOAD_ORDER)
@@ -295,14 +295,14 @@ async def exercise(config, run, action, content):
         # Same host and protocol code as actual_service_check.py. No run/main,
         # test helper reserve_world replacement, process creation or native hook.
         from local_licensing import LocalLicenseClient
-        from world_compat_785335 import prepare_fresh_account, FreshWorldProfile785335
+        from world_compat_786341 import prepare_fresh_account, FreshWorldProfile786341
         from launcher_runtime import LauncherService
         from protocol import Framer, frame, rpc, read_rpc, read_login_response
         from wire_schemas import HANDSHAKE, LOGIN_REQUEST, CLIENT_LOGIN, encode, defaults
         import runtime_content
         fixture_data = fixture / "launcher"
         fixture_data.mkdir()
-        fixture_manifest = fixture_data / "world-profile-785335.json"
+        fixture_manifest = fixture_data / "world-profile-786341.json"
         prepare_fresh_account(config.source, fixture_data, fixture_manifest,
                               verified_game_sha256=CLIENT_SHA, purpose="tester-local")
         client = LocalLicenseClient(config.source, fixture_data)
@@ -312,7 +312,7 @@ async def exercise(config, run, action, content):
         runtime_content.bind_authorized(client).info()
         store = client.accounts.open_save(client.account, repair=False)
         session = client.runtime_session()
-        world_profile = FreshWorldProfile785335(store, fixture_manifest, verified_game_sha256=CLIENT_SHA)
+        world_profile = FreshWorldProfile786341(store, fixture_manifest, verified_game_sha256=CLIENT_SHA)
         service = await LauncherService(store, session["session_token"], log=lambda event: None,
                                        world_profile=world_profile).start(0, 0)
         ports = [service.login_port, service.game_port]
@@ -338,7 +338,7 @@ async def exercise(config, run, action, content):
         try:
             request = defaults(LOGIN_REQUEST)
             request["name"] = session["session_token"]
-            request["Revision"] = 785335
+            request["Revision"] = 786341
             writer.write(frame(rpc(101, 1, encode(LOGIN_REQUEST, request)))); await writer.drain()
             request_id, procedure, body = await response(reader)
             login = read_login_response(body)
@@ -402,7 +402,7 @@ async def exercise(config, run, action, content):
                    "stopRequested": (run / "stop-requested").exists(),
                    "cancelled": isinstance(failure, Cancelled),
                    "sourceIdentity": SOURCE_ID,
-                   "targetProtocolRevision": 785335,
+                   "targetProtocolRevision": 786341,
                    "nativeManifestSha256": digest(NATIVE_MANIFEST),
                    "worldProfileFixtureOnly": True,
                    "failureCode": str(failure) if isinstance(failure, AdapterError) else type(failure).__name__ if failure else None}

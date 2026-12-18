@@ -5,18 +5,18 @@
  'use strict';
  if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.fortressBridgeVerified!==true)throw Error('Fortress native signatures were not verified');
  const base=Process.mainModule.base;
- const nameOf=new NativeFunction(base.add(0x51f7610),'pointer',['pointer','pointer']);
+ const nameOf=new NativeFunction(base.add(0x51f6c30),'pointer',['pointer','pointer']);
  const freeString=new NativeFunction(base.add(0x1148ba0),'void',['pointer']);
- const enableTick=new NativeFunction(base.add(0x7a65250),'void',['pointer','uint8']);
+ const enableTick=new NativeFunction(base.add(0x7a63d00),'void',['pointer','uint8']);
  function name(p){const s=Memory.alloc(16);nameOf(p,s);try{const n=s.add(8).readS32();return n>0&&n<128?s.readPointer().readUtf16String(n-1):'';}finally{freeString(s);}}
- const netMode=new NativeFunction(base.add(0x6fc5960),'int',['pointer']);
- const worldOf=new NativeFunction(base.add(0x6fa9d40),'pointer',['pointer']);
+ const netMode=new NativeFunction(base.add(0x6fc4840),'int',['pointer']);
+ const worldOf=new NativeFunction(base.add(0x6fa8c20),'pointer',['pointer']);
  function authority(task){const mode=netMode(task);return mode===0||(mode===2&&typeof LauncherMultiplayerRoom!=='undefined'&&LauncherMultiplayerRoom&&LauncherMultiplayerRoom.authority(worldOf(task)));}
- const playerOf=new NativeFunction(base.add(0x73d3f80),'pointer',['pointer','int']);
- const accountOf=new NativeFunction(base.add(0x45771a0),'pointer',['pointer']);
- const mapOf=new NativeFunction(base.add(0x42f9740),'pointer',['pointer','pointer']);
+ const playerOf=new NativeFunction(base.add(0x73d2dd0),'pointer',['pointer','int']);
+ const accountOf=new NativeFunction(base.add(0x45769c0),'pointer',['pointer']);
+ const mapOf=new NativeFunction(base.add(0x42f8f90),'pointer',['pointer','pointer']);
  function finalTask(task){
-  if(task.isNull()||(task.add(8).readU32()&0x60000030)||!task.readPointer().equals(base.add(0x9b310d0))||![20,21].includes(task.add(0x670).readS32())||!authority(task))return false;
+  if(task.isNull()||(task.add(8).readU32()&0x60000030)||!task.readPointer().equals(base.add(0x9b300f0))||![20,21].includes(task.add(0x670).readS32())||!authority(task))return false;
   const pc=playerOf(task,0);if(pc.isNull())return false;
   const service=pc.add(0x830).readPointer();if(service.isNull())return false;
   const account=accountOf(service);if(account.isNull()||account.add(0x28).readS64().toString()!==LAUNCH.account_uid)return false;
@@ -44,7 +44,7 @@
   const task=goal.add(0x268).readPointer();
   return finalTask(task)&&task.add(0x460).readU8()===2&&childrenSucceeded(task);
  }
- Interceptor.attach(base.add(0x4458420),{onEnter(args){try{
+ Interceptor.attach(base.add(0x4457c70),{onEnter(args){try{
   const goal=args[0];if(!reconciliable(goal))return;
   goal.add(0x278).writeU8(1);
   send({event:'native_fortress_orphan_goal_reconciled',map_template_id:610005009,description:'Fortress Core native completed task'});
@@ -54,7 +54,7 @@
  // that override returns, so the following tick never drains the success event
  // and next-task delegates. Restore the original tick only for this completed
  // fight with a still-pending success phase; never mark an unfinished task won.
- Interceptor.attach(base.add(0x4099a80),{
+ Interceptor.attach(base.add(0x4099230),{
   onEnter(args){this.task=args[0];},
   onLeave(){try{
    const task=this.task;

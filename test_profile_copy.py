@@ -8,10 +8,13 @@ import tempfile
 
 from world_compat_782063 import FreshWorldProfile782063
 from world_compat_785335 import FreshWorldProfile785335
+from world_compat_786341 import FreshWorldProfile786341
 
 MARKER = 'independent-test-profile.json'
 MARKER_SCHEMA = 'tfd.independent-test-profile.v1'
-PROFILE = FreshWorldProfile785335.manifest_name
+CURRENT = FreshWorldProfile786341
+LEGACY = (FreshWorldProfile785335, FreshWorldProfile782063)
+PROFILE = CURRENT.manifest_name
 
 
 def _json(path):
@@ -24,13 +27,20 @@ def _json(path):
     return value
 
 
+def _profile_for(directory, local_path):
+    for profile in (CURRENT, *LEGACY):
+        if local_path(directory / profile.manifest_name).exists():
+            return profile
+    return CURRENT
+
+
 def source_layout(directory, local_path):
     directory = local_path(directory)
-    profile = FreshWorldProfile785335 if local_path(directory / PROFILE).exists() else FreshWorldProfile782063
+    profile = _profile_for(directory, local_path)
     return _layout(directory, local_path, profile)
 
 
-def _layout(directory, local_path, profile=FreshWorldProfile785335):
+def _layout(directory, local_path, profile=CURRENT):
     directory = local_path(directory)
     if not directory.is_dir():
         raise ValueError('请先选择自己已有的兼容存档。')
@@ -54,7 +64,7 @@ def _layout(directory, local_path, profile=FreshWorldProfile785335):
         path = local_path(directory / name)
         if not path.is_relative_to(directory) or not path.is_file():
             raise ValueError('存档文件缺失或路径越界，未创建测试副本。')
-    return directory, record, files, relative
+    return directory, record, files, relative, profile
 
 
 @contextmanager
@@ -102,15 +112,16 @@ def _copy_snapshot(source, staging, files, relative):
             stream.write(raw)
 
 
-def _bind_previous_copy(staging, relative, record):
+def _bind_previous_copy(staging, relative, record, source_profile):
     from types import SimpleNamespace
-    previous = FreshWorldProfile782063
-    current = FreshWorldProfile785335
-    source = previous(SimpleNamespace(path=staging / relative), staging / previous.manifest_name,
-                      verified_game_sha256=previous.client_sha256)
+    if source_profile not in LEGACY:
+        raise ValueError('只有旧版来源需要绑定转换。')
+    current = CURRENT
+    source = source_profile(SimpleNamespace(path=staging / relative), staging / source_profile.manifest_name,
+                            verified_game_sha256=source_profile.client_sha256)
     if source.record != record:
         raise ValueError('旧档归属记录已变化，请重新选择。')
-    schema = (current.imported_record_schema if record['schema'] == previous.imported_record_schema
+    schema = (current.imported_record_schema if record['schema'] == source_profile.imported_record_schema
               else current.fresh_record_schema)
     target = dict(record, schema=schema, protocol_revision=current.protocol_revision, client_sha256=current.client_sha256)
     with (staging / PROFILE).open('x', encoding='utf8') as stream:
@@ -119,7 +130,7 @@ def _bind_previous_copy(staging, relative, record):
 
 
 def _marker(directory, local_path):
-    directory, record, files, relative = _layout(directory, local_path)
+    directory, record, files, relative, _profile = _layout(directory, local_path)
     marker = _json(local_path(directory / MARKER))
     if (marker.get('schema') != MARKER_SCHEMA or marker.get('isolated') is not True
             or marker.get('account_id') != record['account_id']
@@ -147,8 +158,8 @@ def prepare_test_profile(root, selected, *, local_path, preferences, inspect_pro
         raise ValueError('独立测试档已存在；请使用现有测试档，不会覆盖或重建。')
     if selected == target or selected.is_relative_to(target) or target.is_relative_to(selected):
         raise ValueError('测试副本不能与来源重叠。')
-    source, record, files, relative = source_layout(selected, local_path)
-    previous = FreshWorldProfile782063.manifest_name in files
+    source, record, files, relative, source_profile = source_layout(selected, local_path)
+    previous = source_profile is not CURRENT
     if previous:
         from offline_entry import verified_game
         verified_game(preferences()['game'])
@@ -160,7 +171,7 @@ def prepare_test_profile(root, selected, *, local_path, preferences, inspect_pro
         with _hold_source(source, files, relative, local_path):
             _copy_snapshot(source, staging, files, relative)
             if previous:
-                source_digest = _bind_previous_copy(staging, relative, record)
+                source_digest = _bind_previous_copy(staging, relative, record, source_profile)
             profile = inspect_profile(staging)
             if profile['account_id'] != record['account_id'] or profile['username'] != record.get('username'):
                 raise ValueError('测试副本身份不一致，未切换。')
@@ -173,7 +184,7 @@ def prepare_test_profile(root, selected, *, local_path, preferences, inspect_pro
                     if not client.restore() or client.account.account_id != record['account_id']:
                         raise ValueError('旧档本地登录身份不一致，未切换。')
                     client.validate_local()
-                marker.update(source_profile=FreshWorldProfile782063.manifest_name, source_profile_sha256=source_digest)
+                marker.update(source_profile=source_profile.manifest_name, source_profile_sha256=source_digest)
             (staging / MARKER).write_text(json.dumps(marker, indent=2) + '\n', encoding='utf-8')
         if target.exists():
             raise ValueError('独立测试档已存在；不会覆盖。')
@@ -184,7 +195,7 @@ def prepare_test_profile(root, selected, *, local_path, preferences, inspect_pro
 
 def use_test_profile(root, selected, *, local_path, preferences, inspect_profile):
     root, selected, target = _scope(root, selected, local_path, preferences)
-    source, _, source_files, source_relative = source_layout(selected, local_path)
+    source, _, source_files, source_relative, _source_profile = source_layout(selected, local_path)
     target, record, files, relative = _marker(target, local_path)
     parent = local_path(root / 'data')
     with tempfile.TemporaryDirectory(prefix='test-profile-check-', dir=parent) as temporary:

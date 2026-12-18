@@ -98,7 +98,7 @@ namespace Gpw.Client
             if(!SafePath.Local(selected).Equals(folder,StringComparison.OrdinalIgnoreCase))throw new IOException("存档目录回读不一致，未切换。");
             OfflinePreferences.SaveFolder(folder);
             Stage=root["requires_test_copy"]!=null && String.Equals(root["requires_test_copy"].InnerText,"true",StringComparison.OrdinalIgnoreCase)
-                ? "已选择 782063 来源，请创建独立测试档后启动。" : "存档目录已选择";
+                ? "已选择旧来源（785335 或更早的 782063），请创建独立测试档后启动。" : "存档目录已选择";
         }
         private XmlElement AwaitProfileReceipt()
         {

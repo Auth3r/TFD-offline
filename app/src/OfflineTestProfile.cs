@@ -22,7 +22,7 @@ namespace Gpw.Client
             {
                 string folder=TestProfileDirectory;
                 string markerPath=SafePath.Local(Path.Combine(folder,"independent-test-profile.json"));
-                string profilePath=SafePath.Local(Path.Combine(folder,"world-profile-785335.json"));
+                string profilePath=SafePath.Local(Path.Combine(folder,"world-profile-786341.json"));
                 if(!File.Exists(markerPath)||!File.Exists(profilePath)||new FileInfo(markerPath).Length>65536||new FileInfo(profilePath).Length>65536)return false;
                 byte[] markerRaw=File.ReadAllBytes(markerPath),profileRaw=File.ReadAllBytes(profilePath);
                 if(markerRaw.Length>65536||profileRaw.Length>65536)return false;

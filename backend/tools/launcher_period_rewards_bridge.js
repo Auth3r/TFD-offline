@@ -6,11 +6,11 @@
  const policy=LAUNCH.period_reward_binding;if(!policy)return;
  if(typeof LauncherEntrySignatures==='undefined'||LauncherEntrySignatures.scheduledExtrasVerified!==true)throw Error('Scheduled native signatures were not verified');
  const base=Process.mainModule.base;
- const managerOf=new NativeFunction(base.add(0x1306020),'pointer',[]);
- const reference=new NativeFunction(base.add(0x13047f0),'pointer',['pointer']);
- const fname=new NativeFunction(base.add(0x51f7610),'pointer',['pointer','pointer']);
+ const managerOf=new NativeFunction(base.add(0x1305ff0),'pointer',[]);
+ const reference=new NativeFunction(base.add(0x13047c0),'pointer',['pointer']);
+ const fname=new NativeFunction(base.add(0x51f6c30),'pointer',['pointer','pointer']);
  const release=new NativeFunction(base.add(0x1148ba0),'void',['pointer']);
- const accountOf=new NativeFunction(base.add(0x45771a0),'pointer',['pointer']);
+ const accountOf=new NativeFunction(base.add(0x45769c0),'pointer',['pointer']);
  let done=false,failed=false;
  function name(p){
   const out=Memory.alloc(16);out.writeByteArray(new Uint8Array(16));fname(p,out);
@@ -35,7 +35,7 @@
  function lookup(table,tid){
   const out=Memory.alloc(16);out.writeByteArray(new Uint8Array(16));
   const vtable=table.readPointer();
-  if(![0x91b02a0,0x91aff80].some(r=>vtable.equals(base.add(r))))throw Error('Weekly table identity mismatch');
+  if(![0x91af1a0,0x91aee80].some(r=>vtable.equals(base.add(r))))throw Error('Weekly table identity mismatch');
   const fn=new NativeFunction(vtable.add(0x300).readPointer(),'pointer',['pointer','pointer','int']);
   fn(table,out,tid);const row=out.add(8).readPointer();
   if(row.isNull())return null;
@@ -51,7 +51,7 @@
   if(done||failed)return;
   try{
    // These globals are already-registered UScriptStructs, not lazy getters.
-   const poolClass=base.add(0xbdfb4b0).readPointer(),battleClass=base.add(0xbdfb870).readPointer();
+   const poolClass=base.add(0xbdf94b0).readPointer(),battleClass=base.add(0xbdf9870).readPointer();
    if(poolClass.isNull()||battleClass.isNull())return;
    const manager=managerOf();if(manager.isNull())return;
    const found=tables(manager,poolClass,battleClass);if(!found)return;

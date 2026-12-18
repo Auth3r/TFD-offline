@@ -5,24 +5,24 @@ function fixture(change,completion=false,signatureGate=true){
  class P{constructor(v){this.v=Number(v);}add(v){return new P(this.v+Number(v));}isNull(){return this.v===0;}equals(p){return this.v===p.v;}toString(){return '0x'+this.v.toString(16);}readPointer(){return new P(m.get(this.v)||0);}readU8(){return m.get(this.v)||0;}readU32(){return m.get(this.v)||0;}readS32(){return m.get(this.v)||0;}readS64(){return BigInt(m.get(this.v)||0);}writeU8(v){m.set(this.v,v);}writeS32(v){m.set(this.v,v);}}
  const a={goal:0x10000,task:0x20000,children:0x40000,pc:0x150000,service:0x160000,account:0x170000};
  const {goal,task,children,pc,service,account}=a;
- m.set(goal+0x268,task);m.set(task,base+0x9b310d0);m.set(task+0x460,2);m.set(task+0x670,21);m.set(task+0xa00,children);m.set(task+0xa08,4);
+ m.set(goal+0x268,task);m.set(task,base+0x9b300f0);m.set(task+0x460,2);m.set(task+0x670,21);m.set(task+0xa00,children);m.set(task+0xa08,4);
  m.set(pc+0x830,service);m.set(account+0x28,1);m.set('map',610005009);m.set('netMode',0);
  for(let i=0;i<4;i++){const child=0x80000+i*0x10000;m.set(children+i*8,child);m.set(child+0x460,3);m.set(child+0x2a0,3);}
  if(completion){m.set(task+0x460,3);m.set(task+0x2a0,3);m.set(task+0x270,1);m.set(task+0x271,1);}
  if(change)change(m,a);
  const context={LauncherEntrySignatures:{fortressBridgeVerified:true},LauncherMultiplayerRoom:{authority:w=>!!m.get('authority')&&w.v===0x180000},Process:{mainModule:{base:new P(base)}},LAUNCH:{account_uid:'1'},Memory:{alloc(){allocation+=32;return new P(allocation);}},send:e=>events.push(e),Interceptor:{attach(p,h){hooks.set(p.v-base,h);}},NativeFunction:function(p){switch(p.v-base){
-  case 0x51f7610:case 0x1148ba0:return ()=>{};
-  case 0x7a65250:return (p,v)=>ticks.push([p.v,v]);
-  case 0x6fc5960:return ()=>m.get('netMode');
-  case 0x6fa9d40:return ()=>new P(m.get('otherWorld')?0x190000:0x180000);
-  case 0x73d3f80:return ()=>new P(m.get('noPlayer')?0:pc);
-  case 0x45771a0:return ()=>new P(m.get('noAccount')?0:account);
-  case 0x42f9740:return out=>{out.writeS32(m.get('map'));return out;};
+  case 0x51f6c30:case 0x1148ba0:return ()=>{};
+  case 0x7a63d00:return (p,v)=>ticks.push([p.v,v]);
+  case 0x6fc4840:return ()=>m.get('netMode');
+  case 0x6fa8c20:return ()=>new P(m.get('otherWorld')?0x190000:0x180000);
+  case 0x73d2dd0:return ()=>new P(m.get('noPlayer')?0:pc);
+  case 0x45769c0:return ()=>new P(m.get('noAccount')?0:account);
+  case 0x42f8f90:return out=>{out.writeS32(m.get('map'));return out;};
   default:throw Error('Unexpected native '+p);
  }}};
  if(signatureGate===null)delete context.LauncherEntrySignatures;
  else context.LauncherEntrySignatures.fortressBridgeVerified=signatureGate;
- vm.runInNewContext(source,context);const hook=hooks.get(completion?0x4099a80:0x4458420);
+ vm.runInNewContext(source,context);const hook=hooks.get(completion?0x4099230:0x4457c70);
  hook.onEnter([new P(completion?task:goal)]);if(completion)hook.onLeave();
  return {m,events,ticks,goal,task,hook,P};
 }

@@ -4,6 +4,6 @@
   <PythonExecutable>runtime/python.exe</PythonExecutable>
   <DataRoot>data/python-backend</DataRoot>
   <GameExecutable />
-  <ExpectedGameSha256>f1a9fa4b17c133f404cbaffa8f9499e343104472e08186ede3aa023e27509b43</ExpectedGameSha256>
+  <ExpectedGameSha256>efd81d886e972ab4f2275d4d56b38f13790f18e9dd93d753463c831c948923a9</ExpectedGameSha256>
   <AdapterPath>adapter/python_desktop_adapter.py</AdapterPath>
 </PythonBackend>

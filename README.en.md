@@ -1,6 +1,6 @@
 <h1 align="center">TFD Offline</h1>
 
-> Local 0.7.1-preview.1 candidate for 1.4.12.785335. In-game validation and the content update are pending. The published 0.7.0 downloads and results below apply only to 782063.
+> Local 0.7.2-preview.1 candidate for 1.4.12.786341 (Steam Build 27471502), client SHA-256 `efd81d886e972ab4f2275d4d56b38f13790f18e9dd93d753463c831c948923a9` (230631392 bytes). Shop content is re-extracted from the 27471502 client; in-game validation and publication are pending. The published 0.7.0 downloads and results below apply only to 782063.
 
 
 

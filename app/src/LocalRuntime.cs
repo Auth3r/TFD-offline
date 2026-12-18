@@ -99,8 +99,8 @@ namespace Gpw.Client
     internal sealed partial class DirectLocalRuntime : ILaunchManager, IDisposable
     {
         public static string Entry { get { return RuntimePaths.Client; } }
-        public const string ExpectedSha256 = "f1a9fa4b17c133f404cbaffa8f9499e343104472e08186ede3aa023e27509b43";
-        public const long ExpectedBytes = 230644184;
+        public const string ExpectedSha256 = "efd81d886e972ab4f2275d4d56b38f13790f18e9dd93d753463c831c948923a9";
+        public const long ExpectedBytes = 230631392;
         public static string AppRoot { get { return RuntimePaths.AppRoot; } }
         public static string Facade { get { return RuntimePaths.Facade; } }
         public static string Core { get { return RuntimePaths.Core; } }

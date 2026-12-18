@@ -2,30 +2,30 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const source=fs.readFileSync(process.argv[2]||path.join(__dirname,'../backend/tools/launcher_shop_bridge.js'),'utf8');
 // Fixed independently observed target addresses/bytes, not scraped from the bridge.
-const SIG={0x3e1a360:'48896c24184889742420574883ec6048',0x46f3770:'48895c2408574883ec20488b01488bd9',
-0x46f78ab:'e8c0beffff84c0755b',0x46f747b:'e8f0c2ffff84c07559',0x46f707a:'e8f1c6ffff84c07514',
-0x4971120:'4885d20f849d04000055564155488bec',0x49715d0:'4885d20f84990400005541564157488d',
-0x49526c0:'48895c2418488974242055574156488d',0x41af230:'48895c24184c894c24205556574154415541564157488d6c24f04881ec10010000',
-0x41af70d:'e85e40540084c00f859d000000488b06',0x4971231:'e8fadf83ff8b5dd8eb0c8bdf48897dd0',0x4971690:'e81b8a4aff4885c00f84a903000033c0',0x495277b:'e8407a4cff4885c07434488b8e780700'};
+const SIG={0x3e19b80:'48896c24184889742420574883ec6048',0x46f2f20:'48895c2408574883ec20488b01488bd9',
+0x46f705b:'e8c0beffff84c0755b',0x46f6c2b:'e8f0c2ffff84c07559',0x46f682a:'e8f1c6ffff84c07514',
+0x49708d0:'4885d20f849d04000055564155488bec',0x4970d80:'4885d20f84990400005541564157488d',
+0x4951e70:'48895c2418488974242055574156488d',0x41ae9b0:'48895c24184c894c24205556574154415541564157488d6c24f04881ec10010000',
+0x41aee8d:'e88e40540084c00f859d000000488b06',0x49709e1:'e8cadf83ff8b5dd8eb0c8bdf48897dd0',0x4970e40:'e88b8a4aff4885c00f84a903000033c0',0x4951f2b:'e8b07a4cff4885c07434488b8e780700'};
 const directShopSIG={
- 0x41af816:'488b9c24600100004881c410010000415f415e415d415c5f5e5dc3',
- 0x4971130:'4883ec504c8bea488bf1e8f1b7f6fe4d',
- 0x41ae8a4:'e8f7883c004885c07416f7400800000060750d488b80680400004883c4205bc3'
+ 0x41aef96:'488b9c24600100004881c410010000415f415e415d415c5f5e5dc3',
+ 0x49708e0:'4883ec504c8bea488bf1e871bbf6fe4d',
+ 0x41ae024:'e897893c004885c07416f7400800000060750d488b80680400004883c4205bc3'
 };
 const clickSIG={
- 0x38dfea2:'e879c20801488b5c2430488b742440',
- 0x496c120:'4055534156488d6c24f04881ec10010000',
- 0x496c23a:'e8f12584ff4885c0742c4c8d4c2420',
- 0x496c260:'e8cb2f84ff8b442438488b5c2430',
- 0x496c372:'e8b92484ff4885c0742c4c8d4c2420',
- 0x496c398:'e8932e84ff8b5c24584c8b642450'
+ 0x38df9d2:'e8f9be0801488b5c2430488b742440',
+ 0x496b8d0:'4055534156488d6c24f04881ec10010000',
+ 0x496b9ea:'e8c12584ff4885c0742c4c8d4c2420',
+ 0x496ba10:'e89b2f84ff8b442438488b5c2430',
+ 0x496bb22:'e8892484ff4885c0742c4c8d4c2420',
+ 0x496bb48:'e8632e84ff8b5c24584c8b642450'
 };
 const relatedSIG={
- 0x496c6d1:'e8fad34aff48837da000488bd8741548',0x3e19b90:'e88b3eda00498b06488944243048c744',
- 0x4bbdacc:'488b07488bd3488bcfff905005000048',0x4e27150:'48895c24185556574154415541564157488dac2410feffff4881ecf0020000',
- 0x3911160:'4c8bdc4883ec78488b05ea5d54084885',0x4e2738a:'488b47384885c074058b5848eb03418b',
- 0x4e273e8:'e8437438ff4885c07428664489642458',0x4e273f2:'664489642458448864245b4c8d4c2458',
- 0x4e2740c:'e81f7e38ff8b4590488b7d88eb11498b'
+ 0x496be81:'e86ad44aff48837da000488bd8741548',0x3e193b0:'e8eb3dda00498b06488944243048c744',
+ 0x4bbd24c:'488b07488bd3488bcfff905005000048',0x4e26840:'48895c24185556574154415541564157488dac2410feffff4881ecf0020000',
+ 0x3910be0:'4c8bdc4883ec78488b056a4354084885',0x4e26a7a:'488b47384885c074058b5848eb03418b',
+ 0x4e26ad8:'e8d37438ff4885c07428664489642458',0x4e26ae2:'664489642458448864245b4c8d4c2458',
+ 0x4e26afc:'e8af7e38ff8b4590488b7d88eb11498b'
 };
 const warmHead=282080084,warmBody=282180089,sweetHead=282080085,sweetBody=282180090;
 // IDs and native shop membership from M1ProductData/M1CommonShopData.
@@ -45,7 +45,7 @@ function fixture(o={}){
   readS32(){if(o.readError&&this.n===ui.n+8)throw Error('observer failed');return Number(mem.get(this.n)||0);}
   readU8(){return this.readS32();}readU32(){return this.readS32()>>>0;}
   readS64(){return {toString:()=>String(mem.get(this.n)||0)};}
-  readByteArray(n){const rva=this.n-base.n;let hex=SIG[rva]||(o.directShop&&directShopSIG[rva])||(o.clickScope&&clickSIG[rva])||(o.warm&&relatedSIG[rva]);assert(hex,'unreviewed signature read');if((o.badSignature&&rva===0x41af70d)||(o.badShopGetter&&rva===0x41ae8a4)||rva===o.badClickSignature||rva===o.badRelatedSignature)hex='00'+hex.slice(2);return Uint8Array.from(Buffer.from(hex,'hex').subarray(0,n)).buffer;}
+  readByteArray(n){const rva=this.n-base.n;let hex=SIG[rva]||(o.directShop&&directShopSIG[rva])||(o.clickScope&&clickSIG[rva])||(o.warm&&relatedSIG[rva]);assert(hex,'unreviewed signature read');if((o.badSignature&&rva===0x41aee8d)||(o.badShopGetter&&rva===0x41ae024)||rva===o.badClickSignature||rva===o.badRelatedSignature)hex='00'+hex.slice(2);return Uint8Array.from(Buffer.from(hex,'hex').subarray(0,n)).buffer;}
  }
  const ptr=n=>new P(n),base=ptr(0x140000000),ui=ptr(0x1000),nested=ptr(0x2000),product=ptr(0x3000),pc=ptr(0x4000),comp=ptr(0x5000),account=ptr(0x6000),row=ptr(0x7000),other=ptr(0x8000);
  const shopSystem=ptr(0x9000);
@@ -56,12 +56,12 @@ function fixture(o={}){
  put(pc,0x108,o.role??3);put(pc,0x830,comp);put(account,0x28,o.foreign?2:1);
  put(account,0x468,shopSystem);put(shopSystem,8,o.deadShopSystem?0x60000000:0);
  if(o.clickScope){
-  put(base,0x9ee0fc0,base.add(0x9ed6508));
-  put(base,0x9ee0fc8,base.add(o.badClickSlot?0x38dc3b0:0x38dfdd0));
+  put(base,0x9edffd0,base.add(0x9ed5518));
+  put(base,0x9edffd8,base.add(o.badClickSlot?0x38dc3b0:0x38df900));
  }
  if(o.warm){
-  put(base,0x9e5feb8+0x550,base.add(o.badRelatedSlot?0x4e1a3d1:0x4e27150));
-  put(popup,0,base.add(o.badPopupVtable?0x9e4fa68:0x9e5feb8));
+  put(base,0x9e5eec8+0x550,base.add(o.badRelatedSlot?0x4e1a3d1:0x4e26840));
+  put(popup,0,base.add(o.badPopupVtable?0x9e4fa68:0x9e5eec8));
   put(popup,0x3c0,o.badBinding?other:data);
   put(data,8,o.deadItemData?0x60000000:0);
   put(data,0x10,customizingClass);
@@ -79,41 +79,41 @@ function fixture(o={}){
  if(o.deadProduct)put(product,8,0x60000000);if(o.deadUI)put(ui,8,0x60000000);
  const current=BigInt(now)*10000n+621355968000000000n;
  const start=o.future?String(current+10000n):'0',end=o.expired?String(current):o.expireDuring?String(current+10000n):'0';
- const ctx={LAUNCH:{account_uid:'1',shop_visibility:{enabled:true,protocol_revision:785335,client_sha256:'f1a9fa4b17c133f404cbaffa8f9499e343104472e08186ede3aa023e27509b43',catalog_source_sha256:'a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316',utc_sale_window:true,catalog_sha256:'a'.repeat(64),pairs:o.warm?warmProducts.map(([shop,tid,_items,saleEnd])=>
+ const ctx={LAUNCH:{account_uid:'1',shop_visibility:{enabled:true,protocol_revision:786341,client_sha256:'efd81d886e972ab4f2275d4d56b38f13790f18e9dd93d753463c831c948923a9',catalog_source_sha256:'a601a30da965e1b0e7826ba52b957173f47ab41bb29273611cbc4c4ca95ce316',utc_sale_window:true,catalog_sha256:'a'.repeat(64),pairs:o.warm?warmProducts.map(([shop,tid,_items,saleEnd])=>
   [shop,tid,'639294587990000000',o.expired?String(current):saleEnd]):[[1,1234,start,end]],character_slot_bundles:[],character_slot_limit:60}},
  LauncherEntrySignatures:{shopVisibilityVerified:true,cosmeticShopLookupVerified:!o.noNewGate,shopSlotPurchaseVerified:false},
  Process:{mainModule:{name:'M1-Win64-Shipping.exe',base},arch:'x64',pointerSize:8},send:e=>events.push(e),setInterval(){},Date:{now:()=>now},
  Backtracer:{ACCURATE:'accurate',FUZZY:'fuzzy'},Thread:{backtrace(context,kind){traceCalls++;assert.equal(kind,'accurate','unwind proof must not use guessed return addresses');assert(context.rsp instanceof P);if(o.badTrace)throw Error('accurate unwind unavailable');return traceOverride??(o.missingTrace?[]:(nativeScopes.length?[nativeScopes[nativeScopes.length-1].lookupReturn,...nativeScopes].reverse().map(s=>s.caller??s):[]));}},
  Interceptor:{flush(){},attach(p,h){assert(!hooks.has(p.n),'duplicate attach');hooks.set(p.n,h);return {detach(){hooks.delete(p.n);}};}},
- NativeFunction:function(p){return(...a)=>{switch(p.n-base.n){case 0x73d3f80:return a[0].equals(nested)||a[0].equals(shopSystem)||o.noPlayer?ptr(0):pc;case 0x45771a0:return o.otherAccountPointer?other:account;case 0x6fc5960:return o.mode??0;case 0x3911160:return customizingClass;default:throw Error('unreviewed native '+p);}};}};
+ NativeFunction:function(p){return(...a)=>{switch(p.n-base.n){case 0x73d2dd0:return a[0].equals(nested)||a[0].equals(shopSystem)||o.noPlayer?ptr(0):pc;case 0x45769c0:return o.otherAccountPointer?other:account;case 0x6fc4840:return o.mode??0;case 0x3910be0:return customizingClass;default:throw Error('unreviewed native '+p);}};}};
  vm.runInNewContext(source,ctx,{timeout:1000});
  function currentSP(){return ptr(forcedSP??(nativeScopes.length?nativeScopes[nativeScopes.length-1].stack.n-0x100:0x910000));}
- function enter(entry=0x4971120,thread=7,object=ui){
+ function enter(entry=0x49708d0,thread=7,object=ui){
   const h=hooks.get(base.n+entry);if(!h)return null;
   const stack=ptr((forcedSP??(nativeScopes.length?nativeScopes[nativeScopes.length-1].stack.n:0x900000))-0x1000);
   const caller=ptr(0x150000000+entry+nativeScopes.length*0x10),f={threadId:thread,context:{rsp:stack},returnAddress:caller};
-  const scope={h,f,stack,caller,lookupReturn:base.add(({[0x4971120]:0x4971236,[0x49715d0]:0x4971695,[0x49526c0]:0x4952780})[entry])};
+  const scope={h,f,stack,caller,lookupReturn:base.add(({[0x49708d0]:0x49709e6,[0x4970d80]:0x4970e45,[0x4951e70]:0x4951f30})[entry])};
   nativeScopes.push(scope);h.onEnter.call(f,[object]);
-  scope.helper=hooks.get(base.n+0x41af230);
+  scope.helper=hooks.get(base.n+0x41ae9b0);
   if(scope.helper){
-   scope.lookup={threadId:thread,context:{rsp:stack.add(-0x70)},returnAddress:entry===0x4971120?scope.lookupReturn:base.add(entry===0x49715d0?0x3e1a0e7:0x3e1a1fe)};
+   scope.lookup={threadId:thread,context:{rsp:stack.add(-0x70)},returnAddress:entry===0x49708d0?scope.lookupReturn:base.add(entry===0x4970d80?0x3e19907:0x3e19a1e)};
    const helperContext=o.directShop?(o.wrongShopSystem?other:shopSystem):object;
    scope.helper.onEnter.call(scope.lookup,[helperContext]);
   }
   return scope;
  }
  function clickQueries(options={}){
-  const h=hooks.get(base.n+0x496c120),helper=hooks.get(base.n+0x41af230);
+  const h=hooks.get(base.n+0x496b8d0),helper=hooks.get(base.n+0x41ae9b0);
   if(!h)return null;
-  const threadId=7,stack=ptr(0x900000),caller=base.add(options.wrongOuter?0x38dc478:0x38dfea7),helperStack=stack.sub(options.wrongStack?0x138:0x130);
+  const threadId=7,stack=ptr(0x900000),caller=base.add(options.wrongOuter?0x38dc478:0x38df9d7),helperStack=stack.sub(options.wrongStack?0x138:0x130);
   const outer={threadId,returnAddress:caller,context:{rsp:stack}},output=ptr(0x35000);
   put(stack,0,caller);h.onEnter.call(outer,[ui]);
   const results=[];
-  for(const lookupReturn of options.returnSites??[0x496c265,0x496c39d]){
+  for(const lookupReturn of options.returnSites??[0x496ba15,0x496bb4d]){
    const lookup={threadId,returnAddress:base.add(lookupReturn),context:{rsp:helperStack}};
    helper.onEnter.call(lookup,[options.foreignSystem?other:shopSystem,output,ptr(282180084)]);
-   const predicate=hooks.get(base.n+0x46f3770);
-   const state={threadId,returnAddress:base.add(0x41af712),context:{rsp:helperStack.sub(0x150),rbp:helperStack.sub(0x48),rsi:product}};
+   const predicate=hooks.get(base.n+0x46f2f20);
+   const state={threadId,returnAddress:base.add(0x41aee92),context:{rsp:helperStack.sub(0x150),rbp:helperStack.sub(0x48),rsi:product}};
    let value=1;
    predicate.onEnter.call(state,[product]);
    if(options.replacedSystem)put(account,0x468,other);
@@ -126,9 +126,9 @@ function fixture(o={}){
   return results;
  }
  function openWarmProducts(view='popup',options={}){
-  const isPopup=view==='popup',entry=isPopup?0x4e27150:0x496c120;
-  const h=hooks.get(base.n+entry),helper=hooks.get(base.n+0x41af230);
-  const threadId=7,stack=ptr(0x900000),caller=base.add(isPopup?(options.wrongOuter?0x4bb174c:0x4bbdadb):0x38dfea7);
+  const isPopup=view==='popup',entry=isPopup?0x4e26840:0x496b8d0;
+  const h=hooks.get(base.n+entry),helper=hooks.get(base.n+0x41ae9b0);
+  const threadId=7,stack=ptr(0x900000),caller=base.add(isPopup?(options.wrongOuter?0x4bb174c:0x4bbd25b):0x38df9d7);
   const sp=stack.sub(isPopup?(options.wrongStack?0x338:0x330):0x130);
   const [head,body]=options.sweet?[sweetHead,sweetBody]:[warmHead,warmBody];
   const item=options.head?head:body,requested=options.otherTid?sweetBody:item;
@@ -139,13 +139,13 @@ function fixture(o={}){
   put(queryOptions,1,!isPopup||options.wrongFilter?1:0);
   put(queryOptions,3,options.wrongKind?1:0);
   h?.onEnter.call(outer,[isPopup?popup:ui,data]);
-  const lookup={threadId,returnAddress:base.add(isPopup?(options.wrongCall?0x4e1a692:0x4e27411):0x496c39d),context:{rsp:sp}};
+  const lookup={threadId,returnAddress:base.add(isPopup?(options.wrongCall?0x4e1a692:0x4e26b01):0x496bb4d),context:{rsp:sp}};
   const system=options.foreignSystem?other:shopSystem;
   helper.onEnter.call(lookup,[system,output,ptr(requested),queryOptions]);
-  const predicate=hooks.get(base.n+0x46f3770);
+  const predicate=hooks.get(base.n+0x46f2f20);
   const accepted=[];
   for(const row of warmRows){
-   const state={threadId:options.otherThread?threadId+1:threadId,returnAddress:base.add(0x41af712),
+   const state={threadId:options.otherThread?threadId+1:threadId,returnAddress:base.add(0x41aee92),
     context:{rsp:sp.sub(0x150),rbp:sp.sub(0x48),rsi:row.object}};
    let value=1;
    predicate?.onEnter.call(state,[row.object]);
@@ -162,17 +162,17 @@ function fixture(o={}){
   if(frame.helper)frame.helper.onLeave.call(frame.lookup);
   frame.f.context={rsp:frame.stack.add(8)};frame.h.onLeave.call(frame.f);}}
  function unwind(frame,nextSP=null){const at=nativeScopes.indexOf(frame);if(at>=0)nativeScopes.splice(at);forcedSP=nextSP;}
- function visibility(caller=0x41af712,thread=7,between=null){
-  const h=hooks.get(base.n+0x46f3770);if(!h)return null;
+ function visibility(caller=0x41aee92,thread=7,between=null){
+  const h=hooks.get(base.n+0x46f2f20);if(!h)return null;
   const f={threadId:thread,returnAddress:base.add(caller),context:{rsp:currentSP()}};let value=o.original??1;
   h.onEnter.call(f,[product]);if(o.expireDuring)now+=2;if(between)between();f.context={rsp:currentSP()};
   h.onLeave.call(f,{toInt32:()=>value,replace:v=>value=v});return value;
  }
- function missingContextLookup(){const h=hooks.get(base.n+0x46f3770),f={threadId:7,returnAddress:base.add(0x41af712),context:{}};let value=1;h.onEnter.call(f,[product]);h.onLeave.call(f,{toInt32:()=>value,replace:v=>value=v});return value;}
+ function missingContextLookup(){const h=hooks.get(base.n+0x46f2f20),f={threadId:7,returnAddress:base.add(0x41aee92),context:{}};let value=1;h.onEnter.call(f,[product]);h.onLeave.call(f,{toInt32:()=>value,replace:v=>value=v});return value;}
  return {enter,clickQueries,openWarmProducts,leave,unwind,visibility,setTrace:rows=>traceOverride=rows,missingContextLookup,events,hooks,put,ui,nested,product,pc,account,row,other,get traceCalls(){return traceCalls;}};
 }
 let total=0;function check(name,fn){try{fn();total++;}catch(error){console.error('FAILED CASE: '+name);throw error;}}
-for(const [label,entry] of [['locked_outfit',0x4971120],['paint_entry_click',0x49715d0],['paint_X_purchase',0x49526c0]])check(label,()=>{
+for(const [label,entry] of [['locked_outfit',0x49708d0],['paint_entry_click',0x4970d80],['paint_X_purchase',0x4951e70]])check(label,()=>{
  const f=fixture(),scope=f.enter(entry);assert(scope,'new scope missing');assert.equal(f.visibility(),0,'known ordinary product must remain available to native reverse lookup');f.leave(scope);assert.equal(f.visibility(),1,'scope leaked after return');
 });
 check('direct_outfit_uses_the_authenticated_accounts_shop_system_without_resolving_its_world',()=>{
@@ -189,7 +189,7 @@ for(const o of [{wrongShopSystem:true},{deadShopSystem:true},{badShopGetter:true
  });
 check('direct_outfit_does_not_use_a_replaced_shop_system',()=>{
  const f=fixture({directShop:true}),scope=f.enter();
- assert.equal(f.visibility(0x41af712,7,()=>f.put(f.account,0x468,f.other)),1);
+ assert.equal(f.visibility(0x41aee92,7,()=>f.put(f.account,0x468,f.other)),1);
  f.leave(scope);
 });
 check('native_outfit_click_keeps_both_original_eligibility_and_dialog_queries',()=>{
@@ -211,11 +211,11 @@ for(const o of [{wrongShop:true},{foreign:true},{expired:true}]){
   assert.deepEqual(f.clickQueries(),[1,1]);
  });
 }
-for(const o of [{badClickSlot:true},{badClickSignature:0x496c260},{badClickSignature:0x496c398}]){
+for(const o of [{badClickSlot:true},{badClickSignature:0x496ba10},{badClickSignature:0x496bb48}]){
  check('native_outfit_click_pin_'+JSON.stringify(o),()=>{
   const f=fixture({directShop:true,clickScope:true,...o});
   assert.equal(f.clickQueries(),null);
-  assert.equal(f.visibility(0x46f78b0),0);
+  assert.equal(f.visibility(0x46f7060),0);
  });
 }
 check('live_repro_item_sweet_outfit_selects_its_own_set_and_shared_bundle',()=>{
@@ -244,7 +244,7 @@ for(const o of [{wrongOuter:true},{wrongCall:true},{wrongStack:true},{wrongMode:
   assert.deepEqual(f.openWarmProducts('popup',o),[]);
  });
 }
-for(const o of [{badRelatedSlot:true},{badRelatedSignature:0x4e2740c},{badPopupVtable:true},{badBinding:true},
+for(const o of [{badRelatedSlot:true},{badRelatedSignature:0x4e26afc},{badPopupVtable:true},{badBinding:true},
  {deadItemData:true},{badDataClass:true},{foreign:true},{mode:3},{expired:true}]){
  check('related_products_scope_guard_'+JSON.stringify(o),()=>{
   const f=fixture({directShop:true,clickScope:true,warm:true,...o});
@@ -255,27 +255,27 @@ check('unwind_without_onLeave_equal_or_higher_stack',()=>{const f=fixture(),s=f.
 for(const delta of [0,0x100])check('returned_SP_prunes_even_with_return_address_alias_'+delta,()=>{const f=fixture(),s=f.enter();f.unwind(s,s.stack.n+delta);f.setTrace([s.lookupReturn,s.caller]);assert.equal(f.visibility(),1);});
 check('unwind_without_onLeave_later_lookup_deeper_stack',()=>{const f=fixture(),s=f.enter();f.unwind(s,s.stack.n-0x2000);assert.equal(f.visibility(),1,'a deeper unrelated stack is not an active UI call');});
 check('stale_generic_caller_alias_without_UI_query_frame_stays_native',()=>{const f=fixture(),s=f.enter();f.unwind(s,s.stack.n-0x2000);f.setTrace([s.caller]);assert.equal(f.visibility(),1,'caller alias alone is not proof of the original UI call');});
-check('unwind_between_predicate_entry_and_return_preserves_result',()=>{const f=fixture(),s=f.enter();assert.equal(f.visibility(0x41af712,7,()=>f.unwind(s,s.stack.n-0x2000)),1);});
-check('backtrace_failure_keeps_original_category_path_working',()=>{const f=fixture({badTrace:true}),s=f.enter();assert.equal(f.visibility(),1);assert.equal(f.visibility(0x46f78b0),0);f.leave(s);});
-check('unwound_nested_scope_keeps_live_outer_only',()=>{const f=fixture(),outer=f.enter(),inner=f.enter(0x49715d0);f.unwind(inner);assert.equal(f.visibility(),0,'live outer scope lost after inner unwind');f.leave(outer);assert.equal(f.visibility(),1);});
-check('both_scopes_unwound_deeper_unrelated_query_stays_native',()=>{const f=fixture(),outer=f.enter();f.enter(0x49715d0);f.unwind(outer,outer.stack.n-0x4000);assert.equal(f.visibility(),1);});
-check('new_UI_entry_prunes_old_equal_stack_after_unwind',()=>{const f=fixture(),stale=f.enter();f.unwind(stale);const fresh=f.enter(0x49526c0);assert.equal(f.visibility(),0);f.leave(fresh);assert.equal(f.visibility(),1);});
-check('legitimate_lower_nested_stack_remains_authorized',()=>{const f=fixture(),outer=f.enter(),inner=f.enter(0x49715d0);assert.equal(f.visibility(),0);f.leave(inner);assert.equal(f.visibility(),0);f.leave(outer);assert.equal(f.visibility(),1);});
+check('unwind_between_predicate_entry_and_return_preserves_result',()=>{const f=fixture(),s=f.enter();assert.equal(f.visibility(0x41aee92,7,()=>f.unwind(s,s.stack.n-0x2000)),1);});
+check('backtrace_failure_keeps_original_category_path_working',()=>{const f=fixture({badTrace:true}),s=f.enter();assert.equal(f.visibility(),1);assert.equal(f.visibility(0x46f7060),0);f.leave(s);});
+check('unwound_nested_scope_keeps_live_outer_only',()=>{const f=fixture(),outer=f.enter(),inner=f.enter(0x4970d80);f.unwind(inner);assert.equal(f.visibility(),0,'live outer scope lost after inner unwind');f.leave(outer);assert.equal(f.visibility(),1);});
+check('both_scopes_unwound_deeper_unrelated_query_stays_native',()=>{const f=fixture(),outer=f.enter();f.enter(0x4970d80);f.unwind(outer,outer.stack.n-0x4000);assert.equal(f.visibility(),1);});
+check('new_UI_entry_prunes_old_equal_stack_after_unwind',()=>{const f=fixture(),stale=f.enter();f.unwind(stale);const fresh=f.enter(0x4951e70);assert.equal(f.visibility(),0);f.leave(fresh);assert.equal(f.visibility(),1);});
+check('legitimate_lower_nested_stack_remains_authorized',()=>{const f=fixture(),outer=f.enter(),inner=f.enter(0x4970d80);assert.equal(f.visibility(),0);f.leave(inner);assert.equal(f.visibility(),0);f.leave(outer);assert.equal(f.visibility(),1);});
 for(const o of [{badTrace:true},{missingTrace:true}])check('unverified_backtrace_'+JSON.stringify(o),()=>{const f=fixture(o),s=f.enter();assert.equal(f.visibility(),1);f.leave(s);});
 check('missing_rsp_preserves_native_result',()=>{const f=fixture(),s=f.enter();assert.equal(f.missingContextLookup(),1);f.leave(s);});
-check('old_category_callers_do_not_require_backtrace',()=>{const f=fixture({badTrace:true});for(const rva of [0x46f78b0,0x46f7480,0x46f707f])assert.equal(f.visibility(rva),0);assert.equal(f.traceCalls,0);});
+check('old_category_callers_do_not_require_backtrace',()=>{const f=fixture({badTrace:true});for(const rva of [0x46f7060,0x46f6c30,0x46f682f])assert.equal(f.visibility(rva),0);assert.equal(f.traceCalls,0);});
 check('no_scope_preserves_native',()=>assert.equal(fixture().visibility(),1));
 check('old_gate_does_not_enable_new_caller',()=>{const f=fixture({noNewGate:true});assert.equal(f.enter(),null);assert.equal(f.visibility(),1);});
 for(const o of [{foreign:true},{mode:2},{mode:3},{role:2},{noPlayer:true},{deadUI:true},{deadProduct:true},{wrongShop:true},{unknownProduct:true},{recharge:true},{expired:true},{future:true},{expireDuring:true},{readError:true},{otherAccountPointer:true}])check(JSON.stringify(o),()=>{const f=fixture(o),s=f.enter();assert.equal(f.visibility(),1);f.leave(s);});
 check('bad_new_signature_stops_without_hooks',()=>{const f=fixture({badSignature:true});assert.equal(f.hooks.size,0);assert(f.events.some(e=>e.reason==='signature_guard'));});
-check('other_thread_has_no_scope',()=>{const f=fixture(),s=f.enter();assert.equal(f.visibility(0x41af712,8),1);f.leave(s);});
+check('other_thread_has_no_scope',()=>{const f=fixture(),s=f.enter();assert.equal(f.visibility(0x41aee92,8),1);f.leave(s);});
 check('unknown_caller_not_authorized_by_scope',()=>{const f=fixture(),s=f.enter();assert.equal(f.visibility(0x41a6a03),1);f.leave(s);});
-check('invalid_nested_invocation_is_barrier',()=>{const f=fixture(),outer=f.enter(),inner=f.enter(0x49715d0,7,f.nested);assert.equal(f.visibility(),1);f.leave(inner);assert.equal(f.visibility(),0);f.leave(outer);assert.equal(f.visibility(),1);});
-check('account_changed_before_return',()=>{const f=fixture(),s=f.enter();assert.equal(f.visibility(0x41af712,7,()=>f.put(f.account,0x28,2)),1);f.leave(s);});
-check('product_changed_before_return',()=>{const f=fixture(),s=f.enter();assert.equal(f.visibility(0x41af712,7,()=>f.put(f.row,8,9999)),1);f.leave(s);});
-check('shop_changed_before_return',()=>{const f=fixture(),s=f.enter();assert.equal(f.visibility(0x41af712,7,()=>f.put(f.product,0x84,2)),1);f.leave(s);});
-check('valid_nested_scope_cannot_authorize_outer_callback',()=>{const f=fixture(),s=f.enter();let inner;assert.equal(f.visibility(0x41af712,7,()=>inner=f.enter(0x49715d0)),1);f.leave(inner);f.leave(s);});
-check('scope_ended_before_return',()=>{const f=fixture(),s=f.enter();assert.equal(f.visibility(0x41af712,7,()=>f.leave(s)),1);});
+check('invalid_nested_invocation_is_barrier',()=>{const f=fixture(),outer=f.enter(),inner=f.enter(0x4970d80,7,f.nested);assert.equal(f.visibility(),1);f.leave(inner);assert.equal(f.visibility(),0);f.leave(outer);assert.equal(f.visibility(),1);});
+check('account_changed_before_return',()=>{const f=fixture(),s=f.enter();assert.equal(f.visibility(0x41aee92,7,()=>f.put(f.account,0x28,2)),1);f.leave(s);});
+check('product_changed_before_return',()=>{const f=fixture(),s=f.enter();assert.equal(f.visibility(0x41aee92,7,()=>f.put(f.row,8,9999)),1);f.leave(s);});
+check('shop_changed_before_return',()=>{const f=fixture(),s=f.enter();assert.equal(f.visibility(0x41aee92,7,()=>f.put(f.product,0x84,2)),1);f.leave(s);});
+check('valid_nested_scope_cannot_authorize_outer_callback',()=>{const f=fixture(),s=f.enter();let inner;assert.equal(f.visibility(0x41aee92,7,()=>inner=f.enter(0x4970d80)),1);f.leave(inner);f.leave(s);});
+check('scope_ended_before_return',()=>{const f=fixture(),s=f.enter();assert.equal(f.visibility(0x41aee92,7,()=>f.leave(s)),1);});
 for(const original of [0,256,257])check('low8_'+original,()=>{const f=fixture({original}),s=f.enter();assert.equal(f.visibility(),original&255?0:original);f.leave(s);});
-for(const caller of [0x46f78b0,0x46f7480,0x46f707f])check('original_category_'+caller.toString(16),()=>assert.equal(fixture({noNewGate:true}).visibility(caller),0));
+for(const caller of [0x46f7060,0x46f6c30,0x46f682f])check('original_category_'+caller.toString(16),()=>assert.equal(fixture({noNewGate:true}).visibility(caller),0));
 console.log(JSON.stringify({status:'pass',checks:total,native_functions:'controlled substitutes',game_started:false,real_UI_clicked:false}));

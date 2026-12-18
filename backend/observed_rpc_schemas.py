@@ -17,7 +17,7 @@ def request_schema(proc, *, protocol_revision=None):
     legacy = schema('M1Request_'+NAMES[proc])
     if protocol_revision is None or (type(protocol_revision) is int and protocol_revision in (770349, 773919)):
         return legacy
-    if type(protocol_revision) is not int or protocol_revision not in (782063, 785335):
+    if type(protocol_revision) is not int or protocol_revision not in (782063, 785335, 786341):
         raise ValueError('Unsupported observed RPC protocol revision')
     if proc != 11313:
         return legacy

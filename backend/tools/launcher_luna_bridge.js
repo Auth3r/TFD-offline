@@ -12,17 +12,17 @@
  // Rune06 CharmAOE_Start is a loop and must remain owned by the skill.
  const artistAssets=new Set(['NS_UltimateLuna_Rune06_SE_Debuff','NS_UltimateLuna_Rune06_CharmAOE']);
  const nf=(r,t,a)=>new NativeFunction(base.add(r),t,a);
- const nameString=nf(0x51f7610,'pointer',['pointer','pointer']);
+ const nameString=nf(0x51f6c30,'pointer',['pointer','pointer']);
  const freeString=nf(0x1148ba0,'void',['pointer']);
- const allocateSerial=nf(0x53d9f40,'uint',['pointer','int']);
- const ownerOf=nf(0x3b1e0d0,'pointer',['pointer']);
- const worldOf=nf(0x13a2260,'pointer',['pointer']);
- const actorWorld=nf(0x6fa9d40,'pointer',['pointer']);
- const playerOf=nf(0x7b205f0,'pointer',['pointer']);
- const accountOf=nf(0x45771a0,'pointer',['pointer']);
- const netMode=nf(0x6fc5960,'int',['pointer']);
- const removeFX=nf(0x4760990,'void',['pointer','pointer']);
- const clearTimers=nf(0x7a79270,'void',['pointer','pointer']);
+ const allocateSerial=nf(0x53d94f0,'uint',['pointer','int']);
+ const ownerOf=nf(0x3b1d8f0,'pointer',['pointer']);
+ const worldOf=nf(0x13a2230,'pointer',['pointer']);
+ const actorWorld=nf(0x6fa8c20,'pointer',['pointer']);
+ const playerOf=nf(0x7b1ef10,'pointer',['pointer']);
+ const accountOf=nf(0x45769c0,'pointer',['pointer']);
+ const netMode=nf(0x6fc4840,'int',['pointer']);
+ const removeFX=nf(0x4760140,'void',['pointer','pointer']);
+ const clearTimers=nf(0x7a77c90,'void',['pointer','pointer']);
  let enabled=true, errors=0, reports=0;
  const live=p=>!p.isNull()&&!(p.add(8).readU32()&0x60000030);
  function report(phase,details){
@@ -44,8 +44,8 @@
   return n;
  }
  function weakEntry(index,serial){
-  const n=base.add(0xba26314).readS32();if(index<0||index>=n||!serial)return null;
-  const chunks=base.add(0xba26300).readPointer();if(chunks.isNull())return null;
+  const n=base.add(0xba24314).readS32();if(index<0||index>=n||!serial)return null;
+  const chunks=base.add(0xba24300).readPointer();if(chunks.isNull())return null;
   const chunk=chunks.add((index>>>16)*8).readPointer();if(chunk.isNull())return null;
   const e=chunk.add((index&65535)*24);
   if(e.add(0x10).readU32()!==serial||(e.add(8).readU32()&0x30200000))return null;
@@ -54,9 +54,9 @@
  // Registered UObjects are valid before their first FWeakObjectPtr exists.
  function registered(object){
   if(!live(object))return null;
-  const index=object.add(0xc).readS32(),n=base.add(0xba26314).readS32();
+  const index=object.add(0xc).readS32(),n=base.add(0xba24314).readS32();
   if(index<0||index>=n)return null;
-  const chunks=base.add(0xba26300).readPointer();if(chunks.isNull())return null;
+  const chunks=base.add(0xba24300).readPointer();if(chunks.isNull())return null;
   const chunk=chunks.add((index>>>16)*8).readPointer();if(chunk.isNull())return null;
   const e=chunk.add((index&65535)*24);
   return e.readPointer().equals(object)&&!(e.add(8).readU32()&0x30200000)?{index,entry:e}:null;
@@ -98,19 +98,19 @@
  try{
   // Every changed layout/call boundary belongs to this one client image.
   for(const [r,hex] of [
-   [0x3b41920,'488bc44c8948204c8940184889501048'],
-   [0x3b44b50,'488bc44c8948204c8940184889501048'],
-   [0x3b460d0,'48895c24084488442418488954241055'],
-   [0x3b1eae0,'4056574883ec4880b9b2010000010fb6'],
-   [0x4760990,'488bc441554883ec4080b98402000002'],
-   [0x7a79270,'4885d20f84a70200005553488d6c24b1'],
-   [0x13a2260,'40574883ec20488b81a0000000488bf9'],
-   [0x147ca80,'40534883ec40488b0133d24c897c2420'],
-   [0x53d9f40,'40534883ec203b15c8c36406']]){
+   [0x3b41140,'488bc44c8948204c8940184889501048'],
+   [0x3b44370,'488bc44c8948204c8940184889501048'],
+   [0x3b458f0,'48895c24084488442418488954241055'],
+   [0x3b1e300,'4056574883ec4880b9b2010000010fb6'],
+   [0x4760140,'488bc441554883ec4080b98402000002'],
+   [0x7a77c90,'4885d20f84a70200005553488d6c24b1'],
+   [0x13a2230,'40574883ec20488b81a0000000488bf9'],
+   [0x147cae0,'40534883ec40488b0133d24c897c2420'],
+   [0x53d94f0,'40534883ec203b1518ae6406']]){
    const bytes=new Uint8Array(base.add(r).readByteArray(hex.length/2));
    if(Array.from(bytes,v=>v.toString(16).padStart(2,'0')).join('')!==hex)throw Error('Luna lifetime signature mismatch');
   }
-  listeners.push(Interceptor.attach(base.add(0x3b41920),{
+  listeners.push(Interceptor.attach(base.add(0x3b41140),{
    onEnter(a){
     this.scope={candidate:null,output:a[1],pending:new Map()};push(spawns,this.threadId,this.scope);
     if(!enabled)return;
@@ -139,7 +139,7 @@
     finally{scope.pending.clear();pop(spawns,this.threadId,scope);}
    }
   }));
-  listeners.push(Interceptor.attach(base.add(0x3b44b50),{
+  listeners.push(Interceptor.attach(base.add(0x3b44370),{
    onEnter(a){
     if(!enabled)return;
     const scope=top(spawns,this.threadId),c=scope&&scope.candidate;
@@ -163,7 +163,7 @@
     }catch(e){fail('particle_return',e);}
    }
   }));
-  listeners.push(Interceptor.attach(base.add(0x3b1eae0),{
+  listeners.push(Interceptor.attach(base.add(0x3b1e300),{
    onEnter(a){
     this.scope={candidate:null};push(ends,this.threadId,this.scope);
     if(!enabled||!particles.size||(a[1].toInt32()&255))return;
@@ -177,13 +177,13 @@
     pop(ends,this.threadId,this.scope);
    }
   }));
-  listeners.push(Interceptor.attach(base.add(0x3b460d0),{
+  listeners.push(Interceptor.attach(base.add(0x3b458f0),{
    onEnter(a){
     if(!enabled||!particles.size||(a[2].toInt32()&255)!==1)return;
     const scope=top(ends,this.threadId),c=scope&&scope.candidate;
     if(!c||!c.iface.equals(a[0]))return;
     try{
-     if(!a[0].readPointer().add(0x258).readPointer().equals(base.add(0x4760990)))return;
+     if(!a[0].readPointer().add(0x258).readPointer().equals(base.add(0x4760140)))return;
      const n=count(a[1],128),data=a[1].readPointer();
      for(let i=0;i<n;i++){
       const row=data.add(i*12),index=row.add(4).readS32(),serial=row.add(8).readU32();
@@ -192,7 +192,7 @@
       particles.delete(key);
       if(row.readU8()!==1||row.add(1).readU8()!==0)continue;
       const p=weakEntry(index,serial);
-      if(!p||!p.readPointer().equals(base.add(0x91f4128))||p.add(0x5a0).readU8()!==0||
+      if(!p||!p.readPointer().equals(base.add(0x91f3028))||p.add(0x5a0).readU8()!==0||
          !(p.add(0x92).readU8()&4)||p.add(0x568).readPointer().isNull()||
          (p.add(0x5d4).readU32()&0x180))continue;
       const world=worldOf(p);if(!world.equals(c.world))continue;

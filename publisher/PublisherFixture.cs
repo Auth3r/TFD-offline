@@ -51,17 +51,17 @@ namespace Gpw.Publishing
             var source=UpdateTrust.Object(UpdateTrust.Json.DeserializeObject(File.ReadAllText(path)));
             var roster=UpdateTrust.Array(source,"files").Select(UpdateTrust.Object)
                 .Select(x=>new KeyValuePair<string,string>((string)x["relative"],Hash(UpdatePaths.Child(Candidate,"backend/"+(string)x["relative"])))).ToArray();
-            if(roster.Length!=305)throw new Exception("causal negative must retain 305 rows");
+            if(roster.Length!=307)throw new Exception("causal negative must retain 307 rows");
             string identity=Publisher.SourceIdentity(roster);
             source["final_source_identity_sha256"]=identity;
             source["files"]=roster.Select(x=>new {relative=x.Key,sha256=x.Value}).ToArray();Write(path,source);
             FileText(Candidate,"adapter/python_desktop_adapter.py","SOURCE_ID = \""+identity+"\"\n");
-            foreach(string relative in new[]{"backend/assets/native-entry-manifest-785335.json","backend/source-manifest.json","adapter/python_desktop_adapter.py"})RefreshRow(plan,relative);
+            foreach(string relative in new[]{"backend/assets/native-entry-manifest-786341.json","backend/source-manifest.json","adapter/python_desktop_adapter.py"})RefreshRow(plan,relative);
             plan["source_identity_sha256"]=identity;plan["source_manifest_sha256"]=Hash(path);
         }
         static void RejectResealedNative(string name, Action<Dictionary<string,object>> mutate, string expectedReason)
         {
-            string nativePath=UpdatePaths.Child(Candidate,"backend/assets/native-entry-manifest-785335.json");
+            string nativePath=UpdatePaths.Child(Candidate,"backend/assets/native-entry-manifest-786341.json");
             string sourcePath=UpdatePaths.Child(Candidate,"backend/source-manifest.json"),adapterPath=UpdatePaths.Child(Candidate,"adapter/python_desktop_adapter.py");
             byte[] nativeBefore=File.ReadAllBytes(nativePath),sourceBefore=File.ReadAllBytes(sourcePath),adapterBefore=File.ReadAllBytes(adapterPath);
             try
@@ -83,7 +83,7 @@ namespace Gpw.Publishing
         {
             string suffix=privateEntry?"private":"clean",basePath=Path.Combine(Run,"synthetic-base-"+suffix+".zip"),root="issued-clean/";
             metadata=Path.Combine(Run,"metadata-"+suffix);Directory.CreateDirectory(metadata);
-            string[] physical={"app/bin/GPW.Client.exe","app/bin/GPW.Client.exe.config","updater/TFD.Updater.exe","offline_entry.py","legacy_import.py","client_state.py","test_profile_copy.py","adapter/python_desktop_adapter.py","backend/source-manifest.json","backend/assets/native-entry-manifest-785335.json","backend/tools/launcher_bridge.js"};
+            string[] physical={"app/bin/GPW.Client.exe","app/bin/GPW.Client.exe.config","updater/TFD.Updater.exe","offline_entry.py","legacy_import.py","client_state.py","test_profile_copy.py","adapter/python_desktop_adapter.py","backend/source-manifest.json","backend/assets/native-entry-manifest-786341.json","backend/tools/launcher_bridge.js"};
             foreach(string relative in physical){string to=UpdatePaths.Child(metadata,relative);Directory.CreateDirectory(Path.GetDirectoryName(to));File.Copy(UpdatePaths.Child(Candidate,relative),to);}
             var members=new List<object>();byte[] manifest;
             using(var zip=ZipFile.Open(basePath,ZipArchiveMode.Create))
@@ -113,18 +113,18 @@ namespace Gpw.Publishing
             Key=Path.Combine(Run,"external-signing-private.xml");GoodOutput=Path.Combine(Run,"synthetic-release");
             using(var rsa=new RSACryptoServiceProvider(2048)){rsa.PersistKeyInCsp=false;File.WriteAllText(Key,rsa.ToXmlString(true),new UTF8Encoding(false));}
             var roster=new List<KeyValuePair<string,string>>();
-            foreach(string relative in Publisher.ReviewedNativeModules.Concat(new[]{"assets/native-entry-manifest-785335.json"}))
+            foreach(string relative in Publisher.ReviewedNativeModules.Concat(new[]{"assets/native-entry-manifest-786341.json"}))
             {
                 string target=UpdatePaths.Child(Candidate,"backend/"+relative);
                 Directory.CreateDirectory(Path.GetDirectoryName(target));
                 File.Copy(UpdatePaths.Child(work,"backend/"+relative),target);
                 roster.Add(new KeyValuePair<string,string>(relative,Hash(target)));
             }
-            foreach(string relative in new[]{"assets/gm-images.zip","assets/launcher-poster.jpg","assets/logo_v2.png","world_compat_785335.py","world_compat_782063.py","assets/native-entry-manifest-782063.json","assets/native-entry-manifest.json"})
+            foreach(string relative in new[]{"assets/gm-images.zip","assets/launcher-poster.jpg","assets/logo_v2.png","world_compat_785335.py","world_compat_786341.py","world_compat_782063.py","assets/native-entry-manifest-785335.json","assets/native-entry-manifest-782063.json","assets/native-entry-manifest.json"})
             { FileText(Candidate,"backend/"+relative,"synthetic-public-asset");roster.Add(new KeyValuePair<string,string>(relative,Hash(UpdatePaths.Child(Candidate,"backend/"+relative)))); }
             for(int i=0;i<267;i++)
             { string relative=i==266?"tools/synthetic_spare_disabled_mode.js":"synthetic_"+i.ToString("D3")+".py";FileText(Candidate,"backend/"+relative,"# synthetic program bytes\n"+i);roster.Add(new KeyValuePair<string,string>(relative,Hash(UpdatePaths.Child(Candidate,"backend/"+relative)))); }
-            if(roster.Count!=305)throw new Exception("fixture roster count");
+            if(roster.Count!=307)throw new Exception("fixture roster count");
             string identity=Publisher.SourceIdentity(roster),sourceManifest=UpdatePaths.Child(Candidate,"backend/source-manifest.json");
             Write(sourceManifest,new {final_source_identity_sha256=identity,target_client_sha256=ReleaseIdentity.ClientSha256,files=roster.Select(x=>new {relative=x.Key,sha256=x.Value}).ToArray()});
             var controls=new[]{"app/bin/GPW.Client.exe","app/bin/GPW.Client.exe.config","updater/TFD.Updater.exe","offline_entry.py","client_state.py","test_profile_copy.py"};
@@ -143,7 +143,7 @@ namespace Gpw.Publishing
             FileText(Candidate,"config/python-backend.local.xml","<PublicTemplate />");
             var names=controls.Concat(new[]{"adapter/python_desktop_adapter.py","legacy_import.py","backend/source-manifest.json"}).Concat(roster.Select(x=>"backend/"+x.Key)).ToArray();
             Plan=new Dictionary<string,object>{{"schema","tfd.publish-input.v1"},{"candidate_kind","reviewed-independent-program-cohort"},{"candidate_root",Candidate},
-                {"source_identity_sha256",identity},{"source_manifest_sha256",Hash(sourceManifest)},{"source_roster_count",305},
+                {"source_identity_sha256",identity},{"source_manifest_sha256",Hash(sourceManifest)},{"source_roster_count",307},
                 {"key_id","synthetic-publisher-key"},{"channel",ReleaseIdentity.Channel},{"package_url","https://updates.invalid/fixture-program.zip"},
                 {"notes","Synthetic release only"},{"test_focus","Shared verifier and cohort consistency"},{"known_issues","No actual client or real release generated"},
                 {"program_files",names.Select(x=>Row(Candidate,x)).ToArray()}};
@@ -154,10 +154,10 @@ namespace Gpw.Publishing
             if(generate)Check("shop_slot_complete_profile_generates_and_reads_back_complete_signed_synthetic_cohort",()=>{
                 Publisher.Generate(Candidate,Input,Key,GoodOutput);
                 var report=UpdateTrust.Object(UpdateTrust.Json.DeserializeObject(File.ReadAllText(Path.Combine(GoodOutput,"publish-report.json"))));
-                if(Convert.ToInt32(report["source_members"])!=305 || Convert.ToInt32(report["program_members"])!=314 || !(bool)report["zip_readback"])
+                if(Convert.ToInt32(report["source_members"])!=307 || Convert.ToInt32(report["program_members"])!=316 || !(bool)report["zip_readback"])
                     throw new Exception("incremental positive report mismatch");
             });
-            Check("all_nine_shop_slot_function_and_caller_entries_reject_missing_changed_prefix_and_rva_after_consistent305_reseal",()=>{
+            Check("all_nine_shop_slot_function_and_caller_entries_reject_missing_changed_prefix_and_rva_after_consistent307_reseal",()=>{
                 for(int index=0;index<Publisher.ShopSlotSignatures.Length;index++)
                 {
                     int selected=index;
@@ -197,7 +197,7 @@ namespace Gpw.Publishing
         }
         static void RemainingOfflineChecks()
         {
-            Check("remaining_offline_prefix_representatives_missing_changed_after_consistent305_reseal",()=>{
+            Check("remaining_offline_prefix_representatives_missing_changed_after_consistent307_reseal",()=>{
                 foreach(int index in new[]{0,18,19,42,43,70})
                 {
                     int selected=index;
@@ -231,7 +231,7 @@ namespace Gpw.Publishing
                     contract["remaining_offline_entry_signatures"]=rows;contract["required_remaining_offline_code_entries"]=rows.Length;
                 },Publisher.RemainingOfflineProfileError);
             });
-            Check("remaining_offline_slot_representatives_missing_changed_after_consistent305_reseal",()=>{
+            Check("remaining_offline_slot_representatives_missing_changed_after_consistent307_reseal",()=>{
                 foreach(int index in new[]{0,5,6,20,21,37})
                 {
                     int selected=index;
@@ -264,20 +264,20 @@ namespace Gpw.Publishing
                     contract["remaining_offline_vtable_slots"]=rows;contract["required_remaining_offline_vtable_slots"]=rows.Length;
                 },Publisher.RemainingOfflineSlotError);
             });
-            Check("each_of_nine_added_modules_disabled_rejected_after_consistent305_reseal",()=>{
+            Check("each_of_nine_added_modules_disabled_rejected_after_consistent307_reseal",()=>{
                 foreach(string relative in Publisher.RemainingOfflineModules)
                     RejectResealedNative("remaining-module-disabled-"+Path.GetFileName(relative),native=>{
                         native["enabled_modules"]=UpdateTrust.Array(native,"enabled_modules").Where(x=>UpdateTrust.Text(UpdateTrust.Object(x),"relative")!=relative).ToArray();
                     },Publisher.NativeModuleProfileError);
             });
-            Check("remaining_offline_old_scope_or_206_total_rejected_after_consistent305_reseal",()=>{
+            Check("remaining_offline_old_scope_or_206_total_rejected_after_consistent307_reseal",()=>{
                 RejectResealedNative("remaining-old-scope",native=>native["scope"]=Publisher.NativeScope.Substring(0,Publisher.NativeScope.Length-"-offline-extras".Length),Publisher.NativeScopeError);
                 RejectResealedNative("remaining-old-206-total",native=>UpdateTrust.Object(native["signature_contract"])["required_code_entries"]=206,Publisher.NativeScopeError);
             });
         }
         static void CosmeticShopChecks()
         {
-            Check("all_eight_cosmetic_shop_entries_reject_missing_changed_rva_or_prefix_after_consistent305_reseal",()=>{
+            Check("all_eight_cosmetic_shop_entries_reject_missing_changed_rva_or_prefix_after_consistent307_reseal",()=>{
                 for(int index=0;index<Publisher.CosmeticShopSignatures.Length;index++)
                 {
                     int selected=index;
@@ -335,7 +335,7 @@ namespace Gpw.Publishing
         }
         static void RejectResealedBridge(string name,Func<string,string> mutate)
         {
-            string[] names={"backend/tools/launcher_bridge.js","backend/assets/native-entry-manifest-785335.json","backend/source-manifest.json","adapter/python_desktop_adapter.py"};
+            string[] names={"backend/tools/launcher_bridge.js","backend/assets/native-entry-manifest-786341.json","backend/source-manifest.json","adapter/python_desktop_adapter.py"};
             var old=names.Select(x=>File.ReadAllBytes(UpdatePaths.Child(Candidate,x))).ToArray();
             try
             {
@@ -442,7 +442,7 @@ namespace Gpw.Publishing
         }
         static void PaintPreviewLookupChecks()
         {
-            Check("both_paint_preview_entries_reject_missing_changed_rva_or_prefix_after_consistent305_reseal",()=>{
+            Check("both_paint_preview_entries_reject_missing_changed_rva_or_prefix_after_consistent307_reseal",()=>{
                 for(int index=0;index<Publisher.PaintPreviewLookupSignatures.Length;index++)
                 {
                     int selected=index;
@@ -502,14 +502,14 @@ namespace Gpw.Publishing
                 {
                     Check("reviewed341_prefix203_slot_cohort_signs_and_reads_back",()=>Publisher.Generate(Candidate,Input,Key,GoodOutput));
                     FourUiChecks();
-                    Write(Path.Combine(Run,"results.json"),new {synthetic_only=true,incremental_four_ui_only=true,actual_backend_305_not_packaged=true,
+                    Write(Path.Combine(Run,"results.json"),new {synthetic_only=true,incremental_four_ui_only=true,actual_backend_307_not_packaged=true,
                         game_started=false,frida_used=false,uploaded=false,passed=Results.Count,failed=0,checks=Results});
                     Console.WriteLine(Path.Combine(Run,"results.json"));return 0;
                 }
                 if(args.Length==2)
                 {
                     ShopSlotChecks(true);
-                    Write(Path.Combine(Run,"results.json"),new {synthetic_only=true,incremental_shop_slot_only=true,prior_full_profile_groups=50,actual_backend_305_not_packaged=true,
+                    Write(Path.Combine(Run,"results.json"),new {synthetic_only=true,incremental_shop_slot_only=true,prior_full_profile_groups=50,actual_backend_307_not_packaged=true,
                         game_started=false,frida_used=false,uploaded=false,passed=Results.Count,failed=0,checks=Results});
                     Console.WriteLine(Path.Combine(Run,"results.json"));return 0;
                 }
@@ -521,10 +521,10 @@ namespace Gpw.Publishing
                     var match=Regex.Match(adapter,@"^SOURCE_ID\s*=\s*['"+"\""+@"]([0-9a-f]{64})['"+"\""+@"]\s*$",RegexOptions.Multiline);
                     if(!match.Success||Publisher.SourceIdentity(roster)!=(string)source["final_source_identity_sha256"]||(string)source["final_source_identity_sha256"]!=match.Groups[1].Value)throw new Exception("candidate adapter/source identity encoding mismatch");
                 });
-                Check("generate_305_member_synthetic_cohort_and_signed_index",()=>{
+                Check("generate_307_member_synthetic_cohort_and_signed_index",()=>{
                     Publisher.Generate(Candidate,Input,Key,GoodOutput);
                     var report=UpdateTrust.Object(UpdateTrust.Json.DeserializeObject(File.ReadAllText(Path.Combine(GoodOutput,"publish-report.json"))));
-                    if(Convert.ToInt32(report["source_members"])!=305||Convert.ToInt32(report["program_members"])!=314||!(bool)report["zip_readback"])throw new Exception("report mismatch");
+                    if(Convert.ToInt32(report["source_members"])!=307||Convert.ToInt32(report["program_members"])!=316||!(bool)report["zip_readback"])throw new Exception("report mismatch");
                 });
                 Check("actual_shared_local_import_accepts_signed_full_synthetic_package",()=>{
                     string root=Path.Combine(Run,"consumer");Directory.CreateDirectory(root);var settings=new UpdateSettings();
@@ -532,7 +532,7 @@ namespace Gpw.Publishing
                     var imported=new UpdateClient(root,settings).ImportLocalAsync(Path.Combine(GoodOutput,"program-update.zip"),null,CancellationToken.None).GetAwaiter().GetResult();
                     var index=UpdateTrust.Verify(File.ReadAllBytes(Path.Combine(GoodOutput,"update-index.json")),settings);
                     UpdateTrust.MatchIndex(index,imported.Manifest,File.ReadAllBytes(imported.EnvelopePath));
-                    if(imported.Manifest.Files.Count!=314||imported.Manifest.Version!=ReleaseIdentity.Version)throw new Exception("shared import mismatch");
+                    if(imported.Manifest.Files.Count!=316||imported.Manifest.Version!=ReleaseIdentity.Version)throw new Exception("shared import mismatch");
                 });
                 Check("unknown_source_member_bytes_reject_before_signing",()=>{
                     string path=UpdatePaths.Child(Candidate,"backend/synthetic_000.py");byte[] old=File.ReadAllBytes(path);
@@ -542,12 +542,12 @@ namespace Gpw.Publishing
                     string path=UpdatePaths.Child(Candidate,"backend/synthetic_001.py");byte[] old=File.ReadAllBytes(path);
                     try{File.AppendAllText(path,"\nother-cohort");var plan=Clone();RefreshRow(plan,"backend/synthetic_001.py");Reject("mixed-source",plan);}finally{File.WriteAllBytes(path,old);}
                 });
-                Check("wrong_native_scope_or_signature_rejected_after_consistent305_reseal",()=>{
+                Check("wrong_native_scope_or_signature_rejected_after_consistent307_reseal",()=>{
                     const string reason=Publisher.NativeScopeError;
                     RejectResealedNative("wrong-profile-scope",native=>native["scope"]="773919-unreviewed-scope",reason);
                     RejectResealedNative("wrong-profile-signature",native=>UpdateTrust.Object(native["signature_contract"])["required_shop_predicates"]=1,reason);
                 });
-                Check("each_endgame_prefix_missing_or_changed_rejected_after_consistent305_reseal",()=>{
+                Check("each_endgame_prefix_missing_or_changed_rejected_after_consistent307_reseal",()=>{
                     for(int index=0;index<Publisher.EndgameSignatures.Count;index++)
                     {
                         int selected=index;
@@ -566,7 +566,7 @@ namespace Gpw.Publishing
                         entries[entries.Length-1]=entries[0];contract["endgame_entry_signatures"]=entries;
                     },Publisher.EndgameQueryProfileError);
                 });
-                Check("each_endgame_slot_missing_or_changed_rejected_after_consistent305_reseal",()=>{
+                Check("each_endgame_slot_missing_or_changed_rejected_after_consistent307_reseal",()=>{
                     for(int index=0;index<Publisher.EndgameSlots.Length;index++)
                     {
                         int selected=index;
@@ -590,7 +590,7 @@ namespace Gpw.Publishing
                         entries[entries.Length-1]=entries[0];contract["endgame_vtable_slots"]=entries;
                     },Publisher.EndgameServiceProfileError);
                 });
-                Check("new_instance_module_disabled_despite277_and30_rejected_after_consistent305_reseal",()=>{
+                Check("new_instance_module_disabled_despite277_and30_rejected_after_consistent307_reseal",()=>{
                     foreach(string relative in new[]{"tools/launcher_void_vessel_bridge.js","tools/launcher_difficulty_bridge.js","tools/launcher_session_bridge.js"})
                     {
                         RejectResealedNative("endgame-module-"+Path.GetFileName(relative),native=>{
@@ -645,34 +645,34 @@ namespace Gpw.Publishing
                         rows[rows.Length-1]=rows[0];contract["erosion_relogin_vtable_slots"]=rows;
                     },Publisher.ErosionReloginSlotError);
                 });
-                Check("mode_first_entry_missing_rejected_after_consistent305_reseal",()=>{
+                Check("mode_first_entry_missing_rejected_after_consistent307_reseal",()=>{
                     RejectResealedNative("mode-missing-45a4b36",native=>{
                         var contract=UpdateTrust.Object(native["signature_contract"]);
                         contract["wallcrasher_mode_entry_signatures"]=UpdateTrust.Array(contract,"wallcrasher_mode_entry_signatures")
-                            .Where(x=>(string)UpdateTrust.Object(x)["rva"]!="0x45b0166").ToArray();
+                            .Where(x=>(string)UpdateTrust.Object(x)["rva"]!="0x45af946").ToArray();
                     },"破墙者模式缺少两项已核原生入口签名。");
                 });
-                Check("mode_second_entry_missing_rejected_after_consistent305_reseal",()=>{
+                Check("mode_second_entry_missing_rejected_after_consistent307_reseal",()=>{
                     RejectResealedNative("mode-missing-7ab1280",native=>{
                         var contract=UpdateTrust.Object(native["signature_contract"]);
                         contract["wallcrasher_mode_entry_signatures"]=UpdateTrust.Array(contract,"wallcrasher_mode_entry_signatures")
-                            .Where(x=>(string)UpdateTrust.Object(x)["rva"]!="0x7abf3b0").ToArray();
+                            .Where(x=>(string)UpdateTrust.Object(x)["rva"]!="0x7abdd60").ToArray();
                     },"破墙者模式缺少两项已核原生入口签名。");
                 });
-                Check("mode_duplicate_entry_rejected_after_consistent305_reseal",()=>{
+                Check("mode_duplicate_entry_rejected_after_consistent307_reseal",()=>{
                     RejectResealedNative("mode-duplicate-entry",native=>{
                         var contract=UpdateTrust.Object(native["signature_contract"]);
                         object first=UpdateTrust.Array(contract,"wallcrasher_mode_entry_signatures")[0];
                         contract["wallcrasher_mode_entry_signatures"]=new[]{first,first};
                     },"破墙者模式原生入口签名缺失、重复或不匹配。");
                 });
-                Check("mode_wrong_prefix_rejected_after_consistent305_reseal",()=>{
+                Check("mode_wrong_prefix_rejected_after_consistent307_reseal",()=>{
                     RejectResealedNative("mode-wrong-prefix",native=>{
                         var contract=UpdateTrust.Object(native["signature_contract"]);
                         UpdateTrust.Object(UpdateTrust.Array(contract,"wallcrasher_mode_entry_signatures")[0])["prefix16"]=new string('0',32);
                     },"破墙者模式原生入口签名缺失、重复或不匹配。");
                 });
-                Check("mode_disabled_despite277_and30_rejected_after_consistent305_reseal",()=>{
+                Check("mode_disabled_despite277_and30_rejected_after_consistent307_reseal",()=>{
                     RejectResealedNative("mode-disabled-with129",native=>{
                         var rows=UpdateTrust.Array(native,"enabled_modules").Select(UpdateTrust.Object).ToArray();
                         var mode=rows.Single(x=>(string)x["relative"]=="tools/launcher_wallcrasher_mode_bridge.js");
@@ -681,7 +681,7 @@ namespace Gpw.Publishing
                         native["enabled_modules"]=rows;
                     },Publisher.NativeModuleProfileError);
                 });
-                Check("each_activity_query_prefix_missing_rejected_after_consistent305_reseal",()=>{
+                Check("each_activity_query_prefix_missing_rejected_after_consistent307_reseal",()=>{
                     for(int index=0;index<Publisher.ActivityQuerySignatures.Count;index++)
                     {
                         int selected=index;
@@ -692,7 +692,7 @@ namespace Gpw.Publishing
                     }
                     RejectResealedNative("activity-query-count",native=>UpdateTrust.Object(native["signature_contract"])["required_activity_query_code_entries"]=9,Publisher.ActivityQueryProfileError);
                 });
-                Check("wrong_or_duplicate_activity_prefix_rejected_after_consistent305_reseal",()=>{
+                Check("wrong_or_duplicate_activity_prefix_rejected_after_consistent307_reseal",()=>{
                     for(int index=0;index<Publisher.ActivityQuerySignatures.Count;index++)
                     {
                         int selected=index;
@@ -706,7 +706,7 @@ namespace Gpw.Publishing
                         entries[entries.Length-1]=entries[0];contract["activity_query_entry_signatures"]=entries;
                     },Publisher.ActivityQueryProfileError);
                 });
-                Check("each_activity_service_slot_missing_rejected_after_consistent305_reseal",()=>{
+                Check("each_activity_service_slot_missing_rejected_after_consistent307_reseal",()=>{
                     for(int index=0;index<Publisher.ActivityServiceSlots.Length;index++)
                     {
                         int selected=index;
@@ -717,7 +717,7 @@ namespace Gpw.Publishing
                     }
                     RejectResealedNative("activity-slot-count",native=>UpdateTrust.Object(native["signature_contract"])["required_activity_service_vtable_slots"]=15,Publisher.ActivityServiceProfileError);
                 });
-                Check("wrong_or_duplicate_activity_slot_rejected_after_consistent305_reseal",()=>{
+                Check("wrong_or_duplicate_activity_slot_rejected_after_consistent307_reseal",()=>{
                     for(int index=0;index<Publisher.ActivityServiceSlots.Length;index++)
                     {
                         int selected=index;
@@ -736,7 +736,7 @@ namespace Gpw.Publishing
                         entries[entries.Length-1]=entries[0];contract["activity_service_vtable_slots"]=entries;
                     },Publisher.ActivityServiceProfileError);
                 });
-                Check("all_four_added_modules_are_required_after_consistent305_reseal",()=>{
+                Check("all_four_added_modules_are_required_after_consistent307_reseal",()=>{
                     foreach(string relative in new[]{"tools/launcher_inventory_bridge.js","tools/launcher_mission_bridge.js","tools/launcher_fortress_bridge.js","tools/launcher_fortress_core_bridge.js"})
                         RejectResealedNative("three-chain-module-"+Path.GetFileName(relative),native=>{
                             var rows=UpdateTrust.Array(native,"enabled_modules").Select(UpdateTrust.Object).ToArray();
@@ -746,7 +746,7 @@ namespace Gpw.Publishing
                             native["enabled_modules"]=rows;
                         },Publisher.NativeModuleProfileError);
                 });
-                Check("three_chain_code_missing_prefix_rva_rejected_for_each_chain_after_consistent305_reseal",()=>{
+                Check("three_chain_code_missing_prefix_rva_rejected_for_each_chain_after_consistent307_reseal",()=>{
                     foreach(int index in new[]{0,3,Publisher.ThreeChainSignatures.Length-1})
                     {
                         int selected=index;
@@ -766,7 +766,7 @@ namespace Gpw.Publishing
                         }
                     }
                 });
-                Check("three_chain_code_count_duplicate_and_order_rejected_after_consistent305_reseal",()=>{
+                Check("three_chain_code_count_duplicate_and_order_rejected_after_consistent307_reseal",()=>{
                     RejectResealedNative("three-chain-code-count",native=>UpdateTrust.Object(native["signature_contract"])["required_three_chain_code_entries"]=55,Publisher.ThreeChainProfileError);
                     foreach(bool duplicate in new[]{true,false})
                         RejectResealedNative("three-chain-code-"+(duplicate?"duplicate":"order"),native=>{
@@ -774,7 +774,7 @@ namespace Gpw.Publishing
                             object first=rows[0];rows[0]=rows[1];rows[1]=duplicate?rows[0]:first;contract["three_chain_entry_signatures"]=rows;
                         },Publisher.ThreeChainProfileError);
                 });
-                Check("three_chain_slot_missing_or_changed_rejected_for_each_chain_after_consistent305_reseal",()=>{
+                Check("three_chain_slot_missing_or_changed_rejected_for_each_chain_after_consistent307_reseal",()=>{
                     foreach(int index in new[]{0,4,Publisher.ThreeChainSlots.Length-1})
                     {
                         int selected=index;
@@ -793,7 +793,7 @@ namespace Gpw.Publishing
                         }
                     }
                 });
-                Check("three_chain_slot_count_duplicate_and_order_rejected_after_consistent305_reseal",()=>{
+                Check("three_chain_slot_count_duplicate_and_order_rejected_after_consistent307_reseal",()=>{
                     RejectResealedNative("three-chain-slot-count",native=>UpdateTrust.Object(native["signature_contract"])["required_three_chain_vtable_slots"]=54,Publisher.ThreeChainSlotError);
                     foreach(bool duplicate in new[]{true,false})
                         RejectResealedNative("three-chain-slot-"+(duplicate?"duplicate":"order"),native=>{
@@ -828,7 +828,7 @@ namespace Gpw.Publishing
                     string path=UpdatePaths.Child(Candidate,"adapter/python_desktop_adapter.py");byte[] old=File.ReadAllBytes(path);
                     try{File.WriteAllText(path,"SOURCE_ID = \""+new string('0',64)+"\"\n");var plan=Clone();RefreshRow(plan,"adapter/python_desktop_adapter.py");Reject("wrong-adapter",plan);}finally{File.WriteAllBytes(path,old);}
                 });
-                Check("source_identity_field_does_not_replace_recomputed_305_identity",()=>{
+                Check("source_identity_field_does_not_replace_recomputed_307_identity",()=>{
                     var plan=Clone();plan["source_identity_sha256"]=new string('0',64);Reject("wrong-identity",plan);
                 });
                 Check("personal_config_rejected_without_reading_it",()=>{
@@ -867,7 +867,7 @@ namespace Gpw.Publishing
                     string output=Path.Combine(Run,"streamed-release");Publisher.Generate(metadata,WriteInput(streamed,"streamed-input"),Key,output);
                     string root=Path.Combine(Run,"streamed-consumer");Directory.CreateDirectory(root);var settings=new UpdateSettings();settings.TrustedKeys.Add("synthetic-publisher-key",File.ReadAllText(Path.Combine(output,"publisher-public-key.xml")));settings.Save(root);
                     var imported=new UpdateClient(root,settings).ImportLocalAsync(Path.Combine(output,"program-update.zip"),null,CancellationToken.None).GetAwaiter().GetResult();
-                    if(imported.Manifest.Files.Count!=314||Directory.GetFiles(metadata,"*",SearchOption.AllDirectories).Length!=11)throw new Exception("streaming metadata was expanded or incomplete");
+                    if(imported.Manifest.Files.Count!=316||Directory.GetFiles(metadata,"*",SearchOption.AllDirectories).Length!=11)throw new Exception("streaming metadata was expanded or incomplete");
                 });
                 Check("streamed_base_wrong_archive_hash_rejected",()=>{
                     var plan=UpdateTrust.Object(UpdateTrust.Json.DeserializeObject(UpdateTrust.Json.Serialize(streamed)));UpdateTrust.Object(plan["base_archive"])["sha256"]=new string('0',64);Reject("streamed-wrong-hash",plan,null,metadata);
@@ -902,7 +902,7 @@ namespace Gpw.Publishing
                 CosmeticShopChecks();
                 PaintPreviewLookupChecks();
                 FourUiChecks();
-                Write(Path.Combine(Run,"results.json"),new {synthetic_only=true,actual_backend_305_not_packaged=true,small_existing_control_binaries_copied_not_executed=true,game_started=false,frida_used=false,uploaded=false,passed=Results.Count,failed=0,checks=Results});
+                Write(Path.Combine(Run,"results.json"),new {synthetic_only=true,actual_backend_307_not_packaged=true,small_existing_control_binaries_copied_not_executed=true,game_started=false,frida_used=false,uploaded=false,passed=Results.Count,failed=0,checks=Results});
                 Console.WriteLine(Path.Combine(Run,"results.json"));return 0;
             }
             catch(Exception error)

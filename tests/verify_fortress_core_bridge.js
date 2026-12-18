@@ -11,35 +11,35 @@ function fixture(change=()=>{},signatureGate=true){
   writeU8(v){cells.set(this.n,v);}writeS32(v){this.writeU8(v);}writeFloat(v){this.writeU8(v);}writeByteArray(v){for(let i=0;i<v.length;i++)cells.delete(this.n+i);}
  }
  const base=new P(0x140000000),nil=new P(0),chunks=new P(0x700000),objects=new P(0x800000);
- base.add(0xba26300).writePointer(chunks);chunks.writePointer(objects);base.add(0xba26314).writeS32(1000);
+ base.add(0xba24300).writePointer(chunks);chunks.writePointer(objects);base.add(0xba24314).writeS32(1000);
  function alloc(){const p=new P(heap);heap+=0x2000;return p;}
  function object(){const p=alloc(),id=idx++;p.add(12).writeS32(id);objects.add(id*24).writePointer(p);objects.add(id*24+16).writeS32(99+id);return p;}
  const a={task:object(),world:object(),def:object(),invoker:object(),mission:object(),definition:object(),pc:object(),service:object(),account:object()};
- a.task.writePointer(base.add(0x9b3fbe8));a.task.add(0x670).writeS32(24);a.task.add(0x108).writeU8(3);
+ a.task.writePointer(base.add(0x9b3ec08));a.task.add(0x670).writeS32(24);a.task.add(0x108).writeU8(3);
  a.task.add(0x668).writePointer(a.def);a.task.add(0x468).writePointer(a.invoker);a.def.add(0xa8).writeS32(24);
  a.def.add(0x111).writeU8(1);a.def.add(0x113).writeU8(1);
  a.invoker.add(0x494).writeFloat(70);a.invoker.add(0x490).writeFloat(80);a.invoker.add(0x1d4).writeFloat(-93460);a.invoker.add(0x1d8).writeFloat(-5260);
- a.mission.writePointer(base.add(0x9a8fa68));a.mission.add(0x298).writePointer(a.definition);a.pc.add(0x830).writePointer(a.service);a.account.add(0x28).writeS32(1);
+ a.mission.writePointer(base.add(0x9a8ea88));a.mission.add(0x298).writePointer(a.definition);a.pc.add(0x830).writePointer(a.service);a.account.add(0x28).writeS32(1);
  const state={mode:0,authority:false,map:610005009,missionId:620530100,otherWorld:false};change(a,state);
  const ctx={LauncherEntrySignatures:{fortressBridgeVerified:true},Process:{mainModule:{base}},ptr:n=>new P(n),LAUNCH:{account_uid:'1'},send:e=>events.push(e),
   LauncherMultiplayerRoom:{authority:w=>state.authority&&!state.otherWorld&&w.equals(a.world)},
   Memory:{alloc,allocUtf16String:alloc},Interceptor:{attach:(p,h)=>hooks.set(p.n-base.n,h)},
   NativeFunction:function(p){switch(p.n-base.n){
-   case 0x6fc5960:return()=>state.mode;case 0x73d3f80:return()=>a.pc;case 0x45771a0:return()=>a.account;
-   case 0x42f9740:return out=>out.writeS32(state.map);case 0x442f8c0:return()=>a.mission;case 0x43587b0:return(d,out)=>out.writeS32(state.missionId);
-   case 0x6fa9d40:return()=>a.world;case 0x53d9f40:return()=>99;case 0x116a9e0:case 0x11852e0:return object;case 0x116a9b0:return()=>1;
-   case 0x53e45a0:return object;case 0x41d6fa0:return()=>{const p=object();p.add(0x150).writePointer(object());return p;};
-   case 0x71b68b0:return(p,r,h)=>{sizes.push([r,h]);p.add(0x494).writeFloat(r);p.add(0x490).writeFloat(h);};
-   case 0x6fc0150:return object;
-   case 0x6fc1f90:case 0x6fc5620:case 0x6fc5650:case 0x723ff70:case 0x72401f0:case 0x53c16f0:return()=>{};
+   case 0x6fc4840:return()=>state.mode;case 0x73d2dd0:return()=>a.pc;case 0x45769c0:return()=>a.account;
+   case 0x42f8f90:return out=>out.writeS32(state.map);case 0x442f110:return()=>a.mission;case 0x4358000:return(d,out)=>out.writeS32(state.missionId);
+   case 0x6fa8c20:return()=>a.world;case 0x53d94f0:return()=>99;case 0x116a9e0:case 0x11852e0:return object;case 0x116a9b0:return()=>1;
+   case 0x53e3b50:return object;case 0x41d6720:return()=>{const p=object();p.add(0x150).writePointer(object());return p;};
+   case 0x71b57c0:return(p,r,h)=>{sizes.push([r,h]);p.add(0x494).writeFloat(r);p.add(0x490).writeFloat(h);};
+   case 0x6fbf030:return object;
+   case 0x6fc0e70:case 0x6fc4500:case 0x6fc4530:case 0x723ee50:case 0x723f0d0:case 0x53c0ca0:return()=>{};
    default:throw Error('Unexpected native '+p.toString());
   }}};
  if(signatureGate===null)delete ctx.LauncherEntrySignatures;
  else ctx.LauncherEntrySignatures.fortressBridgeVerified=signatureGate;
  vm.runInNewContext(source,ctx);
  function call(r,args,after=()=>{},threadId=7){const h=hooks.get(r),c={threadId};h.onEnter.call(c,args);after(c);if(h.onLeave)h.onLeave.call(c);return c;}
- function activate(){call(0x442cb40,[a.task,{toInt32:()=>1}]);}
- function result(){const out=alloc();out.writeU8(3);call(0x349b040,[a.task,out]);return out.readU8();}
+ function activate(){call(0x442c390,[a.task,{toInt32:()=>1}]);}
+ function result(){const out=alloc();out.writeU8(3);call(0x349aca0,[a.task,out]);return out.readU8();}
  return {a,state,activate,result,call,alloc,sizes,events,objects,cells};
 }
 let cases=0;
@@ -47,11 +47,11 @@ for(const mode of [0,2]){
  const f=fixture((a,s)=>{s.mode=mode;s.authority=mode===2;a.task.add(0x460).writeU8(1);});f.activate();
  assert.equal(f.a.def.add(0x110).readU8(),1);assert.equal(f.a.def.add(0x111).readU8(),0);assert.equal(f.result(),1,'Boss completion alone cannot finish core');
  assert(f.events.some(e=>e.event==='native_fortress_core_ready'));assert.equal(f.events.filter(e=>e.event.endsWith('_error')).length,0);
- f.call(0x442e580,[f.a.task]);assert.equal(f.result(),1,'Unaccepted native input remains pending');
- f.call(0x442e580,[f.a.task],()=>f.call(0x438e540,[f.a.service,f.a.task]));assert.equal(f.result(),3,'Native accepted interaction permits completion');
- f.a.task.add(0x460).writeU8(3);f.call(0x4099a80,[f.a.task]);assert.equal(f.events.filter(e=>e.event==='native_fortress_core_completed').length,1);
- f.call(0x4099a80,[f.a.task]);assert.equal(f.events.filter(e=>e.event==='native_fortress_core_completed').length,1);
- f.call(0x442a280,[f.a.task,{toInt32:()=>1}]);assert.equal(f.a.def.add(0x110).readU8(),0);assert.equal(f.a.def.add(0x111).readU8(),1);assert.equal(f.a.invoker.add(0x494).readFloat(),70);cases+=7;
+ f.call(0x442ddd0,[f.a.task]);assert.equal(f.result(),1,'Unaccepted native input remains pending');
+ f.call(0x442ddd0,[f.a.task],()=>f.call(0x438dd90,[f.a.service,f.a.task]));assert.equal(f.result(),3,'Native accepted interaction permits completion');
+ f.a.task.add(0x460).writeU8(3);f.call(0x4099230,[f.a.task]);assert.equal(f.events.filter(e=>e.event==='native_fortress_core_completed').length,1);
+ f.call(0x4099230,[f.a.task]);assert.equal(f.events.filter(e=>e.event==='native_fortress_core_completed').length,1);
+ f.call(0x4429ad0,[f.a.task,{toInt32:()=>1}]);assert.equal(f.a.def.add(0x110).readU8(),0);assert.equal(f.a.def.add(0x111).readU8(),1);assert.equal(f.a.invoker.add(0x494).readFloat(),70);cases+=7;
 }
 for(const change of [(a,s)=>s.mode=2,(a,s)=>{s.mode=3;s.authority=true;},(a,s)=>{s.mode=2;s.authority=true;s.otherWorld=true;},
  (a,s)=>s.map=610001001,(a,s)=>s.missionId=620530101,(a,s)=>a.task.add(0x108).writeU8(2),(a,s)=>a.account.add(0x28).writeS32(2)]){
@@ -64,18 +64,18 @@ for(const change of [a=>a.task.add(8).writeU8(0x20000000),a=>a.task.add(0x670).w
 }
 for(const otherThread of [false,true]){
  const f=fixture(a=>a.task.add(0x460).writeU8(1));f.activate();
- f.call(0x442e580,[f.a.task],()=>f.call(0x438e540,[f.a.service,otherThread?f.a.task:f.a.mission],()=>{},otherThread?8:7));
+ f.call(0x442ddd0,[f.a.task],()=>f.call(0x438dd90,[f.a.service,otherThread?f.a.task:f.a.mission],()=>{},otherThread?8:7));
  assert.equal(f.result(),1,'Another task or thread cannot grant native interaction');cases++;
 }
 {
  const f=fixture(a=>a.task.add(0x460).writeU8(1));f.activate();
  const index=f.a.task.add(12).readS32();f.objects.add(index*24+16).writeS32(999999);
  assert.equal(f.result(),1,'A recycled UObject cannot inherit accepted interaction');
- f.call(0x4099a80,[f.a.task]);assert(!f.events.some(e=>e.event==='native_fortress_core_completed'));cases++;
+ f.call(0x4099230,[f.a.task]);assert(!f.events.some(e=>e.event==='native_fortress_core_completed'));cases++;
 }
 {
  const f=fixture(a=>a.task.add(0x460).writeU8(1));f.activate();
- f.call(0x442cb40,[f.a.task,{toInt32:()=>0}]);
+ f.call(0x442c390,[f.a.task,{toInt32:()=>0}]);
  assert.equal(f.a.def.add(0x110).readU8(),0);assert.equal(f.a.invoker.add(0x494).readFloat(),70);
  assert(!f.events.some(e=>e.event==='native_fortress_core_completed'));cases++;
 }

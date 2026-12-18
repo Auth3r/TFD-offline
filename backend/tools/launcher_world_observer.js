@@ -36,9 +36,9 @@
  function phase(a,name,data){if(!a)return;a.stages.push({phase:name,...data});}
  if(LauncherEntrySignatures.worldObserverError){stopObservation('signature',LauncherEntrySignatures.worldObserverError);return;}
  try{
- observe(0x39ac170,{onEnter(){emit('native_teleport_hold_begin');}});
- observe(0x39abfa0,{onEnter(){emit('native_teleport_hold_done');}});
- observe(0x4ef8bb0,{
+ observe(0x39aba40,{onEnter(){emit('native_teleport_hold_begin');}});
+ observe(0x39ab870,{onEnter(){emit('native_teleport_hold_done');}});
+ observe(0x4ef8270,{
   onEnter(args){
    const a={attempt:++serial,stages:[]};this.attempt=a;
    this.previousAttempt=active(this);attempts.set(this.threadId,a);
@@ -67,20 +67,20 @@
  function armLookups(){
   if(lookupDepth){lookupDepth++;return;}
   try{
- observe(0x3d53a00,{
+ observe(0x3d53220,{
   onEnter(args){this.attempt=active(this);if(this.attempt)this.mapId=args[1].toInt32();},
   onLeave(ret){if(this.attempt)try{phase(this.attempt,'map_lookup',{
     map_template_id:this.mapId,found:!ret.isNull(),map_data_present:!ret.isNull()&&!ret.add(0x28).readPointer().isNull()});
    }catch(e){phase(this.attempt,'observation_error',{error:String(e)});}}
  },lookupListeners);
- observe(0x3d4bf30,{
+ observe(0x3d4b750,{
   onEnter(args){this.attempt=active(this);if(this.attempt)try{this.pointId=text(args[1]);}catch(e){this.pointId='';}},
   onLeave(ret){phase(this.attempt,'entry_lookup',{entry_point_id:this.pointId,found:!ret.isNull()});}
  },lookupListeners);
   Interceptor.flush();lookupDepth=1;
   }catch(error){detach(lookupListeners);Interceptor.flush();throw error;}
  }
- observe(0x45acb70,{
+ observe(0x45ac350,{
   onEnter(args){this.attempt=active(this);this.controller=args[0];try{
    const data={map_template_id:args[1].add(4).readS32(),join_kind:args[1].readU8(),
     field_difficulty:args[1].add(0x10).readS32(),battle_zone_id:args[1].add(0x14).readS32(),
@@ -95,14 +95,14 @@
  });
  // Lab exit may bypass the map UI. Observe original return/leave entry points
  // without invoking them or altering pending state.
- for(const [offset,phaseName] of [[0x45785a0,'return_city'],[0x4578630,'return_map']]){
+ for(const [offset,phaseName] of [[0x4577dc0,'return_city'],[0x4577e50,'return_map']]){
   observe(offset,{onEnter(){emit('native_world_return_requested',{phase:phaseName});}});
  }
- observe(0x45735f0,{
+ observe(0x4572e10,{
   onEnter(args){emit('native_world_leave_requested',{join_after_leave:!!(args[1].toInt32()&255)});},
   onLeave(result){emit('native_world_leave_returned',{submitted:!!(result.toInt32()&255)});}
  });
- observe(0x45ae8a0,{
+ observe(0x45ae080,{
   onEnter(args){this.controller=args[0];try{
    emit('native_world_join_notice',{reason:args[1].readS32(),
     map_template_id:args[1].add(0x54).readS32(),standalone:!!args[1].add(0x69).readU8(),

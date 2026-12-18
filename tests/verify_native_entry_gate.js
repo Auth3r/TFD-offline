@@ -5,19 +5,19 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=path.resolve(__dirname,'..'),file=process.argv[2]||path.join(root,'backend/tools/launcher_bridge.js');
 const source=fs.readFileSync(file,'utf8'),end=source.indexOf('})();');
 assert(end>0,'entry gate missing');
-const gate=source.slice(0,end+5),fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'native-entry-785335-fixture.json'),'utf8'));
+const gate=source.slice(0,end+5),fixture=JSON.parse(fs.readFileSync(path.join(__dirname,'native-entry-786341-fixture.json'),'utf8'));
 assert.equal(fixture.code_entries.length,341);
 assert.equal(fixture.vtable_slots.length,203);
-assert.equal(fixture.original_287_code_sha256,'18615c675682284923f32809a3ebbe0d00625c2de1303b32158343c08ecc5794');
+assert.equal(fixture.original_287_code_sha256,'3fcbde214365b9e1d590f9bc8313cf44a5b3b58ad88a0c5a3322191d914ba553');
 assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(fixture.code_entries.slice(0,287).map(r=>[r.rva,r.prefix16]))).digest('hex'),fixture.original_287_code_sha256,'original ordered 287 changed');
-assert.equal(fixture.original_329_code_sha256,'c6a061dccc5e5b2f86e73e6a7d6bb79ddc82ed829a249dbc7cd59735df6060fb');
+assert.equal(fixture.original_329_code_sha256,'c802051b2099f318e9e5fa0176032191e29befff74c4a1672491d2ea9a3ba9d2');
 assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(fixture.code_entries.slice(0,329).map(r=>[r.rva,r.prefix16]))).digest('hex'),fixture.original_329_code_sha256,'original ordered 329 changed');
-assert.equal(fixture.original_203_slots_sha256,'fc087f184a8c063f647d28669edc28bd82cdd57730eee7078bd4207297587ddf');
+assert.equal(fixture.original_203_slots_sha256,'e817a6b2073e8b476e5063cd7e8319b8e7b0df3681a25a4cd2fe74e3f37e02cd');
 assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(fixture.vtable_slots)).digest('hex'),fixture.original_203_slots_sha256,'original ordered 203 slots changed');
-assert.deepEqual(fixture.code_entries[329],{rva:0x46ef8b0,prefix16:'40534883ec60488b056be00e074833c4'},'ETA append after original 329 changed');
-assert.equal(fixture.original_335_code_sha256,'5948882771e6bedf70585c0915d533d66faee01b55f719a0e617c4caab5f5dc0');
+assert.deepEqual(fixture.code_entries[329],{rva:0x46ef060,prefix16:'40534883ec60488b05bbc80e074833c4'},'ETA append after original 329 changed');
+assert.equal(fixture.original_335_code_sha256,'fce790c193b610a552fb67228b4c3fdf981511688dd9e9ec13a665f33e00bddd');
 assert.equal(require('node:crypto').createHash('sha256').update(JSON.stringify(fixture.code_entries.slice(0,335).map(r=>[r.rva,r.prefix16]))).digest('hex'),fixture.original_335_code_sha256,'original ordered 335 changed');
-const previewEntries=[[0x4951b30,'4055535641564157488bec4883ec704c'],[0x4951bf5,'e8c6854cff4c8bf84885c074294863f7']];
+const previewEntries=[[0x49512e0,'4055535641564157488bec4883ec704c'],[0x49513a5,'e836864cff4c8bf84885c074294863f7']];
 assert.deepEqual(fixture.code_entries.slice(285,287).map(r=>[r.rva,r.prefix16]),previewEntries);
 assert.equal(new Set(fixture.code_entries.map(r=>r.rva)).size,341,'duplicate required entry');
 function assertCheckLayout(text){

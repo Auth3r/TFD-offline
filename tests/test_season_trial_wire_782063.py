@@ -68,7 +68,7 @@ class SeasonTrialWire782063Tests(unittest.TestCase):
             initial = self.store.load_collection(self.uid, key)
             self.store.save_collection(self.uid, key, initial['Revision'], initial['Value'])
             replies = {}
-            for revision in (773919, 782063, 785335, None, 773919):
+            for revision in (773919, 782063, 785335, 786341, None, 773919):
                 with self.subTest(proc=proc, revision=revision), patch('network_expansion.ticks', return_value=ACTIVE_TICK):
                     self.service.world_profile = SimpleNamespace(protocol_revision=revision)
                     wire = bytes(self.service.game_request(self.account, proc, Reader(body)))
@@ -84,9 +84,13 @@ class SeasonTrialWire782063Tests(unittest.TestCase):
                     self.assertEqual(set(self.store.load_collection(self.uid, key)['Value']), expected)
             self.assertEqual(replies[782063], replies[773919] + tail)
             self.assertEqual(replies[785335], replies[782063])
+            self.assertEqual(replies[786341], replies[785335])
             for malformed in (replies[785335][:-1], replies[785335] + b'\0'):
                 with self.assertRaises(ProtocolError):
                     parse(response_schema(proc, 785335), malformed)
+            for malformed in (replies[786341][:-1], replies[786341] + b'\0'):
+                with self.assertRaises(ProtocolError):
+                    parse(response_schema(proc, 786341), malformed)
             self.assertEqual(replies[None], replies[782063])
             with self.assertRaisesRegex(ProtocolError, 'trailing bytes'):
                 parse(response_schema(proc, 773919), replies[782063])

@@ -7,14 +7,14 @@
   throw Error('Cosmetic helpers require verified 773919 native signatures');
  const base=Process.mainModule.base,defaults=LAUNCH.default_weapon_skins||{};
  const native=(r,t,a)=>new NativeFunction(base.add(r),t,a);
- const controllerOf=native(0x4bbb950,'pointer',['pointer']);
- const netMode=native(0x6fc5960,'int',['pointer']);
- const accountOf=native(0x45771a0,'pointer',['pointer']);
- const componentOf=native(0x46123e0,'pointer',['pointer']);
- const equipmentTemplateClass=native(0x39050e0,'pointer',[]);
- const weaponSkin=native(0x41866c0,'pointer',['pointer','int']);
- const ownedSkin=native(0x4184590,'pointer',['pointer','int']);
- const setWeaponSkin=native(0x41829d0,'void',['pointer','int','int','uint8']);
+ const controllerOf=native(0x4bbb0d0,'pointer',['pointer']);
+ const netMode=native(0x6fc4840,'int',['pointer']);
+ const accountOf=native(0x45769c0,'pointer',['pointer']);
+ const componentOf=native(0x4611bc0,'pointer',['pointer']);
+ const equipmentTemplateClass=native(0x3904be0,'pointer',[]);
+ const weaponSkin=native(0x4185e40,'pointer',['pointer','int']);
+ const ownedSkin=native(0x4183d10,'pointer',['pointer','int']);
+ const setWeaponSkin=native(0x4182150,'void',['pointer','int','int','uint8']);
  let enabled=true,errors=0,reports=0;
  const live=p=>!p.isNull()&&!(p.add(8).readU32()&0x60000030);
  function isA(p,wanted){
@@ -47,16 +47,16 @@
  }
  try{
   for(const [r,hex] of [
-   [0x38e3240,'48895c24104889742418574883ec20'],
-   [0x41866c0,'48895c2408574883ec308bda488bf9'],
-   [0x41829d0,'48895c2420895424105556574883ec40'],
-   [0x4184590,'40534883ec204c63c2b207e8'],
-   [0x4591600,'48895c240848896c2410488974241857']]){
+   [0x38e2d70,'48895c24104889742418574883ec20'],
+   [0x4185e40,'48895c2408574883ec308bda488bf9'],
+   [0x4182150,'48895c2420895424105556574883ec40'],
+   [0x4183d10,'40534883ec204c63c2b207e8'],
+   [0x4590de0,'48895c240848896c2410488974241857']]){
    const bytes=new Uint8Array(base.add(r).readByteArray(hex.length/2));
    if(Array.from(bytes,v=>v.toString(16).padStart(2,'0')).join('')!==hex)
     throw Error('Weapon paint entry signature mismatch');
   }
-  Interceptor.attach(base.add(0x38e3240),{onEnter(a){
+  Interceptor.attach(base.add(0x38e2d70),{onEnter(a){
    if(!enabled)return;
    try{
     const ui=a[0];if(!live(ui))return;
@@ -76,10 +76,10 @@
   // The native cache writer cannot resolve zero in its cosmetic data table.
   // Supply that same weapon's owned catalog default to a successful ACK so
   // its original cache update, model refresh and completion delegates agree.
-  Interceptor.attach(base.add(0x4591600),{onEnter(a){
+  Interceptor.attach(base.add(0x4590de0),{onEnter(a){
    if(!enabled||a[2].toInt32()!==0||(a[3].toInt32()&255)!==1||a[4].toInt32()!==1)return;
    try{
-    if(!live(a[0])||!a[0].readPointer().equals(base.add(0x9c93c58)))return;
+    if(!live(a[0])||!a[0].readPointer().equals(base.add(0x9c92c78)))return;
     const component=componentOf(a[0]);if(!live(component))return;
     const pc=component.add(0x98).readPointer();
     if(!live(pc)||!pc.add(0x830).readPointer().equals(component))return;

@@ -28,6 +28,8 @@ from tools.probe_standalone import DiagnosticService
 
 ROOT = Path(__file__).resolve().parent
 
+BUILD27471502_CLIENT_SHA256 = 'efd81d886e972ab4f2275d4d56b38f13790f18e9dd93d753463c831c948923a9'
+BUILD27471502_REVISION = 786341
 BUILD27437619_CLIENT_SHA256 = 'f1a9fa4b17c133f404cbaffa8f9499e343104472e08186ede3aa023e27509b43'
 BUILD27437619_REVISION = 785335
 BUILD27255315_CLIENT_SHA256 = 'afac4167bf8cb66ad17695795c083bf979fe9db736748c8dd14d1a2b14933919'
@@ -92,7 +94,8 @@ def preview_entry_approved(manifest):
         'all_gameplay_verified': False}
     for version, channel, revision, sha in (
             ('0.7.0', 'stable', BUILD27255315_REVISION, BUILD27255315_CLIENT_SHA256),
-            ('0.7.1-preview.1', 'test', BUILD27437619_REVISION, BUILD27437619_CLIENT_SHA256)):
+            ('0.7.1-preview.1', 'test', BUILD27437619_REVISION, BUILD27437619_CLIENT_SHA256),
+            ('0.7.2-preview.1', 'test', BUILD27471502_REVISION, BUILD27471502_CLIENT_SHA256)):
         expected = dict(common, version=version, channel=channel,
             client_revision=revision, client_sha256=sha)
         if (type(record) is dict and set(record) == set(expected)
@@ -114,6 +117,8 @@ def entry_bridge_reader(config, *, client_sha256=CLIENT_SHA256, controlled_valid
         manifest_name, revision = 'native-entry-manifest-782063.json', BUILD27255315_REVISION
     elif client_sha256 == BUILD27437619_CLIENT_SHA256:
         manifest_name, revision = 'native-entry-manifest-785335.json', BUILD27437619_REVISION
+    elif client_sha256 == BUILD27471502_CLIENT_SHA256:
+        manifest_name, revision = 'native-entry-manifest-786341.json', BUILD27471502_REVISION
     else:
         raise ValueError('Unsupported native entry client identity')
     expected = ROOT / 'assets' / manifest_name
@@ -125,7 +130,7 @@ def entry_bridge_reader(config, *, client_sha256=CLIENT_SHA256, controlled_valid
     if manifest.get('target_client_sha256') != client_sha256 or manifest.get('scope') != expected_scope:
         raise ValueError('Native entry scope does not match the target client')
     validation_only = False
-    if revision in (BUILD27255315_REVISION, BUILD27437619_REVISION):
+    if revision in (BUILD27255315_REVISION, BUILD27437619_REVISION, BUILD27471502_REVISION):
         if (type(manifest.get('target_client_revision')) is not int or manifest['target_client_revision'] != revision
                 or manifest.get('offset_overrides_allowed') is not False):
             raise ValueError('Native entry revision does not match the target client')
@@ -321,6 +326,9 @@ def world_profile_type(client_sha256):
     if client_sha256 == BUILD27437619_CLIENT_SHA256:
         from world_compat_785335 import FreshWorldProfile785335
         return FreshWorldProfile785335
+    if client_sha256 == BUILD27471502_CLIENT_SHA256:
+        from world_compat_786341 import FreshWorldProfile786341
+        return FreshWorldProfile786341
     raise ProtocolError('Unsupported explicit world profile client identity')
 
 
@@ -335,12 +343,16 @@ async def run(config, stop, *, visible=True, deadline=None, observer=None, owned
     if owned_process is not None:
         owned_process.validate(exe, config['data'], deadline)
     resource_text, entry_scope = entry_bridge_reader(config, client_sha256=digest, controlled_validation=owned_process)
-    if (digest in (BUILD27255315_CLIENT_SHA256, BUILD27437619_CLIENT_SHA256)
+    if (digest in (BUILD27255315_CLIENT_SHA256, BUILD27437619_CLIENT_SHA256, BUILD27471502_CLIENT_SHA256)
             and owned_process is None and not entry_scope['preview_entry_approved']):
-        revision = BUILD27255315_REVISION if digest == BUILD27255315_CLIENT_SHA256 else BUILD27437619_REVISION
+        revision = (BUILD27471502_REVISION if digest == BUILD27471502_CLIENT_SHA256
+                    else BUILD27437619_REVISION if digest == BUILD27437619_CLIENT_SHA256
+                    else BUILD27255315_REVISION)
         raise ProtocolError('Revision%d requires the reviewed independent owned-process context' % revision)
     profile_type = world_profile_type(digest)
-    if digest == BUILD27437619_CLIENT_SHA256:
+    if digest == BUILD27471502_CLIENT_SHA256:
+        runtime_label = 'build27471502-786341-entry-candidate'
+    elif digest == BUILD27437619_CLIENT_SHA256:
         runtime_label = 'build27437619-785335-entry-candidate'
     elif digest == BUILD27255315_CLIENT_SHA256:
         runtime_label = 'build27255315-782063-entry-candidate'

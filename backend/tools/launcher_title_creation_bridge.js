@@ -3,8 +3,8 @@
 // selection, confirmation, character creation and Start Game remain native UI.
 (()=>{'use strict';
 const base=Process.mainModule.base,loads=new Map(),waits=new Map();
-const platformOf=new NativeFunction(base.add(0x3d1c750),'pointer',['pointer']);
-const worldOf=new NativeFunction(base.add(0x6fa9d40),'pointer',['pointer']);
+const platformOf=new NativeFunction(base.add(0x3d1bf70),'pointer',['pointer']);
+const worldOf=new NativeFunction(base.add(0x6fa8c20),'pointer',['pointer']);
 const invoke=new NativeFunction(base.add(0x116af80),'void',['pointer']);
 const live=p=>!p.isNull()&&!(p.add(8).readU32()&0x60000030);
 function push(map,id,value){const rows=map.get(id)||[];rows.push(value);map.set(id,rows);}
@@ -12,10 +12,10 @@ function pop(map,id,value){const rows=map.get(id);if(rows){if(value){const at=ro
 function top(map,id){const rows=map.get(id);return rows&&rows[rows.length-1];}
 function safeDelegate(frame){
  const cb=frame.callback,w=frame.widget;
- if(!live(w)||!cb.readPointer().equals(base.add(0x4baead0))||!cb.add(16).readPointer().isNull()||
-    !cb.add(32).readPointer().equals(base.add(0x91bf5b8)))return false;
+ if(!live(w)||!cb.readPointer().equals(base.add(0x4bae250))||!cb.add(16).readPointer().isNull()||
+    !cb.add(32).readPointer().equals(base.add(0x91be4b8)))return false;
  const index=cb.add(40).readS32(),serial=cb.add(44).readS32();
- const count=base.add(0xba26314).readS32(),chunks=base.add(0xba26300).readPointer();
+ const count=base.add(0xba24314).readS32(),chunks=base.add(0xba24300).readPointer();
  if(index<0||index>=count||count>2000000||serial<=0||chunks.isNull())return false;
  const chunk=chunks.add((index>>>16)*8).readPointer();if(chunk.isNull())return false;
  const item=chunk.add((index&65535)*24);
@@ -32,7 +32,7 @@ function armObservers(){
  try{
 // Observe the owner's original return. Calling this virtual getter again from
 // the wait function's onEnter re-enters the UI while its dispatch is suspended.
-observers.push(Interceptor.attach(base.add(0x4bbb950),{
+observers.push(Interceptor.attach(base.add(0x4bbb0d0),{
  onEnter(a){const frame=top(waits,this.threadId);this.titleFrame=frame&&frame.accepting&&frame.observing&&frame.widget.equals(a[0])?frame:null;},
  onLeave(owner){
   const frame=this.titleFrame;if(!frame)return;
@@ -42,7 +42,7 @@ observers.push(Interceptor.attach(base.add(0x4bbb950),{
   catch(e){send({event:'native_title_creation_error',description:String(e)});}
  }
 }));
-observers.push(Interceptor.attach(base.add(0x4535e80),{
+observers.push(Interceptor.attach(base.add(0x45356d0),{
  onLeave(result){const frame=top(waits,this.threadId);if(frame&&frame.accepting&&frame.observing){frame.gateSeen=true;frame.blocked=(result.toInt32()&255)===0;}}
 }));
 observers.push(Interceptor.attach(base.add(0x116af80),{
@@ -58,7 +58,7 @@ function disarmObservers(){
  if(--observerDepth===0){for(const observer of observers.splice(0))observer.detach();Interceptor.flush();}
 }
 
-Interceptor.attach(base.add(0x455c6f0),{
+Interceptor.attach(base.add(0x455bf10),{
  onEnter(a){
   const count=a[1].add(0x70).readS32();
   const authenticated=count>=0&&count<=10000&&a[1].readS64().toString()===String(LAUNCH.account_uid);
@@ -67,7 +67,7 @@ Interceptor.attach(base.add(0x455c6f0),{
   push(loads,this.threadId,{component:a[0],authenticated,creation});
  },onLeave(){pop(loads,this.threadId);}
 });
-Interceptor.attach(base.add(0x4b93ce0),{
+Interceptor.attach(base.add(0x4b93460),{
  onEnter(a){
   this.frame={widget:a[0],callback:a[1],accepting:true,blocked:false,gateSeen:false,invoked:false,eligible:false};
   push(waits,this.threadId,this.frame);

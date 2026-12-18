@@ -351,12 +351,25 @@ class Protocol782063Tests(unittest.TestCase):
         mission_protocol.handle(service, self.account, body, receipt, map_id=610001006)
         self.assertEqual(self._snapshot(), committed)
 
+    def test_786341_mission_commit_and_replay(self):
+        body = self._build_10802(revision=786341)
+        self.assertEqual(body, self._build_10802(revision=785335))
+        service = self._service(786341)
+        receipt = 'mission-rpc:synth:786341'
+        reply = mission_protocol.handle(service, self.account, body, receipt, map_id=610001006)
+        self.assertEqual(parse(mission_protocol.SUCCESS_RESPONSE, reply)['AccountList'][0]['AccountUid'], self.uid)
+        committed = self._snapshot()
+        mission_protocol.handle(service, self.account, body, receipt, map_id=610001006)
+        self.assertEqual(self._snapshot(), committed)
+
     def test_11313_782063_real_log_payload_and_enum_bounds(self):
         # Exact 16-byte payload from user log events (2).jsonl at elapsed 3675.138.
         real_hex = '0202080effffffff0ffe080000000000'
         real_bytes = bytes.fromhex(real_hex)
         self.assertEqual(multiplayer_rpc.decode(11313, real_bytes, protocol_revision=785335),
                          multiplayer_rpc.decode(11313, real_bytes, protocol_revision=782063))
+        self.assertEqual(multiplayer_rpc.decode(11313, real_bytes, protocol_revision=786341),
+                         multiplayer_rpc.decode(11313, real_bytes, protocol_revision=785335))
         decoded = parse(observed_rpc_schemas.request_schema(11313, protocol_revision=782063), real_bytes)
         self.assertEqual(decoded['AccountList']['accounts'], [{'Value': 1}])
         self.assertEqual(decoded['EndType'], 4)
