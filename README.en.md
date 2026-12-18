@@ -1,6 +1,6 @@
 <h1 align="center">TFD Offline</h1>
 
-> Local 0.7.2-preview.1 candidate for 1.4.12.786341 (Steam Build 27471502), client SHA-256 `efd81d886e972ab4f2275d4d56b38f13790f18e9dd93d753463c831c948923a9` (230631392 bytes). Shop content is re-extracted from the 27471502 client; in-game validation and publication are pending. The published 0.7.0 downloads and results below apply only to 782063.
+> **Test previews are published (GitHub Pre-releases)**: 0.7.2-preview.1 targets 1.4.12.786341 (Steam Build 27471502, client SHA-256 `efd81d886e972ab4f2275d4d56b38f13790f18e9dd93d753463c831c948923a9`, 230631392 bytes); 0.7.1-preview.1 targets 1.4.12.785335 (Steam Build 27437619). Both are published as test previews (prerelease) and have not yet received in-game validation. The 0.7.0 stable downloads and results below apply only to 782063.
 
 
 
@@ -31,6 +31,19 @@ The original code was shared by 呵 in a QQ group without a public project link.
 > **Shared for free. Unauthorized commercial resale, paid distribution and paid bundling are prohibited.** Public source code and free distribution do not grant a new open-source or third-party redistribution license.
 
 
+
+## Test previews (GitHub Pre-releases)
+
+> **Note: both test previews are GitHub Pre-releases. They do not appear in the repository homepage “Latest” sidebar or under the Releases “Latest” badge.** Open the [Releases list](https://github.com/Auth3r/TFD-offline/releases) to see all pre-releases, or use the tag links below.
+
+| Version | Target client | Release link | Notes |
+|---|---|---|---|
+| **0.7.2-preview.1** (Build 20261218.1) | 1.4.12 · **Revision 786341** / Steam Build 27471502; client SHA-256 `efd81d88…` | [v0.7.2-preview.1](https://github.com/Auth3r/TFD-offline/releases/tag/v0.7.2-preview.1) | Test preview, **not yet in-game validated**; includes the full package plus signed update assets for 786341 identities (`program-update.zip` + `update-index.json`). |
+| **0.7.1-preview.1** (Build 20261217.1) | 1.4.12 · **Revision 785335** / Steam Build 27437619; client SHA-256 `f1a9fa4b…` | [v0.7.1-preview.1](https://github.com/Auth3r/TFD-offline/releases/tag/v0.7.1-preview.1) | Test preview, **not yet in-game validated**; standalone full package only (no `program-update.zip` / `update-index.json`). |
+
+- **0.7.0 Stable remains the current stable release and the Latest release**; the test previews do not replace it and are not shown under the Latest badge.
+- **Cross-client online upgrades are not supported**: the updaters in 0.7.1 (785335) and 0.7.0 (782063) reject the 0.7.2 (786341) update manifest by client identity. To use 0.7.2-preview.1, download its **full package**, extract it to a new empty directory, and create/switch to an independent 786341 test profile in the launcher; keep the original directory and saves untouched. The signed update assets of 0.7.2 target 786341 identities and later same-client updates only.
+- Both previews are for testing only and have not yet received in-game validation; back up your saves and use an independent test copy. See each Release body for details.
 
 ## Downloads and versions
 

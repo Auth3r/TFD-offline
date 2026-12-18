@@ -1,6 +1,6 @@
 # TFD Offline
 
-> 本地 0.7.2-preview.1 适配候选面向 1.4.12.786341（Steam Build 27471502，客户端 SHA-256 `efd81d886e972ab4f2275d4d56b38f13790f18e9dd93d753463c831c948923a9`，230631392 bytes），商城内容按 27471502 客户端重新提取，尚未发布或实机验收。下方 0.7.0 下载及实测记录仅适用于 782063。
+> **测试预览版已发布（GitHub Pre-release）**：0.7.2-preview.1 面向 1.4.12.786341（Steam Build 27471502，客户端 SHA-256 `efd81d886e972ab4f2275d4d56b38f13790f18e9dd93d753463c831c948923a9`，230631392 bytes）；0.7.1-preview.1 面向 1.4.12.785335（Steam Build 27437619）。两者均已作为测试预览版发布（prerelease），尚未实机验收；下方 0.7.0 稳定版下载及实测记录仅适用于 782063。
 
 
 
@@ -15,6 +15,19 @@
 本仓库是当前 Python 后台、WinForms 启动器、独立更新器和本地发布工具的干净源码主线。旧仓库及其个人运行历史已另行私有归档；本仓库不包含旧 Git 历史。
 
 
+
+## 测试预览版（GitHub Pre-release）
+
+> **注意：两个测试预览版都是 GitHub Pre-release，不会显示在仓库首页的 “Latest” 侧栏或 Releases 的 Latest 徽标中。** 请打开 [Releases 列表](https://github.com/Auth3r/TFD-offline/releases) 查看全部预发布版本，或直接使用下面的 tag 链接。
+
+| 版本 | 适配客户端 | 发布链接 | 说明 |
+|---|---|---|---|
+| **0.7.2-preview.1**（Build 20261218.1） | 1.4.12 · **Revision 786341** / Steam Build 27471502；客户端 SHA-256 `efd81d88…` | [v0.7.2-preview.1](https://github.com/Auth3r/TFD-offline/releases/tag/v0.7.2-preview.1) | 测试预览版，**尚未实机验收**；含完整包与面向 786341 身份的已签名更新资产（`program-update.zip` + `update-index.json`）。 |
+| **0.7.1-preview.1**（Build 20261217.1） | 1.4.12 · **Revision 785335** / Steam Build 27437619；客户端 SHA-256 `f1a9fa4b…` | [v0.7.1-preview.1](https://github.com/Auth3r/TFD-offline/releases/tag/v0.7.1-preview.1) | 测试预览版，**尚未实机验收**；仅独立完整包（无 `program-update.zip` / `update-index.json`）。 |
+
+- 当前稳定版仍是 **0.7.0 稳定版**（Latest）；测试预览版不会替代它，也不在 Latest 徽标中。
+- **跨客户端不能在线升级**：0.7.1（785335）及更早 0.7.0（782063）的更新器会按客户端身份拒绝 0.7.2（786341）的更新清单。要使用 0.7.2-preview.1，请下载其**完整包**并解压到全新目录，再在启动器中创建并切换到 786341 独立测试副本；原目录和原档保持不变。0.7.2 的签名更新资产只面向 786341 身份及其后续同客户端更新。
+- 两个预览版均为测试用途，尚未实机验收；请先备份原档并使用独立测试副本。详见各 Release 正文。
 
 ## 下载与适配范围
 
